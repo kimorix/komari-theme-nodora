@@ -1,21 +1,21 @@
 import "./styled-cards-entry";
-import { memo, type ReactNode } from "react";
+import { memo } from "react";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
-import { formatBytes } from "@/utils/format";
-import { HOMEPAGE_MULTI_PING_TASK_COUNT } from "@/features/ping/pingTasks";
-import { isResetSoon } from "@/features/nodes/model/styledViews";
-import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
 import { CarrierRouteBadge } from "@/features/nodes/badges/CarrierRouteBadge";
+import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
 import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
 import { UptimeBadge } from "@/features/nodes/badges/UptimeBadge";
+import { isResetSoon } from "@/features/nodes/model/styledViews";
 import { NodeTodayTrafficPopover } from "@/features/traffic/NodeTodayTrafficPopover";
+import { formatBytes, type ByteRateDisplay } from "@/utils/format";
+import type { TrafficTrendSample } from "@/types/komari";
+import { NumUnit } from "./cleanShared";
 import {
   Bar,
   LossText,
   Ms,
   NameLink,
-  Pct,
   PingBars,
   pingRowsOf,
   QuotaBar,
@@ -23,8 +23,19 @@ import {
   StaleNote,
   TagChips,
   useStyledCard,
+  type PingRow,
+  type StyledCardProps,
 } from "./shared";
-import { NumUnit } from "./cleanShared";
+import {
+  Count,
+  quotaParts,
+  Rate,
+  Reading,
+  resourceDetail,
+  resourcesOf,
+  ResourceValue,
+  type ReadyCardModel,
+} from "./styledReadings";
 
 /**
  * 大卡 · 清爽风格（设计稿 LA“稳健改良”）：保留经典大卡的分区顺序（身份 → 资源 → 网络 → 流量额度 →
@@ -35,22 +46,12 @@ export const LargeCardClean = memo(function LargeCardClean({
   uuid,
   showTodayTraffic,
   showCosts,
-}: {
-  uuid: string;
-  showTodayTraffic: boolean;
-  showCosts: boolean;
-}) {
+}: StyledCardProps) {
   const { model, offline, uptime, cardRef, todayLabel, showConnections } = useStyledCard(uuid);
   if (!model.node) {
     return <div className="sc-card lc-large is-loading" style={{ minHeight: 470 }} aria-busy />;
   }
-  const { node, traffic, cumulativeLabel, trafficReset, trafficTrend, carrierRoutes, subtitle, expire, expireColor, uptime: onlineFor, renewalPrice, loadFraction, upRate, downRate, isOffline, osName, cardFooterTags } = model;
-  const stale = isOffline;
-  const rows = pingRowsOf(model);
-  const multi = rows.length === HOMEPAGE_MULTI_PING_TASK_COUNT;
-  const [used, limit] = traffic.detail.split(" / ");
-  const resetSoon = isResetSoon(trafficReset?.label);
-  const stack = [node.ipv4 ? "V4" : null, node.ipv6 ? "V6" : null].some(Boolean);
+  const { node, isOffline, subtitle, osName, carrierRoutes, cardFooterTags } = model;
 
   return (
     <article ref={cardRef} className={clsx("sc-card lc-large", isOffline && "is-offline")}>
@@ -66,9 +67,13 @@ export const LargeCardClean = memo(function LargeCardClean({
           </div>
         )}
         <div className="lc-meta">
-          {subtitle && <span className="lc-meta-text" title={subtitle}>{subtitle}</span>}
+          {subtitle && (
+            <span className="lc-meta-text" title={subtitle}>
+              {subtitle}
+            </span>
+          )}
           {osName && <span className="lc-meta-text">{osName}</span>}
-          {stack && <IpStackBadges ipv4={node.ipv4} ipv6={node.ipv6} uuid={uuid} />}
+          <IpStackBadges ipv4={node.ipv4} ipv6={node.ipv6} uuid={uuid} />
         </div>
         {(carrierRoutes.length > 0 || cardFooterTags.length > 0) && (
           <div className="lc-chips">
@@ -81,83 +86,69 @@ export const LargeCardClean = memo(function LargeCardClean({
       {isOffline && <StaleNote uuid={uuid} lastSeen={offline?.lastSeenLabel ?? null} />}
 
       <div className="lc-res">
-        <Metric label="CPU" detail={`${node.cpu_cores || 0} 核`} fraction={node.cpuPct / 100} color="var(--progress-cpu)" stale={stale}>
-          <Pct value={node.cpuPct} stale={stale} />
-        </Metric>
-        <Metric label="内存" detail={`${formatBytes(node.ramUsed)} / ${formatBytes(node.ramTotal)}`} fraction={node.ramPct / 100} color="var(--progress-memory)" stale={stale}>
-          <Pct value={node.ramPct} stale={stale} />
-        </Metric>
-        <Metric label="磁盘" detail={`${formatBytes(node.diskUsed)} / ${formatBytes(node.diskTotal)}`} fraction={node.diskPct / 100} color="var(--progress-disk)" stale={stale}>
-          <Pct value={node.diskPct} stale={stale} />
-        </Metric>
-        <Metric label="负载" detail="1 分钟" fraction={loadFraction} color="var(--progress-load)" stale={stale}>
-          <b className={clsx("sc-num", stale && "is-stale")}>{node.load1.toFixed(2)}</b>
-        </Metric>
+        {resourcesOf(model).map((metric) => {
+          const detail = resourceDetail(metric, "1 分钟");
+          return (
+            <div key={metric.key} className="lc-m">
+              <span className="lc-k">{metric.label}</span>
+              <span className="lc-det" title={detail}>
+                {detail}
+              </span>
+              <span className="lc-v">
+                <ResourceValue model={model} metric={metric.key} />
+              </span>
+              <Bar fraction={metric.fraction} color={metric.color} stale={isOffline} />
+            </div>
+          );
+        })}
       </div>
 
       <div className="lc-net">
-        <div className="lc-net-c">
-          <span className="lc-k"><span className="cc-up" aria-hidden>↑</span>上行</span>
-          <Spark samples={stale ? [] : trafficTrend.up} color="var(--traffic-up)" />
-          {stale ? <b className="sc-num is-muted lc-rate">—</b> : <b className="sc-num lc-rate">{upRate.value}<small>{upRate.unit}</small></b>}
-          <span className="lc-tot">出站累计<NumUnit text={formatBytes(node.cumulativeUp)} /></span>
-        </div>
-        <div className="lc-net-c">
-          <span className="lc-k"><span className="cc-dn" aria-hidden>↓</span>下行</span>
-          <Spark samples={stale ? [] : trafficTrend.down} color="var(--traffic-down)" />
-          {stale ? <b className="sc-num is-muted lc-rate">—</b> : <b className="sc-num lc-rate">{downRate.value}<small>{downRate.unit}</small></b>}
-          <span className="lc-tot">入站累计<NumUnit text={formatBytes(node.cumulativeDown)} /></span>
-        </div>
+        <NetColumn
+          direction="up"
+          rate={model.upRate}
+          samples={model.trafficTrend.up}
+          total={node.cumulativeUp}
+          stale={isOffline}
+        />
+        <NetColumn
+          direction="down"
+          rate={model.downRate}
+          samples={model.trafficTrend.down}
+          total={node.cumulativeDown}
+          stale={isOffline}
+        />
         {showConnections && (
           <div className="lc-conn">
             <span>连接</span>
-            <span>TCP <b className={clsx("sc-num", stale && "is-stale")}>{node.connectionsTcp.toLocaleString()}</b></span>
-            <span>UDP <b className={clsx("sc-num", stale && "is-stale")}>{node.connectionsUdp.toLocaleString()}</b></span>
+            <span>
+              TCP <Count value={node.connectionsTcp} stale={isOffline} />
+            </span>
+            <span>
+              UDP <Count value={node.connectionsUdp} stale={isOffline} />
+            </span>
           </div>
         )}
       </div>
 
-      <div className="lc-quota">
-        {/* 两段各自可收缩：窄卡上右段整体换到下一行，而不是把左段挤没。 */}
-        <div className="lc-quota-h">
-          <span className="lc-quota-l">
-            今日 <NumUnit text={todayLabel ?? "—"} /><span className="lc-sep">·</span>剩余 <NumUnit text={traffic.remainingLabel} /><span className="lc-sep">·</span>累计 <NumUnit text={cumulativeLabel} />
-          </span>
-          <span className="lc-quota-r" title={traffic.detail}>
-            <b className="lc-used" style={traffic.fraction >= 0.85 ? { color: "var(--ink-warn)" } : undefined}>{used}</b>
-            {" / "}
-            {limit}
-            {trafficReset ? (
-              <>
-                {" · "}
-                <span className={clsx(resetSoon && "is-warn")}>{trafficReset.label}</span>
-              </>
-            ) : (
-              <> · {traffic.typeLabel}</>
-            )}
-          </span>
-        </div>
-        <QuotaBar fraction={traffic.fraction} stale={stale} />
-      </div>
-
-      {rows.length > 0 && (
-        <div className="lc-ping">
-          <span className="lc-ph">{multi ? "三网" : "网络"}</span>
-          <span className="lc-ph">近期走势</span>
-          <span className="lc-ph is-r">延迟</span>
-          <span className="lc-ph is-r">丢包</span>
-          {rows.map((row) => (
-            <PingRowCells key={row.key} label={row.label} latency={row.latency} loss={row.loss} buckets={row.buckets} stale={stale} />
-          ))}
-        </div>
-      )}
+      <QuotaSummary model={model} todayLabel={todayLabel} />
+      <PingTable rows={pingRowsOf(model)} stale={isOffline} />
 
       <footer className="lc-ft">
-        {showCosts && renewalPrice && <b className="sc-num lc-price">{renewalPrice}</b>}
+        {showCosts && model.renewalPrice && (
+          <b className="sc-num lc-price">{model.renewalPrice}</b>
+        )}
         {/* 离线时“在线 N 天”是误导：显示 —（设计稿 LA 离线卡同样处理）。 */}
-        <span>在线 {isOffline ? <b className="sc-num is-muted">—</b> : <b className="sc-num">{onlineFor.value}<small>{onlineFor.unit}</small></b>}</span>
         <span>
-          到期 <b className="sc-num" style={{ color: expireColor }}>{expire.value}<small>{expire.unit}</small></b>
+          在线{" "}
+          {isOffline ? <Reading value="—" unit="" /> : <Reading {...model.uptime} />}
+        </span>
+        <span>
+          到期{" "}
+          <b className="sc-num" style={{ color: model.expireColor }}>
+            {model.expire.value}
+            <small>{model.expire.unit}</small>
+          </b>
         </span>
         <span className="lc-sp" />
         {showTodayTraffic && <NodeTodayTrafficPopover uuid={uuid} size={14} />}
@@ -166,50 +157,110 @@ export const LargeCardClean = memo(function LargeCardClean({
   );
 });
 
-function Metric({
-  label,
-  detail,
-  fraction,
-  color,
-  stale,
-  children,
-}: {
-  label: string;
-  detail: string;
-  fraction: number;
-  color: string;
+const DIRECTIONS = {
+  up: { arrow: "↑", arrowClass: "cc-up", label: "上行", total: "出站累计", color: "var(--traffic-up)" },
+  down: {
+    arrow: "↓",
+    arrowClass: "cc-dn",
+    label: "下行",
+    total: "入站累计",
+    color: "var(--traffic-down)",
+  },
+} as const;
+
+interface NetColumnProps {
+  direction: keyof typeof DIRECTIONS;
+  rate: ByteRateDisplay;
+  samples: readonly TrafficTrendSample[];
+  total: number;
   stale: boolean;
-  children: ReactNode;
-}) {
+}
+
+function NetColumn({ direction, rate, samples, total, stale }: NetColumnProps) {
+  const copy = DIRECTIONS[direction];
   return (
-    <div className="lc-m">
-      <span className="lc-k">{label}</span>
-      <span className="lc-det" title={detail}>{detail}</span>
-      <span className="lc-v">{children}</span>
-      <Bar fraction={fraction} color={color} stale={stale} />
+    <div className="lc-net-c">
+      <span className="lc-k">
+        <span className={copy.arrowClass} aria-hidden>
+          {copy.arrow}
+        </span>
+        {copy.label}
+      </span>
+      <Spark samples={stale ? [] : samples} color={copy.color} />
+      <Rate rate={rate} stale={stale} className="lc-rate" />
+      <span className="lc-tot">
+        {copy.total}
+        <NumUnit text={formatBytes(total)} />
+      </span>
     </div>
   );
 }
 
-function PingRowCells({
-  label,
-  latency,
-  loss,
-  buckets,
-  stale,
+function QuotaSummary({
+  model,
+  todayLabel,
 }: {
-  label: string;
-  latency: number | null;
-  loss: number | null;
-  buckets: Parameters<typeof PingBars>[0]["buckets"];
-  stale: boolean;
+  model: ReadyCardModel;
+  todayLabel: string | null;
 }) {
+  const { traffic, trafficReset } = model;
+  const { used, limit, usedStyle } = quotaParts(traffic);
+  return (
+    <div className="lc-quota">
+      {/* 两段各自可收缩：窄卡上右段整体换到下一行，而不是把左段挤没。 */}
+      <div className="lc-quota-h">
+        <span className="lc-quota-l">
+          今日 <NumUnit text={todayLabel ?? "—"} />
+          <span className="lc-sep">·</span>剩余 <NumUnit text={traffic.remainingLabel} />
+          <span className="lc-sep">·</span>累计 <NumUnit text={model.cumulativeLabel} />
+        </span>
+        <span className="lc-quota-r" title={traffic.detail}>
+          <b className="lc-used" style={usedStyle}>
+            {used}
+          </b>
+          {" / "}
+          {limit}
+          {" · "}
+          <span className={clsx(isResetSoon(trafficReset?.label) && "is-warn")}>
+            {trafficReset ? trafficReset.label : traffic.typeLabel}
+          </span>
+        </span>
+      </div>
+      <QuotaBar fraction={traffic.fraction} stale={model.isOffline} />
+    </div>
+  );
+}
+
+function PingTable({ rows, stale }: { rows: readonly PingRow[]; stale: boolean }) {
+  if (rows.length === 0) {
+    return null;
+  }
+  return (
+    <div className="lc-ping">
+      <span className="lc-ph">{rows.length > 1 ? "三网" : "网络"}</span>
+      <span className="lc-ph">近期走势</span>
+      <span className="lc-ph is-r">延迟</span>
+      <span className="lc-ph is-r">丢包</span>
+      {rows.map((row) => (
+        <PingTableRow key={row.key} row={row} stale={stale} />
+      ))}
+    </div>
+  );
+}
+
+function PingTableRow({ row, stale }: { row: PingRow; stale: boolean }) {
   return (
     <>
-      <span className="lc-k lc-pn" title={label}>{label}</span>
-      <PingBars buckets={stale ? [] : buckets} />
-      <span className="lc-pv"><Ms value={latency} stale={stale} /></span>
-      <span className="lc-pv"><LossText loss={stale ? null : loss} /></span>
+      <span className="lc-k lc-pn" title={row.label}>
+        {row.label}
+      </span>
+      <PingBars buckets={stale ? [] : row.buckets} />
+      <span className="lc-pv">
+        <Ms value={row.latency} stale={stale} />
+      </span>
+      <span className="lc-pv">
+        <LossText loss={stale ? null : row.loss} />
+      </span>
     </>
   );
 }

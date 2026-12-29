@@ -1,4 +1,17 @@
 // 主从分栏（split）视图的纯逻辑：选中项解析、上一台/下一台、键盘映射。组件只负责渲染。
+import type { CardStyle } from "@/features/nodes/model/cardStyle";
+
+/** 两种布局：桌面主从并排，手机列表推入摘要。 */
+export type SplitDevice = "desktop" | "mobile";
+
+export interface SplitLayoutProps {
+  uuids: string[];
+  cardStyle: CardStyle;
+  showCosts: boolean;
+  showTodayTraffic: boolean;
+  /** 前台隐藏、仅登录用户可见的节点，列表行灰化。 */
+  hiddenUuids: ReadonlySet<string>;
+}
 
 /** 选中写在 URL `?sel=<uuid>`（replace）；`node` 已被首页 IP 画像占用。 */
 export const SPLIT_SELECTED_PARAM = "sel";
@@ -20,7 +33,7 @@ export interface SplitSelection {
 export function resolveSplitSelection(
   uuids: readonly string[],
   sel: string | null,
-  device: "desktop" | "mobile",
+  device: SplitDevice,
 ): SplitSelection {
   if (sel && uuids.includes(sel)) {
     return { selected: sel, rewrite: undefined };

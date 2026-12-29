@@ -1,5 +1,11 @@
 import { preloadable } from "@/utils/preloadable";
 import type { CardStyle } from "@/features/nodes/model/cardStyle";
+import {
+  SplitRowCleanBody,
+  SplitRowDataBody,
+  SplitSummaryClean,
+  SplitSummaryData,
+} from "@/features/nodes/split/splitViews";
 import type { NodeViewMode } from "@/features/settings/themeSettings";
 
 // 首页只需要当前视图 × 风格的那一份组件与样式，其余拆成分包。
@@ -37,19 +43,6 @@ export const ListViewClean = preloadable(() =>
 export const ListViewData = preloadable(() =>
   import("@/features/nodes/list/ListViewData").then((m) => m.ListViewData),
 );
-export const SplitSummaryClean = preloadable(() =>
-  import("@/features/nodes/split/SplitSummaryClean").then((m) => m.SplitSummaryClean),
-);
-export const SplitSummaryData = preloadable(() =>
-  import("@/features/nodes/split/SplitSummaryData").then((m) => m.SplitSummaryData),
-);
-export const SplitRowCleanBody = preloadable(() =>
-  import("@/features/nodes/split/SplitRowBody").then((m) => m.SplitRowCleanBody),
-);
-export const SplitRowDataBody = preloadable(() =>
-  import("@/features/nodes/split/SplitRowBody").then((m) => m.SplitRowDataBody),
-);
-
 type Preloader = { preload: () => void };
 
 const VIEW_PARTS: Record<NodeViewMode, Record<CardStyle, readonly Preloader[]>> = {

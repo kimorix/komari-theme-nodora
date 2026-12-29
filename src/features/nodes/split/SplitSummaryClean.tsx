@@ -2,15 +2,43 @@ import "@/features/nodes/cards/styled-cards-entry";
 import { memo, type ReactNode } from "react";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
-import { formatBytes } from "@/utils/format";
-import { HOMEPAGE_MULTI_PING_TASK_COUNT } from "@/features/ping/pingTasks";
-import { carrierRowLabel, isResetSoon, latencyCell, rateCell } from "@/features/nodes/model/styledViews";
-import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
 import { CarrierRouteBadge } from "@/features/nodes/badges/CarrierRouteBadge";
+import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
 import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
 import { UptimeBadge } from "@/features/nodes/badges/UptimeBadge";
+import { LAST_KNOWN } from "@/features/nodes/cards/LedgerSections";
+import {
+  Bar,
+  LossText,
+  Ms,
+  NameLink,
+  PingBars,
+  pingRowsOf,
+  QuotaBar,
+  Spark,
+  StaleNote,
+  TagChips,
+  useStyledCard,
+  type PingRow,
+  type StyledCardProps,
+} from "@/features/nodes/cards/shared";
+import {
+  Count,
+  quotaParts,
+  Rate,
+  resourceDetail,
+  resourcesOf,
+  ResourceValue,
+  type ReadyCardModel,
+} from "@/features/nodes/cards/styledReadings";
+import {
+  carrierRowLabel,
+  isResetSoon,
+  type PeakView,
+  type QuotaDailyView,
+} from "@/features/nodes/model/styledViews";
 import { NodeTodayTrafficPopover } from "@/features/traffic/NodeTodayTrafficPopover";
-import { Bar, LossText, NameLink, Pct, PingBars, pingRowsOf, QuotaBar, Spark, StaleNote, TagChips, useStyledCard } from "@/features/nodes/cards/shared";
+import { formatBytes } from "@/utils/format";
 import { useQuotaDaily } from "./splitShared";
 
 /**
@@ -22,23 +50,15 @@ export const SplitSummaryClean = memo(function SplitSummaryClean({
   uuid,
   showCosts,
   showTodayTraffic,
-}: {
-  uuid: string;
-  showCosts: boolean;
-  showTodayTraffic: boolean;
-}) {
-  const { model, offline, uptime, cardRef, showConnections } = useStyledCard(uuid, { todayTraffic: false });
+}: StyledCardProps) {
+  const { model, offline, uptime, cardRef, showConnections } = useStyledCard(uuid, {
+    todayTraffic: false,
+  });
   const daily = useQuotaDaily(uuid, model, showTodayTraffic);
   if (!model.node) {
     return <div className="sc-card ss-clean is-loading" style={{ minHeight: 480 }} aria-busy />;
   }
-  const { node, traffic, trafficReset, trafficTrend, carrierRoutes, subtitle, expire, expireColor, uptime: onlineFor, renewalPrice, loadFraction, upRate, downRate, isOffline, osName, cardFooterTags } = model;
-  const stale = isOffline;
-  const rows = pingRowsOf(model);
-  const multi = rows.length === HOMEPAGE_MULTI_PING_TASK_COUNT;
-  const up = rateCell(upRate, stale);
-  const down = rateCell(downRate, stale);
-  const [used, limit] = traffic.detail.split(" / ");
+  const { node, carrierRoutes, subtitle, isOffline, osName, cardFooterTags } = model;
 
   return (
     <article ref={cardRef} className={clsx("sc-card ss-clean", isOffline && "is-offline")}>
@@ -50,7 +70,11 @@ export const SplitSummaryClean = memo(function SplitSummaryClean({
             {offline && <OfflineBadge display={offline} variant="compact" />}
           </div>
           <div className="ss-meta">
-            {subtitle && <span className="ss-meta-text" title={subtitle}>{subtitle}</span>}
+            {subtitle && (
+              <span className="ss-meta-text" title={subtitle}>
+                {subtitle}
+              </span>
+            )}
             {osName && <span className="ss-meta-text">{osName}</span>}
             <IpStackBadges ipv4={node.ipv4} ipv6={node.ipv6} uuid={uuid} />
           </div>
@@ -67,115 +91,29 @@ export const SplitSummaryClean = memo(function SplitSummaryClean({
       {isOffline && <StaleNote uuid={uuid} lastSeen={offline?.lastSeenLabel ?? null} />}
 
       <div className="ss-grid">
-        <Section title="资源" aside={stale ? "最后已知值" : undefined}>
-          <div className="ss-res">
-            <Metric label="CPU" detail={`${node.cpu_cores || 0} 核`} fraction={node.cpuPct / 100} color="var(--progress-cpu)" stale={stale}>
-              <Pct value={node.cpuPct} stale={stale} />
-            </Metric>
-            <Metric label="内存" detail={`${formatBytes(node.ramUsed)} / ${formatBytes(node.ramTotal)}`} fraction={node.ramPct / 100} color="var(--progress-memory)" stale={stale}>
-              <Pct value={node.ramPct} stale={stale} />
-            </Metric>
-            <Metric label="磁盘" detail={`${formatBytes(node.diskUsed)} / ${formatBytes(node.diskTotal)}`} fraction={node.diskPct / 100} color="var(--progress-disk)" stale={stale}>
-              <Pct value={node.diskPct} stale={stale} />
-            </Metric>
-            <Metric label="负载" detail="1 分钟" fraction={loadFraction} color="var(--progress-load)" stale={stale}>
-              <b className={clsx("sc-num", stale && "is-stale")}>{node.load1.toFixed(2)}</b>
-            </Metric>
-          </div>
-        </Section>
-
-        <Section title="网络">
-          <div className="ss-net">
-            <div className="ss-net-c">
-              <span className="ss-net-k"><em className="cc-up">↑</em>上行</span>
-              <Spark samples={stale ? [] : trafficTrend.up} color="var(--traffic-up)" />
-              <b className={clsx("sc-num ss-big", stale && "is-muted")}>{up.value}{up.unit && <small>{up.unit}</small>}</b>
-              <span className="ss-tot"><span>出站累计</span><b className="sc-num">{formatBytes(node.trafficUp)}</b></span>
-            </div>
-            <div className="ss-net-c">
-              <span className="ss-net-k"><em className="cc-dn">↓</em>下行</span>
-              <Spark samples={stale ? [] : trafficTrend.down} color="var(--traffic-down)" />
-              <b className={clsx("sc-num ss-big", stale && "is-muted")}>{down.value}{down.unit && <small>{down.unit}</small>}</b>
-              <span className="ss-tot"><span>入站累计</span><b className="sc-num">{formatBytes(node.trafficDown)}</b></span>
-            </div>
-          </div>
-          {showConnections && (
-            <div className="ss-conn">
-              <span className="ss-k">连接</span>
-              <span className="ss-sp" />
-              <span>TCP <b className={clsx("sc-num", stale && "is-stale")}>{node.connectionsTcp.toLocaleString()}</b></span>
-              <span>UDP <b className={clsx("sc-num", stale && "is-stale")}>{node.connectionsUdp.toLocaleString()}</b></span>
-            </div>
-          )}
-        </Section>
-
-        <Section
-          title="流量额度"
-          aside={trafficReset ? trafficReset.label : traffic.typeLabel}
-          asideWarn={isResetSoon(trafficReset?.label)}
-        >
-          <div className="ss-quota-h">
-            <span>剩余 <b className="sc-num">{traffic.remainingLabel}</b></span>
-            <span><b className="sc-num ss-dim">{used}</b> / {limit}</span>
-          </div>
-          <QuotaBar fraction={traffic.fraction} stale={stale} />
-          <div className="ss-qd">
-            <span className="ss-k">今日</span>
-            <DirValue dir="up" text={daily.todayUp} />
-            <DirValue dir="dn" text={daily.todayDown} />
-            <span className="ss-k">今日峰值</span>
-            <PeakValue dir="up" peak={daily.peakUp} />
-            <PeakValue dir="dn" peak={daily.peakDown} />
-            {daily.forecast && (
-              <>
-                <span className="ss-k">预计剩余</span>
-                <span className="ss-qv ss-span2" title={daily.forecast.title}>
-                  <small className="ss-note">按近 {daily.forecast.sampleDays} 天日均 · 周期结束</small>
-                  <b className="sc-num">约 {daily.forecast.label}</b>
-                </span>
-              </>
-            )}
-          </div>
-        </Section>
-
-        {rows.length > 0 && (
-          <Section title="网络质量" aside={stale ? "最后已知值" : undefined}>
-            <div className="ss-ping">
-              <span className="ss-ph">{multi ? "三网" : ""}</span>
-              <span className="ss-ph" />
-              <span className="ss-ph is-r">延迟</span>
-              <span className="ss-ph is-r">丢包</span>
-              {rows.map((row) => {
-                const cell = latencyCell(row.latency, stale);
-                return (
-                  <PingLine key={row.key} label={carrierRowLabel(row.label)}>
-                    <PingBars buckets={stale ? [] : row.buckets} />
-                    <span className="is-r">
-                      <b className={clsx("sc-num", !cell.unit && "is-muted")}>{cell.text}{cell.unit && <small>{cell.unit}</small>}</b>
-                    </span>
-                    <span className="is-r"><LossText loss={stale ? null : row.loss} /></span>
-                  </PingLine>
-                );
-              })}
-            </div>
-          </Section>
-        )}
+        <ResourceSection model={model} />
+        <NetworkSection model={model} showConnections={showConnections} />
+        <QuotaSection model={model} daily={daily} />
+        <PingSection rows={pingRowsOf(model)} stale={isOffline} />
       </div>
 
-      <footer className="ss-ft">
-        {showCosts && renewalPrice && <b className="ss-price">{renewalPrice}</b>}
-        {!isOffline && <span>在线 <b>{onlineFor.value}</b> {onlineFor.unit}</span>}
-        <span>
-          到期 <b style={{ color: expireColor }}>{expire.value}</b> {expire.unit}
-        </span>
-        <span className="ss-sp" />
-        {showTodayTraffic && <NodeTodayTrafficPopover uuid={uuid} />}
-      </footer>
+      <SummaryFooter
+        model={model}
+        showCosts={showCosts}
+        todayTrafficUuid={showTodayTraffic ? uuid : null}
+      />
     </article>
   );
 });
 
-function Section({ title, aside, asideWarn, children }: { title: string; aside?: ReactNode; asideWarn?: boolean; children: ReactNode }) {
+interface SectionProps {
+  title: string;
+  aside?: ReactNode;
+  asideWarn?: boolean;
+  children: ReactNode;
+}
+
+function Section({ title, aside, asideWarn, children }: SectionProps) {
   return (
     <section className="ss-sec" aria-label={title}>
       <h3 className="ss-h">
@@ -187,30 +125,151 @@ function Section({ title, aside, asideWarn, children }: { title: string; aside?:
   );
 }
 
-function Metric({ label, detail, fraction, color, stale, children }: { label: string; detail: string; fraction: number; color: string; stale: boolean; children: ReactNode }) {
+function ResourceSection({ model }: { model: ReadyCardModel }) {
   return (
-    <div className="ss-m">
-      <span className="ss-k">{label}</span>
-      <span className="ss-det">{detail}</span>
-      <span className="ss-mv">{children}</span>
-      <Bar fraction={fraction} color={color} stale={stale} />
+    <Section title="资源" aside={model.isOffline ? LAST_KNOWN : undefined}>
+      <div className="ss-res">
+        {resourcesOf(model).map((metric) => (
+          <div key={metric.key} className="ss-m">
+            <span className="ss-k">{metric.label}</span>
+            <span className="ss-det">{resourceDetail(metric, "1 分钟")}</span>
+            <span className="ss-mv">
+              <ResourceValue model={model} metric={metric.key} />
+            </span>
+            <Bar fraction={metric.fraction} color={metric.color} stale={model.isOffline} />
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+const DIRECTIONS = {
+  up: {
+    arrow: "↑",
+    arrowClass: "cc-up",
+    label: "上行",
+    total: "出站累计",
+    color: "var(--traffic-up)",
+  },
+  down: {
+    arrow: "↓",
+    arrowClass: "cc-dn",
+    label: "下行",
+    total: "入站累计",
+    color: "var(--traffic-down)",
+  },
+} as const;
+
+type Direction = keyof typeof DIRECTIONS;
+
+function Arrow({ direction }: { direction: Direction }) {
+  const { arrow, arrowClass } = DIRECTIONS[direction];
+  return <em className={arrowClass}>{arrow}</em>;
+}
+
+function NetColumn({ model, direction }: { model: ReadyCardModel; direction: Direction }) {
+  const { node, isOffline, trafficTrend } = model;
+  const { label, total, color } = DIRECTIONS[direction];
+  const isUp = direction === "up";
+  return (
+    <div className="ss-net-c">
+      <span className="ss-net-k">
+        <Arrow direction={direction} />
+        {label}
+      </span>
+      <Spark samples={isOffline ? [] : trafficTrend[direction]} color={color} />
+      <Rate rate={isUp ? model.upRate : model.downRate} stale={isOffline} className="ss-big" />
+      <span className="ss-tot">
+        <span>{total}</span>
+        <b className="sc-num">{formatBytes(isUp ? node.trafficUp : node.trafficDown)}</b>
+      </span>
     </div>
   );
 }
 
-function DirValue({ dir, text }: { dir: "up" | "dn"; text: string | null }) {
+function NetworkSection({
+  model,
+  showConnections,
+}: {
+  model: ReadyCardModel;
+  showConnections: boolean;
+}) {
+  const { node, isOffline } = model;
+  return (
+    <Section title="网络">
+      <div className="ss-net">
+        <NetColumn model={model} direction="up" />
+        <NetColumn model={model} direction="down" />
+      </div>
+      {showConnections && (
+        <div className="ss-conn">
+          <span className="ss-k">连接</span>
+          <span className="ss-sp" />
+          <span>
+            TCP <Count value={node.connectionsTcp} stale={isOffline} />
+          </span>
+          <span>
+            UDP <Count value={node.connectionsUdp} stale={isOffline} />
+          </span>
+        </div>
+      )}
+    </Section>
+  );
+}
+
+function QuotaSection({ model, daily }: { model: ReadyCardModel; daily: QuotaDailyView }) {
+  const { traffic, trafficReset, isOffline } = model;
+  const { used, limit } = quotaParts(traffic);
+  return (
+    <Section
+      title="流量额度"
+      aside={trafficReset ? trafficReset.label : traffic.typeLabel}
+      asideWarn={isResetSoon(trafficReset?.label)}
+    >
+      <div className="ss-quota-h">
+        <span>
+          剩余 <b className="sc-num">{traffic.remainingLabel}</b>
+        </span>
+        <span>
+          <b className="sc-num ss-dim">{used}</b> / {limit}
+        </span>
+      </div>
+      <QuotaBar fraction={traffic.fraction} stale={isOffline} />
+      <div className="ss-qd">
+        <span className="ss-k">今日</span>
+        <TodayValue direction="up" text={daily.todayUp} />
+        <TodayValue direction="down" text={daily.todayDown} />
+        <span className="ss-k">今日峰值</span>
+        <PeakValue direction="up" peak={daily.peakUp} />
+        <PeakValue direction="down" peak={daily.peakDown} />
+        {daily.forecast && (
+          <>
+            <span className="ss-k">预计剩余</span>
+            <span className="ss-qv ss-span2" title={daily.forecast.title}>
+              <small className="ss-note">按近 {daily.forecast.sampleDays} 天日均 · 周期结束</small>
+              <b className="sc-num">约 {daily.forecast.label}</b>
+            </span>
+          </>
+        )}
+      </div>
+    </Section>
+  );
+}
+
+function TodayValue({ direction, text }: { direction: Direction; text: string | null }) {
   return (
     <span className={clsx("ss-qv", !text && "is-muted")}>
-      <em className={dir === "up" ? "cc-up" : "cc-dn"}>{dir === "up" ? "↑" : "↓"}</em>
+      <Arrow direction={direction} />
       <b className="sc-num">{text ?? "—"}</b>
     </span>
   );
 }
 
-function PeakValue({ dir, peak }: { dir: "up" | "dn"; peak: { value: string; unit: string; at: string | null } | null }) {
+function PeakValue({ direction, peak }: { direction: Direction; peak: PeakView | null }) {
   return (
     <span className={clsx("ss-qv", (!peak || peak.value === "—") && "is-muted")}>
-      <em className={dir === "up" ? "cc-up" : "cc-dn"}>{dir === "up" ? "↑" : "↓"}</em>
+      <Arrow direction={direction} />
       <b className="sc-num">
         {peak ? peak.value : "—"}
         {peak?.unit && <small>{peak.unit}</small>}
@@ -220,11 +279,62 @@ function PeakValue({ dir, peak }: { dir: "up" | "dn"; peak: { value: string; uni
   );
 }
 
-function PingLine({ label, children }: { label: string; children: ReactNode }) {
+function PingSection({ rows, stale }: { rows: readonly PingRow[]; stale: boolean }) {
+  if (rows.length === 0) {
+    return null;
+  }
+  return (
+    <Section title="网络质量" aside={stale ? LAST_KNOWN : undefined}>
+      <div className="ss-ping">
+        <span className="ss-ph">{rows.length > 1 ? "三网" : ""}</span>
+        <span className="ss-ph" />
+        <span className="ss-ph is-r">延迟</span>
+        <span className="ss-ph is-r">丢包</span>
+        {rows.map((row) => (
+          <PingLine key={row.key} row={row} stale={stale} />
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function PingLine({ row, stale }: { row: PingRow; stale: boolean }) {
   return (
     <>
-      <span className="ss-k">{label}</span>
-      {children}
+      <span className="ss-k">{carrierRowLabel(row.label)}</span>
+      <PingBars buckets={stale ? [] : row.buckets} />
+      <span className="is-r">
+        <Ms value={row.latency} stale={stale} />
+      </span>
+      <span className="is-r">
+        <LossText loss={stale ? null : row.loss} />
+      </span>
     </>
+  );
+}
+
+interface SummaryFooterProps {
+  model: ReadyCardModel;
+  showCosts: boolean;
+  /** 显示今日流量按钮的节点；不显示时为 null。 */
+  todayTrafficUuid: string | null;
+}
+
+function SummaryFooter({ model, showCosts, todayTrafficUuid }: SummaryFooterProps) {
+  const { renewalPrice, uptime, expire, expireColor, isOffline } = model;
+  return (
+    <footer className="ss-ft">
+      {showCosts && renewalPrice && <b className="ss-price">{renewalPrice}</b>}
+      {!isOffline && (
+        <span>
+          在线 <b>{uptime.value}</b> {uptime.unit}
+        </span>
+      )}
+      <span>
+        到期 <b style={{ color: expireColor }}>{expire.value}</b> {expire.unit}
+      </span>
+      <span className="ss-sp" />
+      {todayTrafficUuid && <NodeTodayTrafficPopover uuid={todayTrafficUuid} />}
+    </footer>
   );
 }

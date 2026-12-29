@@ -9,7 +9,7 @@ export function HomeCardsSkeleton({
   count = MAX_SKELETON_CARDS,
 }: {
   className: string;
-  style: CSSProperties | undefined;
+  style?: CSSProperties;
   count?: number;
 }) {
   return (

@@ -3,6 +3,7 @@ import { Link, Navigate, useSearchParams } from "react-router";
 import { NodeGrid } from "@/features/nodes/home/NodeGrid";
 import { UndoToastHost } from "@/features/nodes/toolbar/UndoToast";
 import { useHomeIpProfileRequested } from "@/features/ip-profile/ipProfileNav";
+import { preloadAssetsPage } from "@/app/assetsPageLoader";
 import { Spinner } from "@/components/feedback/Spinner";
 import { useAuth } from "@/hooks/useAuth";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
@@ -20,7 +21,7 @@ function HomeDashboard() {
   const profileRequested = useHomeIpProfileRequested();
   return (
     <div className="home-dashboard relative pb-2">
-      <NodeGrid />
+      <NodeGrid preloadAssets={preloadAssetsPage} />
       <UndoToastHost />
       {themeSettings.isReady && themeSettings.showIpProfile && profileRequested ? (
         <Suspense fallback={null}>

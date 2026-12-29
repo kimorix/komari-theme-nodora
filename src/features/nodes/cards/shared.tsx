@@ -21,6 +21,13 @@ import { formatPercentValue, joinTagTitle } from "./nodeCardShared";
 
 export type StyledCardModel = ReturnType<typeof useNodeCardModel>;
 
+/** 网格里所有卡片共用的入参。 */
+export interface StyledCardProps {
+  uuid: string;
+  showTodayTraffic: boolean;
+  showCosts: boolean;
+}
+
 /** 新风格卡片的公共数据：模型、离线文案、24h 可用率（进视口才请求）、今日流量。 */
 export function useStyledCard(uuid: string, { includeMultiPing = true, todayTraffic = true } = {}) {
   const themeSettings = useThemeSettings();

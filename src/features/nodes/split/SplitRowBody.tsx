@@ -1,4 +1,4 @@
-// 分栏左侧列表行的清爽 / 数据皮肤（经典行仍在 NodeSplitView.SplitRow 里）。
+// 分栏左侧列表行的清爽 / 数据皮肤（经典行在 SplitRowClassicBody）。
 // 外壳（listbox option / 手机按钮、选中、灰化）由 SplitRow 统一负责，这里只画格子；
 // 数据都由 SplitRow 从 useNodeCardModel / useUptimeSummary 取好传进来，与经典行同源。
 import { clsx } from "clsx";
