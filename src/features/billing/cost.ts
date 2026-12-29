@@ -10,7 +10,7 @@ import {
   normalizeNodeIdentityList,
 } from "@/features/nodes/model/nodeIdentity";
 
-interface CostSummary {
+export interface CostSummary {
   totalCny: number;
   monthlyCny: number;
   remainingCny: number;
