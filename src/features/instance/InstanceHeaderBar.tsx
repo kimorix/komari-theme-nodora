@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from "react";
+import * as React from "react";
 import { useLocation, useNavigate } from "react-router";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import { InstanceFocus } from "./InstanceFocus";
@@ -33,7 +33,7 @@ export function InstanceHeaderBar({ uuid, nodeName }: { uuid: string; nodeName?:
 
   // 只有当前这条 history 紧跟在记录下的首页之后，才能放心 -1；否则直接去 "/"。
   const canPopToHome = origin != null && origin.idx != null && readHistoryIdx() === origin.idx + 1;
-  const filters = useMemo(
+  const filters = React.useMemo(
     () => (canPopToHome && origin ? readHomeFilters(origin.search) : null),
     [canPopToHome, origin],
   );
@@ -42,12 +42,12 @@ export function InstanceHeaderBar({ uuid, nodeName }: { uuid: string; nodeName?:
     filters?.region ? formatRegionLabel(filters.region) : null,
   ].filter((label): label is string => Boolean(label));
 
-  const { list, index, prev, next } = useMemo(
+  const { list, index, prev, next } = React.useMemo(
     () => resolveSiblings(nodes, uuid, filters),
     [filters, nodes, uuid],
   );
 
-  const goBack = useCallback(() => {
+  const goBack = React.useCallback(() => {
     if (canPopToHome) {
       navigate(-1);
     } else {
@@ -55,7 +55,7 @@ export function InstanceHeaderBar({ uuid, nodeName }: { uuid: string; nodeName?:
     }
   }, [canPopToHome, navigate]);
 
-  const goTo = useCallback(
+  const goTo = React.useCallback(
     (node: SwitchableNode | null) => {
       if (!node || node.uuid === uuid) {
         return;
@@ -69,7 +69,7 @@ export function InstanceHeaderBar({ uuid, nodeName }: { uuid: string; nodeName?:
     [navigate, search, uuid],
   );
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!prev || !next) {
       return;
     }

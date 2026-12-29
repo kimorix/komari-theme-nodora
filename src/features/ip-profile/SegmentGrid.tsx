@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import * as React from "react";
 import { ScanSearch } from "lucide-react";
 import { preferredScrollBehavior } from "@/utils/mediaQuery";
 import {
@@ -32,7 +32,7 @@ interface SegmentGridProps {
 
 /** 用户点开时把本机那一格滚到视口中间；命中缓存直接显示时不打扰面板滚动位置。 */
 function useScrollToSelf(gridElement: HTMLElement | null, requested: boolean) {
-  useEffect(() => {
+  React.useEffect(() => {
     if (requested) {
       gridElement
         ?.querySelector<HTMLElement>('[data-self="true"]')
@@ -46,15 +46,15 @@ function useScrollToSelf(gridElement: HTMLElement | null, requested: boolean) {
  * 有缓存（哪怕含失败格）就显示，开关关着也一样；没缓存又关着时给不可用提示。
  */
 export function SegmentGrid({ ip, thirdPartyEnabled, onExpand }: SegmentGridProps) {
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = React.useState(false);
   const visible = (opened && thirdPartyEnabled) || readSegmentGrid(ip) != null;
 
   // 有缓存时网格直接可见、没有“查看”按钮可点，也要通知外层。
-  const onExpandRef = useRef(onExpand);
-  useEffect(() => {
+  const onExpandRef = React.useRef(onExpand);
+  React.useEffect(() => {
     onExpandRef.current = onExpand;
   });
-  useEffect(() => {
+  React.useEffect(() => {
     if (visible && thirdPartyEnabled) {
       onExpandRef.current();
     }
@@ -93,19 +93,19 @@ interface SegmentGridViewProps {
  * 四张免费风险名单拉到后再按 B>A>T>R>p 叠加。
  */
 function SegmentGridView({ ip, opened, thirdPartyEnabled }: SegmentGridViewProps) {
-  const hosts = useMemo(() => segmentHosts(ip), [ip]);
-  const addresses = useMemo(() => hosts.map((item) => item.ip), [hosts]);
+  const hosts = React.useMemo(() => segmentHosts(ip), [ip]);
+  const addresses = React.useMemo(() => hosts.map((item) => item.ip), [hosts]);
   const selfHost = Number(ip.split(".")[3]);
-  const gridId = useId();
-  const [gridElement, setGridElement] = useState<HTMLElement | null>(null);
-  const gridRef = useRef<HTMLElement | null>(null);
-  const attachGrid = useCallback((element: HTMLElement | null) => {
+  const gridId = React.useId();
+  const [gridElement, setGridElement] = React.useState<HTMLElement | null>(null);
+  const gridRef = React.useRef<HTMLElement | null>(null);
+  const attachGrid = React.useCallback((element: HTMLElement | null) => {
     gridRef.current = element;
     setGridElement(element);
   }, []);
 
   // 缓存齐全时只展示，不发请求；缺格、点“查看”或“重新检测”才扫描。
-  const [scanning, setScanning] = useState(() => opened || hasPartialSegmentGrid(ip));
+  const [scanning, setScanning] = React.useState(() => opened || hasPartialSegmentGrid(ip));
   const grid = useSegmentGrid(ip, scanning, thirdPartyEnabled);
   const risks = useSegmentRisks(addresses, thirdPartyEnabled);
   const { active, openHost, close, gridHandlers } = useSegmentSelection(selfHost, gridRef);
@@ -113,7 +113,7 @@ function SegmentGridView({ ip, opened, thirdPartyEnabled }: SegmentGridViewProps
   // 顶栏“重新查询”时关掉详情浮层：里面的 PTR/风险是旧扫描的数据。
   useSegmentGridRefresh(ip, true, close);
 
-  const cells = useMemo(
+  const cells = React.useMemo(
     () =>
       hosts.map(({ host, ip: address }) => {
         const result = grid.results[host];
@@ -130,7 +130,7 @@ function SegmentGridView({ ip, opened, thirdPartyEnabled }: SegmentGridViewProps
       }),
     [grid.results, hosts, risks.flags],
   );
-  const letterCounts = useMemo(
+  const letterCounts = React.useMemo(
     () => countSegmentLetters(cells.map((cell) => cell.letter), cells.map((cell) => cell.kind)),
     [cells],
   );

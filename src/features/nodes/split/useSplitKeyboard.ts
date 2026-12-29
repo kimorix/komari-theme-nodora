@@ -1,4 +1,5 @@
-import { useEffect, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from "react";
+import * as React from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from "react";
 import { isTypingTarget, splitKeyAction, splitMoveTarget, splitNeighbor } from "./splitView";
 import type { SplitSelectionState } from "./useSplitSelection";
 
@@ -27,7 +28,7 @@ interface SplitKeyboardOptions {
 export function useSplitKeyboard({ uuids, selection, listRef, summaryRef }: SplitKeyboardOptions) {
   const { selected, select } = selection;
 
-  useEffect(() => {
+  React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const forward = NEXT_KEYS.includes(event.key);
       if (!forward && !PREV_KEYS.includes(event.key)) {

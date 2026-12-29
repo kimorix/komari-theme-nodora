@@ -1,4 +1,4 @@
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import * as React from "react";
 import { useLocation, useNavigationType } from "react-router";
 
 // 记录「从首页进入详情页」这一跳：首页当时的查询参数（筛选）与它在 history 里的下标。
@@ -66,7 +66,7 @@ function subscribe(listener: () => void) {
 const getSnapshot = () => current;
 
 export function useDetailOrigin(): DetailOrigin | null {
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
 
 export function readHistoryIdx(): number | null {
@@ -87,9 +87,9 @@ function isInstancePath(pathname: string) {
 export function useDetailOriginTracker() {
   const { pathname, search, key } = useLocation();
   const navigationType = useNavigationType();
-  const previousRef = useRef<{ pathname: string; search: string } | null>(null);
+  const previousRef = React.useRef<{ pathname: string; search: string } | null>(null);
 
-  useEffect(() => {
+  React.useEffect(() => {
     const previous = previousRef.current;
     previousRef.current = { pathname, search };
     if (!isInstancePath(pathname)) {

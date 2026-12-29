@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import * as React from "react";
 import { useTodayTrafficStats } from "@/features/traffic/hooks/useTodayTrafficStats";
 import { useYesterdayTrafficStats } from "@/features/traffic/hooks/useYesterdayTrafficStats";
 import type { TodayTrafficStat } from "@/features/traffic/model/trafficStats";
@@ -35,7 +35,7 @@ export function useListTraffic(uuids: string[]): (uuid: string) => RowTraffic {
   const { data: todayData } = useTodayTrafficStats(uuids, now, "summary");
   const { data: yesterdayData } = useYesterdayTrafficStats(uuids);
   const todayRows = todayData?.rows;
-  const todayByUuid = useMemo(
+  const todayByUuid = React.useMemo(
     () => new Map(todayRows?.map((row) => [row.uuid, row] as const)),
     [todayRows],
   );

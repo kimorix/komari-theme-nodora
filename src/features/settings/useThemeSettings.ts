@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import * as React from "react";
 import { usePublicConfig } from "./usePublicConfig";
 import { normalizeThemeSettings, type ResolvedThemeSettings } from "./themeSettings";
 
@@ -30,7 +30,7 @@ export function useThemeSettings(): ThemeSettingsState {
   const { data: config, isError, isLoading } = usePublicConfig();
   const hasConfig = config != null;
   const isReady = hasConfig || isError;
-  return useMemo(
+  return React.useMemo(
     () => ({
       ...getCachedResolvedThemeSettings(config?.theme_settings),
       isReady,

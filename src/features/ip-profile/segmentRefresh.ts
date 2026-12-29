@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import * as React from "react";
 import {
   profileCacheKey,
   profileFailureCacheKey,
@@ -30,7 +30,7 @@ export function clearCachesForSegmentRefresh(ip: string) {
 
 /** 订阅同一 IP 的刷新请求；enabled 为 false 时不响应。 */
 export function useSegmentGridRefresh(ip: string, enabled: boolean, onRefresh: () => void) {
-  useEffect(() => {
+  React.useEffect(() => {
     if (!enabled) {
       return;
     }

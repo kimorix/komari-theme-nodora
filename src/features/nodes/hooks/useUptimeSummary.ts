@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import * as React from "react";
 import { usePingRecords } from "@/features/charts/useRecords";
 import { useMinuteClock } from "@/hooks/useClock";
 import { computeUptimeSummary } from "@/features/nodes/model/uptimeSummary";
@@ -24,7 +24,7 @@ export function useUptimeSummary(
   const { data } = usePingRecords(uuid, UPTIME_WINDOW_HOURS, enabled);
   // 格子按分钟前移即可;数据本身 5 分钟才可能更新。
   const now = useMinuteClock(enabled && data != null);
-  const next = useMemo(() => {
+  const next = React.useMemo(() => {
     if (!data || data.records.length === 0) {
       return null;
     }
@@ -35,7 +35,7 @@ export function useUptimeSummary(
     });
   }, [data, now, offlineSince]);
   // 渲染期按“上一次的值”派生(React 官方的 setState-during-render 写法):结构相同就继续用旧引用。
-  const [stable, setStable] = useState(next);
+  const [stable, setStable] = React.useState(next);
   if (stable !== next && !sameUptimeSummary(stable, next)) {
     setStable(next);
     return next;

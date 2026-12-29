@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+import * as React from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/inter";
 import "./styles/index.css";
@@ -39,9 +39,9 @@ async function bootstrap() {
     await whenStylesReady();
     window.__nodoraBooted = true;
     createRoot(root).render(
-      <StrictMode>
+      <React.StrictMode>
         <AdminRecovery />
-      </StrictMode>,
+      </React.StrictMode>,
     );
     runWhenIdle(pruneExpiredIpProfileCache);
     return;
@@ -62,9 +62,9 @@ async function bootstrap() {
   await whenStylesReady();
   window.__nodoraBooted = true;
   createRoot(root).render(
-    <StrictMode>
+    <React.StrictMode>
       <App />
-    </StrictMode>,
+    </React.StrictMode>,
   );
 
   runWhenIdle(runStartupMaintenance);

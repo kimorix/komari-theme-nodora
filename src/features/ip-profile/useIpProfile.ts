@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useState } from "react";
+import * as React from "react";
 import { fetchIpProfile, fetchSegmentProfile } from "./ipProfileApi";
 import {
   IP_PROFILE_FAILURE_TTL_MS,
@@ -24,8 +24,8 @@ const IP_PROFILE_CONSENT_EVENT = "komaritheme:ip-profile-consent-changed";
 
 /** 画像抽屉里的第三方查询开关：默认开，状态存 localStorage（键见 utils/ipProfile 的 IP_PROFILE_THIRD_PARTY_KEY）。 */
 export function useIpProfileThirdPartyEnabled() {
-  const [enabled, setEnabledState] = useState(readIpProfileThirdPartyEnabled);
-  useEffect(() => {
+  const [enabled, setEnabledState] = React.useState(readIpProfileThirdPartyEnabled);
+  React.useEffect(() => {
     const sync = () => setEnabledState(readIpProfileThirdPartyEnabled());
     window.addEventListener("storage", sync);
     window.addEventListener(IP_PROFILE_CONSENT_EVENT, sync);
@@ -34,7 +34,7 @@ export function useIpProfileThirdPartyEnabled() {
       window.removeEventListener(IP_PROFILE_CONSENT_EVENT, sync);
     };
   }, []);
-  const setEnabled = useCallback((next: boolean) => {
+  const setEnabled = React.useCallback((next: boolean) => {
     writeIpProfileThirdPartyEnabled(next);
     setEnabledState(next);
     window.dispatchEvent(new Event(IP_PROFILE_CONSENT_EVENT));
@@ -109,7 +109,7 @@ export function useIpProfile(ip: string, enabled: boolean) {
     staleTime: IP_PROFILE_PARTIAL_TTL_MS,
   });
 
-  const refresh = useCallback(() => {
+  const refresh = React.useCallback(() => {
     // 只清画像与段摘要键，网格缓存保留：顶栏刷新先删网格缓存的话，之后用户关闭/失败，
     // 旧缓存已丢，网格什么都显示不了。
     // 网格没挂载时缓存原样保留；挂载时由刷新事件触发重扫，重扫不先删缓存。

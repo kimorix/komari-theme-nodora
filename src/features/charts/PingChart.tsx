@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import * as React from "react";
 import UplotReact from "uplot-react";
 import type uPlot from "uplot";
 import { Eye, EyeOff, RefreshCw } from "lucide-react";
@@ -20,13 +20,13 @@ const METRIC_OPTIONS: ReadonlyArray<{ value: PingChartMetric; label: string }> =
 
 /** 用户手动隐藏的线路；换节点清空，线路消失时自动剔除。 */
 function useHiddenTasks(uuid: string, lines: PingLine[]) {
-  const [hiddenTasks, setHiddenTasks] = useState<ReadonlySet<number>>(new Set());
+  const [hiddenTasks, setHiddenTasks] = React.useState<ReadonlySet<number>>(new Set());
 
-  useEffect(() => {
+  React.useEffect(() => {
     setHiddenTasks(new Set());
   }, [uuid]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     const validIds = new Set(lines.map((line) => line.id));
     setHiddenTasks((prev) => {
       const next = new Set([...prev].filter((id) => validIds.has(id)));
@@ -65,9 +65,9 @@ interface PingChartProps {
 
 export function PingChart({ uuid, hours, active = true }: PingChartProps) {
   const isDark = usePreferences().resolvedAppearance === "dark";
-  const [metric, setMetric] = useState<PingChartMetric>("latency");
-  const [connectNulls, setConnectNulls] = useState(false);
-  const [cutPeak, setCutPeak] = useState(false);
+  const [metric, setMetric] = React.useState<PingChartMetric>("latency");
+  const [connectNulls, setConnectNulls] = React.useState(false);
+  const [cutPeak, setCutPeak] = React.useState(false);
   const {
     isError,
     isFetching,
@@ -91,7 +91,7 @@ export function PingChart({ uuid, hours, active = true }: PingChartProps) {
     xRange,
   });
   const { w, h, ref: chartSizeRef } = useResponsiveChartSize("wide");
-  const options = useMemo<uPlot.Options | null>(
+  const options = React.useMemo<uPlot.Options | null>(
     () => (baseOptions ? { ...baseOptions, width: w, height: h } : null),
     [baseOptions, w, h],
   );

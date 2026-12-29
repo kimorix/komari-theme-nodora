@@ -2,7 +2,10 @@
 import { useMinuteClock } from "@/hooks/useClock";
 import { useNodeTodayTraffic } from "@/features/traffic/hooks/useTodayTrafficStats";
 import { resolveTrafficUsage } from "@/features/traffic/model/traffic";
-import { estimateRemainingTraffic, getTrafficCycleProgress } from "@/features/traffic/model/trafficForecast";
+import {
+  estimateRemainingTraffic,
+  getTrafficCycleProgress,
+} from "@/features/traffic/model/trafficForecast";
 import { resolveQuotaDaily, type QuotaDailyView } from "@/features/nodes/model/styledViews";
 import type { StyledCardModel } from "@/features/nodes/cards/shared";
 

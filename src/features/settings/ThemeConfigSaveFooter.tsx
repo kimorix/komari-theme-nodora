@@ -19,12 +19,12 @@ export function ThemeConfigSaveFooter({
       {saveError ? (
         <span
           role="alert"
-          className="multi-ping-config-footer-error text-[11px] text-[var(--status-error)]"
+          className="multi-ping-config-footer-error text-caption text-error"
         >
           {saveError}
         </span>
       ) : (
-        <span className="multi-ping-config-footer-hint text-[11px] text-[var(--text-tertiary)]">
+        <span className="multi-ping-config-footer-hint text-caption text-tertiary">
           这里的修改会和其他主题设置一起保存。
         </span>
       )}

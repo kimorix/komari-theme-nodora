@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import * as React from "react";
 import UplotReact from "uplot-react";
 import type uPlot from "uplot";
 import "uplot/dist/uPlot.min.css";
@@ -26,7 +26,7 @@ export function TrafficRateChart({ samples }: { samples: TodayTrafficSample[] })
   const { resolvedAppearance } = usePreferences();
   const { w, ref: chartSizeRef } = useResponsiveChartSize("grid");
   const height = w < 560 ? 182 : 220;
-  const data = useMemo<uPlot.AlignedData>(() => {
+  const data = React.useMemo<uPlot.AlignedData>(() => {
     const ordered = [...samples].sort((left, right) => left.timeMs - right.timeMs);
     return [
       ordered.map((sample) => sample.timeMs / 1000),
@@ -34,10 +34,10 @@ export function TrafficRateChart({ samples }: { samples: TodayTrafficSample[] })
       ordered.map((sample) => sample.down),
     ] as uPlot.AlignedData;
   }, [samples]);
-  const dataRef = useRef<uPlot.AlignedData>(data);
+  const dataRef = React.useRef<uPlot.AlignedData>(data);
   dataRef.current = data;
-  const [tooltip, setTooltip] = useState<ChartTooltipState>(EMPTY_CHART_TOOLTIP);
-  const tooltipHooks = useMemo(
+  const [tooltip, setTooltip] = React.useState<ChartTooltipState>(EMPTY_CHART_TOOLTIP);
+  const tooltipHooks = React.useMemo(
     () =>
       buildChartTooltipHooks({
         dataRef,
@@ -62,7 +62,7 @@ export function TrafficRateChart({ samples }: { samples: TodayTrafficSample[] })
   // base options 只随断点/主题变化;宽度变化时嵌套引用保持稳定,uplot-react 才会走
   // setSize 而不是整图销毁重建(与 LoadChart/PingChart 同一模式)。
   const compact = w < 560;
-  const baseOptions = useMemo<Omit<uPlot.Options, "width" | "height">>(() => {
+  const baseOptions = React.useMemo<Omit<uPlot.Options, "width" | "height">>(() => {
     const isDark = resolvedAppearance === "dark";
     const { grid, text } = getAxisColors(isDark);
     return {
@@ -120,7 +120,7 @@ export function TrafficRateChart({ samples }: { samples: TodayTrafficSample[] })
       },
     };
   }, [compact, resolvedAppearance, tooltipHooks]);
-  const options = useMemo<uPlot.Options>(
+  const options = React.useMemo<uPlot.Options>(
     () => ({ ...baseOptions, width: w, height }) as uPlot.Options,
     [baseOptions, height, w],
   );

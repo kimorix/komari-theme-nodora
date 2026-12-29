@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useSyncExternalStore } from "react";
+import * as React from "react";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import {
   HOME_SORT_NATURAL_DIRECTION,
@@ -96,12 +96,12 @@ export function useHomeSort(): HomeSortControlState {
   const themeSettings = useThemeSettings();
   const defaultField = themeSettings.homeSortField;
   const defaultDir = themeSettings.homeSortDirection;
-  const override = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const override = React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
   const field = override?.field ?? defaultField;
   const direction = override?.dir ?? defaultDir;
 
-  const apply = useCallback(
+  const apply = React.useCallback(
     (next: SortPref) => {
       if (next.field === defaultField && next.dir === defaultDir) {
         clearOverride();
@@ -114,7 +114,7 @@ export function useHomeSort(): HomeSortControlState {
     [defaultField, defaultDir],
   );
 
-  const setField = useCallback(
+  const setField = React.useCallback(
     (nextField: HomeSortField) => {
       // 切到新维度时用该维度的自然方向(文本升、数值降)。
       apply({ field: nextField, dir: HOME_SORT_NATURAL_DIRECTION[nextField] });
@@ -122,11 +122,11 @@ export function useHomeSort(): HomeSortControlState {
     [apply],
   );
 
-  const toggleDirection = useCallback(() => {
+  const toggleDirection = React.useCallback(() => {
     apply({ field, dir: direction === "asc" ? "desc" : "asc" });
   }, [apply, field, direction]);
 
-  return useMemo(
+  return React.useMemo(
     () => ({ field, direction, setField, toggleDirection }),
     [field, direction, setField, toggleDirection],
   );

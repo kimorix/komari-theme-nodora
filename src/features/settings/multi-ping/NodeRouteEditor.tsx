@@ -18,12 +18,12 @@ export function NodeRouteEditor({ client, routes, onPatch }: NodeRouteEditorProp
   return (
     <div className="multi-ping-config-routes">
       <div className="multi-ping-config-routes-head">
-        <span className="text-[13px] font-medium text-[var(--text-primary)]">
+        <span className="text-body font-medium text-primary">
           三网线路
         </span>
         <span className="multi-ping-config-routes-node">{client.name}</span>
       </div>
-      <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
+      <p className="mt-1 text-caption leading-relaxed text-tertiary">
         显示在卡片 V4 / V6 旁，卡片只显示回程。三个栏位共用全量线路表,可跨运营商选择;选自动识别则从节点标签、公开备注自动识别;选其他则不展示该运营商。
       </p>
       <div className="route-field-group">

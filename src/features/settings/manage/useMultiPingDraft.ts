@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import * as React from "react";
 import type { MultiPingNodeRoutes } from "@/features/ping/routeLines";
 import {
   normalizeHomepageMultiPingNodeTaskIds,
@@ -35,7 +35,7 @@ function dropBlankNodes<T extends Record<string, readonly (string | null | undef
 
 /** 延迟检测相关的草稿编辑：任务绑定、三网全局任务与逐台覆盖。 */
 export function useMultiPingDraft(updateDraft: UpdateDraft) {
-  const patchBindings = useCallback(
+  const patchBindings = React.useCallback(
     (updater: (prev: HomepagePingTaskBindings) => HomepagePingTaskBindings) => {
       updateDraft((prev) => ({
         ...prev,
@@ -45,7 +45,7 @@ export function useMultiPingDraft(updateDraft: UpdateDraft) {
     [updateDraft],
   );
 
-  const patchGlobalTask = useCallback(
+  const patchGlobalTask = React.useCallback(
     (slot: number, rawValue: string) => {
       updateDraft((prev) => {
         const nextIds = [...prev.homepageMultiPingTaskIds];
@@ -64,7 +64,7 @@ export function useMultiPingDraft(updateDraft: UpdateDraft) {
     [updateDraft],
   );
 
-  const patchNodeTaskIds = useCallback(
+  const patchNodeTaskIds = React.useCallback(
     (next: HomepageMultiPingNodeTaskIds) => {
       const normalized = normalizeHomepageMultiPingNodeTaskIds(next);
       updateDraft((prev) => replaceField(prev, "homepageMultiPingNodeTaskIds", normalized));
@@ -72,7 +72,7 @@ export function useMultiPingDraft(updateDraft: UpdateDraft) {
     [updateDraft],
   );
 
-  const patchNodeLabels = useCallback(
+  const patchNodeLabels = React.useCallback(
     (next: HomepageMultiPingNodeLabels) => {
       const pruned = dropBlankNodes(next);
       updateDraft((prev) => replaceField(prev, "homepageMultiPingNodeLabels", pruned));
@@ -80,7 +80,7 @@ export function useMultiPingDraft(updateDraft: UpdateDraft) {
     [updateDraft],
   );
 
-  const patchNodeRoutes = useCallback(
+  const patchNodeRoutes = React.useCallback(
     (next: MultiPingNodeRoutes) => {
       const pruned = dropBlankNodes(next);
       updateDraft((prev) => replaceField(prev, "multiPingNodeRoutes", pruned));

@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import * as React from "react";
 import { clsx } from "clsx";
 import { ArrowDown, ArrowUp, Globe } from "lucide-react";
 import { mixSrgbTowardWhite, safeCanvasColor } from "@/features/charts/canvasColors";
@@ -104,7 +104,7 @@ interface TrafficDotStripProps {
 
 function TrafficDotStrip({ samples, color, redrawKey }: TrafficDotStripProps) {
   // samples 是缓存的 store 快照：回调只在趋势或配色真的变动时更新，canvas 才重绘。
-  const draw = useCallback(
+  const draw = React.useCallback(
     (ctx: CanvasRenderingContext2D, width: number, height: number) => {
       const slotWidth = width / samples.length;
       const baseColor = safeCanvasColor(color);

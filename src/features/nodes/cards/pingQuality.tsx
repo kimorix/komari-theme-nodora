@@ -1,5 +1,5 @@
 // 首页单条 Ping 的延迟 / 丢包：各经典视图只换排版，取值、空状态与悬停口径只在这里定。
-import { useCallback, useState } from "react";
+import * as React from "react";
 import { Clock3, Unplug, type LucideIcon } from "lucide-react";
 import { HealthBucketTooltip } from "@/features/ping/HealthBucketTooltip";
 import { LatencyBars } from "@/features/ping/LatencyBars";
@@ -79,8 +79,8 @@ export interface PingHover {
 
 /** 延迟与丢包两张图的悬停互斥：移到一张上，另一张的提示就收起。 */
 export function usePingHover(): PingHover {
-  const [hovered, setHovered] = useState<{ kind: PingKind; index: number } | null>(null);
-  const update = useCallback((kind: PingKind, index: number | null) => {
+  const [hovered, setHovered] = React.useState<{ kind: PingKind; index: number } | null>(null);
+  const update = React.useCallback((kind: PingKind, index: number | null) => {
     setHovered((current) => {
       if (index != null) {
         return { kind, index };
@@ -88,8 +88,8 @@ export function usePingHover(): PingHover {
       return current?.kind === kind ? null : current;
     });
   }, []);
-  const onLatency = useCallback((index: number | null) => update("latency", index), [update]);
-  const onLoss = useCallback((index: number | null) => update("loss", index), [update]);
+  const onLatency = React.useCallback((index: number | null) => update("latency", index), [update]);
+  const onLoss = React.useCallback((index: number | null) => update("loss", index), [update]);
   return {
     indexOf: (kind) => (hovered?.kind === kind ? hovered.index : null),
     onLatency,

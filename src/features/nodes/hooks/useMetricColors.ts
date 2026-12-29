@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   DEFAULT_DARK_DEPTH,
@@ -21,11 +21,11 @@ let editing = false;
 /** 全局：把后端保存的配色应用到所有访客（在 AppShell 挂载一次）。 */
 export function useMetricColorsSync() {
   const { data: config } = usePublicConfig();
-  const palette = useMemo(
+  const palette = React.useMemo(
     () => (config ? readPaletteDraft(config.theme_settings) : null),
     [config],
   );
-  useEffect(() => {
+  React.useEffect(() => {
     // 配置返回前保留 index.html 恢复的首帧缓存。
     if (palette && !editing) {
       applyPalette(palette);
@@ -38,22 +38,22 @@ export function useMetricColorsEditor() {
   const { data: config } = usePublicConfig();
   const queryClient = useQueryClient();
   const theme = config?.theme;
-  const serverPalette = useMemo(
+  const serverPalette = React.useMemo(
     () => readPaletteDraft(config?.theme_settings),
     [config?.theme_settings],
   );
-  const [draft, setDraft] = useState(serverPalette);
-  const [saveError, setSaveError] = useState(false);
-  const draftRef = useRef(serverPalette);
-  const savedRef = useRef(serverPalette);
-  const themeRef = useRef(theme);
-  const mountedRef = useRef(true);
+  const [draft, setDraft] = React.useState(serverPalette);
+  const [saveError, setSaveError] = React.useState(false);
+  const draftRef = React.useRef(serverPalette);
+  const savedRef = React.useRef(serverPalette);
+  const themeRef = React.useRef(theme);
+  const mountedRef = React.useRef(true);
 
-  useEffect(() => {
+  React.useEffect(() => {
     themeRef.current = theme;
   }, [theme]);
 
-  const [saver] = useState(() =>
+  const [saver] = React.useState(() =>
     createPaletteSaver({
       save: (palette) =>
         updateThemeSettings(themeRef.current ?? "", (latest) => withPalette(latest, palette)),
@@ -76,7 +76,7 @@ export function useMetricColorsEditor() {
   );
 
   // 非编辑状态才接受服务端回流；refetch 每次给新引用，同内容不重置以免多余渲染。
-  useEffect(() => {
+  React.useEffect(() => {
     if (editing || stableStringify(savedRef.current) === stableStringify(serverPalette)) {
       return;
     }
@@ -86,7 +86,7 @@ export function useMetricColorsEditor() {
   }, [serverPalette]);
 
   // 卸载时补存还没落库的草稿；没有保存在途就撤掉预览，回到已保存的配色。
-  useEffect(() => {
+  React.useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
@@ -96,7 +96,7 @@ export function useMetricColorsEditor() {
     };
   }, [saver]);
 
-  const commit = useCallback(
+  const commit = React.useCallback(
     (change: Partial<PaletteDraft>) => {
       const next = { ...draftRef.current, ...change };
       editing = true;
@@ -111,7 +111,7 @@ export function useMetricColorsEditor() {
     [saver],
   );
 
-  const setColor = useCallback(
+  const setColor = React.useCallback(
     (key: MetricColorKey, hex: string) => {
       const color = hex.toLowerCase();
       if (HEX_COLOR.test(color)) {
@@ -121,7 +121,7 @@ export function useMetricColorsEditor() {
     [commit],
   );
 
-  const resetColor = useCallback(
+  const resetColor = React.useCallback(
     (key: MetricColorKey) => {
       const colors = { ...draftRef.current.colors };
       delete colors[key];
@@ -130,15 +130,15 @@ export function useMetricColorsEditor() {
     [commit],
   );
 
-  const setDarkDepth = useCallback(
+  const setDarkDepth = React.useCallback(
     (value: number) => commit({ darkDepth: normalizeDarkDepth(value) }),
     [commit],
   );
-  const setMonoMetrics = useCallback(
+  const setMonoMetrics = React.useCallback(
     (monoMetrics: boolean) => commit({ monoMetrics }),
     [commit],
   );
-  const resetAll = useCallback(
+  const resetAll = React.useCallback(
     () => commit({ colors: {}, darkDepth: DEFAULT_DARK_DEPTH, monoMetrics: false }),
     [commit],
   );

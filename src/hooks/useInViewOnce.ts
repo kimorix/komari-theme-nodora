@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import * as React from "react";
 
 // 元素第一次进入视口(含 200px 预取边距)后置 true 并停止观察。所有卡片共用一个
 // IntersectionObserver,首页几十张卡也只有一个观察者。
@@ -29,14 +29,14 @@ function getObserver() {
 }
 
 export function useInViewOnce<T extends Element>(enabled = true) {
-  const [seen, setSeen] = useState(() => typeof IntersectionObserver === "undefined");
-  const [element, setElement] = useState<T | null>(null);
+  const [seen, setSeen] = React.useState(() => typeof IntersectionObserver === "undefined");
+  const [element, setElement] = React.useState<T | null>(null);
 
-  const ref = useCallback((node: T | null) => {
+  const ref = React.useCallback((node: T | null) => {
     setElement(node);
   }, []);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!enabled || seen || !element || typeof IntersectionObserver === "undefined") {
       return;
     }

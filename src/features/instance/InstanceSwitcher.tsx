@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, type KeyboardEvent } from "react";
+import * as React from "react";
+import type { KeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import { ONLINE_STATUS_LABELS, onlineStatus } from "@/features/nodes/model/onlineStatus";
@@ -57,16 +58,16 @@ export function InstanceSwitcher({ currentUuid, open, onOpenChange }: InstanceSw
   const navigate = useNavigate();
   const { search } = useLocation();
   const nodes = useSwitchableNodes();
-  const listId = useId();
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const listRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const listId = React.useId();
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const listRef = React.useRef<HTMLDivElement | null>(null);
+  const triggerRef = React.useRef<HTMLButtonElement | null>(null);
 
   const queryOptions = () => [
     ...(listRef.current?.querySelectorAll<HTMLButtonElement>("[role='option']") ?? []),
   ];
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!open) {
       return;
     }
@@ -91,7 +92,7 @@ export function InstanceSwitcher({ currentUuid, open, onOpenChange }: InstanceSw
     };
   }, [open, onOpenChange]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!open) {
       return;
     }

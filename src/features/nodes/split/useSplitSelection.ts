@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react";
+import * as React from "react";
 import { useLocation, useSearchParams } from "react-router";
 import {
   resolveSplitSelection,
@@ -27,7 +27,7 @@ export function useSplitSelection(uuids: string[], device: SplitDevice): SplitSe
     device,
   );
 
-  const select = useCallback(
+  const select = React.useCallback(
     (next: string | null) => {
       setSearchParams(
         (current) => {
@@ -45,7 +45,7 @@ export function useSplitSelection(uuids: string[], device: SplitDevice): SplitSe
     [state, setSearchParams],
   );
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (rewrite !== undefined) {
       select(rewrite);
     }

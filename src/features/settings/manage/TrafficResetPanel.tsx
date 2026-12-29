@@ -1,4 +1,4 @@
-import { useState } from "react";
+import * as React from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { InstancePanel } from "@/components/layout/InstancePanel";
 import { TrafficResetConfigPanel } from "@/features/settings/TrafficResetConfigPanel";
@@ -29,7 +29,7 @@ export function TrafficResetPanel({
   patch,
   onSave,
 }: TrafficResetPanelProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = React.useState(false);
   const customizedCount = clients.filter((client) => days[client.uuid] != null).length;
   return (
     <InstancePanel
@@ -37,7 +37,7 @@ export function TrafficResetPanel({
       description="按服务器设置每月重置日，未自定义的服务器继续按账单到期日推算。"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="text-[13px] text-[var(--text-secondary)]">
+        <span className="text-body text-secondary">
           已自定义 {customizedCount} 台，其余跟随账单日
         </span>
         <button

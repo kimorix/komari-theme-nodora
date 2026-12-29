@@ -1,9 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState
-} from "react";
+import * as React from "react";
 
 const GRID_CHART_DEFAULT = { w: 320, h: 132 };
 
@@ -45,21 +40,21 @@ function computeChartSize(
 }
 
 export function useResponsiveChartSize(mode: "grid" | "wide") {
-  const [size, setSize] = useState(
+  const [size, setSize] = React.useState(
     mode === "grid"
       ? GRID_CHART_DEFAULT
       : { w: 1280, h: WIDE_CHART_HEIGHT },
   );
-  const nodeRef = useRef<HTMLDivElement | null>(null);
-  const frameRef = useRef<number | null>(null);
-  const observerRef = useRef<ResizeObserver | null>(null);
+  const nodeRef = React.useRef<HTMLDivElement | null>(null);
+  const frameRef = React.useRef<number | null>(null);
+  const observerRef = React.useRef<ResizeObserver | null>(null);
 
-  const apply = useCallback(() => {
+  const apply = React.useCallback(() => {
     const next = computeChartSize(mode, window.innerWidth, nodeRef.current?.clientWidth);
     setSize((prev) => (prev.w === next.w && prev.h === next.h ? prev : next));
   }, [mode]);
 
-  const scheduleApply = useCallback(() => {
+  const scheduleApply = React.useCallback(() => {
     if (frameRef.current != null) {
       return;
     }
@@ -69,7 +64,7 @@ export function useResponsiveChartSize(mode: "grid" | "wide") {
     });
   }, [apply]);
 
-  const observeNode = useCallback(
+  const observeNode = React.useCallback(
     (node: HTMLDivElement | null) => {
       observerRef.current?.disconnect();
       observerRef.current = null;
@@ -82,7 +77,7 @@ export function useResponsiveChartSize(mode: "grid" | "wide") {
     [scheduleApply],
   );
 
-  const ref = useCallback(
+  const ref = React.useCallback(
     (node: HTMLDivElement | null) => {
       nodeRef.current = node;
       observeNode(node);
@@ -93,7 +88,7 @@ export function useResponsiveChartSize(mode: "grid" | "wide") {
     [apply, observeNode],
   );
 
-  useEffect(() => {
+  React.useEffect(() => {
     observeNode(nodeRef.current);
     apply();
     window.addEventListener("resize", scheduleApply);

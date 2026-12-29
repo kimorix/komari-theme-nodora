@@ -1,5 +1,5 @@
 import "./styled-cards-entry";
-import { memo } from "react";
+import * as React from "react";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
 import { CarrierRouteBadge } from "@/features/nodes/badges/CarrierRouteBadge";
@@ -22,7 +22,7 @@ import {
  * 大卡 · 数据风格（设计稿 LB“账本式”）：整卡共用一条四列网格（标签 | 条 / 折线 | 读数 | 明细），
  * 所有数字竖向对齐。可点的只有节点名、24h 按钮、今日流量按钮（与经典同一组件）。
  */
-export const LargeCardData = memo(function LargeCardData({
+export const LargeCardData = React.memo(function LargeCardData({
   uuid,
   showTodayTraffic,
   showCosts,

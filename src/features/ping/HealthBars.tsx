@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import * as React from "react";
 import { CanvasStrip } from "@/features/charts/CanvasStrip";
 import { fillRoundedRect } from "@/features/charts/canvasShapes";
 import { safeCanvasColor } from "@/features/charts/canvasColors";
@@ -37,7 +37,7 @@ export function HealthBars({
   onHoverIndex,
   keyboardAccessible = false,
 }: HealthBarsProps & { metric: HealthMetric }) {
-  const bars = useMemo(
+  const bars = React.useMemo(
     () => {
       // CSS 色变化时需要重新解析预计算的 canvas 色值。
       void redrawKey;
@@ -49,12 +49,12 @@ export function HealthBars({
     [buckets, redrawKey, metric],
   );
 
-  const getHoverIndex = useCallback(
+  const getHoverIndex = React.useCallback(
     (offsetX: number, width: number) => getBarSlot(offsetX, width, bars.length),
     [bars],
   );
 
-  const draw = useCallback(
+  const draw = React.useCallback(
     (ctx: CanvasRenderingContext2D, width: number, height: number, interaction: { hoverIndex: number | null; hoverProgress: number }) => {
       const { gap, barWidth } = getBarGeometry(width, bars.length);
 

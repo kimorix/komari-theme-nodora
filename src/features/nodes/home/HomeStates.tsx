@@ -18,9 +18,9 @@ export function HomeLoading({ layout }: { layout: HomeGridLayout }) {
 
 export function HomeNoNodes() {
   return (
-    <div className="flex h-[40vh] flex-col items-center justify-center gap-2 text-[var(--text-tertiary)]">
-      <span className="text-[15px]">尚未连接到任何节点</span>
-      <span className="text-[12px]">等待后端推送或前往管理后台添加</span>
+    <div className="flex h-[40vh] flex-col items-center justify-center gap-2 text-tertiary">
+      <span className="text-lead">尚未连接到任何节点</span>
+      <span className="text-note">等待后端推送或前往管理后台添加</span>
     </div>
   );
 }

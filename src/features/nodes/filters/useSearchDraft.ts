@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import * as React from "react";
 
 /** 停手这么久才筛选，避免每击键都重算节点列表；与筛选条件回写 URL 的延迟一致。 */
 const SEARCH_DEBOUNCE_MS = 180;
@@ -13,19 +13,19 @@ interface SearchDraft {
 
 /** 输入框即时显示、防抖提交；拼音还没上屏时不提交，否则停顿一下就会拿字母去筛选。 */
 export function useSearchDraft(value: string, onChange: (value: string) => void): SearchDraft {
-  const [draft, setDraft] = useState(value);
-  const [composing, setComposing] = useState(false);
-  const onChangeRef = useRef(onChange);
-  useEffect(() => {
+  const [draft, setDraft] = React.useState(value);
+  const [composing, setComposing] = React.useState(false);
+  const onChangeRef = React.useRef(onChange);
+  React.useEffect(() => {
     onChangeRef.current = onChange;
   }, [onChange]);
 
   // 外部改动（前进后退、清空）时把本地输入同步回父级的值。
-  useEffect(() => {
+  React.useEffect(() => {
     setDraft(value);
   }, [value]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (composing || draft === value) {
       return undefined;
     }

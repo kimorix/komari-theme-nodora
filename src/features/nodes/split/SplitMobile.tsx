@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import * as React from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { clsx } from "clsx";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -18,12 +18,12 @@ function usePushedDetail(selection: SplitSelectionState) {
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const detailRef = useRef<HTMLElement | null>(null);
-  const listScrollRef = useRef(0);
-  const wasDetailRef = useRef(false);
+  const detailRef = React.useRef<HTMLElement | null>(null);
+  const listScrollRef = React.useRef(0);
+  const wasDetailRef = React.useRef(false);
   const isDetail = selection.selected != null;
 
-  useLayoutEffect(() => {
+  React.useLayoutEffect(() => {
     // 推入摘要页：把摘要顶到视口顶部（粘性条贴顶），像进入了新的一页。
     if (isDetail && !wasDetailRef.current) {
       const top = detailRef.current?.getBoundingClientRect().top;

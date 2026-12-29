@@ -17,14 +17,14 @@ function TaskSlotSelect({ slot, tasks, taskIds, onChange }: TaskSlotSelectProps)
     selectedTaskId != null && !tasks.some((task) => task.id === selectedTaskId);
   return (
     <label className="min-w-0">
-      <span className="mb-1.5 block text-[11px] font-medium text-[var(--text-secondary)]">
+      <span className="mb-1.5 block text-caption font-medium text-secondary">
         线路 {slot + 1}
       </span>
       <select
         value={selectedTaskId ?? ""}
         onChange={(event) => onChange(slot, event.target.value)}
         aria-label={`三网线路 ${slot + 1}`}
-        className="surface-inset w-full px-3 py-2 text-[13px] text-[var(--text-primary)] outline-none"
+        className="surface-inset w-full px-3 py-2 text-body text-primary outline-none"
       >
         <option value="">选择 Ping 任务</option>
         {selectedMissing && (
@@ -76,8 +76,8 @@ export function GlobalMultiPingFields({
   return (
     <>
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-[12px] font-medium text-[var(--text-primary)]">全局默认线路</span>
-        <span className="text-[11px] text-[var(--text-tertiary)]">按顺序显示在节点卡片中</span>
+        <span className="text-note font-medium text-primary">全局默认线路</span>
+        <span className="text-caption text-tertiary">按顺序显示在节点卡片中</span>
       </div>
       <div className="grid gap-3 md:grid-cols-3">
         {Array.from({ length: HOMEPAGE_MULTI_PING_TASK_COUNT }, (_, slot) => (
@@ -92,8 +92,8 @@ export function GlobalMultiPingFields({
       </div>
       <p
         className={clsx(
-          "mt-3 text-[11px] leading-relaxed",
-          invalid ? "text-[var(--status-error)]" : "text-[var(--text-tertiary)]",
+          "mt-3 text-caption leading-relaxed",
+          invalid ? "text-error" : "text-tertiary",
         )}
         role={invalid ? "alert" : undefined}
       >
@@ -101,7 +101,7 @@ export function GlobalMultiPingFields({
       </p>
       {incompleteNodeNames.length > 0 && (
         <p
-          className="mt-3 text-[11px] leading-relaxed text-[var(--status-error)]"
+          className="mt-3 text-caption leading-relaxed text-error"
           role="alert"
         >
           以下服务器的逐台三网覆盖不完整（不足 3 条任务），

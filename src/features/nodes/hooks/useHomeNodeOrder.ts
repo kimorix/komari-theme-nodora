@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import * as React from "react";
 import type { HomeNodeSummary } from "@/services/websocket/wsStore";
 import {
   HOME_SPEED_ENTER_BPS,
@@ -38,9 +38,9 @@ export function useHomeNodeOrder({
   priceByUuid,
   todayTrafficByUuid,
 }: Params): HomeNodeSummary[] {
-  const ringRef = useRef<Map<string, number[]>>(new Map());
-  const nodesRef = useRef(nodes);
-  useEffect(() => {
+  const ringRef = React.useRef<Map<string, number[]>>(new Map());
+  const nodesRef = React.useRef(nodes);
+  React.useEffect(() => {
     if (field !== SORT_FIELD_SPEED) {
       if (ringRef.current.size) {
         ringRef.current.clear();
@@ -70,7 +70,7 @@ export function useHomeNodeOrder({
     }
   }, [nodes, field]);
 
-  const stableOrder = useMemo(() => {
+  const stableOrder = React.useMemo(() => {
     if (field === SORT_FIELD_SPEED) {
       return null;
     }
@@ -83,9 +83,9 @@ export function useHomeNodeOrder({
     });
   }, [field, direction, nodes, nameByUuid, priceByUuid, todayTrafficByUuid]);
 
-  const [speedUuids, setSpeedUuids] = useState<string[]>([]);
-  const activeRef = useRef<Set<string>>(new Set());
-  useEffect(() => {
+  const [speedUuids, setSpeedUuids] = React.useState<string[]>([]);
+  const activeRef = React.useRef<Set<string>>(new Set());
+  React.useEffect(() => {
     if (field !== SORT_FIELD_SPEED) {
       activeRef.current = new Set();
       return;
@@ -129,7 +129,7 @@ export function useHomeNodeOrder({
     return () => window.clearInterval(id);
   }, [field, direction]);
 
-  const speedOrder = useMemo(
+  const speedOrder = React.useMemo(
     () => (field === SORT_FIELD_SPEED ? reconcileSpeedOrder(nodes, speedUuids) : null),
     [field, nodes, speedUuids],
   );

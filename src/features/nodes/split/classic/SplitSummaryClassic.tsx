@@ -1,4 +1,5 @@
-import { memo, type ReactNode } from "react";
+import * as React from "react";
+import type { ReactNode } from "react";
 import { clsx } from "clsx";
 import {
   Cpu,
@@ -38,7 +39,7 @@ const RESOURCE_ICON: Record<ResourceKey, LucideIcon> = {
 };
 
 /** 分栏摘要 · 经典风格：带小标题的分区，宽屏两列，读起来像一页摘要。 */
-export const SplitSummaryClassic = memo(function SplitSummaryClassic({
+export const SplitSummaryClassic = React.memo(function SplitSummaryClassic({
   uuid,
   showTodayTraffic,
   showCosts,

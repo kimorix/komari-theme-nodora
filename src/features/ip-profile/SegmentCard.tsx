@@ -1,4 +1,4 @@
-import { useState } from "react";
+import * as React from "react";
 import { ScanSearch } from "lucide-react";
 import { prefixSizeLabel, segmentOf } from "./ipAddress";
 import type { IpProfile } from "./ipProfileModel";
@@ -11,7 +11,7 @@ import { useIpProfileThirdPartyEnabled, useIpSegment } from "./useIpProfile";
 export function SegmentCard({ profile }: { profile: IpProfile }) {
   const isV4 = profile.family === 4;
   // ASN 宣告数属于“前缀段”信息：IPv4 随网格一起在点开后查，IPv6 打开画像即查（只有一次请求）。
-  const [requested, setRequested] = useState(!isV4);
+  const [requested, setRequested] = React.useState(!isV4);
   const thirdParty = useIpProfileThirdPartyEnabled();
   const segment = useIpSegment(profile.ip, profile.asn, requested && thirdParty.enabled);
   const prefixes = segment.data?.asnPrefixes;

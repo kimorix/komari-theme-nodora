@@ -1,5 +1,6 @@
 import "@/features/nodes/cards/styled-cards-entry";
-import { memo, type ReactNode } from "react";
+import * as React from "react";
+import type { ReactNode } from "react";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
 import { CarrierRouteBadge } from "@/features/nodes/badges/CarrierRouteBadge";
@@ -46,7 +47,7 @@ import { useQuotaDaily } from "./useQuotaDaily";
  *（资源 / 网络+连接 / 流量额度+今日·峰值·预计剩余 / 网络质量），文字标签代替图标，
  * 今日 / 峰值 / 预计剩余做成右对齐小表。窄屏（手机）单列。
  */
-export const SplitSummaryClean = memo(function SplitSummaryClean({
+export const SplitSummaryClean = React.memo(function SplitSummaryClean({
   uuid,
   showCosts,
   showTodayTraffic,

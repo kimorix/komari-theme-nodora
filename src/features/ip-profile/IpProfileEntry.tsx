@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import * as React from "react";
 import { ScanSearch } from "lucide-react";
 import { useNodeMeta } from "@/hooks/useNode";
 import { availableFamilies, profileAddresses } from "./ipProfileAddresses";
@@ -14,7 +14,7 @@ interface IpProfileEntryProps {
 
 /** 详情页主信息卡上的“IP 画像”入口 + 抽屉。 */
 export function IpProfileEntry({ ipv4, ipv6, remark }: IpProfileEntryProps) {
-  const addresses = useMemo(() => profileAddresses(ipv4, ipv6), [ipv4, ipv6]);
+  const addresses = React.useMemo(() => profileAddresses(ipv4, ipv6), [ipv4, ipv6]);
   const { requested, show, close } = useProfileParam();
   const families = availableFamilies(addresses);
   if (families.length === 0) {
@@ -56,7 +56,7 @@ export function IpProfileEntry({ ipv4, ipv6, remark }: IpProfileEntryProps) {
 export function HomeIpProfile() {
   const { requested, nodeUuid, show, close } = useProfileParam();
   const meta = useNodeMeta(nodeUuid);
-  const addresses = useMemo(
+  const addresses = React.useMemo(
     () => profileAddresses(meta?.ipv4, meta?.ipv6),
     [meta?.ipv4, meta?.ipv6],
   );

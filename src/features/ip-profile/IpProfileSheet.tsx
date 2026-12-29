@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import * as React from "react";
 import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -39,18 +39,18 @@ export function IpProfileSheet({
   onClose,
 }: IpProfileSheetProps) {
   const mobile = useMediaQuery(MOBILE_VIEWPORT_QUERY);
-  const panelRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = React.useRef<HTMLDivElement | null>(null);
   const families = availableFamilies(addresses);
   const family = families.includes(requested) ? requested : families[0];
   const ip = (family === 4 ? addresses.v4 : addresses.v6) ?? "";
 
   // 父组件每次渲染都新生成 onClose，用 ref 存，锁滚动与焦点恢复只在挂载/卸载时各走一次。
-  const onCloseRef = useRef(onClose);
-  useEffect(() => {
+  const onCloseRef = React.useRef(onClose);
+  React.useEffect(() => {
     onCloseRef.current = onClose;
   });
 
-  useEffect(() => {
+  React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       // 格子详情浮层开着时 Esc 先关浮层，不关抽屉。
       if (event.key === "Escape" && !isSegmentCellSheetOpen()) {

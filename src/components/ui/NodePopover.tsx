@@ -1,14 +1,5 @@
-import {
-  cloneElement,
-  isValidElement,
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import * as React from "react";
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { clsx } from "clsx";
 import { computePopoverPosition } from "@/utils/popoverPosition";
@@ -45,34 +36,34 @@ export function NodePopover({
   triggerClassName,
   onOpenChange,
 }: NodePopoverProps) {
-  const [open, setOpen] = useState(false);
-  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
-  const triggerRef = useRef<HTMLSpanElement | null>(null);
-  const popoverRef = useRef<HTMLDivElement | null>(null);
-  const popoverId = useId();
+  const [open, setOpen] = React.useState(false);
+  const [position, setPosition] = React.useState<{ top: number; left: number } | null>(null);
+  const triggerRef = React.useRef<HTMLSpanElement | null>(null);
+  const popoverRef = React.useRef<HTMLDivElement | null>(null);
+  const popoverId = React.useId();
 
-  const close = useCallback(() => setOpen(false), []);
-  const toggle = useCallback(() => setOpen((prev) => !prev), []);
+  const close = React.useCallback(() => setOpen(false), []);
+  const toggle = React.useCallback(() => setOpen((prev) => !prev), []);
 
   // 触发按钮暴露展开状态：aria-expanded / aria-haspopup / aria-controls 挂在真正的
   // 按钮上（触发器以 ReactNode 传进来，这里 clone 一份补属性），读屏用户知道弹窗已开。
-  const triggerWithState = isValidElement<{
+  const triggerWithState = React.isValidElement<{
     "aria-expanded"?: boolean;
     "aria-haspopup"?: "dialog";
     "aria-controls"?: string;
   }>(trigger)
-    ? cloneElement(trigger, {
+    ? React.cloneElement(trigger, {
         "aria-expanded": open,
         "aria-haspopup": "dialog",
         "aria-controls": popoverId,
       })
     : trigger;
 
-  useEffect(() => {
+  React.useEffect(() => {
     onOpenChange?.(open);
   }, [open, onOpenChange]);
 
-  useLayoutEffect(() => {
+  React.useLayoutEffect(() => {
     if (!open) {
       return;
     }
@@ -97,7 +88,7 @@ export function NodePopover({
     );
   }, [open, width]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!open) {
       return;
     }

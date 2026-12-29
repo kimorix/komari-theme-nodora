@@ -1,4 +1,5 @@
-import { Component, useEffect, type CSSProperties, type ErrorInfo, type ReactNode } from "react";
+import * as React from "react";
+import type { CSSProperties, ErrorInfo, ReactNode } from "react";
 import { isRouteErrorResponse, useRouteError } from "react-router";
 import { readViewModeHint, useViewMode } from "@/features/nodes/hooks/useViewMode";
 
@@ -130,7 +131,7 @@ function ErrorFallback({
   );
 }
 
-export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = { error: null };
 
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
@@ -166,7 +167,7 @@ export function RouteErrorFallback() {
   const diagnostics = buildDiagnostics(error, `${device}/${mode}`);
   const screenDiagnostics = buildDiagnostics(error, `${device}/${mode}`, true);
 
-  useEffect(() => {
+  React.useEffect(() => {
     console.error("[Nodora] route error\n" + diagnostics);
   }, [diagnostics]);
 

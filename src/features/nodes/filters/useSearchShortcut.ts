@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import * as React from "react";
 
 export function isMacLike(): boolean {
   const { userAgentData, platform, userAgent } = navigator as Navigator & {
@@ -26,11 +26,11 @@ function isSearchShortcut(event: KeyboardEvent): boolean {
 }
 
 export function useSearchShortcut(onTrigger: () => void) {
-  const triggerRef = useRef(onTrigger);
-  useEffect(() => {
+  const triggerRef = React.useRef(onTrigger);
+  React.useEffect(() => {
     triggerRef.current = onTrigger;
   });
-  useEffect(() => {
+  React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (isSearchShortcut(event)) {
         event.preventDefault();

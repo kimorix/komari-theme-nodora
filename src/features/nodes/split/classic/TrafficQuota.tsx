@@ -1,4 +1,4 @@
-import { memo } from "react";
+import * as React from "react";
 import { Database } from "lucide-react";
 import { trafficQuotaSegmentColor } from "@/features/nodes/model/metricTone";
 import { compactBytesLabel } from "@/features/traffic/model/quotaSummary";
@@ -42,7 +42,7 @@ interface TrafficQuotaProps
  * 流量额度：左“剩余 · 累计”、右“已用/上限 · N天后重置”，下方一条填充条。
  * 文字都用中性色、不加粗，用量高低只由填充条表达。无上限与有上限同一结构，剩余与上限写 ∞。
  */
-export const TrafficQuota = memo(function TrafficQuota({
+export const TrafficQuota = React.memo(function TrafficQuota({
   fillPercent,
   remainingLabel,
   detail,

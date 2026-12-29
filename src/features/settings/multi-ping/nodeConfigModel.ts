@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import * as React from "react";
 import {
   createHomepageMultiPingTaskOverride,
   type HomepageMultiPingNodeLabels,
@@ -34,7 +34,7 @@ export interface TaskDirectory {
 }
 
 export function useTaskDirectory(tasks: PingTask[]): TaskDirectory {
-  return useMemo(() => {
+  return React.useMemo(() => {
     const names = new Map(tasks.map((task) => [task.id, task.name]));
     const clients = new Map(tasks.map((task) => [task.id, new Set(task.clients)]));
     return {
@@ -54,7 +54,7 @@ export function useInvalidTasks(
   { globalTaskIds, nodeTaskIds }: Pick<NodeConfigDrafts, "globalTaskIds" | "nodeTaskIds">,
   directory: TaskDirectory,
 ) {
-  return useMemo(() => {
+  return React.useMemo(() => {
     const invalidByClient = new Map<string, number[]>();
     for (const { uuid } of clients) {
       const invalidIds = (nodeTaskIds[uuid] ?? globalTaskIds).filter(

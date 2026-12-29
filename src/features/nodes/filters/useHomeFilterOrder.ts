@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import * as React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { PUBLIC_CONFIG_QUERY_KEY, usePublicConfig } from "@/features/settings/usePublicConfig";
@@ -44,7 +44,7 @@ export function useHomeFilterOrder() {
   const { data: me, isError: authError } = useAuth();
   const { data: config } = usePublicConfig();
   const queryClient = useQueryClient();
-  const savingRef = useRef(false);
+  const savingRef = React.useRef(false);
   const authorized = !authError && me?.logged_in === true && !!config?.theme;
   const { mutate, reset, isPending, isError, isSuccess, error } = useMutation({
     mutationFn: ({ theme, change }: { theme: string; change: HomeFilterOrderChange }) =>
@@ -90,7 +90,7 @@ export function useHomeFilterOrder() {
     },
   });
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!isError) {
       return;
     }
@@ -98,7 +98,7 @@ export function useHomeFilterOrder() {
     return () => window.clearTimeout(timer);
   }, [isError, reset]);
 
-  const reorder = useCallback((change: HomeFilterOrderChange) => {
+  const reorder = React.useCallback((change: HomeFilterOrderChange) => {
     if (!authorized || !config?.theme || savingRef.current) {
       return;
     }

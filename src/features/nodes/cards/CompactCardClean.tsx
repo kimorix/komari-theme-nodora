@@ -1,5 +1,5 @@
 import "./styled-cards-entry";
-import { memo } from "react";
+import * as React from "react";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
 import { CarrierRouteBadge } from "@/features/nodes/badges/CarrierRouteBadge";
@@ -41,7 +41,7 @@ type CompactSwitches = ReturnType<typeof compactSwitches>;
  * 小卡 · 清爽风格（设计稿 CA）：保留经典小卡的结构，指标前的图标改成文字标签，
  * 速率 / 累计 / 续费收进一排三格磁贴，三网压成一行。小卡的三个开关（累计、续费、在线时长）照常生效。
  */
-export const CompactCardClean = memo(function CompactCardClean({
+export const CompactCardClean = React.memo(function CompactCardClean({
   uuid,
   showTodayTraffic,
   showCosts,

@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useState, type RefObject } from "react";
+import * as React from "react";
+import type { RefObject } from "react";
 import { computePopoverPosition } from "@/utils/popoverPosition";
 
 const POPOVER_WIDTH = 272;
@@ -34,9 +35,9 @@ export function usePopoverPosition({
   /** 内容变化（影响弹层高度）时重新定位。 */
   contentKey: string;
 }) {
-  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
+  const [position, setPosition] = React.useState<{ top: number; left: number } | null>(null);
 
-  useLayoutEffect(() => {
+  React.useLayoutEffect(() => {
     const trigger = triggerRef.current;
     if (!open || !trigger) {
       setPosition(null);
@@ -76,7 +77,7 @@ export function usePopoverDismiss({
   /** 焦点在弹层内时按 Esc 关闭：用来把焦点还给触发按钮。 */
   onEscapeInside: () => void;
 }) {
-  useEffect(() => {
+  React.useEffect(() => {
     if (!open) {
       return;
     }

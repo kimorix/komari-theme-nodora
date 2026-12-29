@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import * as React from "react";
 import { createPortal } from "react-dom";
 import { dismissUndoToast, useUndoToast } from "@/features/nodes/hooks/undoToastStore";
 import "@/features/nodes/toolbar/styles/undo-toast.css";
@@ -8,16 +8,16 @@ const TOAST_DURATION_MS = 4_000;
 /** 全局唯一的“已切换 · 撤销”提示；悬停或键盘聚焦时暂停计时。 */
 export function UndoToastHost() {
   const toast = useUndoToast();
-  const [paused, setPaused] = useState(false);
-  const remainingRef = useRef(TOAST_DURATION_MS);
-  const idRef = useRef<number | null>(null);
+  const [paused, setPaused] = React.useState(false);
+  const remainingRef = React.useRef(TOAST_DURATION_MS);
+  const idRef = React.useRef<number | null>(null);
 
   if (toast && idRef.current !== toast.id) {
     idRef.current = toast.id;
     remainingRef.current = TOAST_DURATION_MS;
   }
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!toast || paused) {
       return undefined;
     }

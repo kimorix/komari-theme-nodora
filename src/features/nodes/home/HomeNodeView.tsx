@@ -1,11 +1,5 @@
-import {
-  Suspense,
-  memo,
-  useLayoutEffect,
-  useRef,
-  type ComponentType,
-  type RefObject,
-} from "react";
+import * as React from "react";
+import type { ComponentType, ReactNode, RefObject } from "react";
 import { clsx } from "clsx";
 import { CompactNodeCard } from "@/features/nodes/cards/CompactNodeCard";
 import { HomeCardsSkeleton } from "@/features/nodes/cards/HomeCardsSkeleton";
@@ -69,28 +63,28 @@ interface HomeNodeViewProps {
   showTodayTraffic: boolean;
   hiddenUuids: ReadonlySet<string>;
   /** 没有节点命中筛选时的提示。 */
-  empty: React.ReactNode;
+  empty: ReactNode;
 }
 
 /** 节点区：按视图与风格渲染；切换时恢复滚动位置并短暂淡入。 */
 export function HomeNodeView({ empty, ...props }: HomeNodeViewProps) {
   const { uuids, mode, cardStyle } = props;
-  const hostRef = useRef<HTMLDivElement | null>(null);
+  const hostRef = React.useRef<HTMLDivElement | null>(null);
   const viewKey = `${mode}:${cardStyle}`;
-  const lastViewKeyRef = useRef(viewKey);
+  const lastViewKeyRef = React.useRef(viewKey);
   return (
     <div ref={hostRef} className="node-view-host" data-view={mode} data-card-style={cardStyle}>
       {uuids.length === 0 ? (
         empty
       ) : (
-        <Suspense
+        <React.Suspense
           fallback={
             <HomeCardsSkeleton {...homeGridLayout(mode, cardStyle)} count={uuids.length} />
           }
         >
           <ViewCommitEffect viewKey={viewKey} lastViewKeyRef={lastViewKeyRef} hostRef={hostRef} />
           <NodeView {...props} />
-        </Suspense>
+        </React.Suspense>
       )}
     </div>
   );
@@ -140,7 +134,7 @@ interface NodeCardGridProps extends NodeListProps {
 }
 
 /** 只随节点集合与顺序变化；卡片内部各自订阅实时数据。 */
-const NodeCardGrid = memo(function NodeCardGrid({
+const NodeCardGrid = React.memo(function NodeCardGrid({
   uuids,
   mode,
   cardStyle,
@@ -175,7 +169,7 @@ interface ViewCommitEffectProps {
  * （切换前在手势里记下的锚点），再做 120ms 淡入；减动效下直接替换（DESIGN.md §4.5 / §8）。
  */
 function ViewCommitEffect({ viewKey, lastViewKeyRef, hostRef }: ViewCommitEffectProps) {
-  useLayoutEffect(() => {
+  React.useLayoutEffect(() => {
     if (lastViewKeyRef.current === viewKey) {
       return;
     }

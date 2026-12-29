@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useSyncExternalStore } from "react";
+import * as React from "react";
 import { useSearchParams } from "react-router";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import {
@@ -124,30 +124,30 @@ export interface CardStyleController {
  */
 export function useCardStyle(): CardStyleController {
   const settings = useThemeSettings();
-  const visitorMap = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const visitorMap = React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   const [searchParams] = useSearchParams();
   const param = searchParams.get(CARD_STYLE_PARAM);
-  const urlMap = useMemo(() => parseCardStyleParam(param), [param]);
+  const urlMap = React.useMemo(() => parseCardStyleParam(param), [param]);
   const { defaultCardStyle, cardStyleByView, allowVisitorCardStyle } = settings;
-  const siteSettings = useMemo(
+  const siteSettings = React.useMemo(
     () => ({ defaultCardStyle, cardStyleByView, allowVisitorCardStyle }),
     [defaultCardStyle, cardStyleByView, allowVisitorCardStyle],
   );
 
-  const resolve = useCallback(
+  const resolve = React.useCallback(
     (view: CardStyleView) => resolveCardStyle({ view, urlMap, visitorMap, settings: siteSettings }),
     [siteSettings, urlMap, visitorMap],
   );
-  const styleFor = useCallback((view: CardStyleView) => resolve(view).style, [resolve]);
-  const siteDefaultFor = useCallback(
+  const styleFor = React.useCallback((view: CardStyleView) => resolve(view).style, [resolve]);
+  const siteDefaultFor = React.useCallback(
     (view: CardStyleView) => siteCardStyleFor(view, siteSettings),
     [siteSettings],
   );
-  const isAvailable = useCallback(
+  const isAvailable = React.useCallback(
     (view: CardStyleView, style: CardStyle) => CARD_STYLE_AVAILABILITY[view].includes(style),
     [],
   );
-  const set = useCallback(
+  const set = React.useCallback(
     (view: CardStyleView, style: CardStyle) => {
       if (!CARD_STYLE_AVAILABILITY[view].includes(style)) {
         return;
@@ -156,11 +156,11 @@ export function useCardStyle(): CardStyleController {
     },
     [siteDefaultFor],
   );
-  const resetView = useCallback((view: CardStyleView) => {
+  const resetView = React.useCallback((view: CardStyleView) => {
     writeVisitorCardStyleMap(resetVisitorCardStyle(getSnapshot(), view));
   }, []);
-  const resetAll = useCallback(() => writeVisitorCardStyleMap({}), []);
-  const applyToAll = useCallback(
+  const resetAll = React.useCallback(() => writeVisitorCardStyleMap({}), []);
+  const applyToAll = React.useCallback(
     (style: CardStyle, views: readonly CardStyleView[]) => {
       const result = applyCardStyleToAll(getSnapshot(), style, views, siteDefaultFor);
       writeVisitorCardStyleMap(result.map);
@@ -169,7 +169,7 @@ export function useCardStyle(): CardStyleController {
     [siteDefaultFor],
   );
 
-  return useMemo(
+  return React.useMemo(
     () => ({
       allowVisitor: allowVisitorCardStyle,
       visitorMap,

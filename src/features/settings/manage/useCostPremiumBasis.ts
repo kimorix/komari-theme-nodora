@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getNodes } from "@/services/api";
 import {
@@ -34,7 +34,7 @@ export function useCostPremiumBasis(
     enabled: allMeta.length > 0,
     retry: 1,
   });
-  const premiumDetailByUuid = useMemo(() => {
+  const premiumDetailByUuid = React.useMemo(() => {
     const map = new Map<string, CostSummaryDetail>();
     if (!premiumRateQuery.data) {
       return map;
@@ -54,7 +54,7 @@ export function useCostPremiumBasis(
 
   // 使用当前价格、周期、到期日和汇率回算指定收购日的剩余价值；结果只在用户编辑
   // 收购价/日期时用于固化溢价，不会因后续续费或汇率变化自动改写。
-  const premiumBasisAt = useCallback<PremiumBasisAt>(
+  const premiumBasisAt = React.useCallback<PremiumBasisAt>(
     (uuid, acquiredAt) => {
       if (!premiumRateQuery.data) {
         return null;

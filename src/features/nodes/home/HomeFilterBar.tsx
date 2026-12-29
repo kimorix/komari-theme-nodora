@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import * as React from "react";
 import { Search, X } from "lucide-react";
 import { GroupTabs, RegionSelect, RegionTabs } from "@/features/nodes/filters/HomeFilterTabs";
 import { HomeSearch } from "@/features/nodes/filters/HomeSearch";
@@ -33,12 +33,12 @@ export function HomeFilterBar({
   const { canReorder, reorder, status, errorMessage } = useHomeFilterOrder();
   const { groupOptions, regionOptions, availableRegions, offlineOnly, offlineCount } = filtering;
   const reorderable = canReorder && !isMobile;
-  const reorderGroups = useCallback(
+  const reorderGroups = React.useCallback(
     (visibleOrder: string[]) =>
       reorder({ field: "homeGroupOrder", visibleOrder, availableOrder: groupOptions }),
     [groupOptions, reorder],
   );
-  const reorderRegions = useCallback(
+  const reorderRegions = React.useCallback(
     (visibleOrder: string[]) =>
       reorder({ field: "homeRegionOrder", visibleOrder, availableOrder: availableRegions }),
     [availableRegions, reorder],

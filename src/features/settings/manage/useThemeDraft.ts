@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import * as React from "react";
 import { PUBLIC_CONFIG_QUERY_KEY } from "@/features/settings/usePublicConfig";
 import { updateThemeSettings } from "@/features/settings/themeSettingsStore";
 import { DEFAULT_THEME_SETTINGS, normalizeThemeSettings } from "@/features/settings/themeSettings";
@@ -69,16 +69,16 @@ function describeSaved(conflictCount: number, hasNewEdits: boolean): string {
 
 /** 设置页草稿：灌入、编辑、与服务端更新合并、保存。 */
 export function useThemeDraft(config: PublicConfig | undefined) {
-  const [form, setForm] = useState<DraftForm>(createInitialForm);
-  const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [accessRevoked, setAccessRevoked] = useState(false);
-  const savingRef = useRef(false);
-  const editVersionRef = useRef(0);
+  const [form, setForm] = React.useState<DraftForm>(createInitialForm);
+  const [saving, setSaving] = React.useState(false);
+  const [message, setMessage] = React.useState<string | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  const [accessRevoked, setAccessRevoked] = React.useState(false);
+  const savingRef = React.useRef(false);
+  const editVersionRef = React.useRef(0);
   const { draft, baseline, seeded, suggestedTaskIds } = form;
 
-  const updateDraft = useCallback<UpdateDraft>((updater) => {
+  const updateDraft = React.useCallback<UpdateDraft>((updater) => {
     editVersionRef.current += 1;
     setForm((prev) => {
       const next = updater(prev.draft);
@@ -86,7 +86,7 @@ export function useThemeDraft(config: PublicConfig | undefined) {
     });
   }, []);
 
-  const patch = useCallback(
+  const patch = React.useCallback(
     <K extends keyof ThemeDraft>(key: K, value: ThemeDraft[K]) => {
       // 值没变就保持原引用，不触发重渲染。
       updateDraft((prev) => (Object.is(prev[key], value) ? prev : { ...prev, [key]: value }));
@@ -95,7 +95,7 @@ export function useThemeDraft(config: PublicConfig | undefined) {
   );
 
   /** 填入识别出的三网任务；不算用户编辑，已有选择时不动。 */
-  const suggestMultiPingTasks = useCallback((taskIds: number[]) => {
+  const suggestMultiPingTasks = React.useCallback((taskIds: number[]) => {
     setForm((prev) => {
       const vacant =
         prev.draft.enableHomepageMultiPing && prev.draft.homepageMultiPingTaskIds.length === 0;
@@ -110,7 +110,7 @@ export function useThemeDraft(config: PublicConfig | undefined) {
     });
   }, []);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!config) {
       return;
     }
@@ -124,15 +124,15 @@ export function useThemeDraft(config: PublicConfig | undefined) {
     draft.enableHomepageMultiPing &&
     draft.homepageMultiPingTaskIds.length !== HOMEPAGE_MULTI_PING_TASK_COUNT;
 
-  const signature = useMemo(() => draftSignature(draft), [draft]);
-  const baselineSignature = useMemo(() => draftSignature(baseline), [baseline]);
+  const signature = React.useMemo(() => draftSignature(draft), [draft]);
+  const baselineSignature = React.useMemo(() => draftSignature(baseline), [baseline]);
   // 非法汇率地址会被归一化成默认值、签名看不出差别，所以另外比较原始文本，保证能重置。
   const isDirty =
     signature !== baselineSignature || costRateApiUrl !== baseline.costRateApiUrl;
   const saveInvalid = costRateApiUrlInvalid || multiPingInvalid;
 
   // 重新编辑后收起“已保存”，避免和未保存状态并存。
-  useEffect(() => {
+  React.useEffect(() => {
     if (isDirty) {
       setMessage(null);
     }

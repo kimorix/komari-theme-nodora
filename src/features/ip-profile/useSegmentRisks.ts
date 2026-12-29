@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import * as React from "react";
 import {
   RISK_KINDS,
   loadRiskLists,
@@ -21,12 +21,12 @@ const NOT_READY: Record<RiskKind, boolean> = {
  * enabled 为 false 时不拉（名单同样来自第三方）；卸载时取消在途下载。
  */
 export function useSegmentRisks(addresses: string[], enabled: boolean) {
-  const [lists, setLists] = useState<RiskLists | null>(null);
+  const [lists, setLists] = React.useState<RiskLists | null>(null);
   /** 该维度是否有结论（成功或失败都算）；没有时详情显示“加载中…”而不是“未知”。 */
-  const [ready, setReady] = useState(NOT_READY);
-  const [attempt, setAttempt] = useState(0);
+  const [ready, setReady] = React.useState(NOT_READY);
+  const [attempt, setAttempt] = React.useState(0);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!enabled) {
       return;
     }
@@ -39,13 +39,13 @@ export function useSegmentRisks(addresses: string[], enabled: boolean) {
     return () => controller.abort();
   }, [enabled, attempt]);
 
-  const flags = useMemo(
+  const flags = React.useMemo(
     () => (lists ? lookupSegmentRisks(addresses, lists) : null),
     [addresses, lists],
   );
-  const available = useMemo(() => riskListsAvailable(lists), [lists]);
+  const available = React.useMemo(() => riskListsAvailable(lists), [lists]);
   /** 失败的维度重新拉取；成功的走内存缓存，不重拉。 */
-  const reload = useCallback(() => setAttempt((value) => value + 1), []);
+  const reload = React.useCallback(() => setAttempt((value) => value + 1), []);
 
   const settled = RISK_KINDS.every((kind) => ready[kind]);
   return {

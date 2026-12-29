@@ -1,4 +1,4 @@
-import { useState } from "react";
+import * as React from "react";
 import "@/styles/subpage-panel.css";
 import "@/features/billing/styles/cost-summary.css";
 import "@/features/billing/styles/assets-ledger.css";
@@ -51,7 +51,7 @@ export function Traffic() {
 }
 
 function TrafficContent({ data, mobile }: { data: TrafficPageData; mobile: boolean }) {
-  const [expandedUuid, setExpandedUuid] = useState<string | null>(null);
+  const [expandedUuid, setExpandedUuid] = React.useState<string | null>(null);
   const toggle = (uuid: string) =>
     setExpandedUuid((current) => (current === uuid ? null : uuid));
   // 桌面表格与手机卡片二选一渲染，避免双树同时挂载、展开时图表建两份。

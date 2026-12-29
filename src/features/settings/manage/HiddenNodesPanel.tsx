@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import * as React from "react";
 import { EyeOff } from "lucide-react";
 import { InstancePanel } from "@/components/layout/InstancePanel";
 import { normalizeNodeIdentityList } from "@/features/nodes/model/nodeIdentity";
@@ -11,7 +11,7 @@ interface HiddenNodesPanelProps {
 
 /** 04 隐藏：从首页与所有统计里移除的节点。 */
 export function HiddenNodesPanel({ draft, patch }: HiddenNodesPanelProps) {
-  const hiddenCount = useMemo(
+  const hiddenCount = React.useMemo(
     () => normalizeNodeIdentityList(draft.hiddenNodesText).length,
     [draft.hiddenNodesText],
   );
@@ -27,14 +27,14 @@ export function HiddenNodesPanel({ draft, patch }: HiddenNodesPanelProps) {
       aside={<EyeOff size={16} />}
     >
       <label className="flex min-w-0 flex-col gap-2">
-        <span className="text-[12px] font-medium text-[var(--text-secondary)]">隐藏列表</span>
+        <span className="text-note font-medium text-secondary">隐藏列表</span>
         <textarea
           value={draft.hiddenNodesText}
           onChange={(event) => patch("hiddenNodesText", event.target.value)}
           placeholder="每行一个节点名称 / UUID，也可以用逗号分隔"
-          className="surface-inset min-h-[112px] w-full resize-y px-3 py-2 text-[13px] outline-none"
+          className="surface-inset min-h-28 w-full resize-y px-3 py-2 text-body outline-none"
         />
-        <span className="text-[11px] text-[var(--text-tertiary)]">
+        <span className="text-caption text-tertiary">
           已隐藏 {hiddenCount} 个节点。按名称或 UUID 匹配，大小写不敏感。
         </span>
       </label>

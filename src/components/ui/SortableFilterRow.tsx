@@ -1,15 +1,5 @@
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
-} from "react";
+import * as React from "react";
+import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { REDUCED_MOTION_QUERY } from "@/utils/mediaQuery";
 
@@ -65,29 +55,29 @@ export function SortableFilterRow({
   items, selected, className, itemClassName, label, canReorder,
   onSelect, onReorder, renderItem, leadingContent,
 }: SortableFilterRowProps) {
-  const rowRef = useRef<HTMLDivElement>(null);
-  const sessionRef = useRef<DragSession | null>(null);
-  const suppressClickRef = useRef(false);
-  const onReorderRef = useRef(onReorder);
-  const positionsRef = useRef<Map<string, DOMRect> | null>(null);
-  const [drag, setDrag] = useState<DragPreview | null>(null);
+  const rowRef = React.useRef<HTMLDivElement>(null);
+  const sessionRef = React.useRef<DragSession | null>(null);
+  const suppressClickRef = React.useRef(false);
+  const onReorderRef = React.useRef(onReorder);
+  const positionsRef = React.useRef<Map<string, DOMRect> | null>(null);
+  const [drag, setDrag] = React.useState<DragPreview | null>(null);
   const sourceKey = JSON.stringify(items);
-  const hintId = useId();
+  const hintId = React.useId();
   const previewOrder = drag?.sourceKey === sourceKey ? drag.order : items;
   const enabled = canReorder && items.length > 1;
 
   // 横向滚动到底时去掉右侧渐隐：固定 mask 会让最后一个芯片常态偏淡，
   // 看着像“还有更多”或“被截断”。无溢出时同样不渐隐。
-  const [atScrollEnd, setAtScrollEnd] = useState(true);
-  const updateScrollEdge = useCallback(() => {
+  const [atScrollEnd, setAtScrollEnd] = React.useState(true);
+  const updateScrollEdge = React.useCallback(() => {
     const row = rowRef.current;
     if (!row) {
       return;
     }
     setAtScrollEnd(row.scrollWidth - row.clientWidth - row.scrollLeft <= 1);
   }, []);
-  useLayoutEffect(() => { updateScrollEdge(); }, [updateScrollEdge, previewOrder]);
-  useEffect(() => {
+  React.useLayoutEffect(() => { updateScrollEdge(); }, [updateScrollEdge, previewOrder]);
+  React.useEffect(() => {
     const row = rowRef.current;
     if (!row) {
       return;
@@ -103,9 +93,9 @@ export function SortableFilterRow({
     };
   }, [updateScrollEdge]);
 
-  useEffect(() => { onReorderRef.current = onReorder; }, [onReorder]);
+  React.useEffect(() => { onReorderRef.current = onReorder; }, [onReorder]);
 
-  const finish = useCallback((commit: boolean) => {
+  const finish = React.useCallback((commit: boolean) => {
     const session = sessionRef.current;
     if (!session) {
       return;
@@ -130,7 +120,7 @@ export function SortableFilterRow({
     }
   }, []);
 
-  const updatePreview = useCallback((session: DragSession, scroll = true) => {
+  const updatePreview = React.useCallback((session: DragSession, scroll = true) => {
     const row = rowRef.current;
     if (!row) {
       return;
@@ -177,7 +167,7 @@ export function SortableFilterRow({
     );
   }, []);
 
-  useLayoutEffect(() => {
+  React.useLayoutEffect(() => {
     const before = positionsRef.current;
     positionsRef.current = null;
     if (!before || window.matchMedia(REDUCED_MOTION_QUERY).matches) {
@@ -198,13 +188,13 @@ export function SortableFilterRow({
   }, [previewOrder]);
 
   // 权限、分组或节点选项变化时取消手势，防止把旧列表写回新上下文。
-  useLayoutEffect(() => {
+  React.useLayoutEffect(() => {
     if (!enabled || sessionRef.current?.sourceKey !== sourceKey) {
       finish(false);
     }
   }, [enabled, sourceKey, finish]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     const onMove = (event: globalThis.PointerEvent) => {
       const session = sessionRef.current;
       if (!session || session.pointerId !== event.pointerId) {

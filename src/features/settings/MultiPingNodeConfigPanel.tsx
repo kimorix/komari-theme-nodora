@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import * as React from "react";
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, SlidersHorizontal, X } from "lucide-react";
 import { clsx } from "clsx";
@@ -37,14 +38,14 @@ interface MultiPingNodeConfigPanelProps extends NodeConfigDrafts {
 
 /** 弹层打开期间锁滚动、把焦点放到关闭按钮，Esc 关闭。 */
 function useConfigDialog(open: boolean, onClose: () => void) {
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = React.useRef<HTMLButtonElement>(null);
   // onClose 用 ref 存：锁只在 open 变化时走，父组件重渲染不触发反复加锁/解锁。
-  const onCloseRef = useRef(onClose);
-  useEffect(() => {
+  const onCloseRef = React.useRef(onClose);
+  React.useEffect(() => {
     onCloseRef.current = onClose;
   });
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!open) {
       return;
     }
@@ -67,19 +68,19 @@ function useConfigDialog(open: boolean, onClose: () => void) {
 
 export function MultiPingNodeConfigPanel(props: MultiPingNodeConfigPanelProps) {
   const { open, clients, tasks, nodeTaskIds, onClose, routesOnly = false } = props;
-  const [query, setQuery] = useState(INITIAL_QUERY);
-  const [selectedUuid, setSelectedUuid] = useState(() => clients[0]?.uuid ?? "");
-  const [mobileEditorOpen, setMobileEditorOpen] = useState(false);
+  const [query, setQuery] = React.useState(INITIAL_QUERY);
+  const [selectedUuid, setSelectedUuid] = React.useState(() => clients[0]?.uuid ?? "");
+  const [mobileEditorOpen, setMobileEditorOpen] = React.useState(false);
   const closeButtonRef = useConfigDialog(open, onClose);
 
   const directory = useTaskDirectory(tasks);
   const invalidTasks = useInvalidTasks(clients, props, directory);
-  const groups = useMemo(() => listClientGroups(clients), [clients]);
-  const customCount = useMemo(
+  const groups = React.useMemo(() => listClientGroups(clients), [clients]);
+  const customCount = React.useMemo(
     () => clients.filter((client) => nodeTaskIds[client.uuid]).length,
     [clients, nodeTaskIds],
   );
-  const filteredClients = useMemo(
+  const filteredClients = React.useMemo(
     () => filterClients(clients, query, nodeTaskIds),
     [clients, query, nodeTaskIds],
   );
@@ -88,7 +89,7 @@ export function MultiPingNodeConfigPanel(props: MultiPingNodeConfigPanelProps) {
 
   // 选中的服务器被筛掉后改选第一台，清掉筛选也停在新选的这台。
   const effectiveUuid = selectedClient?.uuid ?? "";
-  useEffect(() => {
+  React.useEffect(() => {
     if (open) {
       setSelectedUuid(effectiveUuid);
     }
@@ -138,17 +139,17 @@ export function MultiPingNodeConfigPanel(props: MultiPingNodeConfigPanelProps) {
       >
         <header className="multi-ping-config-header">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-[11px] font-semibold text-[var(--text-tertiary)]">
+            <div className="flex items-center gap-2 text-caption font-semibold text-tertiary">
               <SlidersHorizontal size={14} />
               {routesOnly ? "三网线路" : "三网延迟"}
             </div>
             <h2
               id="multi-ping-config-title"
-              className="mt-1 text-[19px] font-semibold text-[var(--text-primary)]"
+              className="mt-1 text-headline font-semibold text-primary"
             >
               {routesOnly ? "按服务器配置去程 / 回程" : "按服务器配置探测点"}
             </h2>
-            <p className="mt-1 text-[12px] text-[var(--text-secondary)]" hidden={routesOnly}>
+            <p className="mt-1 text-note text-secondary" hidden={routesOnly}>
               已单独配置 {customCount} / {clients.length} 台，其余继承全局默认
               {invalidTasks.count > 0 ? `，${invalidTasks.count} 台含未绑定探测点。` : "。"}
             </p>
@@ -196,7 +197,7 @@ export function MultiPingNodeConfigPanel(props: MultiPingNodeConfigPanelProps) {
                 {renderEditors(selectedClient)}
               </NodeConfigEditor>
             ) : (
-              <div className="flex min-h-[18rem] items-center justify-center text-[13px] text-[var(--text-tertiary)]">
+              <div className="flex min-h-72 items-center justify-center text-body text-tertiary">
                 选择一台服务器开始配置。
               </div>
             )}
@@ -219,7 +220,7 @@ export function MultiPingNodeConfigPanel(props: MultiPingNodeConfigPanelProps) {
 interface NodeConfigEditorProps {
   client: AdminClient;
   onBack: () => void;
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 /** 右侧编辑区的外框：手机上带返回列表的按钮。 */
@@ -234,10 +235,10 @@ function NodeConfigEditor({ client, onBack, children }: NodeConfigEditorProps) {
         <div className="flex items-start gap-3">
           <Flag region={client.region} size={20} />
           <div className="min-w-0">
-            <h3 className="truncate text-[17px] font-semibold text-[var(--text-primary)]">
+            <h3 className="truncate text-title font-semibold text-primary">
               {client.name || client.uuid}
             </h3>
-            <p className="mt-1 break-all text-[11px] text-[var(--text-tertiary)]">
+            <p className="mt-1 break-all text-caption text-tertiary">
               {[client.group, client.region, client.uuid].filter(Boolean).join(" · ")}
             </p>
           </div>

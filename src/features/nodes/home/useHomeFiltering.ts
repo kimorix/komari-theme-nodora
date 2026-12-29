@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from "react";
+import * as React from "react";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import {
   buildHomeSearchIndex,
@@ -28,7 +28,7 @@ function useFilterOptions(visibleMeta: NodeInfo[], selectedGroup: string) {
   const { isReady, homeGroupOrder, homeRegionOrder } = useThemeSettings();
   const groupOrder = isReady ? homeGroupOrder : NO_ORDER;
   const regionOrder = isReady ? homeRegionOrder : NO_ORDER;
-  const groupCounts = useMemo(() => {
+  const groupCounts = React.useMemo(() => {
     const counts = new Map<string, number>([[HOME_ALL_GROUP, visibleMeta.length]]);
     for (const node of visibleMeta) {
       const label = getHomeGroupLabel(node.group || "");
@@ -36,12 +36,12 @@ function useFilterOptions(visibleMeta: NodeInfo[], selectedGroup: string) {
     }
     return counts;
   }, [visibleMeta]);
-  const groupOptions = useMemo(
+  const groupOptions = React.useMemo(
     () => sortHomeGroupOptions(getHomeGroupOptions(visibleMeta), groupOrder),
     [groupOrder, visibleMeta],
   );
   // 地区选项在分组筛选之后统计，让国旗计数反映当前分组内的分布。
-  const regionOptions = useMemo(() => {
+  const regionOptions = React.useMemo(() => {
     const inGroup =
       selectedGroup === HOME_ALL_GROUP
         ? visibleMeta
@@ -50,7 +50,7 @@ function useFilterOptions(visibleMeta: NodeInfo[], selectedGroup: string) {
           );
     return getHomeRegionOptions(inGroup, regionOrder);
   }, [regionOrder, selectedGroup, visibleMeta]);
-  const availableRegions = useMemo(
+  const availableRegions = React.useMemo(
     () => getHomeRegionOptions(visibleMeta).map(({ code }) => code),
     [visibleMeta],
   );
@@ -76,7 +76,7 @@ function useFilterCorrection(
     (!showRegionBar || !regionOptions.some((option) => option.code === state.region));
 
   // 先纠正分组：分组回到“全部”后地区选项会变，地区留到下一轮再判断。
-  useEffect(() => {
+  React.useEffect(() => {
     if (!ready) {
       return;
     }
@@ -100,7 +100,7 @@ export function useHomeFiltering(
   const options = useFilterOptions(visibleMeta, state.group);
   useFilterCorrection(filters, options, ready);
 
-  const scopedNodes = useMemo(
+  const scopedNodes = React.useMemo(
     () =>
       visibleNodes.filter(
         (node) =>
@@ -111,15 +111,15 @@ export function useHomeFiltering(
     [state.group, state.region, visibleNodes],
   );
   // 「只看离线」角标统计当前分组 + 地区范围内的离线数，与地区计数口径一致。
-  const offlineCount = useMemo(() => countOfflineNodes(scopedNodes), [scopedNodes]);
+  const offlineCount = React.useMemo(() => countOfflineNodes(scopedNodes), [scopedNodes]);
   // 搜索索引（名称/标签/分组/地区）仅在 meta 变更时构建一次。
-  const searchIndex = useMemo(() => {
+  const searchIndex = React.useMemo(() => {
     const sources = new Map<string, HomeSearchSource>(
       visibleMeta.map((node) => [node.uuid, { name: node.name, tags: node.tags }]),
     );
     return buildHomeSearchIndex(visibleMeta, sources);
   }, [visibleMeta]);
-  const filteredNodes = useMemo(
+  const filteredNodes = React.useMemo(
     () =>
       filterHomeNodes(
         scopedNodes,
@@ -129,14 +129,14 @@ export function useHomeFiltering(
     [scopedNodes, searchIndex, state],
   );
 
-  const clearSearch = useCallback(() => setQuery(""), [setQuery]);
-  const clearAll = useCallback(() => patch({ ...CLEARED_FILTERS, offlineOnly: false }), [patch]);
+  const clearSearch = React.useCallback(() => setQuery(""), [setQuery]);
+  const clearAll = React.useCallback(() => patch({ ...CLEARED_FILTERS, offlineOnly: false }), [patch]);
   // 概览卡「N 台离线」：清掉其它条件只看离线，保证点进来一定能看到那几台。
-  const showOfflineOnly = useCallback(
+  const showOfflineOnly = React.useCallback(
     () => patch({ ...CLEARED_FILTERS, offlineOnly: true }),
     [patch],
   );
-  const toggleOfflineOnly = useCallback(
+  const toggleOfflineOnly = React.useCallback(
     () => setOfflineOnly(!state.offlineOnly),
     [setOfflineOnly, state.offlineOnly],
   );

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import * as React from "react";
 import type { PingTask, PingTaskStats } from "@/types/komari";
 import { detailSeriesColor } from "./chartColors";
 import { toChartSeconds } from "./chartTime";
@@ -61,7 +61,7 @@ export function usePingChartData({
   const serverStats = data?.stats ?? NO_STATS;
 
   // 只依赖 data：切换削峰等开关时不重跑解析/排序。
-  const sortedRecords = useMemo<TimedPingRecord[]>(
+  const sortedRecords = React.useMemo<TimedPingRecord[]>(
     () =>
       (data?.records ?? [])
         .map((record) => ({ record, time: toChartSeconds(record.time) }))
@@ -69,7 +69,7 @@ export function usePingChartData({
         .sort((left, right) => left.time - right.time),
     [data],
   );
-  const lines = useMemo<PingLine[]>(() => {
+  const lines = React.useMemo<PingLine[]>(() => {
     const labels = resolveTaskLabels(tasks);
     const stats = buildPingLineStats({
       uuid,
@@ -87,22 +87,22 @@ export function usePingChartData({
   }, [isDark, serverStats, sortedRecords, tasks, uuid]);
 
   // 对齐结果独立缓存；仅对当前指标执行断点处理和降采样，削峰不影响丢包率。
-  const aligned = useMemo(
+  const aligned = React.useMemo(
     () =>
       sortedRecords.length > 0 && tasks.length > 0
         ? alignPingSeries(sortedRecords, tasks, data?.intervalSeconds)
         : null,
     [data, sortedRecords, tasks],
   );
-  const chart = useMemo(() => {
+  const chart = React.useMemo(() => {
     if (!aligned) {
       return null;
     }
     return metric === "loss" ? buildLossData(aligned) : buildLatencyData(aligned, cutPeak);
   }, [aligned, cutPeak, metric]);
 
-  const xRange = useMemo(() => historyChartRangeSeconds(data), [data]);
-  const coverageLabel = useMemo(() => {
+  const xRange = React.useMemo(() => historyChartRangeSeconds(data), [data]);
+  const coverageLabel = React.useMemo(() => {
     const times = chart?.[0];
     if (!data || !times?.length) {
       return null;

@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import * as React from "react";
 import { Link } from "react-router";
 import { ChevronRight } from "lucide-react";
 import { Flag } from "@/components/ui/Flag";
@@ -84,8 +84,8 @@ function buildStripItem({
  * 哪边没数据就跳过哪边，只剩一条时静态显示，两边都没数据时整条不渲染、不占位。
  * 多于一条时每 3 秒自动切一条，手指左右滑可手动切；减动效时不自动切。
  */
-export const YesterdayTopNode = memo(function YesterdayTopNode({ nodes }: { nodes: readonly YesterdayTopNodeSource[] }) {
-  const uuids = useMemo(() => nodes.map((node) => node.uuid), [nodes]);
+export const YesterdayTopNode = React.memo(function YesterdayTopNode({ nodes }: { nodes: readonly YesterdayTopNodeSource[] }) {
+  const uuids = React.useMemo(() => nodes.map((node) => node.uuid), [nodes]);
   const yesterdayQuery = useYesterdayTrafficStats(uuids);
   const snapshotQuery = useYesterdayTopSnapshot();
   const now = useHourlyClock();
@@ -94,7 +94,7 @@ export const YesterdayTopNode = memo(function YesterdayTopNode({ nodes }: { node
   // 日期对不上（快照缺失、未生成、或主题刚更新丢了文件）时回退现算。
   const yesterdayStr = yesterdayDateString(now);
 
-  const items = useMemo<StripItem[]>(() => {
+  const items = React.useMemo<StripItem[]>(() => {
     const out: StripItem[] = [];
     const snapshot = snapshotQuery.data;
     if (snapshot && snapshot.date === yesterdayStr) {
@@ -171,18 +171,18 @@ export const YesterdayTopNode = memo(function YesterdayTopNode({ nodes }: { node
   }, [yesterdayQuery.data, snapshotQuery.data, yesterdayStr, todayQuery.data, uuids, nodes]);
 
   // index=当前条，prev=上一条：离场那条向上淡出，新的一条从下方淡入上移。
-  const [slide, setSlide] = useState<{ index: number; prev: number | null }>({
+  const [slide, setSlide] = React.useState<{ index: number; prev: number | null }>({
     index: 0,
     prev: null,
   });
   const { index, prev: prevIndex } = slide;
-  const [paused, setPaused] = useState(false);
-  const touchStartX = useRef<number | null>(null);
+  const [paused, setPaused] = React.useState(false);
+  const touchStartX = React.useRef<number | null>(null);
   // 订阅式读取：用户中途打开“减弱动态效果”也立刻停掉自动轮播（审查 #5/#8）。
   const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
-  const itemRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const itemRefs = React.useRef<Array<HTMLAnchorElement | null>>([]);
   // 键盘切换后把焦点挪到新的当前条：旧条会变成 aria-hidden + tabIndex=-1，焦点不能留在上面。
-  const focusAfterSwitch = useRef(false);
+  const focusAfterSwitch = React.useRef(false);
 
   const goTo = (next: number) => {
     setSlide((current) =>
@@ -190,7 +190,7 @@ export const YesterdayTopNode = memo(function YesterdayTopNode({ nodes }: { node
     );
   };
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!focusAfterSwitch.current) {
       return;
     }
@@ -199,12 +199,12 @@ export const YesterdayTopNode = memo(function YesterdayTopNode({ nodes }: { node
   }, [index]);
 
   // 条目数变化时回到第一条，保证顺序永远是昨日在前、今日在后。
-  useEffect(() => {
+  React.useEffect(() => {
     setSlide({ index: 0, prev: null });
   }, [items.length]);
 
   // 只有多于一条时才轮播；悬停/聚焦时暂停；减动效时不自动切，留给小点按钮、←/→ 与手动滑动。
-  useEffect(() => {
+  React.useEffect(() => {
     if (items.length < 2 || paused || reducedMotion) {
       return undefined;
     }

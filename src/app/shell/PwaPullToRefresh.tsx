@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import * as React from "react";
+import type { CSSProperties } from "react";
 import { RotateCw } from "lucide-react";
 
 const REFRESH_THRESHOLD = 56;
@@ -30,16 +31,16 @@ export function isIosStandalone(
 }
 
 export function PwaPullToRefresh({ active = true }: { active?: boolean }) {
-  const [state, setState] = useState<PullState>("idle");
-  const [distance, setDistance] = useState(0);
-  const stateRef = useRef<PullState>("idle");
-  const distanceRef = useRef(0);
-  const startRef = useRef({ x: 0, y: 0 });
-  const trackingRef = useRef(false);
-  const reloadTimerRef = useRef<number | null>(null);
+  const [state, setState] = React.useState<PullState>("idle");
+  const [distance, setDistance] = React.useState(0);
+  const stateRef = React.useRef<PullState>("idle");
+  const distanceRef = React.useRef(0);
+  const startRef = React.useRef({ x: 0, y: 0 });
+  const trackingRef = React.useRef(false);
+  const reloadTimerRef = React.useRef<number | null>(null);
   const enabled = active && isIosStandalone();
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!enabled) {
       return;
     }

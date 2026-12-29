@@ -1,5 +1,6 @@
 import { useToolbarPlacement } from "@/features/nodes/hooks/useToolbarPlacement";
 import * as React from "react";
+import type { PropsWithChildren } from "react";
 import { Link } from "react-router";
 import {
   ChevronDown,
@@ -94,7 +95,7 @@ export function HomeHeader({
   children,
   assets,
   warm,
-}: React.PropsWithChildren<{ assets: boolean; warm: () => void }>) {
+}: PropsWithChildren<{ assets: boolean; warm: () => void }>) {
   const { data: config } = usePublicConfig();
   const { data: me } = useAuth();
   const settings = useThemeSettings();

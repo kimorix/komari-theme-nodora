@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from "react-router";
-import { lazy, Suspense, type ReactNode } from "react";
+import * as React from "react";
+import type { ReactNode } from "react";
 import { AppShell } from "@/app/shell/AppShell";
 import { RouteErrorFallback } from "@/app/shell/ErrorBoundary";
 import { Spinner } from "@/components/feedback/Spinner";
@@ -7,16 +8,16 @@ import { InstanceSkeleton } from "@/components/feedback/PageSkeleton";
 import { loadAssetsPage } from "./assetsPageLoader";
 import { Home } from "@/pages/Home";
 
-const Instance = lazy(() =>
+const Instance = React.lazy(() =>
   import("@/pages/Instance").then((m) => ({ default: m.Instance })),
 );
-const Traffic = lazy(() =>
+const Traffic = React.lazy(() =>
   import("@/pages/Traffic").then((m) => ({ default: m.Traffic })),
 );
-const Assets = lazy(() =>
+const Assets = React.lazy(() =>
   loadAssetsPage().then((m) => ({ default: m.Assets })),
 );
-const NotFound = lazy(() =>
+const NotFound = React.lazy(() =>
   import("@/pages/NotFound").then((m) => ({ default: m.NotFound })),
 );
 
@@ -29,7 +30,7 @@ function LoadingFallback() {
 }
 
 function suspended(page: ReactNode, fallback: ReactNode = <LoadingFallback />) {
-  return <Suspense fallback={fallback}>{page}</Suspense>;
+  return <React.Suspense fallback={fallback}>{page}</React.Suspense>;
 }
 
 export const router = createBrowserRouter([

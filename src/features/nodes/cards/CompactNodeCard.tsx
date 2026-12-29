@@ -1,4 +1,5 @@
-import { memo, useContext, type ReactNode } from "react";
+import * as React from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { ChevronRight } from "lucide-react";
 import { Flag } from "@/components/ui/Flag";
@@ -32,7 +33,7 @@ const LARGE_MAX_TAGS = 8;
 const COMPACT_MAX_TAGS = 3;
 
 /** 大卡 / 小卡 · 经典风格：同一套分区，大卡放开小卡的可选项。 */
-export const CompactNodeCard = memo(function CompactNodeCard({
+export const CompactNodeCard = React.memo(function CompactNodeCard({
   uuid,
   large = false,
   showTodayTraffic,
@@ -139,7 +140,7 @@ function CardChips({ model, large }: { model: ReadyCardModel; large: boolean }) 
 /** 实时速率与走势：有历史记录时画带时间的历史，否则画本次会话的实时点。离线不画走势。 */
 function LiveRates({ model }: { model: ReadyCardModel }) {
   const { node, trafficTrend, isOffline } = model;
-  const history = useContext(RateHistory)[node.uuid];
+  const history = React.useContext(RateHistory)[node.uuid];
   const hasHistory = history != null && history.length > 1;
   const live = trafficTrend.up.map((point, i) => ({
     up: point.value,

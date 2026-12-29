@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import * as React from "react";
+import type { KeyboardEvent, PointerEvent } from "react";
 import { prefersReducedMotion, supportsFineHover } from "@/utils/mediaQuery";
 import { moveCanvasStripIndex } from "./canvasStripKeyboard";
 
@@ -18,9 +19,9 @@ function easeOutCubic(progress: number) {
 
 /** 高亮进度的淡入淡出动画。 */
 function useHoverAnimation() {
-  const [interaction, setInteraction] = useState<CanvasStripInteraction>(IDLE);
-  const currentRef = useRef(interaction);
-  const frameRef = useRef<number | null>(null);
+  const [interaction, setInteraction] = React.useState<CanvasStripInteraction>(IDLE);
+  const currentRef = React.useRef(interaction);
+  const frameRef = React.useRef<number | null>(null);
 
   const commit = (next: CanvasStripInteraction) => {
     currentRef.current = next;
@@ -62,7 +63,7 @@ function useHoverAnimation() {
     frameRef.current = requestAnimationFrame(tick);
   };
 
-  useEffect(() => cancel, []);
+  React.useEffect(() => cancel, []);
 
   return { interaction, commit, animate };
 }
@@ -85,14 +86,14 @@ export function useStripInteraction({
   onHoverIndex,
 }: StripInteractionOptions) {
   const { interaction, commit, animate } = useHoverAnimation();
-  const hoverIndexRef = useRef<number | null>(null);
+  const hoverIndexRef = React.useRef<number | null>(null);
   // 点按钉住的格子：触屏没有悬停，点一下把提示钉住、再点取消；钉住期间悬停不抢提示，
   // 桌面点按同样可用（点按是除悬停外的第二条读数路径，不是替代）。
-  const pinnedIndexRef = useRef<number | null>(null);
-  const [keyboardIndex, setKeyboardIndex] = useState<number | null>(null);
+  const pinnedIndexRef = React.useRef<number | null>(null);
+  const [keyboardIndex, setKeyboardIndex] = React.useState<number | null>(null);
 
   // 格子数变少导致键盘选中越界时清掉，避免指到不存在的格子。
-  useEffect(() => {
+  React.useEffect(() => {
     if (keyboardIndex != null && keyboardIndex >= keyboardCount) {
       setKeyboardIndex(null);
     }

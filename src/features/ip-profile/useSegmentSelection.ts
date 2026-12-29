@@ -1,13 +1,5 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type MouseEvent,
-  type PointerEvent,
-  type RefObject,
-} from "react";
+import * as React from "react";
+import type { KeyboardEvent, MouseEvent, PointerEvent, RefObject } from "react";
 import { moveSegmentCell } from "./segmentNavigation";
 
 function hostAt(event: MouseEvent | PointerEvent): number | null {
@@ -17,16 +9,16 @@ function hostAt(event: MouseEvent | PointerEvent): number | null {
 
 /** 划过选中按帧节流：一帧内多次移动只提交最后一格。 */
 function useThrottledPick(onPick: (host: number) => void) {
-  const frameRef = useRef(0);
-  const pendingRef = useRef<number | null>(null);
+  const frameRef = React.useRef(0);
+  const pendingRef = React.useRef<number | null>(null);
 
   // 方向键移动、点按、指针移出前都要先取消：旧的划过值不得再经 rAF 回调覆盖新的选中格。
-  const cancel = useCallback(() => {
+  const cancel = React.useCallback(() => {
     window.cancelAnimationFrame(frameRef.current);
     frameRef.current = 0;
     pendingRef.current = null;
   }, []);
-  useEffect(() => cancel, [cancel]);
+  React.useEffect(() => cancel, [cancel]);
 
   const schedule = (host: number) => {
     pendingRef.current = host;
@@ -46,16 +38,16 @@ function useThrottledPick(onPick: (host: number) => void) {
  * 鼠标划过、触屏点按、方向键三条路径共用；浮层关闭后焦点回到被点开的格子。
  */
 export function useSegmentSelection(selfHost: number, gridRef: RefObject<HTMLElement | null>) {
-  const [active, setActive] = useState(selfHost);
-  const [openHost, setOpenHost] = useState<number | null>(null);
+  const [active, setActive] = React.useState(selfHost);
+  const [openHost, setOpenHost] = React.useState<number | null>(null);
   /** 键盘导航后鼠标移出网格，不把当前格拉回本机。 */
-  const usedKeyboardRef = useRef(false);
-  const lastOpenHostRef = useRef<number | null>(null);
+  const usedKeyboardRef = React.useRef(false);
+  const lastOpenHostRef = React.useRef<number | null>(null);
   const throttledPick = useThrottledPick(setActive);
 
-  const close = useCallback(() => setOpenHost(null), []);
+  const close = React.useCallback(() => setOpenHost(null), []);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (openHost != null) {
       lastOpenHostRef.current = openHost;
       return;

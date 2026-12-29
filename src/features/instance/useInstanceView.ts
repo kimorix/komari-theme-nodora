@@ -1,4 +1,4 @@
-import { startTransition, useCallback, useEffect, useMemo, useState } from "react";
+import * as React from "react";
 import { useSearchParams } from "react-router";
 import {
   buildLoadTimeRangeOptions,
@@ -35,9 +35,9 @@ function useRangeOptions(): Record<RangeTab, TimeRangeOption[]> {
   const metricHours = retentionDays > 0 ? retentionDays * 24 : null;
   const loadRetention = metricHours ?? config?.record_preserve_time;
   const pingRetention = metricHours ?? config?.ping_record_preserve_time;
-  const load = useMemo(() => buildLoadTimeRangeOptions(loadRetention), [loadRetention]);
-  const ping = useMemo(() => buildPingTimeRangeOptions(pingRetention), [pingRetention]);
-  return useMemo(() => ({ load, ping }), [load, ping]);
+  const load = React.useMemo(() => buildLoadTimeRangeOptions(loadRetention), [loadRetention]);
+  const ping = React.useMemo(() => buildPingTimeRangeOptions(pingRetention), [pingRetention]);
+  return React.useMemo(() => ({ load, ping }), [load, ping]);
 }
 
 /** 各标签页能不能用；settled 表示已有定论，加载中时不能据此改网址。 */
@@ -66,7 +66,7 @@ export function useInstanceView(uuid: string) {
   const ranges = useRangeOptions();
   const { ipInfo, available, isForbidden } = useTabAvailability(uuid);
   // 非当前标签页的时间档只记在内存里；网址里的 range 永远对应当前标签页。
-  const [remembered, setRemembered] = useState<Record<RangeTab, number | null>>({
+  const [remembered, setRemembered] = React.useState<Record<RangeTab, number | null>>({
     load: null,
     ping: null,
   });
@@ -93,7 +93,7 @@ export function useInstanceView(uuid: string) {
     ping: resolveHours("ping", DEFAULT_PING_HOURS),
   };
 
-  const updateParams = useCallback(
+  const updateParams = React.useCallback(
     (update: (params: URLSearchParams) => void) => {
       setSearchParams(
         (prev) => {
@@ -108,7 +108,7 @@ export function useInstanceView(uuid: string) {
   );
 
   const writeView = (nextTab: InstanceTab, nextHours: number | null) => {
-    startTransition(() =>
+    React.startTransition(() =>
       updateParams((params) => {
         params.set("tab", nextTab);
         if (nextHours == null) {
@@ -139,7 +139,7 @@ export function useInstanceView(uuid: string) {
     rangeOptions: configReady && requestedTab !== "ip" ? ranges[requestedTab] : null,
   });
   const invalidKey = invalid.join();
-  useEffect(() => {
+  React.useEffect(() => {
     if (invalidKey) {
       updateParams((params) => invalidKey.split(",").forEach((name) => params.delete(name)));
     }

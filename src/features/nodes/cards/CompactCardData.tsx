@@ -1,5 +1,5 @@
 import "./styled-cards-entry";
-import { memo } from "react";
+import * as React from "react";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
 import { CarrierRouteBadge } from "@/features/nodes/badges/CarrierRouteBadge";
@@ -42,7 +42,7 @@ type CompactSwitches = ReturnType<typeof compactSwitches>;
  * 今日 · 额度条一行 + 续费页脚。数据与开关口径同经典小卡（累计、续费、在线时长三个开关照常生效），
  * 可点的只有节点名、24h 按钮、今日流量按钮、V4/V6、路线（与经典同一组件）。
  */
-export const CompactCardData = memo(function CompactCardData({
+export const CompactCardData = React.memo(function CompactCardData({
   uuid,
   showTodayTraffic,
   showCosts,

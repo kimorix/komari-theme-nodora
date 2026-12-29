@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import * as React from "react";
 import { Link } from "react-router";
 import { CircleDollarSign, X } from "lucide-react";
 import { HOUR_MS } from "@/utils/time";
@@ -36,24 +36,24 @@ function AssetLink() {
 }
 
 export function RenewalReminder({ nodes }: { nodes: RenewalReminderSource[] }) {
-  const [open, setOpen] = useState(false);
-  const [clock, setClock] = useState(() => Date.now());
-  const [preferences, setPreferences] = useState(readPreferences);
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const closeRef = useRef<HTMLButtonElement | null>(null);
-  const panelId = useId();
-  const titleId = useId();
-  const reminders = useMemo(
+  const [open, setOpen] = React.useState(false);
+  const [clock, setClock] = React.useState(() => Date.now());
+  const [preferences, setPreferences] = React.useState(readPreferences);
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const triggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const closeRef = React.useRef<HTMLButtonElement | null>(null);
+  const panelId = React.useId();
+  const titleId = React.useId();
+  const reminders = React.useMemo(
     () => getRenewalReminders(nodes, clock, { requireOnlineForExpired: true }),
     [clock, nodes],
   );
-  const visibleReminders = useMemo(
+  const visibleReminders = React.useMemo(
     () => getVisibleRenewalReminders(reminders, preferences, clock),
     [clock, preferences, reminders],
   );
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!open) {
       return;
     }
@@ -78,13 +78,13 @@ export function RenewalReminder({ nodes }: { nodes: RenewalReminderSource[] }) {
     };
   }, [open]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (visibleReminders.length === 0 && open) {
       setOpen(false);
     }
   }, [open, visibleReminders.length]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     const onStorage = (event: StorageEvent) => {
       if (event.key === STORAGE_KEY) {
         setPreferences(readPreferences());
@@ -94,7 +94,7 @@ export function RenewalReminder({ nodes }: { nodes: RenewalReminderSource[] }) {
     return () => window.removeEventListener("storage", onStorage);
   }, []);
 
-  useEffect(() => {
+  React.useEffect(() => {
     const now = Date.now();
     let nextWakeAt = now + CLOCK_REFRESH_MS;
     for (const value of Object.values(preferences.snoozedUntil)) {

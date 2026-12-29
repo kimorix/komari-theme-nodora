@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
+import * as React from "react";
 import { useShowHiddenNodes } from "@/features/nodes/hooks/useShowHiddenNodes";
 import { useHiddenNodeUuids } from "@/features/nodes/hooks/useVisibleNodes";
 import type { NodeViewMode } from "@/features/settings/themeSettings";
@@ -37,7 +37,7 @@ export function useHomepagePingOverview(viewMode: NodeViewMode, onlyUuid?: strin
   const hiddenUuids = useHiddenNodeUuids();
   const { showHidden } = useShowHiddenNodes();
   const showHiddenNodes = showHidden && me?.logged_in === true;
-  const eligibleUuids = useMemo(
+  const eligibleUuids = React.useMemo(
     () =>
       hiddenUuids.size > 0 && !showHiddenNodes
         ? visibleUuids.filter((uuid) => !hiddenUuids.has(uuid))
@@ -45,7 +45,7 @@ export function useHomepagePingOverview(viewMode: NodeViewMode, onlyUuid?: strin
     [visibleUuids, hiddenUuids, showHiddenNodes],
   );
   // 从详情直达时也要启动采样，只请求当前节点的已绑定线路。
-  const effectiveUuids = useMemo(
+  const effectiveUuids = React.useMemo(
     () => onlyUuid ? eligibleUuids.filter((id) => id === onlyUuid) : eligibleUuids,
     [eligibleUuids, onlyUuid],
   );
@@ -71,7 +71,7 @@ export function useHomepagePingOverview(viewMode: NodeViewMode, onlyUuid?: strin
       requestedNodeMultiTaskIds,
     ).length > 0;
 
-  useLayoutEffect(() => {
+  React.useLayoutEffect(() => {
     if (!themeSettings.isReady) {
       return;
     }
@@ -99,32 +99,32 @@ export function useNodePingOverview(
   uuid: string,
   enabled = true,
 ): PingOverviewItem {
-  const subscribe = useCallback(
+  const subscribe = React.useCallback(
     (cb: Listener) =>
       uuid && enabled ? subscribeToPing(uuid, cb) : () => undefined,
     [enabled, uuid],
   );
-  const getSnapshot = useCallback(
+  const getSnapshot = React.useCallback(
     () => (uuid && enabled ? getPingItem(uuid) : EMPTY_PING),
     [enabled, uuid],
   );
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
 
 export function useNodePingOverviewLines(
   uuid: string,
   enabled = true,
 ): HomepagePingLine[] {
-  const subscribe = useCallback(
+  const subscribe = React.useCallback(
     (cb: Listener) =>
       uuid && enabled ? subscribeToPing(uuid, cb) : () => undefined,
     [enabled, uuid],
   );
-  const getSnapshot = useCallback(
+  const getSnapshot = React.useCallback(
     () => (uuid && enabled ? getPingLines(uuid) : EMPTY_PING_LINES),
     [enabled, uuid],
   );
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
 
 export function usePingBuckets(
@@ -136,7 +136,7 @@ export function usePingBuckets(
   // 轮询返回同引用数据时窗口也要随时间前移,否则时间轴最多滞后约 2 个桶;分钟粒度足够
   // (桶宽 ≥150s),也避免每个 ws tick 都重算。
   const now = useMinuteClock(enabled);
-  return useMemo(
+  return React.useMemo(
     () =>
       enabled
         ? buildPingBuckets({ samples, metricIntervalMs }, count, now)

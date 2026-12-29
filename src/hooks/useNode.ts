@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import * as React from "react";
 import {
   retainStore,
   getAllNodeMetaSnapshot,
@@ -28,7 +28,7 @@ export { retryNodeInfoNow } from "@/services/websocket/wsStore";
 const noopUnsubscribe = () => undefined;
 
 function useEnsured(enabled = true) {
-  useEffect(() => {
+  React.useEffect(() => {
     if (enabled) {
       return retainStore();
     }
@@ -47,15 +47,15 @@ function useNodeSnapshot<T>(
   subscribeToNode: (uuid: string, callback: () => void) => () => void,
   getSnapshotFromStore: (uuid: string) => T,
 ): T {
-  const subscribe = useCallback(
+  const subscribe = React.useCallback(
     (callback: () => void) => subscribeToNode(uuid, callback),
     [uuid, subscribeToNode],
   );
-  const getSnapshot = useCallback(
+  const getSnapshot = React.useCallback(
     () => getSnapshotFromStore(uuid),
     [uuid, getSnapshotFromStore],
   );
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
 
 function useNodeMetaSnapshot(uuid: string): NodeInfo | undefined {
@@ -68,16 +68,16 @@ export function useNodeMetrics(uuid: string, enabled = true): NodeMetrics | unde
 }
 
 function useNodeMetricsSnapshot(uuid: string, enabled = true): NodeMetrics | undefined {
-  const subscribe = useCallback(
+  const subscribe = React.useCallback(
     (callback: () => void) =>
       enabled ? subscribeToNodeMetrics(uuid, callback) : noopUnsubscribe,
     [uuid, enabled],
   );
-  const getSnapshot = useCallback(
+  const getSnapshot = React.useCallback(
     () => (enabled ? getNodeMetricsSnapshot(uuid) : undefined),
     [uuid, enabled],
   );
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }
 
 function useNodeTrafficTrendSnapshot(
@@ -97,11 +97,11 @@ export function useNodeCardSnapshots(uuid: string) {
 
 export function useVisibleNodeUuids(includeHidden = false): string[] {
   useEnsured();
-  const getSnapshot = useCallback(
+  const getSnapshot = React.useCallback(
     () => getVisibleNodeUuidsSnapshot(includeHidden),
     [includeHidden],
   );
-  return useSyncExternalStore(
+  return React.useSyncExternalStore(
     subscribeVisibleNodeUuids,
     getSnapshot,
     getSnapshot,
@@ -110,7 +110,7 @@ export function useVisibleNodeUuids(includeHidden = false): string[] {
 
 export function useAllNodeMeta(): NodeInfo[] {
   useEnsured();
-  return useSyncExternalStore(
+  return React.useSyncExternalStore(
     subscribeAllNodes,
     getAllNodeMetaSnapshot,
     getAllNodeMetaSnapshot,
@@ -119,7 +119,7 @@ export function useAllNodeMeta(): NodeInfo[] {
 
 export function useHomeNodeSummaries(): HomeNodeSummary[] {
   useEnsured();
-  return useSyncExternalStore(
+  return React.useSyncExternalStore(
     subscribeHomeNodeSummaries,
     getHomeNodeSummariesSnapshot,
     getHomeNodeSummariesSnapshot,
@@ -128,7 +128,7 @@ export function useHomeNodeSummaries(): HomeNodeSummary[] {
 
 export function useNodeOnlineSummaries(): NodeOnlineSummary[] {
   useEnsured();
-  return useSyncExternalStore(
+  return React.useSyncExternalStore(
     subscribeNodeOnlineSummaries,
     getNodeOnlineSummariesSnapshot,
     getNodeOnlineSummariesSnapshot,
@@ -143,15 +143,15 @@ const EMPTY_STORE_STATUS = {
 
 export function useNodeStoreStatus(enabled = true) {
   useEnsured(enabled);
-  const subscribe = useCallback(
+  const subscribe = React.useCallback(
     (listener: () => void) => (enabled ? subscribeStoreStatus(listener) : noopUnsubscribe),
     [enabled],
   );
-  const getSnapshot = useCallback(
+  const getSnapshot = React.useCallback(
     () => (enabled ? getStoreStatusSnapshot() : EMPTY_STORE_STATUS),
     [enabled],
   );
-  return useSyncExternalStore(
+  return React.useSyncExternalStore(
     subscribe,
     getSnapshot,
     getSnapshot,

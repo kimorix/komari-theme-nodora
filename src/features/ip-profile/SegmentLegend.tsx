@@ -1,4 +1,4 @@
-import { useState } from "react";
+import * as React from "react";
 import {
   SEGMENT_LETTER_LABELS,
   type SegmentCellKind,
@@ -58,7 +58,7 @@ interface SegmentLegendProps {
 }
 
 export function SegmentLegend({ counts, riskAvailable }: SegmentLegendProps) {
-  const [openLetter, setOpenLetter] = useState<SegmentCellLetter | null>(null);
+  const [openLetter, setOpenLetter] = React.useState<SegmentCellLetter | null>(null);
   const isShown = (letter: SegmentCellLetter) => {
     const riskKind = LETTER_RISK_KIND[letter];
     if (riskKind) {

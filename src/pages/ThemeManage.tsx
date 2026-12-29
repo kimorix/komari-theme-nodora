@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from "react";
+import * as React from "react";
 import { Navigate } from "react-router";
 import "@/styles/subpage-panel.css";
 import "@/features/settings/styles/theme-admin-controls.css";
@@ -49,14 +49,14 @@ export function ThemeManage() {
 
   // 只有能从任务名里认出电信 / 联通 / 移动各一条时才代填，认不出就留空由站长选，
   // 不把前三项无关任务当成三网线路。
-  useEffect(() => {
+  React.useEffect(() => {
     const matched = seeded ? matchCarrierPingTasks(admin.tasks) : null;
     if (matched) {
       suggestMultiPingTasks(matched);
     }
   }, [admin.tasks, seeded, suggestMultiPingTasks]);
 
-  const savedSettings = useMemo(
+  const savedSettings = React.useMemo(
     () => normalizeThemeSettings(config?.theme_settings),
     [config?.theme_settings],
   );
@@ -64,7 +64,7 @@ export function ThemeManage() {
     savedSettings,
     now,
   );
-  const patchPremiumPaid = useCallback(
+  const patchPremiumPaid = React.useCallback(
     (uuid: string, rawValue: string) =>
       updateDraft((prev) => {
         const costPremiums = editPremiumPaid(prev.costPremiums, uuid, rawValue, premiumBasisAt);
@@ -72,7 +72,7 @@ export function ThemeManage() {
       }),
     [premiumBasisAt, updateDraft],
   );
-  const patchPremiumAcquiredAt = useCallback(
+  const patchPremiumAcquiredAt = React.useCallback(
     (uuid: string, rawValue: string) =>
       updateDraft((prev) => {
         const costPremiums = editPremiumAcquiredAt(
@@ -86,12 +86,12 @@ export function ThemeManage() {
     [premiumBasisAt, updateDraft],
   );
 
-  const assignedNodeCount = useMemo(
+  const assignedNodeCount = React.useMemo(
     () =>
       Object.values(draft.homepagePingBindings).reduce((total, uuids) => total + uuids.length, 0),
     [draft.homepagePingBindings],
   );
-  const configuredNodeCount = useMemo(
+  const configuredNodeCount = React.useMemo(
     () =>
       admin.clients.filter((client) => draft.homepageMultiPingNodeTaskIds[client.uuid]).length,
     [admin.clients, draft.homepageMultiPingNodeTaskIds],

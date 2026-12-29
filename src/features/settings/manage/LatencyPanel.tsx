@@ -1,4 +1,5 @@
-import { useMemo, useState, type ReactNode } from "react";
+import * as React from "react";
+import type { ReactNode } from "react";
 import { clsx } from "clsx";
 import { InstancePanel } from "@/components/layout/InstancePanel";
 import {
@@ -26,8 +27,8 @@ function SwitchField({ title, description, checked, disabled, onChange }: Switch
   return (
     <label className="flex items-start justify-between gap-4">
       <span className="min-w-0">
-        <span className="block text-[13px] font-medium text-[var(--text-primary)]">{title}</span>
-        <span className="mt-1 block text-[11px] leading-relaxed text-[var(--text-tertiary)]">
+        <span className="block text-body font-medium text-primary">{title}</span>
+        <span className="mt-1 block text-caption leading-relaxed text-tertiary">
           {description}
         </span>
       </span>
@@ -36,7 +37,7 @@ function SwitchField({ title, description, checked, disabled, onChange }: Switch
         checked={checked}
         disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
-        className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent-500)]"
+        className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
       />
     </label>
   );
@@ -82,7 +83,7 @@ export function LatencyPanel({
   saveDisabled,
   onSave,
 }: LatencyPanelProps) {
-  const [taskSearch, setTaskSearch] = useState("");
+  const [taskSearch, setTaskSearch] = React.useState("");
   const { patchBindings, patchGlobalTask, patchNodeTaskIds, patchNodeLabels, patchNodeRoutes } =
     useMultiPingDraft(updateDraft);
   const { tasks, clients, tasksLoading, clientsLoading } = admin;
@@ -96,7 +97,7 @@ export function LatencyPanel({
     enoughTasks &&
     matchCarrierPingTasks(tasks) == null;
 
-  const incompleteNodeNames = useMemo(() => {
+  const incompleteNodeNames = React.useMemo(() => {
     const nameByUuid = new Map(clients.map((client) => [client.uuid, client.name]));
     return findIncompleteHomepageMultiPingNodeTaskIds(storedNodeTaskIds).map(
       (uuid) => nameByUuid.get(uuid) || uuid,
@@ -139,7 +140,7 @@ export function LatencyPanel({
         </>
       }
       aside={
-        <div className="text-[11px] text-[var(--text-tertiary)]">
+        <div className="text-caption text-tertiary">
           {describePanelStatus(loading, multiPing, configuredNodeCount, tasks.length)}
         </div>
       }
@@ -148,7 +149,7 @@ export function LatencyPanel({
         <div
           className={clsx(
             "surface-inset px-4 py-4",
-            multiPing && "border-[color-mix(in_srgb,var(--accent-500)_32%,var(--hairline))]",
+            multiPing && "border-brand-line",
           )}
         >
           <SwitchField
@@ -159,7 +160,7 @@ export function LatencyPanel({
             onChange={(checked) => patch("enableHomepageMultiPing", checked)}
           />
           {multiPing && (
-            <div className="mt-4 border-t border-[var(--hairline)] pt-4">
+            <div className="mt-4 border-t border-hairline pt-4">
               <GlobalMultiPingFields
                 tasks={tasks}
                 taskIds={draft.homepageMultiPingTaskIds}
@@ -196,7 +197,7 @@ export function LatencyPanel({
         </div>
 
         {multiPing && (
-          <div className="text-[11px] text-[var(--text-tertiary)]">
+          <div className="text-caption text-tertiary">
             下方单线路绑定继续用于迷你卡片和列表；大卡片与小卡片使用上方三项任务。
           </div>
         )}

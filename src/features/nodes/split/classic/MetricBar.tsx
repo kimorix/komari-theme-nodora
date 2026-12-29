@@ -1,4 +1,5 @@
-import { useCallback, type ReactNode } from "react";
+import * as React from "react";
+import type { ReactNode } from "react";
 import { clamp } from "@/utils/numbers";
 import { CanvasStrip } from "@/features/charts/CanvasStrip";
 import { fillRoundedRect } from "@/features/charts/canvasShapes";
@@ -35,7 +36,7 @@ export function MetricBar({
   // 段感由刻度保留,填充本身不再按 18 格离散化。
   // 除非填充比例或配色真正变化,否则跨渲染保持稳定,这样 CanvasStrip 的重绘 effect
   // 不会在父组件每个 metrics tick 都触发。
-  const draw = useCallback(
+  const draw = React.useCallback(
     (ctx: CanvasRenderingContext2D, width: number, height: number) => {
       const inactiveColor = safeCanvasColor("var(--progress-bg)");
       const tickColor = safeCanvasColor("var(--text-tertiary)");

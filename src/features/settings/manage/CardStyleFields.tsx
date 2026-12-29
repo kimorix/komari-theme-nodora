@@ -41,8 +41,8 @@ export function CardStyleFields({ draft, patch }: { draft: ThemeDraft; patch: Pa
   return (
     <div className="surface-inset flex min-w-0 flex-col gap-4 px-4 py-4 md:col-span-2">
       <div>
-        <div className="text-[13px] font-semibold text-[var(--text-primary)]">默认卡片风格</div>
-        <div className="mt-1 text-[11px] text-[var(--text-tertiary)]">
+        <div className="text-body font-semibold text-primary">默认卡片风格</div>
+        <div className="mt-1 text-caption text-tertiary">
           经典是现在的样子；清爽对齐网格、去掉装饰图标；数据数字优先。每个视图可以单独覆盖。
         </div>
       </div>
@@ -61,15 +61,15 @@ export function CardStyleFields({ draft, patch }: { draft: ThemeDraft; patch: Pa
               >
                 <span className="theme-card-style-radio" aria-hidden />
                 <span className="min-w-0">
-                  <span className="block text-[13px] font-semibold">{CARD_STYLE_LABELS[style]}</span>
-                  <span className="block text-[11px] text-[var(--text-tertiary)]">{CARD_STYLE_DESCRIPTIONS[style]}</span>
+                  <span className="block text-body font-semibold">{CARD_STYLE_LABELS[style]}</span>
+                  <span className="block text-caption text-tertiary">{CARD_STYLE_DESCRIPTIONS[style]}</span>
                 </span>
               </button>
             );
           })}
         </div>
         <div className="flex min-w-0 flex-col gap-1.5">
-          <div className="text-[11px] font-semibold text-[var(--text-secondary)]">按视图覆盖</div>
+          <div className="text-caption font-semibold text-secondary">按视图覆盖</div>
           {CARD_STYLE_VIEWS.map((view) => {
             const value = byView[view] ?? FOLLOW;
             const effective = byView[view] ?? defaultStyle;
@@ -108,7 +108,7 @@ export function CardStyleFields({ draft, patch }: { draft: ThemeDraft; patch: Pa
         checked={draft.allowVisitorCardStyle}
         onPatch={patch}
       />
-      <p className="text-[11px] leading-5 text-[var(--text-tertiary)]">
+      <p className="text-caption leading-5 text-tertiary">
         生效顺序：链接参数 ?card-style= › 访客在本机的选择（允许时）› 按视图覆盖 › 总默认 › 经典。
       </p>
     </div>

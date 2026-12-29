@@ -1,4 +1,4 @@
-import { memo } from "react";
+import * as React from "react";
 import { Globe, ChevronDown } from "lucide-react";
 
 const names =
@@ -20,9 +20,13 @@ function regionLabel(code: string) {
 import { useDisclosure } from "@/features/nodes/toolbar/HomeControls";
 import { Flag } from "@/components/ui/Flag";
 import { SortableFilterRow } from "@/components/ui/SortableFilterRow";
-import { HOME_ALL_GROUP, HOME_ALL_REGION, type HomeRegionOption } from "@/features/nodes/model/homeNodes";
+import {
+  HOME_ALL_GROUP,
+  HOME_ALL_REGION,
+  type HomeRegionOption,
+} from "@/features/nodes/model/homeNodes";
 
-export const GroupTabs = memo(function GroupTabs({
+export const GroupTabs = React.memo(function GroupTabs({
   groups,
   counts,
   selectedGroup,
@@ -67,7 +71,7 @@ export const GroupTabs = memo(function GroupTabs({
 });
 
 // 地区计数跟随分组筛选；排序保存时由全站地区顺序补齐未显示的地区。
-export const RegionTabs = memo(function RegionTabs({
+export const RegionTabs = React.memo(function RegionTabs({
   regions,
   selectedRegion,
   onSelectRegion,

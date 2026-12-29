@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getAdminClients, getAdminPingTasks } from "@/services/api";
 import { isAuthError } from "@/services/http/apiClient";
@@ -20,8 +20,8 @@ export function useAdminPingData() {
     staleTime: ADMIN_QUERY_STALE_MS,
     retry: false,
   });
-  const tasks = useMemo(() => sortTasks(tasksQuery.data ?? []), [tasksQuery.data]);
-  const clients = useMemo(() => sortClients(clientsQuery.data ?? []), [clientsQuery.data]);
+  const tasks = React.useMemo(() => sortTasks(tasksQuery.data ?? []), [tasksQuery.data]);
+  const clients = React.useMemo(() => sortClients(clientsQuery.data ?? []), [clientsQuery.data]);
 
   return {
     tasks,

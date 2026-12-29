@@ -1,5 +1,5 @@
 import "@/features/nodes/cards/styled-cards-entry";
-import { memo } from "react";
+import * as React from "react";
 import { Link } from "react-router";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
@@ -75,7 +75,7 @@ export function ListViewClean({ uuids, showCosts, hiddenUuids }: NodeListProps) 
   );
 }
 
-const ListRowClean = memo(function ListRowClean({
+const ListRowClean = React.memo(function ListRowClean({
   uuid,
   showCosts,
   dimmed,

@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from "react";
+import * as React from "react";
 import { subscribeMediaQuery } from "@/utils/mediaQuery";
 import {
   persistAppearance as persistAppearanceToStorage,
@@ -166,9 +166,9 @@ function getSnapshot() {
 }
 
 export function usePreferences() {
-  const state = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const state = React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
-  const setAppearance = useCallback((a: Appearance) => {
+  const setAppearance = React.useCallback((a: Appearance) => {
     persistAppearance(a);
     commit({ appearance: a });
   }, []);

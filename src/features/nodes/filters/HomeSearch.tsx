@@ -1,4 +1,5 @@
-import { memo, useId, useRef, useState, type KeyboardEvent, type SyntheticEvent } from "react";
+import * as React from "react";
+import type { KeyboardEvent, SyntheticEvent } from "react";
 import { flushSync } from "react-dom";
 import { clsx } from "clsx";
 import { Search, X } from "lucide-react";
@@ -28,17 +29,17 @@ const keepInputFocus = {
  * 图标亮起并带小圆点。⌘K / Ctrl+K 与 “/” 打开并聚焦，Esc 清空、焦点留在搜索框
  * （不清焦点：焦点回 body 后键盘用户须从头 Tab 才能回到搜索框）。
  */
-export const HomeSearch = memo(function HomeSearch({
+export const HomeSearch = React.memo(function HomeSearch({
   value,
   onChange,
   resultCount,
   collapsible,
 }: HomeSearchProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [focused, setFocused] = useState(false);
-  const [opened, setOpened] = useState(false);
-  const [shortcutLabel] = useState(() => (isMacLike() ? "⌘K" : "Ctrl K"));
-  const hintId = useId();
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const [focused, setFocused] = React.useState(false);
+  const [opened, setOpened] = React.useState(false);
+  const [shortcutLabel] = React.useState(() => (isMacLike() ? "⌘K" : "Ctrl K"));
+  const hintId = React.useId();
   const { draft, type, clear, setComposing } = useSearchDraft(value, onChange);
   const text = draft.trim();
   const hasValue = text !== "";

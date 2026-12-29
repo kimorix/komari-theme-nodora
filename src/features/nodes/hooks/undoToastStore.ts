@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import * as React from "react";
 
 // 切视图 / 切风格后的“已切换 · 撤销”提示（DESIGN.md §4.6）。全局只有一条：新的顶掉旧的，
 // 4 秒后消失，悬停或键盘聚焦时暂停计时。撤销只回到这一步之前（不做多级栈，状态更好懂）。
@@ -41,5 +41,5 @@ function subscribe(listener: () => void) {
 const getSnapshot = () => current;
 
 export function useUndoToast() {
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }

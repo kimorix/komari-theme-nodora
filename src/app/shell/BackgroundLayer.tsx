@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import * as React from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { usePreferences } from "@/hooks/usePreferences";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
@@ -23,7 +23,7 @@ export function BackgroundLayer() {
     isReady,
   } = useThemeSettings();
   const isMobile = useMediaQuery(MOBILE_VIEWPORT_QUERY, true);
-  const backgroundCache = useMemo(
+  const backgroundCache = React.useMemo(
     () =>
       buildBackgroundCache({
         enableBackgroundImage,
@@ -41,14 +41,14 @@ export function BackgroundLayer() {
     ],
   );
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!isReady) {
       return;
     }
     persistBackgroundCache(backgroundCache);
   }, [isReady, backgroundCache]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!isReady) {
       return;
     }

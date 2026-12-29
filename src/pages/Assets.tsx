@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import * as React from "react";
 import { Link, Navigate } from "react-router";
 import { ChevronLeft, RefreshCw } from "lucide-react";
 import "@/styles/subpage-panel.css";
@@ -40,12 +40,12 @@ export function Assets() {
 
 function AssetsContent() {
   const isMobile = useMediaQuery(MOBILE_VIEWPORT_QUERY);
-  const [sort, setSort] = useState(DEFAULT_SORT);
+  const [sort, setSort] = React.useState(DEFAULT_SORT);
   // 环形图 / 图例 / 表格行三处共用的高亮项（切片 key）。
-  const [activeSlice, setActiveSlice] = useState<string | null>(null);
+  const [activeSlice, setActiveSlice] = React.useState<string | null>(null);
   const assets = useAssetsSummary();
   const { summary, sliceKeyByUuid, renewalByUuid, refreshing } = assets;
-  const rows = useMemo(() => sortAssetDetails(summary?.details ?? [], sort), [sort, summary]);
+  const rows = React.useMemo(() => sortAssetDetails(summary?.details ?? [], sort), [sort, summary]);
   const listProps = {
     rows,
     renewalByUuid,

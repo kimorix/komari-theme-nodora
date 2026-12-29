@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import * as React from "react";
 import {
   getAdminDestination,
   repairKomariServiceWorker,
@@ -8,9 +8,9 @@ import {
 type RecoveryState = "updating" | "waiting" | "manual" | "repairing" | "failed";
 
 export function AdminRecovery() {
-  const [state, setState] = useState<RecoveryState>("updating");
+  const [state, setState] = React.useState<RecoveryState>("updating");
 
-  useEffect(() => {
+  React.useEffect(() => {
     let active = true;
     const timeout = window.setTimeout(() => {
       if (active) {
@@ -51,14 +51,14 @@ export function AdminRecovery() {
   return (
     <main className="flex min-h-screen items-center justify-center px-5 text-center">
       <div className="flex max-w-md flex-col items-center gap-4">
-        <h1 className="text-2xl font-semibold text-[var(--text-primary)]">
+        <h1 className="text-2xl font-semibold text-primary">
           正在恢复后台入口
         </h1>
-        <p className="text-[14px] text-[var(--text-secondary)]">{message}</p>
+        <p className="text-body-lg text-secondary">{message}</p>
         {state !== "updating" && state !== "repairing" && (
           <button
             type="button"
-            className="control-button px-5 py-2 text-[13px] font-medium"
+            className="control-button px-5 py-2 text-body font-medium"
             onClick={() => void repair()}
           >
             修复并进入后台

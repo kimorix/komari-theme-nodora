@@ -1,4 +1,5 @@
-import { memo, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import * as React from "react";
+import type { CSSProperties, PointerEvent, ReactNode } from "react";
 import "@/features/nodes/cards/styles/mini-node-card.css";
 import { Link } from "react-router";
 import { clsx } from "clsx";
@@ -54,7 +55,7 @@ import {
 const HEALTH_BAR_COUNT = 24;
 
 /** 迷你 · 经典风格：固定的巡检布局，不跟随小卡的可选指标开关；数据仍走共享模型。 */
-export const MiniNodeCard = memo(function MiniNodeCard({
+export const MiniNodeCard = React.memo(function MiniNodeCard({
   uuid,
   showTodayTraffic,
   showCosts,
@@ -245,7 +246,7 @@ function MiniRateRow({ rate, stale, ...row }: MiniRateRowProps) {
 }
 
 /** 延迟 / 丢包必显；用内联 SVG，避免每张迷你卡创建 Canvas 与观察器。 */
-const MiniHealth = memo(function MiniHealth(quality: PingQuality) {
+const MiniHealth = React.memo(function MiniHealth(quality: PingQuality) {
   return (
     <div
       className="mini-node-health"
@@ -318,7 +319,7 @@ const BAR_WIDTH = 3;
 const BAR_VIEW_HEIGHT = 16;
 
 function MiniHealthBars({ buckets, kind }: { buckets: PingOverviewBucket[]; kind: PingKind }) {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [hoveredIndex, setHoveredIndex] = React.useState<number | null>(null);
   const hoveredBucket = hoveredIndex == null ? null : buckets[hoveredIndex];
   const width = Math.max(1, buckets.length * BAR_SLOT - (BAR_SLOT - BAR_WIDTH));
 

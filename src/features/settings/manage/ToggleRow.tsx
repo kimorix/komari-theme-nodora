@@ -1,11 +1,11 @@
-import { memo, useId } from "react";
+import * as React from "react";
 import { TriangleAlert } from "lucide-react";
 import type {
   BooleanDraftKey,
 } from "./model";
 
 // 统一的「标题 + 说明 + 开关」行。memo + 稳定的 patch 引用:编辑无关字段的击键不再重渲这些行。
-export const ToggleRow = memo(function ToggleRow({
+export const ToggleRow = React.memo(function ToggleRow({
   field,
   title,
   desc,
@@ -21,15 +21,15 @@ export const ToggleRow = memo(function ToggleRow({
   /** 琥珀色警示说明：用于会影响访客判断的设置（如模拟数据）。 */
   warning?: string;
 }) {
-  const warningId = useId();
+  const warningId = React.useId();
   return (
     <label
       className="surface-inset flex items-center justify-between gap-3 px-4 py-3"
       data-warning={warning && (checked ? "active" : "idle")}
     >
       <span className="min-w-0">
-        <span className="block text-[13px] font-medium text-[var(--text-primary)]">{title}</span>
-        <span className="mt-1 block text-[11px] text-[var(--text-tertiary)]">{desc}</span>
+        <span className="block text-body font-medium text-primary">{title}</span>
+        <span className="mt-1 block text-caption text-tertiary">{desc}</span>
         {warning && (
           <span id={warningId} className="theme-manage-toggle-warning" role="note">
             <TriangleAlert size={13} strokeWidth={2.2} aria-hidden />
@@ -42,7 +42,7 @@ export const ToggleRow = memo(function ToggleRow({
         checked={checked}
         onChange={(event) => onPatch(field, event.target.checked)}
         aria-describedby={warning ? warningId : undefined}
-        className="h-4 w-4 shrink-0 accent-[var(--accent-500)]"
+        className="h-4 w-4 shrink-0 accent-brand"
       />
     </label>
   );

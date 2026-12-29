@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import * as React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Activity, Globe2, RadioTower, RefreshCw } from "lucide-react";
 import { InstancePanel } from "@/components/layout/InstancePanel";
@@ -215,11 +215,11 @@ function RefreshStatus({ refresh }: { refresh: ReturnType<typeof useRefreshIpInf
 }
 
 export function IpInfoPanel({ lookups }: { lookups: IpInfoLookup[] }) {
-  const families = useMemo(
+  const families = React.useMemo(
     () => [...lookups].sort((a, b) => a.data.address.family - b.data.address.family),
     [lookups],
   );
-  const [selectedAddress, setSelectedAddress] = useState("");
+  const [selectedAddress, setSelectedAddress] = React.useState("");
   // 选中的地址从列表里消失（换节点、地址变更）时自动退回第一个。
   const selected =
     families.find((entry) => entry.data.address.value === selectedAddress) ?? families[0];

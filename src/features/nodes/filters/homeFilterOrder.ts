@@ -1,4 +1,7 @@
-import { updateThemeSettings, type StoredThemeSettings } from "@/features/settings/themeSettingsStore";
+import {
+  updateThemeSettings,
+  type StoredThemeSettings,
+} from "@/features/settings/themeSettingsStore";
 import {
   mergeHomeOptionOrder,
   normalizeHomeGroupOrder,

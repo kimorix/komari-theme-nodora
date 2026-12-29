@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import * as React from "react";
 import { clsx } from "clsx";
 import { safeCanvasColor } from "@/features/charts/canvasColors";
 import { fillRoundedRect } from "@/features/charts/canvasShapes";
@@ -29,7 +29,7 @@ export function ListGauge({
 }: ListGaugeProps) {
   const barPaint = stale ? "var(--stale-bar)" : paint;
   const activeSegments = clamp01(fraction) * GAUGE_SEGMENTS;
-  const draw = useCallback(
+  const draw = React.useCallback(
     (ctx: CanvasRenderingContext2D, width: number, height: number) => {
       const inactive = safeCanvasColor("var(--progress-bg)");
       const active = safeCanvasColor(barPaint);

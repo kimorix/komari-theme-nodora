@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import * as React from "react";
 import { Outlet, ScrollRestoration, useLocation } from "react-router";
 import { Lock } from "lucide-react";
 import { BackgroundLayer } from "./BackgroundLayer";
@@ -70,7 +70,7 @@ function useHomeViewPreload(isHome: boolean) {
   const isMobileViewport = useMediaQuery(MOBILE_VIEWPORT_QUERY);
   const styleView = cardStyleViewOf(mode);
   const activeStyle = styleView ? cardStyle.styleFor(styleView) : "classic";
-  useEffect(() => {
+  React.useEffect(() => {
     if (!isHome) {
       return;
     }
@@ -101,7 +101,7 @@ export function AppShell() {
       <PwaPullToRefresh active={canPullRefresh} />
       <BackgroundLayer />
       <main className="app-main flex-1 px-3 pb-8 sm:px-5 md:px-6 lg:px-8">
-        <div className="mx-auto w-full max-w-[1720px]">
+        <div className="mx-auto w-full max-w-page">
           <ShellContent
             access={isWaitingForNodes ? "checking" : access}
             isInstance={isInstance}
@@ -142,12 +142,12 @@ function AccessError({ onRetry }: { onRetry: () => void }) {
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
       <div className="space-y-2">
-        <div className="text-[15px] font-semibold text-[var(--text-primary)]">
+        <div className="text-lead font-semibold text-primary">
           无法读取站点配置
         </div>
-        <p className="text-[13px] text-[var(--text-secondary)]">请检查网络后重试。</p>
+        <p className="text-body text-secondary">请检查网络后重试。</p>
       </div>
-      <button type="button" onClick={onRetry} className="control-button px-4 py-2 text-[13px] font-medium">
+      <button type="button" onClick={onRetry} className="control-button px-4 py-2 text-body font-medium">
         重试
       </button>
     </div>
@@ -157,12 +157,12 @@ function AccessError({ onRetry }: { onRetry: () => void }) {
 function PrivateSiteGate() {
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
-      <div className="grid h-12 w-12 place-items-center rounded-full bg-[var(--surface-elev)] text-[var(--text-tertiary)]">
+      <div className="grid h-12 w-12 place-items-center rounded-full bg-elevated text-tertiary">
         <Lock size={22} strokeWidth={2} />
       </div>
       <div className="space-y-2">
-        <div className="text-[15px] font-semibold text-[var(--text-primary)]">站点已设为私有</div>
-        <p className="max-w-[32rem] text-[13px] text-[var(--text-secondary)]">
+        <div className="text-lead font-semibold text-primary">站点已设为私有</div>
+        <p className="max-w-lg text-body text-secondary">
           登录后即可查看节点数据。
         </p>
       </div>
@@ -170,7 +170,7 @@ function PrivateSiteGate() {
         href="/admin"
         target="_blank"
         rel="noopener noreferrer"
-        className="control-button px-4 py-2 text-[13px] font-medium"
+        className="control-button px-4 py-2 text-body font-medium"
       >
         前往登录
       </a>

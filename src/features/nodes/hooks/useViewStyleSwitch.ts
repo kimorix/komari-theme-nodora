@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import * as React from "react";
 import { useViewMode, DESKTOP_VIEW_MODES, MOBILE_VIEW_MODES } from "./useViewMode";
 import {
   readVisitorCardStyleMap,
@@ -65,12 +65,12 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
   const { device, mode, setMode } = useViewMode();
   const cardStyle = useCardStyle();
   const views = device === "mobile" ? MOBILE_VIEW_MODES : DESKTOP_VIEW_MODES;
-  const styleViews = useMemo(
+  const styleViews = React.useMemo(
     () => views.map(cardStyleViewOf).filter((v): v is CardStyleView => v != null),
     [views],
   );
 
-  const toast = useCallback(
+  const toast = React.useCallback(
     (message: string, snapshot: Snapshot) => {
       showUndoToast({
         message,
@@ -85,12 +85,12 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
     [setMode],
   );
 
-  const current = useCallback(
+  const current = React.useCallback(
     (): Snapshot => ({ mode, map: readVisitorCardStyleMap() }),
     [mode],
   );
 
-  const selectView = useCallback(
+  const selectView = React.useCallback(
     (next: NodeViewMode) => {
       if (next === mode) {
         return;
@@ -106,7 +106,7 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
     [cardStyle, current, mode, setMode, toast],
   );
 
-  const selectStyle = useCallback(
+  const selectStyle = React.useCallback(
     (view: CardStyleView, style: CardStyle) => {
       if (!cardStyle.isAvailable(view, style) || cardStyle.styleFor(view) === style) {
         return;
@@ -119,7 +119,7 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
     [cardStyle, current, toast],
   );
 
-  const applyToAll = useCallback(
+  const applyToAll = React.useCallback(
     (style: CardStyle) => {
       const snapshot = takeBurstSnapshot(current());
       captureScrollAnchor();
@@ -133,7 +133,7 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
     [cardStyle, current, styleViews, toast],
   );
 
-  const resetView = useCallback(
+  const resetView = React.useCallback(
     (view: CardStyleView) => {
       if (cardStyle.visitorMap[view] == null) {
         return;
@@ -146,7 +146,7 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
     [cardStyle, current, toast],
   );
 
-  const resetAll = useCallback(() => {
+  const resetAll = React.useCallback(() => {
     const snapshot = takeBurstSnapshot(current());
     captureScrollAnchor();
     cardStyle.resetAll();

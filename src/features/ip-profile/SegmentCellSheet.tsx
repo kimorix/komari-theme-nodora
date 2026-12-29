@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import * as React from "react";
 import { X } from "lucide-react";
 import { trapTabKey } from "@/utils/focusTrap";
 import { preferredScrollBehavior } from "@/utils/mediaQuery";
@@ -99,7 +99,7 @@ function RiskRows({ risks, state }: { risks: SegmentRiskFlags | null; state: Ris
 }
 
 function CopyButton({ ip }: { ip: string }) {
-  const [copiedIp, setCopiedIp] = useState("");
+  const [copiedIp, setCopiedIp] = React.useState("");
   const copy = () => {
     // 剪贴板失败（非安全上下文、权限拒绝）静默：按钮文案不变，用户仍可长按选中 IP。
     void navigator.clipboard?.writeText(ip).then(
@@ -123,19 +123,19 @@ interface SegmentCellSheetProps {
 
 /** 点格子弹出的底部浮层；任何格子都能打开，没数据的格子至少给 IP、复制与状态。 */
 export function SegmentCellSheet({ cell, selfHost, riskState, onClose }: SegmentCellSheetProps) {
-  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const sheetRef = React.useRef<HTMLDivElement | null>(null);
   const isSelf = cell.host === selfHost;
   const status = segmentCellStatus(cell.kind, cell.letter);
 
   // 不自动聚焦关闭按钮：焦点留在网格上，方向键才能继续逐格移动。
-  useEffect(() => {
+  React.useEffect(() => {
     sheetOpen = true;
     return () => {
       sheetOpen = false;
     };
   }, []);
 
-  useEffect(() => {
+  React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -151,7 +151,7 @@ export function SegmentCellSheet({ cell, selfHost, riskState, onClose }: Segment
   }, [onClose]);
 
   // 浮层是文档流内元素：图例行在视口下沿之外时会半藏着，打开或换格子时把它滚进视野。
-  useEffect(() => {
+  React.useEffect(() => {
     sheetRef.current?.scrollIntoView({ block: "nearest", behavior: preferredScrollBehavior() });
   }, [cell.host]);
 

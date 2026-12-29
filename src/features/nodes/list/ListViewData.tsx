@@ -1,5 +1,5 @@
 import "@/features/nodes/cards/styled-cards-entry";
-import { memo } from "react";
+import * as React from "react";
 import { Link } from "react-router";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
@@ -66,7 +66,7 @@ export function ListViewData({ uuids, showCosts, hiddenUuids }: NodeListProps) {
   );
 }
 
-const ListRowData = memo(function ListRowData({
+const ListRowData = React.memo(function ListRowData({
   uuid,
   showCosts,
   dimmed,

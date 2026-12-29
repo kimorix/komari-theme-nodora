@@ -1,7 +1,8 @@
-import { memo, useState } from "react";
+import * as React from "react";
+import type { CSSProperties } from "react";
 import { findOsConfig } from "@/utils/osInfo";
 
-export const OsLogo = memo(function OsLogo({
+export const OsLogo = React.memo(function OsLogo({
   value,
   size = 18,
   decorative = false,
@@ -17,7 +18,7 @@ export const OsLogo = memo(function OsLogo({
 }) {
   // 未知/空系统不渲染图标（不用通用 Linux 图标占位）；图标加载失败同样隐藏，不回落通用图标。
   const config = findOsConfig(value);
-  const [failedImage, setFailedImage] = useState<string | null>(null);
+  const [failedImage, setFailedImage] = React.useState<string | null>(null);
   if (!config || failedImage === config.image) {
     return null;
   }
@@ -33,7 +34,7 @@ export const OsLogo = memo(function OsLogo({
       loading="lazy"
       draggable={false}
       onError={() => setFailedImage(config.image)}
-      style={{ "--os-logo-size": `${size}px` } as React.CSSProperties}
+      style={{ "--os-logo-size": `${size}px` } as CSSProperties}
     />
   );
 });

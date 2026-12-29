@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import * as React from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -32,9 +32,9 @@ const PROCESS_KEYS = ["process"];
 
 function useLoadColors(isDark: boolean): LoadChartColors {
   const metricColorsVersion = useMetricColorsVersion();
-  const [colors, setColors] = useState(() => buildLoadColors(isDark));
+  const [colors, setColors] = React.useState(() => buildLoadColors(isDark));
   // 明暗切换时 data-appearance 在提交后才更新，下一帧再读 CSS 变量才是新主题的值。
-  useEffect(() => {
+  React.useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       const next = buildLoadColors(isDark);
       setColors((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
@@ -66,8 +66,8 @@ export function LoadChart({ uuid, hours, active = true }: LoadChartProps) {
   } = useLoadChartData(uuid, hours, active);
   const isDark = usePreferences().resolvedAppearance === "dark";
   const colors = useLoadColors(isDark);
-  const [connectNulls, setConnectNulls] = useState(false);
-  const plot = useMemo<LoadPlotSettings>(
+  const [connectNulls, setConnectNulls] = React.useState(false);
+  const plot = React.useMemo<LoadPlotSettings>(
     () => ({ uuid, points, isDark, rangeHours: hours, spanGaps: connectNulls, xRange }),
     [connectNulls, hours, isDark, points, uuid, xRange],
   );

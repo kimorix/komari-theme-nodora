@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from "react";
+import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { formatCnyMoney } from "@/features/billing/cost";
 import { HOME_SORT_NATURAL_DIRECTION } from "@/features/nodes/filters/homeSort";
@@ -45,14 +45,14 @@ const EMPTY_RENEWAL_NODES: RenewalReminderSource[] = [];
 /** 成员与顺序都没变时沿用同一个数组，实时数据每 2 秒跳动不会重渲染整片卡片。 */
 function useStableUuids(nodes: { uuid: string }[]): string[] {
   const key = nodes.map((node) => node.uuid).join(UUID_KEY_SEPARATOR);
-  return useMemo(() => (key ? key.split(UUID_KEY_SEPARATOR) : []), [key]);
+  return React.useMemo(() => (key ? key.split(UUID_KEY_SEPARATOR) : []), [key]);
 }
 
 /** 当日上行 + 下行；与详情页、昨日最多轮播共用同一份“summary”查询，不新增请求。 */
 function useTodayTrafficByUuid(uuids: string[], now: number) {
   const { data } = useTodayTrafficStats(uuids, now, "summary");
   const rows = data?.rows;
-  return useMemo(
+  return React.useMemo(
     () =>
       new Map(
         rows?.map((row) => [row.uuid, row.hasSamples ? row.trafficUp + row.trafficDown : null]),
@@ -79,7 +79,7 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
   const isMobile = useMediaQuery(MOBILE_VIEWPORT_QUERY, true);
   const ready = settings.isReady && hydrated;
   useHomepagePingOverview(mode);
-  useEffect(() => (hydrated ? runWhenIdle(preloadAllHomeViews) : undefined), [hydrated]);
+  React.useEffect(() => (hydrated ? runWhenIdle(preloadAllHomeViews) : undefined), [hydrated]);
 
   const nodes = useHomeNodes(now);
   const { visibleMeta, visibleNodes, trafficUuids, renewalNodes, hiddenUuids } = nodes;
@@ -110,7 +110,7 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
 
   const showOverview = settings.isReady && settings.showHomeOverview;
   const history = useRateHistory(trafficUuids, showOverview && hydrated);
-  const warmTrafficPage = useCallback(() => {
+  const warmTrafficPage = React.useCallback(() => {
     void preloadTodayTrafficStats(queryClient, trafficUuids, Date.now());
   }, [queryClient, trafficUuids]);
 

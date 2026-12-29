@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import * as React from "react";
 import { useHomeNodeSummaries } from "@/hooks/useNode";
 import { useVisibleNodes } from "@/features/nodes/hooks/useVisibleNodes";
 import { getDisplayRegionCode } from "@/utils/geo";
@@ -16,12 +16,12 @@ export function useSwitchableNodes(): SwitchableNode[] {
   const visibleMeta = useVisibleNodes();
   const summaries = useHomeNodeSummaries();
 
-  const onlineByUuid = useMemo(
+  const onlineByUuid = React.useMemo(
     () => new Map(summaries.map((node) => [node.uuid, node.online] as const)),
     [summaries],
   );
 
-  return useMemo(
+  return React.useMemo(
     () =>
       visibleMeta.map((node) => ({
         uuid: node.uuid,

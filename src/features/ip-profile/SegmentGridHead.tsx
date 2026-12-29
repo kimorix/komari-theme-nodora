@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import * as React from "react";
 import { RotateCcw, X } from "lucide-react";
 import { RISK_LIST_SOURCES, type RiskKind } from "./riskLists";
 import type { useSegmentGrid } from "./useSegmentGrid";
@@ -40,8 +40,8 @@ function ScanProgress({ progress, onCancel }: {
 }
 
 function UpdateToast({ update }: { update: SegmentGridState["lastUpdate"] }) {
-  const [shown, setShown] = useState<typeof update>(null);
-  useEffect(() => {
+  const [shown, setShown] = React.useState<typeof update>(null);
+  React.useEffect(() => {
     if (!update) {
       return;
     }

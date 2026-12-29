@@ -1,12 +1,5 @@
-import {
-  memo,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import * as React from "react";
+import type { CSSProperties, ReactNode } from "react";
 import UplotReact from "uplot-react";
 import type uPlot from "uplot";
 import { ChartTooltip } from "./ChartParts";
@@ -51,7 +44,7 @@ interface LoadMetricCardProps {
   plot: LoadPlotSettings;
 }
 
-export const LoadMetricCard = memo(function LoadMetricCard({
+export const LoadMetricCard = React.memo(function LoadMetricCard({
   icon,
   title,
   value,
@@ -65,14 +58,14 @@ export const LoadMetricCard = memo(function LoadMetricCard({
 }: LoadMetricCardProps) {
   const { uuid, points, isDark, rangeHours, spanGaps, xRange } = plot;
   const { w, h, ref: chartSizeRef } = useResponsiveChartSize("grid");
-  const dataRef = useRef<uPlot.AlignedData>([[]]);
-  const [tooltip, setTooltip] = useState<ChartTooltipState>(EMPTY_CHART_TOOLTIP);
-  const data = useMemo(() => metricData(points, keys), [points, keys]);
-  useLayoutEffect(() => {
+  const dataRef = React.useRef<uPlot.AlignedData>([[]]);
+  const [tooltip, setTooltip] = React.useState<ChartTooltipState>(EMPTY_CHART_TOOLTIP);
+  const data = React.useMemo(() => metricData(points, keys), [points, keys]);
+  React.useLayoutEffect(() => {
     dataRef.current = data;
   }, [data]);
 
-  const baseOptions = useMemo(
+  const baseOptions = React.useMemo(
     () =>
       buildDetailChartOptions({
         ariaLabel: title,
@@ -118,7 +111,7 @@ export const LoadMetricCard = memo(function LoadMetricCard({
       }),
     [axisKind, axisSize, colors, isDark, keys, rangeHours, spanGaps, title, unit, xRange],
   );
-  const options = useMemo<uPlot.Options>(
+  const options = React.useMemo<uPlot.Options>(
     () => ({ ...baseOptions, width: w, height: h }),
     [baseOptions, w, h],
   );

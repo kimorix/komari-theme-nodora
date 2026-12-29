@@ -4,7 +4,8 @@
 //   自定义指标色（改的都是 --progress-*）自动生效；
 // - 可点的东西（24h 按钮、今日流量、V4/V6、路线）直接复用经典卡的同一个组件，入口与弹层全站一致。
 import { HOMEPAGE_MULTI_PING_TASK_COUNT } from "@/features/ping/pingTasks";
-import { memo, type CSSProperties, type ReactNode } from "react";
+import * as React from "react";
+import type { CSSProperties, ReactNode } from "react";
 import "@/features/nodes/cards/styles/styled-cards.css";
 import "@/features/nodes/cards/styles/styled-cards-data.css";
 import "@/features/nodes/cards/styles/styled-list-data.css";
@@ -17,7 +18,12 @@ import { useInViewOnce } from "@/hooks/useInViewOnce";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import { useNodeTodayTraffic } from "@/features/traffic/hooks/useTodayTrafficStats";
 import { resolveLastSeenAt } from "@/features/nodes/model/offlineStatus";
-import { inkVar, latencyHeatColor, lossInkTone, usageInkTone } from "@/features/nodes/model/metricTone";
+import {
+  inkVar,
+  latencyHeatColor,
+  lossInkTone,
+  usageInkTone,
+} from "@/features/nodes/model/metricTone";
 import { formatBytes } from "@/utils/format";
 import type { PingOverviewBucket, TrafficTrendSample } from "@/types/komari";
 import { formatPercentValue, joinTagTitle } from "./nodeCardShared";
@@ -71,7 +77,7 @@ export function StatusDot({ offline }: { offline: boolean }) {
 }
 
 /** 横条：fraction 0–1；离线时灰化。 */
-export const Bar = memo(function Bar({
+export const Bar = React.memo(function Bar({
   fraction,
   color,
   stale,
@@ -91,7 +97,7 @@ export const Bar = memo(function Bar({
 });
 
 /** 竖柱（迷你数据风格的“天际线”）。 */
-export const Tube = memo(function Tube({ fraction, color, stale }: { fraction: number; color: string; stale?: boolean }) {
+export const Tube = React.memo(function Tube({ fraction, color, stale }: { fraction: number; color: string; stale?: boolean }) {
   const pct = Math.max(4, Math.min(100, fraction * 100));
   return (
     <span className={clsx("sc-tube", stale && "is-stale")} aria-hidden>
@@ -102,7 +108,7 @@ export const Tube = memo(function Tube({ fraction, color, stale }: { fraction: n
 
 /** 流量额度条：整条热度渐变固定铺满，按用量露出（与大卡 / 小卡同一色谱 --traffic-heat-spectrum）。 */
 // 无上限节点不再单独分支：fraction 为 0，与“有上限、用量为 0”的节点画法完全相同。
-export const QuotaBar = memo(function QuotaBar({ fraction, stale }: { fraction: number; stale?: boolean }) {
+export const QuotaBar = React.memo(function QuotaBar({ fraction, stale }: { fraction: number; stale?: boolean }) {
   const f = Math.max(0.012, Math.min(1, fraction));
   return (
     <span className={clsx("sc-bar sc-quota", stale && "is-stale")} aria-hidden>
@@ -112,7 +118,7 @@ export const QuotaBar = memo(function QuotaBar({ fraction, stale }: { fraction: 
 });
 
 /** 实时速率小折线：只画最近的点，没有数据时是一条虚线。 */
-export const Spark = memo(function Spark({ samples, color }: { samples: readonly TrafficTrendSample[]; color: string }) {
+export const Spark = React.memo(function Spark({ samples, color }: { samples: readonly TrafficTrendSample[]; color: string }) {
   const values = samples.map((s) => s.value).filter((v) => Number.isFinite(v));
   if (values.length < 2) {
     return (
@@ -132,7 +138,7 @@ export const Spark = memo(function Spark({ samples, color }: { samples: readonly
 });
 
 /** 延迟小柱：每格高度按延迟、颜色按延迟档（图形色）；没有样本的格子画成浅灰短柱。 */
-export const PingBars = memo(function PingBars({ buckets }: { buckets: readonly PingOverviewBucket[] }) {
+export const PingBars = React.memo(function PingBars({ buckets }: { buckets: readonly PingOverviewBucket[] }) {
   const values = buckets.map((b) => b.value).filter((v): v is number => v != null);
   const max = (values.length ? Math.max(...values) : 1) * 1.05 || 1;
   if (buckets.length === 0) {

@@ -1,8 +1,4 @@
-import {
-  memo,
-  useCallback,
-  useState,
-} from "react";
+import * as React from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { MultiPingNodeConfigPanel } from "@/features/settings/MultiPingNodeConfigPanel";
 import type { AdminClient, PingTask } from "@/types/komari";
@@ -13,7 +9,7 @@ import type {
 } from "@/features/ping/pingTasks";
 
 // 弹窗开关留在这个小组件内，打开面板时不再让整个设置页跟着重渲染。
-export const MultiPingNodeConfigControl = memo(function MultiPingNodeConfigControl({
+export const MultiPingNodeConfigControl = React.memo(function MultiPingNodeConfigControl({
   clients,
   tasks,
   globalTaskIds,
@@ -48,19 +44,19 @@ export const MultiPingNodeConfigControl = memo(function MultiPingNodeConfigContr
   onSave: () => Promise<boolean>;
   routesOnly?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = React.useState(false);
   const routeCount = Object.keys(nodeRoutes).length;
-  const close = useCallback(() => setOpen(false), []);
+  const close = React.useCallback(() => setOpen(false), []);
 
   return (
     <>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-4">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-[12px] font-medium text-[var(--text-primary)]">
+          <div className="flex items-center gap-2 text-note font-medium text-primary">
             <SlidersHorizontal size={14} />
             {routesOnly ? "按服务器填写路线" : "按服务器覆盖"}
           </div>
-          <p className="mt-1 text-[11px] text-[var(--text-tertiary)]">
+          <p className="mt-1 text-caption text-tertiary">
             {routesOnly
               ? `已手动填写 ${routeCount} / ${clients.length} 台，其余自动识别`
               : `已单独配置 ${configuredNodeCount} / ${clients.length} 台服务器`}

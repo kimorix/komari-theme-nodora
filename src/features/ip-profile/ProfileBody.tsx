@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
+import * as React from "react";
+import type { ReactNode } from "react";
 import { ArrowRight, Check, Copy, Globe2, Network } from "lucide-react";
 import { Flag } from "@/components/ui/Flag";
 import { prefixSizeLabel } from "./ipAddress";
@@ -53,8 +54,8 @@ const TIME_FORMAT = new Intl.DateTimeFormat("zh-CN", {
 });
 
 function CopyIp({ ip }: { ip: string }) {
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
+  const [copied, setCopied] = React.useState(false);
+  React.useEffect(() => {
     if (!copied) {
       return;
     }

@@ -1,4 +1,5 @@
-import { useMemo, useState, type CSSProperties } from "react";
+import * as React from "react";
+import type { CSSProperties } from "react";
 import { Clapperboard } from "lucide-react";
 import { useMinuteClock } from "@/hooks/useClock";
 import {
@@ -28,9 +29,9 @@ export function StreamUnlockCard({
   remark: string | null | undefined;
   preferredFamily: StreamFamily;
 }) {
-  const check = useMemo(() => parseStreamCheck(remark), [remark]);
+  const check = React.useMemo(() => parseStreamCheck(remark), [remark]);
   const families = streamFamilies(check);
-  const [picked, setPicked] = useState<StreamFamily | null>(null);
+  const [picked, setPicked] = React.useState<StreamFamily | null>(null);
   const family =
     [picked, preferredFamily].find((item) => item != null && families.includes(item)) ??
     families[0] ??

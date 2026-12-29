@@ -1,10 +1,5 @@
-import {
-  createElement,
-  lazy,
-  useState,
-  type ComponentType,
-  type FunctionComponent,
-} from "react";
+import * as React from "react";
+import type { ComponentType, FunctionComponent } from "react";
 
 type PreloadableComponent<P extends object> = FunctionComponent<P> & {
   /** 提前下载分包；失败只是没预热上，真正渲染时会再取一次并交给错误边界。 */
@@ -24,12 +19,12 @@ export function preloadable<P extends object>(
     loaded = await load();
     return { default: loaded };
   };
-  const Lazy = lazy(fetchComponent) as unknown as ComponentType<P>;
+  const Lazy = React.lazy(fetchComponent) as unknown as ComponentType<P>;
 
   function Preloadable(props: P) {
     // 挂载时定下用哪个：中途从懒组件换成实体会重挂载、丢掉内部状态。
-    const [Component] = useState<ComponentType<P>>(() => loaded ?? Lazy);
-    return createElement(Component, props);
+    const [Component] = React.useState<ComponentType<P>>(() => loaded ?? Lazy);
+    return React.createElement(Component, props);
   }
   Preloadable.preload = () => {
     if (!loaded) {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import * as React from "react";
 import { useSearchParams } from "react-router";
 import {
   applyHomeFilterParams,
@@ -28,11 +28,11 @@ interface HomeFiltersController {
  */
 export function useHomeFilters(): HomeFiltersController {
   const [searchParams, setSearchParams] = useSearchParams();
-  const urlState = useMemo(() => parseHomeFilterParams(searchParams), [searchParams]);
-  const [query, setQueryState] = useState(urlState.query);
-  const lastUrlQuery = useRef(urlState.query);
+  const urlState = React.useMemo(() => parseHomeFilterParams(searchParams), [searchParams]);
+  const [query, setQueryState] = React.useState(urlState.query);
+  const lastUrlQuery = React.useRef(urlState.query);
 
-  const update = useCallback(
+  const update = React.useCallback(
     (patch: Partial<HomeFilterState>) => {
       if (patch.query !== undefined) {
         const nextQuery = patch.query.slice(0, HOME_SEARCH_MAX_LENGTH);
@@ -48,7 +48,7 @@ export function useHomeFilters(): HomeFiltersController {
   );
 
   // URL 被外部改动(恢复、前进后退)时同步到输入框;自己防抖写入的值不回灌,避免打字时被旧值覆盖。
-  useEffect(() => {
+  React.useEffect(() => {
     if (urlState.query === lastUrlQuery.current) {
       return;
     }
@@ -56,7 +56,7 @@ export function useHomeFilters(): HomeFiltersController {
     setQueryState(urlState.query);
   }, [urlState.query]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (query === lastUrlQuery.current) {
       return;
     }
@@ -67,17 +67,17 @@ export function useHomeFilters(): HomeFiltersController {
     return () => window.clearTimeout(timer);
   }, [query, update]);
 
-  const setQuery = useCallback((value: string) => {
+  const setQuery = React.useCallback((value: string) => {
     setQueryState(value.slice(0, HOME_SEARCH_MAX_LENGTH));
   }, []);
-  const setGroup = useCallback((group: string) => update({ group }), [update]);
-  const setRegion = useCallback((region: string) => update({ region }), [update]);
-  const setOfflineOnly = useCallback(
+  const setGroup = React.useCallback((group: string) => update({ group }), [update]);
+  const setRegion = React.useCallback((region: string) => update({ region }), [update]);
+  const setOfflineOnly = React.useCallback(
     (offlineOnly: boolean) => update({ offlineOnly }),
     [update],
   );
 
-  const state = useMemo<HomeFilterState>(
+  const state = React.useMemo<HomeFilterState>(
     () => ({ ...urlState, query }),
     [urlState, query],
   );

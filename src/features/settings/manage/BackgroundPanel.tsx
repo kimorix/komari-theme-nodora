@@ -54,30 +54,30 @@ export function BackgroundPanel({
 
         <div className="grid gap-4 md:grid-cols-2">
           <label className="flex min-w-0 flex-col gap-2">
-            <span className="text-[12px] font-medium text-[var(--text-secondary)]">
+            <span className="text-note font-medium text-secondary">
               桌面端背景图
             </span>
             <input
               value={draft.backgroundImage}
               onChange={(event) => patch("backgroundImage", event.target.value)}
               placeholder="https://example.com/bg.webp"
-              className="surface-inset w-full px-3 py-2 text-[13px] outline-none"
+              className="surface-inset w-full px-3 py-2 text-body outline-none"
             />
-            <span className="text-[11px] text-[var(--text-tertiary)]">
+            <span className="text-caption text-tertiary">
               留空则不显示背景图；可用 <code>浅色图|深色图</code> 分别设置两种外观。
             </span>
           </label>
           <label className="flex min-w-0 flex-col gap-2">
-            <span className="text-[12px] font-medium text-[var(--text-secondary)]">
+            <span className="text-note font-medium text-secondary">
               移动端背景图
             </span>
             <input
               value={draft.backgroundImageMobile}
               onChange={(event) => patch("backgroundImageMobile", event.target.value)}
               placeholder="留空则沿用桌面端背景图"
-              className="surface-inset w-full px-3 py-2 text-[13px] outline-none"
+              className="surface-inset w-full px-3 py-2 text-body outline-none"
             />
-            <span className="text-[11px] text-[var(--text-tertiary)]">
+            <span className="text-caption text-tertiary">
               屏宽不超过 720px 时生效；同样支持 <code>浅色图|深色图</code>。
             </span>
           </label>
@@ -85,7 +85,7 @@ export function BackgroundPanel({
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="surface-inset flex flex-col gap-3 px-4 py-4">
-            <div className="text-[13px] font-semibold text-[var(--text-primary)]">缩放方式</div>
+            <div className="text-body font-semibold text-primary">缩放方式</div>
             <div className="instance-segmented is-scrollable">
               {BACKGROUND_SIZE_OPTIONS.map(({ value, label }) => (
                 <button
@@ -101,7 +101,7 @@ export function BackgroundPanel({
             </div>
           </div>
           <div className="surface-inset flex flex-col gap-3 px-4 py-4">
-            <div className="text-[13px] font-semibold text-[var(--text-primary)]">对齐位置</div>
+            <div className="text-body font-semibold text-primary">对齐位置</div>
             <div className="instance-segmented is-scrollable">
               {BACKGROUND_POSITION_OPTIONS.map(({ value, label }) => (
                 <button
@@ -120,7 +120,7 @@ export function BackgroundPanel({
 
         <div className="surface-inset flex flex-col gap-3 px-4 py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+            <span className="text-body font-semibold text-primary">
               卡片不透明度
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -143,12 +143,12 @@ export function BackgroundPanel({
                   patch("surfaceOpacity", Math.min(100, Math.max(0, Math.round(next))));
                 }}
                 aria-label="卡片不透明度百分比"
-                className="surface-inset w-20 px-3 py-2 text-right text-[13px] tabular outline-none"
+                className="surface-inset w-20 px-3 py-2 text-right text-body tabular outline-none"
               />
-              <span className="text-[13px] font-medium text-[var(--text-tertiary)]">%</span>
+              <span className="text-body font-medium text-tertiary">%</span>
             </span>
           </div>
-          <span className="text-[11px] leading-relaxed text-[var(--text-tertiary)]">
+          <span className="text-caption leading-relaxed text-tertiary">
             输入 0–100 的整数。100 = 完全不透明（与默认主题一致），数值越低卡片越通透、越能透出自定义背景。
             {hasBackgroundMedia
               ? " 低于 95 时会自动在背景上叠加可读性遮罩，保证文字清晰；卡片本身保持纯半透明。"

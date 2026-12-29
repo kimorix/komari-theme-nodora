@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import * as React from "react";
 import { usePublicConfig } from "@/features/settings/usePublicConfig";
 
 const FALLBACK_TITLE = "Komari-Theme-Nodora";
@@ -39,7 +39,7 @@ function composeDocumentTitle(prefix: string | null | undefined, siteName: strin
 /** 页面挂载期间把标题设为「prefix · 站点名」，卸载或 prefix 为空时还原为站点名。 */
 export function usePageTitle(prefix: string | null | undefined) {
   const value = prefix?.trim() || null;
-  useEffect(() => {
+  React.useEffect(() => {
     setPageTitle(value);
     return () => setPageTitle(null);
   }, [value]);
@@ -47,14 +47,14 @@ export function usePageTitle(prefix: string | null | undefined) {
 
 export function useSiteMetadata() {
   const { data: config } = usePublicConfig();
-  const titlePrefix = useSyncExternalStore(subscribePageTitle, getPageTitle, getPageTitle);
+  const titlePrefix = React.useSyncExternalStore(subscribePageTitle, getPageTitle, getPageTitle);
 
-  useEffect(() => {
+  React.useEffect(() => {
     const siteName = config?.sitename?.trim() || FALLBACK_TITLE;
     document.title = composeDocumentTitle(titlePrefix, siteName);
   }, [config?.sitename, titlePrefix]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     const siteName = config?.sitename?.trim() || FALLBACK_TITLE;
     const description = config?.description?.trim() || FALLBACK_DESCRIPTION;
 

@@ -41,9 +41,9 @@ export function CardFieldsPanel({ draft, patch }: { draft: ThemeDraft; patch: Pa
       </div>
 
       <fieldset className="mt-5 min-w-0">
-        <legend className="text-[13px] font-medium text-[var(--text-primary)]">
+        <legend className="text-body font-medium text-primary">
           小卡显示内容
-          <span className="ml-2 text-[11px] font-normal text-[var(--text-tertiary)]">
+          <span className="ml-2 text-caption font-normal text-tertiary">
             仅影响小卡，大卡始终全部显示
           </span>
         </legend>

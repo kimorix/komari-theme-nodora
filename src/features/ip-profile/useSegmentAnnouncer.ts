@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import * as React from "react";
 import { buildSegmentDoneAnnouncement } from "./ipProfileSegment";
 
 /** 首次出现的值不算变化，之后每次变化回调一次。 */
 function useOnChange<T>(value: T, onChange: (value: T, previous: T) => void) {
-  const previousRef = useRef(value);
-  useEffect(() => {
+  const previousRef = React.useRef(value);
+  React.useEffect(() => {
     const previous = previousRef.current;
     previousRef.current = value;
     if (previous !== value) {
@@ -31,12 +31,12 @@ export function useSegmentAnnouncer({
   lastUpdate,
   activeText,
 }: AnnouncerInput) {
-  const [announcement, setAnnouncement] = useState({ text: "", seq: 0 });
-  const announce = useCallback((text: string) => {
+  const [announcement, setAnnouncement] = React.useState({ text: "", seq: 0 });
+  const announce = React.useCallback((text: string) => {
     setAnnouncement((prev) => ({ text, seq: prev.seq + 1 }));
   }, []);
 
-  const announceUpdate = useCallback(
+  const announceUpdate = React.useCallback(
     (update: typeof lastUpdate) => {
       if (update) {
         announce(
@@ -46,7 +46,7 @@ export function useSegmentAnnouncer({
     },
     [announce],
   );
-  const announceDone = useCallback(
+  const announceDone = React.useCallback(
     (isDone: boolean) => {
       if (isDone) {
         announce(buildSegmentDoneAnnouncement(unknownCount));

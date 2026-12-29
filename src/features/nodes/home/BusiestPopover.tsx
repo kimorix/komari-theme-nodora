@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import * as React from "react";
 import { Gauge } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useHomeNodeSummaries } from "@/hooks/useNode";
@@ -41,37 +41,37 @@ function ratesSignature(
 export function BusiestPopover() {
   const allSummaries = useHomeNodeSummaries();
   const visibleMeta = useVisibleNodes();
-  const nameByUuid = useMemo(
+  const nameByUuid = React.useMemo(
     () => new Map(visibleMeta.map((meta) => [meta.uuid, meta.name])),
     [visibleMeta],
   );
   // 与首页同一可见性口径：被隐藏的节点不能从榜单里露出名字和速率。
-  const summaries = useMemo(
+  const summaries = React.useMemo(
     () => allSummaries.filter((node) => nameByUuid.has(node.uuid)),
     [allSummaries, nameByUuid],
   );
   const { data: me } = useAuth();
   const loggedIn = me?.logged_in === true;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = React.useState(false);
   // 榜单状态放前面:每秒 tick 是否推进,要看有没有候选榜在等确认。
-  const [stable, setStable] = useState<StableBusiestState>({ displayed: [], pending: null });
+  const [stable, setStable] = React.useState<StableBusiestState>({ displayed: [], pending: null });
   // 每秒刷新:即使 ws 推送间隔拉长,弹窗里的速率也按秒更新。
   // 但速率没变时不 setTick:均值与榜单都由 summaries 派生,输入不变算出来也一样,
   // 重渲染纯属浪费;只有待确认的候选榜需要每秒一拍推进 3 拍确认,此时才继续 tick,
   // 否则刚出现候选榜、速率随即稳住时,换榜会永远等不到确认。
-  const [tick, setTick] = useState(0);
-  const summariesRef = useRef(summaries);
-  const pendingRef = useRef<StableBusiestState["pending"]>(null);
-  const prevRatesSignatureRef = useRef<string | null>(null);
+  const [tick, setTick] = React.useState(0);
+  const summariesRef = React.useRef(summaries);
+  const pendingRef = React.useRef<StableBusiestState["pending"]>(null);
+  const prevRatesSignatureRef = React.useRef<string | null>(null);
 
-  useEffect(() => {
+  React.useEffect(() => {
     summariesRef.current = summaries;
   }, [summaries]);
-  useEffect(() => {
+  React.useEffect(() => {
     pendingRef.current = stable.pending;
   }, [stable.pending]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!open) {
       return;
     }
@@ -96,9 +96,9 @@ export function BusiestPopover() {
 
   // 速率环:每节点最近 BUSIEST_SAMPLE_WINDOW 个采样取均值,瞬时 burst 不直接决定名次。
   // 均值只在 summaries 变化时重算(存在 meanRef 里);每秒 tick 只推进确认状态机,不重算。
-  const ringRef = useRef(new Map<string, number[]>());
-  const meanRef = useRef(new Map<string, number>());
-  useEffect(() => {
+  const ringRef = React.useRef(new Map<string, number[]>());
+  const meanRef = React.useRef(new Map<string, number>());
+  React.useEffect(() => {
     const ring = ringRef.current;
     const seen = new Set<string>();
     for (const node of summaries) {
@@ -132,7 +132,7 @@ export function BusiestPopover() {
   }, [summaries]);
 
   // 稳定榜单:每拍按均值速率算候选榜,进状态机(稳定 3 拍才换榜,离线立即下榜)。
-  useEffect(() => {
+  React.useEffect(() => {
     if (!open) {
       return;
     }
@@ -160,7 +160,7 @@ export function BusiestPopover() {
   // 每渲染都换新函数会让它每轮都回调;回调里 setStable 一个新对象又触发渲染,
   // 就成了死循环(之前这里直接传箭头函数,触发过 Maximum update depth)。
   // 保险起见,榜单本来就是空的时不建新对象,直接返回原 state。
-  const handleOpenChange = useCallback((next: boolean) => {
+  const handleOpenChange = React.useCallback((next: boolean) => {
     setOpen(next);
     if (!next) {
       setStable((previous) =>
@@ -172,11 +172,11 @@ export function BusiestPopover() {
   }, []);
 
   // 行内速率取实时值:名次稳住不动,数字照样每秒更新。
-  const liveByUuid = useMemo(
+  const liveByUuid = React.useMemo(
     () => new Map(summaries.map((node) => [node.uuid, node])),
     [summaries],
   );
-  const rows = useMemo(
+  const rows = React.useMemo(
     () =>
       stable.displayed.map((uuid, index) => {
         const live = liveByUuid.get(uuid);
@@ -185,7 +185,7 @@ export function BusiestPopover() {
     [stable.displayed, liveByUuid],
   );
 
-  const uuids = useMemo(() => rows.map((row) => row.uuid), [rows]);
+  const uuids = React.useMemo(() => rows.map((row) => row.uuid), [rows]);
   const { locations, failed, ageLabel, isError: busiestError } = useBusiestLocations(
     loggedIn && open,
     uuids,

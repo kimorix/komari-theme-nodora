@@ -1,8 +1,5 @@
-import {
-  useCallback,
-  useEffect, useReducer,
-  useRef, type FocusEvent
-} from "react";
+import * as React from "react";
+import type { FocusEvent } from "react";
 import { createPortal } from "react-dom";
 import { BarChart3 } from "lucide-react";
 import {
@@ -37,13 +34,13 @@ export function NodeTodayTrafficPopover({
   size?: number;
 }) {
   const fineHover = useFineHover();
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const popoverRef = useRef<HTMLDivElement>(null);
-  const closeTimerRef = useRef<number | null>(null);
-  const focusCheckFrameRef = useRef<number | null>(null);
-  const focusPopoverOnOpenRef = useRef(false);
-  const suppressNextTriggerFocusRef = useRef(false);
-  const [state, dispatch] = useReducer(
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const popoverRef = React.useRef<HTMLDivElement>(null);
+  const closeTimerRef = React.useRef<number | null>(null);
+  const focusCheckFrameRef = React.useRef<number | null>(null);
+  const focusPopoverOnOpenRef = React.useRef(false);
+  const suppressNextTriggerFocusRef = React.useRef(false);
+  const [state, dispatch] = React.useReducer(
     nodeTodayTrafficPopoverReducer,
     INITIAL_NODE_TODAY_TRAFFIC_POPOVER_STATE,
   );
@@ -51,33 +48,33 @@ export function NodeTodayTrafficPopover({
   const traffic = useNodeTodayTraffic(uuid, open);
   const yesterday = useNodeYesterdayTraffic(uuid, open);
 
-  const cancelClose = useCallback(() => {
+  const cancelClose = React.useCallback(() => {
     if (closeTimerRef.current != null) {
       window.clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
   }, []);
 
-  const cancelFocusCheck = useCallback(() => {
+  const cancelFocusCheck = React.useCallback(() => {
     if (focusCheckFrameRef.current != null) {
       window.cancelAnimationFrame(focusCheckFrameRef.current);
       focusCheckFrameRef.current = null;
     }
   }, []);
 
-  const scheduleClose = useCallback(() => {
+  const scheduleClose = React.useCallback(() => {
     cancelClose();
     closeTimerRef.current = window.setTimeout(() => {
       dispatch({ type: "hover-close" });
     }, HOVER_CLOSE_DELAY_MS);
   }, [cancelClose]);
 
-  const openOnHover = useCallback(() => {
+  const openOnHover = React.useCallback(() => {
     cancelClose();
     dispatch({ type: "hover-open" });
   }, [cancelClose]);
 
-  const scheduleFocusCheck = useCallback(() => {
+  const scheduleFocusCheck = React.useCallback(() => {
     cancelFocusCheck();
     focusCheckFrameRef.current = window.requestAnimationFrame(() => {
       focusCheckFrameRef.current = null;
@@ -89,7 +86,7 @@ export function NodeTodayTrafficPopover({
     });
   }, [cancelFocusCheck]);
 
-  const handleTriggerFocus = useCallback((event: FocusEvent<HTMLButtonElement>) => {
+  const handleTriggerFocus = React.useCallback((event: FocusEvent<HTMLButtonElement>) => {
     // Esc 恢复按钮焦点只保留可见焦点，不应再次打开刚关闭的弹层。
     if (consumeTriggerFocusSuppression(suppressNextTriggerFocusRef)) {
       return;
@@ -103,12 +100,12 @@ export function NodeTodayTrafficPopover({
     dispatch({ type: "focus-enter" });
   }, [cancelClose]);
 
-  const handlePopoverFocus = useCallback(() => {
+  const handlePopoverFocus = React.useCallback(() => {
     cancelClose();
     dispatch({ type: "focus-enter" });
   }, [cancelClose]);
 
-  const handleClick = useCallback(() => {
+  const handleClick = React.useCallback(() => {
     cancelClose();
     focusPopoverOnOpenRef.current = false;
     const closingPinnedPopover = state.pinned;
@@ -118,7 +115,7 @@ export function NodeTodayTrafficPopover({
     }
   }, [cancelClose, state.pinned]);
 
-  useEffect(
+  React.useEffect(
     () => () => {
       cancelClose();
       cancelFocusCheck();
@@ -126,7 +123,7 @@ export function NodeTodayTrafficPopover({
     [cancelClose, cancelFocusCheck],
   );
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!open || !focusPopoverOnOpenRef.current) {
       return;
     }
@@ -137,13 +134,13 @@ export function NodeTodayTrafficPopover({
     return () => window.cancelAnimationFrame(frame);
   }, [open]);
 
-  const handleDismiss = useCallback(() => {
+  const handleDismiss = React.useCallback(() => {
     cancelClose();
     focusPopoverOnOpenRef.current = false;
     dispatch({ type: "close-all" });
   }, [cancelClose]);
 
-  const restoreTriggerFocus = useCallback(() => {
+  const restoreTriggerFocus = React.useCallback(() => {
     suppressNextTriggerFocusRef.current = true;
     window.requestAnimationFrame(() => {
       if (triggerRef.current) {

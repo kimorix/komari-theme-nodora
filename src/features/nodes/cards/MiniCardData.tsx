@@ -1,5 +1,6 @@
 import "./styled-cards-entry";
-import { memo, type CSSProperties } from "react";
+import * as React from "react";
+import type { CSSProperties } from "react";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
 import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
@@ -44,7 +45,7 @@ function miniRate({ value, unit }: ByteRateDisplay, stale: boolean): string {
  * 迷你 · 数据风格（设计稿 MB“天际线”）：四根竖柱一眼看形状，左侧 3px 状态条（在线绿 / 高负载琥珀 / 离线红），
  * 一屏网格里找异常最快。迷你卡不显示 24h 胶囊（与经典迷你一致），可用率进详情看。
  */
-export const MiniCardData = memo(function MiniCardData({
+export const MiniCardData = React.memo(function MiniCardData({
   uuid,
   showTodayTraffic,
   showCosts,

@@ -1,4 +1,5 @@
-import { memo, type ReactNode } from "react";
+import * as React from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { clsx } from "clsx";
 import { ArrowDown, ArrowUp, CircleDollarSign } from "lucide-react";
@@ -68,7 +69,7 @@ function rowLabelOf(model: ReadyCardModel, quota: string, ping: ListPingStatus):
 }
 
 /** 经典列表的一行。 */
-export const NodeListRow = memo(function NodeListRow({
+export const NodeListRow = React.memo(function NodeListRow({
   uuid,
   showCosts,
   dimmed,

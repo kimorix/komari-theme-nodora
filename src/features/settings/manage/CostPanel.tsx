@@ -46,7 +46,7 @@ export function CostPanel({
             onPatch={patch}
           />
           <label className="flex flex-col gap-2">
-            <span className="text-[12px] font-medium text-[var(--text-secondary)]">
+            <span className="text-note font-medium text-secondary">
               实时汇率接口
             </span>
             <input
@@ -54,24 +54,24 @@ export function CostPanel({
               onChange={(event) => patch("costRateApiUrl", event.target.value)}
               placeholder={DEFAULT_THEME_SETTINGS.costRateApiUrl}
               aria-invalid={draftCostRateApiUrlInvalid}
-              className="surface-inset w-full px-3 py-2 text-[13px] outline-none"
+              className="surface-inset w-full px-3 py-2 text-body outline-none"
             />
             {draftCostRateApiUrlInvalid && (
-              <span className="text-[12px] text-[var(--status-offline)]">
+              <span className="text-note text-offline">
                 请输入 http(s) 链接，保存后将回退默认接口
               </span>
             )}
           </label>
         </div>
         <label className="flex min-w-0 flex-col gap-2">
-          <span className="text-[12px] font-medium text-[var(--text-secondary)]">
+          <span className="text-note font-medium text-secondary">
             忽略计费节点
           </span>
           <textarea
             value={draft.costIgnoredText}
             onChange={(event) => patch("costIgnoredText", event.target.value)}
             placeholder="每行一个节点名称 / UUID，也可以用逗号分隔"
-            className="surface-inset min-h-[112px] w-full resize-y px-3 py-2 text-[13px] outline-none"
+            className="surface-inset min-h-28 w-full resize-y px-3 py-2 text-body outline-none"
           />
         </label>
       </div>

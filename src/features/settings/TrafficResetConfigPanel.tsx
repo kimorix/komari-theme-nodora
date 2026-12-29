@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import * as React from "react";
 import { CalendarDays, Search, X } from "lucide-react";
 import { ThemeConfigSaveFooter } from "./ThemeConfigSaveFooter";
 import type { AdminClient } from "@/types/komari";
@@ -33,13 +33,13 @@ export function TrafficResetConfigPanel({
   onClose: () => void;
   onSave: () => Promise<boolean>;
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("all");
-  const [selected, setSelected] = useState<Set<string>>(() => new Set());
-  const [batchDay, setBatchDay] = useState("");
+  const dialogRef = React.useRef<HTMLDialogElement>(null);
+  const [search, setSearch] = React.useState("");
+  const [filter, setFilter] = React.useState("all");
+  const [selected, setSelected] = React.useState<Set<string>>(() => new Set());
+  const [batchDay, setBatchDay] = React.useState("");
   const customCount = clients.filter((client) => days[client.uuid] != null).length;
-  const filtered = useMemo(() => {
+  const filtered = React.useMemo(() => {
     const keyword = search.trim().toLowerCase();
     return clients.filter((client) => {
       const custom = days[client.uuid] != null;
@@ -58,7 +58,7 @@ export function TrafficResetConfigPanel({
   const selectedClients = filtered.filter((client) => selected.has(client.uuid));
   const allSelected = filtered.length > 0 && selectedClients.length === filtered.length;
 
-  useEffect(() => {
+  React.useEffect(() => {
     const dialog = dialogRef.current!;
     dialog.showModal();
     const unlock = lockBodyScroll();
@@ -94,13 +94,13 @@ export function TrafficResetConfigPanel({
     >
       <header className="multi-ping-config-header">
         <div>
-          <h2 id="traffic-reset-title" className="flex items-center gap-2 text-[18px] font-semibold">
+          <h2 id="traffic-reset-title" className="flex items-center gap-2 text-title-lg font-semibold">
             <CalendarDays size={18} />流量重置日
           </h2>
-          <p id="traffic-reset-description" className="mt-2 text-[12px] text-[var(--text-secondary)]">
+          <p id="traffic-reset-description" className="mt-2 text-note text-secondary">
             此设置用于首页流量重置日期提示，请与服务器 Agent 的实际重置日保持一致。
           </p>
-          <p className="mt-1 text-[11px] text-[var(--text-tertiary)]">
+          <p className="mt-1 text-caption text-tertiary">
             已自定义 {customCount} 台，其余跟随账单日（到期日的每月几号）。不足该日取月末。
           </p>
         </div>
@@ -110,7 +110,7 @@ export function TrafficResetConfigPanel({
       </header>
 
       <div className="flex min-h-0 flex-col">
-        <div className="flex flex-wrap items-center gap-3 border-b border-[var(--hairline)] p-4">
+        <div className="flex flex-wrap items-center gap-3 border-b border-hairline p-4">
           <label className="surface-inset flex min-w-0 flex-1 items-center gap-2 px-3 py-2">
             <Search size={14} />
             <input
@@ -118,14 +118,14 @@ export function TrafficResetConfigPanel({
               onChange={(event) => setSearch(event.target.value)}
               placeholder="搜索名称 / UUID / 分组"
               aria-label="搜索重置日服务器"
-              className="min-w-0 flex-1 bg-transparent text-[13px] outline-none"
+              className="min-w-0 flex-1 bg-transparent text-body outline-none"
             />
           </label>
           <select
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
             aria-label="重置日配置状态"
-            className="surface-inset px-3 py-2 text-[13px]"
+            className="surface-inset px-3 py-2 text-body"
           >
             <option value="all">全部</option>
             <option value="custom">已自定义</option>
@@ -133,7 +133,7 @@ export function TrafficResetConfigPanel({
           </select>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 border-b border-[var(--hairline)] px-4 py-3 text-[12px]">
+        <div className="flex flex-wrap items-center gap-3 border-b border-hairline px-4 py-3 text-note">
           <label className="flex items-center gap-2">
             <input
               type="checkbox"
@@ -143,7 +143,7 @@ export function TrafficResetConfigPanel({
             />
             全选当前结果
           </label>
-          <span className="text-[var(--text-tertiary)]">已选 {selectedClients.length} 台</span>
+          <span className="text-tertiary">已选 {selectedClients.length} 台</span>
           <select value={batchDay} onChange={(event) => setBatchDay(event.target.value)} aria-label="批量重置日" className="surface-inset px-3 py-2">
             {DAY_OPTIONS}
           </select>
@@ -161,7 +161,7 @@ export function TrafficResetConfigPanel({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-4">
-          <div className="traffic-reset-row traffic-reset-columns text-[11px] text-[var(--text-tertiary)]" aria-hidden="true">
+          <div className="traffic-reset-row traffic-reset-columns text-caption text-tertiary" aria-hidden="true">
             <span /><span>服务器</span><span>重置日设置</span><span>当前生效规则</span><span>下次重置</span>
           </div>
           <ul aria-label="服务器重置日配置">
@@ -170,7 +170,7 @@ export function TrafficResetConfigPanel({
               const reset = getTrafficResetDisplay(client.expired_at, now, customDay);
               const name = client.name || client.uuid;
               return (
-                <li key={client.uuid} className="traffic-reset-row border-b border-[var(--hairline)] text-[12px]">
+                <li key={client.uuid} className="traffic-reset-row border-b border-hairline text-note">
                   <input
                     type="checkbox"
                     checked={selected.has(client.uuid)}
@@ -187,7 +187,7 @@ export function TrafficResetConfigPanel({
                   />
                   <div className="min-w-0">
                     <div className="truncate font-medium" title={name}>{name}</div>
-                    <div className="mt-1 truncate text-[11px] text-[var(--text-tertiary)]" title={client.uuid}>
+                    <div className="mt-1 truncate text-caption text-tertiary" title={client.uuid}>
                       {client.group || client.uuid}
                     </div>
                   </div>
@@ -199,18 +199,18 @@ export function TrafficResetConfigPanel({
                   >
                     {DAY_OPTIONS}
                   </select>
-                  <span className="traffic-reset-rule text-[var(--text-secondary)]">
+                  <span className="traffic-reset-rule text-secondary">
                     {reset ? `每月 ${reset.day} 日 · ${customDay != null ? "自定义" : "账单日"}` : "无有效账单日"}
                   </span>
                   <span className="traffic-reset-preview tabular" title={reset?.title}>
                     {reset?.date ?? "—"}
-                    {reset && <span className="mt-1 block text-[11px] text-[var(--text-tertiary)]">{reset.label}</span>}
+                    {reset && <span className="mt-1 block text-caption text-tertiary">{reset.label}</span>}
                   </span>
                 </li>
               );
             })}
           </ul>
-          {filtered.length === 0 && <p className="py-10 text-center text-[13px] text-[var(--text-tertiary)]">没有匹配的服务器。</p>}
+          {filtered.length === 0 && <p className="py-10 text-center text-body text-tertiary">没有匹配的服务器。</p>}
         </div>
       </div>
 

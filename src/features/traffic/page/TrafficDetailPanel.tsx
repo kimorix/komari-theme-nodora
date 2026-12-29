@@ -1,9 +1,9 @@
-import { lazy, Suspense } from "react";
+import * as React from "react";
 import { ChevronDown } from "lucide-react";
 import { Spinner } from "@/components/feedback/Spinner";
 import type { TodayTrafficSample } from "@/features/traffic/model/trafficStats";
 
-const TrafficRateChart = lazy(() =>
+const TrafficRateChart = React.lazy(() =>
   import("@/features/traffic/TrafficRateChart").then((module) => ({
     default: module.TrafficRateChart,
   })),
@@ -41,7 +41,7 @@ export function TrafficDetailPanel({ id, samples }: { id: string; samples: Today
       {samples.length === 0 ? (
         <div className="traffic-detail-empty">本日暂无速率采样</div>
       ) : (
-        <Suspense
+        <React.Suspense
           fallback={
             <div className="traffic-chart-loading">
               <Spinner size={18} />
@@ -49,7 +49,7 @@ export function TrafficDetailPanel({ id, samples }: { id: string; samples: Today
           }
         >
           <TrafficRateChart samples={samples} />
-        </Suspense>
+        </React.Suspense>
       )}
     </section>
   );

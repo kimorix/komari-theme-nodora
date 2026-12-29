@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import * as React from "react";
 import { Link } from "react-router";
 import { Bell, CalendarClock, ChevronRight, Gauge, WifiOff, X } from "lucide-react";
 import {
@@ -52,21 +52,21 @@ export function HomeAlerts({
   nodes: readonly HomeAlertNode[];
   renewalNodes: RenewalReminderSource[];
 }) {
-  const [open, setOpen] = useState(false);
-  const [clock, setClock] = useState(() => Date.now());
-  const [preferences, setPreferences] = useState(readRenewalReminderPreferences);
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const closeRef = useRef<HTMLButtonElement | null>(null);
-  const panelId = useId();
-  const titleId = useId();
+  const [open, setOpen] = React.useState(false);
+  const [clock, setClock] = React.useState(() => Date.now());
+  const [preferences, setPreferences] = React.useState(readRenewalReminderPreferences);
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const triggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const closeRef = React.useRef<HTMLButtonElement | null>(null);
+  const panelId = React.useId();
+  const titleId = React.useId();
 
-  const items = useMemo(
+  const items = React.useMemo(
     () => buildHomeAlerts({ nodes, renewalNodes, renewalPreferences: preferences, now: clock }),
     [nodes, renewalNodes, preferences, clock],
   );
 
-  useEffect(() => {
+  React.useEffect(() => {
     const timer = window.setInterval(() => setClock(Date.now()), CLOCK_REFRESH_MS);
     const reload = () => setPreferences(readRenewalReminderPreferences());
     const onStorage = (event: StorageEvent) => {
@@ -83,7 +83,7 @@ export function HomeAlerts({
     };
   }, []);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!open) {
       return;
     }
@@ -109,7 +109,7 @@ export function HomeAlerts({
     };
   }, [open]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (items.length === 0 && open) {
       setOpen(false);
     }

@@ -1,8 +1,9 @@
-import { useLayoutEffect, type RefObject } from "react";
+import * as React from "react";
+import type { RefObject } from "react";
 
 // 筛选行随内容滚动，打开时按实际可见空间决定方向，并为面板自身保留滚动范围。
 export function useToolbarPlacement(root: RefObject<HTMLElement | null>, open: boolean) {
-  useLayoutEffect(() => {
+  React.useLayoutEffect(() => {
     const element = root.current;
     if (!element || !open) {
       return;

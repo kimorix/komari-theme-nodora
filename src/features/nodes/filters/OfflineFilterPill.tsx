@@ -1,4 +1,4 @@
-import { memo } from "react";
+import * as React from "react";
 
 interface OfflineFilterPillProps {
   count: number;
@@ -7,7 +7,7 @@ interface OfflineFilterPillProps {
 }
 
 /** “只看离线”胶囊：红色计数角标；没有离线节点且未开启时由调用方隐藏。 */
-export const OfflineFilterPill = memo(function OfflineFilterPill({
+export const OfflineFilterPill = React.memo(function OfflineFilterPill({
   count,
   active,
   onToggle,

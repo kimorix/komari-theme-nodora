@@ -1,4 +1,5 @@
-import { useMemo, useState, type ComponentProps } from "react";
+import * as React from "react";
+import type { ComponentProps } from "react";
 import { Search } from "lucide-react";
 import { InstancePanel } from "@/components/layout/InstancePanel";
 import { Spinner } from "@/components/feedback/Spinner";
@@ -25,8 +26,8 @@ export function PremiumPanel({
   onPatchPaid,
   onPatchAcquiredAt,
 }: PremiumPanelProps) {
-  const [search, setSearch] = useState("");
-  const filteredClients = useMemo(() => filterClients(clients, search), [clients, search]);
+  const [search, setSearch] = React.useState("");
+  const filteredClients = React.useMemo(() => filterClients(clients, search), [clients, search]);
 
   return (
     <InstancePanel
@@ -34,20 +35,20 @@ export function PremiumPanel({
       title="收购溢价"
       description="填写实际收购价（人民币），系统使用当前价格、周期、到期日和汇率回算收购日的剩余价值，再固化溢价（收购价 − 收购日剩余价值，可正可负）。后续续费和汇率变化不会自动改写；主动修改收购日期时会重新计算并固化。收购日期同时用于溢价月摊与尚未摊销价值；免费节点的收购价全额记为溢价，留空即清除记录。"
       aside={
-        <div className="text-[11px] text-[var(--text-tertiary)]">
+        <div className="text-caption text-tertiary">
           {clientsLoading ? "载入中" : `已设置 ${Object.keys(costPremiums).length} 个节点`}
         </div>
       }
     >
       <div className="flex flex-col gap-3">
         <label className="surface-inset flex items-center gap-2 px-3 py-2">
-          <Search size={14} className="text-[var(--text-tertiary)]" />
+          <Search size={14} className="text-tertiary" />
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="搜索节点名称 / UUID / 分组 / 地区"
             aria-label="搜索节点"
-            className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[var(--text-tertiary)]"
+            className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-tertiary"
           />
         </label>
 
@@ -64,7 +65,7 @@ export function PremiumPanel({
         )}
 
         {!clientsLoading && clients.length > 0 && filteredClients.length === 0 && (
-          <div className="surface-inset px-4 py-5 text-[13px] text-[var(--text-secondary)]">
+          <div className="surface-inset px-4 py-5 text-body text-secondary">
             没有匹配的节点。
           </div>
         )}

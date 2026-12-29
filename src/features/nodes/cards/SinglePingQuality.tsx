@@ -1,4 +1,4 @@
-import { memo } from "react";
+import * as React from "react";
 import { clsx } from "clsx";
 import { StaleBars } from "@/features/nodes/badges/StaleBars";
 import { useMetricColorsVersion } from "@/features/nodes/hooks/appliedPalette";
@@ -23,7 +23,7 @@ interface SinglePingQualityProps extends PingQuality {
 }
 
 /** 经典大卡 / 小卡的单条 Ping：延迟与丢包各占一列，与三网版 MultiPingStatus 同一排版。 */
-export const SinglePingQuality = memo(function SinglePingQuality({
+export const SinglePingQuality = React.memo(function SinglePingQuality({
   density,
   ...quality
 }: SinglePingQualityProps) {

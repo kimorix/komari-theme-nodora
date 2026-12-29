@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import * as React from "react";
 import { useNodeMeta, useNodeMetrics } from "@/hooks/useNode";
 import { formatChartCoverageTime, toChartSeconds } from "./chartTime";
 import { historyChartRangeSeconds, historyCoverageLabel } from "./historyRange";
@@ -18,9 +18,9 @@ import { useLoadRecords } from "./useRecords";
 
 /** 实时模式下把节点推送累积成曲线点；切换节点或区间时清空。 */
 function useRealtimePoints(node: NodeMetrics | undefined, resetKey: string) {
-  const [points, setPoints] = useState<ChartPoint[]>([]);
+  const [points, setPoints] = React.useState<ChartPoint[]>([]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!node) {
       return;
     }
@@ -33,7 +33,7 @@ function useRealtimePoints(node: NodeMetrics | undefined, resetKey: string) {
     });
   }, [node]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     setPoints([]);
   }, [resetKey]);
 
@@ -60,7 +60,7 @@ export function useLoadChartData(uuid: string, hours: number, active: boolean) {
   );
   const node = useNodeMetrics(uuid, isRealtime && active);
   const meta = useNodeMeta(uuid);
-  const totalFallbacks = useMemo(
+  const totalFallbacks = React.useMemo(
     () => ({
       ramTotal: meta?.mem_total,
       swapTotal: meta?.swap_total,
@@ -72,7 +72,7 @@ export function useLoadChartData(uuid: string, hours: number, active: boolean) {
   const realtimePoints = useRealtimePoints(liveNode, `${uuid}:${hours}`);
 
   // 接口各回退路径不保证返回顺序，最新值必须取自按时间排好序的记录。
-  const records = useMemo<TimedLoadRecord[]>(
+  const records = React.useMemo<TimedLoadRecord[]>(
     () =>
       (data?.records ?? [])
         .map((record) => ({ record, time: toChartSeconds(record.time) }))
@@ -80,16 +80,16 @@ export function useLoadChartData(uuid: string, hours: number, active: boolean) {
         .sort((left, right) => left.time - right.time),
     [data],
   );
-  const historyPoints = useMemo(
+  const historyPoints = React.useMemo(
     () => buildHistoryPoints(records, hours, totalFallbacks),
     [records, hours, totalFallbacks],
   );
-  const points = useMemo(
+  const points = React.useMemo(
     () => (isRealtime ? mergeRealtimePoints(historyPoints, realtimePoints) : historyPoints),
     [historyPoints, isRealtime, realtimePoints],
   );
   const rangeMeta = isRealtime ? null : data;
-  const xRange = useMemo(() => historyChartRangeSeconds(rangeMeta), [rangeMeta]);
+  const xRange = React.useMemo(() => historyChartRangeSeconds(rangeMeta), [rangeMeta]);
 
   const lastPoint = points[points.length - 1];
   const lastRecord = records[records.length - 1]?.record;

@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import * as React from "react";
 import { clearCssColorCache } from "@/features/charts/canvasColors";
 import {
   DEFAULT_DARK_DEPTH,
@@ -98,7 +98,7 @@ export function applyPalette(palette: PaletteDraft) {
 
 /** 供 canvas 卡片（NodeCard）订阅：配色变化时拼进 redrawKey 触发重绘。 */
 export function useMetricColorsVersion(): number {
-  return useSyncExternalStore(
+  return React.useSyncExternalStore(
     (l) => {
       listeners.add(l);
       return () => void listeners.delete(l);

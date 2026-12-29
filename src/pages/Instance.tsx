@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import * as React from "react";
 import { Link, useParams } from "react-router";
 import "uplot/dist/uPlot.min.css";
 import "@/styles/subpage-panel.css";
@@ -22,8 +22,8 @@ import { useNodeMeta, useNodeStoreStatus } from "@/hooks/useNode";
 
 /** 切换节点时页面回顶部：从旧节点底部切过来，新节点的主信息卡不能落在视口外。首次打开不触发。 */
 function useScrollTopOnChange(uuid: string) {
-  const prevUuidRef = useRef(uuid);
-  useEffect(() => {
+  const prevUuidRef = React.useRef(uuid);
+  React.useEffect(() => {
     if (prevUuidRef.current !== uuid) {
       prevUuidRef.current = uuid;
       window.scrollTo(0, 0);

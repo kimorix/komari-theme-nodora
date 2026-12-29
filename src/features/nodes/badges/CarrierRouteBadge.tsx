@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import * as React from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { MOBILE_VIEWPORT_QUERY } from "@/utils/mediaQuery";
 import {
@@ -86,7 +86,7 @@ export function HeroRouteStrip({ routes }: { routes: ReadonlyArray<CarrierRoute>
           const first = segment.legs[0];
           const second = segment.legs.length > 1 ? segment.legs[1] : null;
           return (
-            <Fragment key={segment.carrier}>
+            <React.Fragment key={segment.carrier}>
               {index > 0 && <span className="hero-route-div" aria-hidden />}
               <span className="hero-route-seg" data-legs={segment.legs.length} aria-hidden>
                 <span className="hero-route-main">
@@ -134,7 +134,7 @@ export function HeroRouteStrip({ routes }: { routes: ReadonlyArray<CarrierRoute>
                   </span>
                 )}
               </span>
-            </Fragment>
+            </React.Fragment>
           );
         })}
       </span>

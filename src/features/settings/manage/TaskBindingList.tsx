@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import * as React from "react";
 import { Search } from "lucide-react";
 import { Spinner } from "@/components/feedback/Spinner";
 import type { HomepagePingTaskBindings } from "@/features/ping/pingTasks";
@@ -22,18 +22,18 @@ export function TaskSearchBar({ value, summary, onChange }: TaskSearchBarProps) 
   return (
     <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(240px,320px)]">
       <label className="surface-inset flex items-center gap-2 px-3 py-2">
-        <Search size={14} className="text-[var(--text-tertiary)]" />
+        <Search size={14} className="text-tertiary" />
         <input
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder="搜索 Ping 任务名称 / ID / 类型 / 目标"
           aria-label="搜索 Ping 任务"
-          className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[var(--text-tertiary)]"
+          className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-tertiary"
         />
       </label>
-      <div className="surface-inset flex items-center justify-between gap-3 px-3 py-2 text-[12px] text-[var(--text-secondary)]">
+      <div className="surface-inset flex items-center justify-between gap-3 px-3 py-2 text-note text-secondary">
         <span>首页绑定总数</span>
-        <strong className="text-[var(--text-primary)]">{summary}</strong>
+        <strong className="text-primary">{summary}</strong>
       </div>
     </div>
   );
@@ -61,19 +61,19 @@ export function TaskBindingList({
   adminPingHref,
   onPatchBindings,
 }: TaskBindingListProps) {
-  const [expandedTaskId, setExpandedTaskId] = useState<number | null>(null);
-  const [nodeSearch, setNodeSearch] = useState("");
-  const toggleExpanded = useCallback((taskId: number) => {
+  const [expandedTaskId, setExpandedTaskId] = React.useState<number | null>(null);
+  const [nodeSearch, setNodeSearch] = React.useState("");
+  const toggleExpanded = React.useCallback((taskId: number) => {
     setExpandedTaskId((current) => (current === taskId ? null : taskId));
     setNodeSearch("");
   }, []);
-  const clientsById = useMemo(
+  const clientsById = React.useMemo(
     () => new Map(clients.map((client) => [client.uuid, client])),
     [clients],
   );
-  const filteredTasks = useMemo(() => filterTasks(tasks, search), [tasks, search]);
-  const visibleClients = useMemo(() => filterClients(clients, nodeSearch), [clients, nodeSearch]);
-  const assignedTaskByClientUuid = useMemo(() => invertBindings(bindings), [bindings]);
+  const filteredTasks = React.useMemo(() => filterTasks(tasks, search), [tasks, search]);
+  const visibleClients = React.useMemo(() => filterClients(clients, nodeSearch), [clients, nodeSearch]);
+  const assignedTaskByClientUuid = React.useMemo(() => invertBindings(bindings), [bindings]);
 
   if (loading) {
     return (
@@ -94,7 +94,7 @@ export function TaskBindingList({
   }
   if (filteredTasks.length === 0) {
     return (
-      <div className="surface-inset px-4 py-5 text-[13px] text-[var(--text-secondary)]">
+      <div className="surface-inset px-4 py-5 text-body text-secondary">
         没有匹配的 Ping 任务。
       </div>
     );

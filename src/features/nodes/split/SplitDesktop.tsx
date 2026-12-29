@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from "react";
+import * as React from "react";
 import { Link } from "react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { CardStyle } from "@/features/nodes/model/cardStyle";
@@ -23,15 +23,15 @@ export function SplitDesktop({
   showTodayTraffic,
   hiddenUuids,
 }: SplitLayoutProps) {
-  const listboxId = useId();
-  const listRef = useRef<HTMLDivElement | null>(null);
-  const summaryRef = useRef<HTMLElement | null>(null);
+  const listboxId = React.useId();
+  const listRef = React.useRef<HTMLDivElement | null>(null);
+  const summaryRef = React.useRef<HTMLElement | null>(null);
   const selection = useSplitSelection(uuids, "desktop");
   const { selected, select } = selection;
   const onListKeyDown = useSplitKeyboard({ uuids, selection, listRef, summaryRef });
 
   // 选中行滚进列表可见区（只在列表内部滚，不带动整页）。
-  useEffect(() => {
+  React.useEffect(() => {
     if (!selected) {
       return;
     }

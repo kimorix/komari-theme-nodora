@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import * as React from "react";
 import { readCachedSavedAt } from "./ipProfileCache";
 import {
   segmentGridCacheKey,
@@ -21,26 +21,26 @@ function readCompleteGrid(ip: string): SegmentGridResults | null {
  * thirdPartyEnabled 关掉时不发任何 DoH 反查（只读本机缓存），中途关掉即停；重开后补扫。
  */
 export function useSegmentGrid(ip: string, enabled: boolean, thirdPartyEnabled: boolean) {
-  const [results, setResults] = useState<SegmentGridResults>(() => readSegmentGrid(ip) ?? []);
-  const [done, setDone] = useState(() => readCompleteGrid(ip) != null);
+  const [results, setResults] = React.useState<SegmentGridResults>(() => readSegmentGrid(ip) ?? []);
+  const [done, setDone] = React.useState(() => readCompleteGrid(ip) != null);
   /** 大于 0 表示用户主动重扫过。 */
-  const [attempt, setAttempt] = useState(0);
-  const [targets, setTargets] = useState(0);
-  const [scanned, setScanned] = useState(0);
-  const [lastScanAt, setLastScanAt] = useState(() => readCachedSavedAt(segmentGridCacheKey(ip)));
+  const [attempt, setAttempt] = React.useState(0);
+  const [targets, setTargets] = React.useState(0);
+  const [scanned, setScanned] = React.useState(0);
+  const [lastScanAt, setLastScanAt] = React.useState(() => readCachedSavedAt(segmentGridCacheKey(ip)));
   /** 最近一次重扫的结果；每次重扫都是新对象，用来触发一次性提示。 */
-  const [lastUpdate, setLastUpdate] = useState<{ changed: number } | null>(null);
-  const scanRef = useRef<ReturnType<typeof startSegmentScan> | null>(null);
+  const [lastUpdate, setLastUpdate] = React.useState<{ changed: number } | null>(null);
+  const scanRef = React.useRef<ReturnType<typeof startSegmentScan> | null>(null);
   /** 已扫完的轮次：开关反复切换时不重复扫同一轮。 */
-  const finishedScanRef = useRef("");
+  const finishedScanRef = React.useRef("");
 
-  const rescan = useCallback(() => {
+  const rescan = React.useCallback(() => {
     if (thirdPartyEnabled) {
       setAttempt((value) => value + 1);
     }
   }, [thirdPartyEnabled]);
 
-  const cancel = useCallback(() => {
+  const cancel = React.useCallback(() => {
     scanRef.current?.cancel();
     setDone(true);
   }, []);
@@ -49,7 +49,7 @@ export function useSegmentGrid(ip: string, enabled: boolean, thirdPartyEnabled: 
   // 缓存原样保留，不让一次顶栏刷新变成 254 次反查。
   useSegmentGridRefresh(ip, enabled, rescan);
 
-  useEffect(() => {
+  React.useEffect(() => {
     const scanId = `${ip}#${attempt}`;
     if (!enabled || !thirdPartyEnabled || finishedScanRef.current === scanId) {
       return;

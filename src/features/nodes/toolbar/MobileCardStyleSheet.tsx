@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import * as React from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { clsx } from "clsx";
@@ -26,16 +26,16 @@ export function MobileCardStyleSheet({
   onClose: () => void;
   ctl: ViewStyleSwitch;
 }) {
-  const [rendered, setRendered] = useState(open);
-  const panelRef = useRef<HTMLDivElement | null>(null);
-  const pushedRef = useRef(false);
-  const titleId = useId();
+  const [rendered, setRendered] = React.useState(open);
+  const panelRef = React.useRef<HTMLDivElement | null>(null);
+  const pushedRef = React.useRef(false);
+  const titleId = React.useId();
 
   if (open && !rendered) {
     setRendered(true);
   }
 
-  const requestClose = useCallback(() => {
+  const requestClose = React.useCallback(() => {
     if (pushedRef.current) {
       window.history.back();
       return;
@@ -43,7 +43,7 @@ export function MobileCardStyleSheet({
     onClose();
   }, [onClose]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!open) {
       return undefined;
     }
@@ -65,7 +65,7 @@ export function MobileCardStyleSheet({
   }, [open, onClose]);
 
   // 卸载（视口变宽回到桌面）时撤掉残留的历史记录。
-  useEffect(
+  React.useEffect(
     () => () => {
       if (pushedRef.current) {
         pushedRef.current = false;
@@ -75,7 +75,7 @@ export function MobileCardStyleSheet({
     [],
   );
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (open || !rendered) {
       return undefined;
     }
@@ -83,7 +83,7 @@ export function MobileCardStyleSheet({
     return () => window.clearTimeout(timer);
   }, [open, rendered]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!open) {
       return undefined;
     }

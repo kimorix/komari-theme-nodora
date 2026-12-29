@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import * as React from "react";
 
 // 临时显示主题级隐藏节点的开关:只在当前会话生效,刷新后仍保留(与视图模式的
 // session 覆盖同一个路子),关闭标签页即失效,不会改动主题设置里的隐藏列表本身。
@@ -56,6 +56,6 @@ function subscribe(listener: () => void) {
 }
 
 export function useShowHiddenNodes() {
-  const showHidden = useSyncExternalStore(subscribe, getShowHiddenNodes, () => false);
+  const showHidden = React.useSyncExternalStore(subscribe, getShowHiddenNodes, () => false);
   return { showHidden, toggleShowHidden: toggleShowHiddenNodes };
 }

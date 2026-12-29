@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import * as React from "react";
 import { AlertTriangle, Check, ChevronRight, Search } from "lucide-react";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
@@ -29,13 +29,13 @@ export function NodeListTools({ query, groups, total, customCount, onChange }: N
   return (
     <div className="multi-ping-config-sidebar-tools">
       <label className="surface-inset flex items-center gap-2 px-3 py-2">
-        <Search size={14} className="text-[var(--text-tertiary)]" />
+        <Search size={14} className="text-tertiary" />
         <input
           value={query.search}
           onChange={(event) => onChange({ ...query, search: event.target.value })}
           placeholder="搜索服务器 / UUID / 地区"
           aria-label="搜索服务器"
-          className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[var(--text-tertiary)]"
+          className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-tertiary"
         />
       </label>
 
@@ -57,7 +57,7 @@ export function NodeListTools({ query, groups, total, customCount, onChange }: N
         value={query.group}
         onChange={(event) => onChange({ ...query, group: event.target.value })}
         aria-label="按分组筛选服务器"
-        className="surface-inset w-full px-3 py-2 text-[12px] text-[var(--text-primary)] outline-none"
+        className="surface-inset w-full px-3 py-2 text-note text-primary outline-none"
       >
         <option value="">全部分组</option>
         {groups.map((item) => (
@@ -89,11 +89,11 @@ export function NodeConfigList({
   getInvalidTaskIds,
   onSelect,
 }: NodeConfigListProps) {
-  const listRef = useRef<HTMLDivElement>(null);
-  const [firstVisibleIndex, setFirstVisibleIndex] = useState(0);
+  const listRef = React.useRef<HTMLDivElement>(null);
+  const [firstVisibleIndex, setFirstVisibleIndex] = React.useState(0);
 
   // 换筛选条件后从头看起。
-  useEffect(() => {
+  React.useEffect(() => {
     setFirstVisibleIndex(0);
     if (listRef.current) {
       listRef.current.scrollTop = 0;
@@ -148,7 +148,7 @@ export function NodeConfigList({
         })}
       </div>
       {clients.length === 0 && (
-        <div className="px-4 py-8 text-center text-[12px] text-[var(--text-tertiary)]">
+        <div className="px-4 py-8 text-center text-note text-tertiary">
           没有匹配的服务器。
         </div>
       )}
@@ -170,10 +170,10 @@ function NodeConfigRow({ client, override, invalidTaskIds, directory }: NodeConf
     <>
       <Flag region={client.region} size={15} />
       <span className="min-w-0 flex-1 text-left">
-        <span className="block truncate text-[13px] font-medium text-[var(--text-primary)]">
+        <span className="block truncate text-body font-medium text-primary">
           {client.name || client.uuid}
         </span>
-        <span className="mt-1 block truncate text-[11px] text-[var(--text-tertiary)]">
+        <span className="mt-1 block truncate text-caption text-tertiary">
           {override ? override.map(directory.label).join(" · ") : inherited}
         </span>
       </span>
@@ -210,5 +210,5 @@ function NodeConfigStatus({ overridden, invalidNames }: NodeConfigStatusProps) {
       </span>
     );
   }
-  return <ChevronRight size={15} className="text-[var(--text-tertiary)]" />;
+  return <ChevronRight size={15} className="text-tertiary" />;
 }

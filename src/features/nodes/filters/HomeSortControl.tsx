@@ -1,5 +1,5 @@
 import { useToolbarPlacement } from "@/features/nodes/hooks/useToolbarPlacement";
-import { useEffect, useId, useRef, useState } from "react";
+import * as React from "react";
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Check, ChevronDown } from "lucide-react";
 import {
   HOME_SORT_FIELDS,
@@ -30,14 +30,14 @@ export function HomeSortControl({
   const { field, direction, setField, toggleDirection } = state;
   const visibleField = !showPrice && field === "price" ? "default" : field;
   const visibleDirection = !showPrice && field === "price" ? HOME_SORT_NATURAL_DIRECTION.default : direction;
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const panelId = useId();
+  const [open, setOpen] = React.useState(false);
+  const rootRef = React.useRef<HTMLDivElement | null>(null);
+  const triggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const panelId = React.useId();
   useToolbarPlacement(rootRef, open);
 
   // 外部点击 / Esc 关闭：只在打开期间挂监听。
-  useEffect(() => {
+  React.useEffect(() => {
     if (!open) {
       return;
     }

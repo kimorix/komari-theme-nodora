@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import * as React from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useAllNodeMeta } from "@/hooks/useNode";
 import { useShowHiddenNodes } from "./useShowHiddenNodes";
@@ -26,7 +26,7 @@ export function useHiddenNodeUuids(): Set<string> {
   const allMeta = useAllNodeMeta();
   const themeSettings = useThemeSettings();
   const hiddenNodes = themeSettings.hiddenNodes;
-  return useMemo(() => resolveHiddenNodeUuids(allMeta, hiddenNodes), [allMeta, hiddenNodes]);
+  return React.useMemo(() => resolveHiddenNodeUuids(allMeta, hiddenNodes), [allMeta, hiddenNodes]);
 }
 
 /**
@@ -40,7 +40,7 @@ export function useVisibleNodes(): NodeInfo[] {
   const hiddenUuids = useHiddenNodeUuids();
   const { showHidden } = useShowHiddenNodes();
   const loggedIn = me?.logged_in === true;
-  return useMemo(
+  return React.useMemo(
     () =>
       allNodes.filter(
         (node) =>

@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import * as React from "react";
+import type { ReactNode } from "react";
 import { CalendarClock, Clock3, Cpu } from "lucide-react";
 import { Flag } from "@/components/ui/Flag";
 import { OsLogo } from "@/components/ui/OsLogo";
@@ -73,7 +74,7 @@ interface HeroLayoutProps {
 }
 
 function DesktopHero({ hero, meta, ipProfile }: HeroLayoutProps) {
-  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [switcherOpen, setSwitcherOpen] = React.useState(false);
   return (
     <>
       <div className="instance-hero-main">

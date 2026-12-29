@@ -1,5 +1,5 @@
 import "./styled-cards-entry";
-import { memo } from "react";
+import * as React from "react";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
 import { CarrierRouteBadge } from "@/features/nodes/badges/CarrierRouteBadge";
@@ -42,7 +42,7 @@ import {
  * 三网 → 续费/在线），去掉装饰图标、对齐网格，三网做成“名称 | 走势 | 延迟 | 丢包”的小表。
  * 手机端（≤720px）24h 按钮从标题右侧下沉到独立一行，资源 / 网络仍是两列但收紧明细，见 styled-cards-clean.css。
  */
-export const LargeCardClean = memo(function LargeCardClean({
+export const LargeCardClean = React.memo(function LargeCardClean({
   uuid,
   showTodayTraffic,
   showCosts,

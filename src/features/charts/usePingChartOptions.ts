@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import * as React from "react";
 import type uPlot from "uplot";
 import {
   buildChartTooltipHooks,
@@ -49,15 +49,15 @@ export function usePingChartOptions({
   connectNulls,
   xRange,
 }: PingChartOptionsInput) {
-  const chartRef = useRef<uPlot.AlignedData>([[]]);
-  const [tooltip, setTooltip] = useState<ChartTooltipState>(EMPTY_CHART_TOOLTIP);
-  useLayoutEffect(() => {
+  const chartRef = React.useRef<uPlot.AlignedData>([[]]);
+  const [tooltip, setTooltip] = React.useState<ChartTooltipState>(EMPTY_CHART_TOOLTIP);
+  React.useLayoutEffect(() => {
     if (chart) {
       chartRef.current = chart;
     }
   }, [chart]);
 
-  const baseOptions = useMemo<SizelessOptions | null>(() => {
+  const baseOptions = React.useMemo<SizelessOptions | null>(() => {
     if (!chart) {
       return null;
     }

@@ -1,5 +1,6 @@
 import "@/features/nodes/cards/styled-cards-entry";
-import { memo, type CSSProperties } from "react";
+import * as React from "react";
+import type { CSSProperties } from "react";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
 import { CarrierRouteBadge } from "@/features/nodes/badges/CarrierRouteBadge";
@@ -45,7 +46,7 @@ const UNKNOWN_READING = { value: "—", unit: "" };
  *（标签 | 条 / 折线 / 刻度 | 读数 | 明细），数字竖向对齐。今日用量画成上 / 下行分色条，
  * 峰值标在 24 小时刻度条上，预计剩余用“已用 + 预计”斜纹条。窄屏两列叠成一列。
  */
-export const SplitSummaryData = memo(function SplitSummaryData({
+export const SplitSummaryData = React.memo(function SplitSummaryData({
   uuid,
   showCosts,
   showTodayTraffic,

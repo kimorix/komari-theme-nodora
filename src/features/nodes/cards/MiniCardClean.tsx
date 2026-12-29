@@ -1,5 +1,5 @@
 import "./styled-cards-entry";
-import { memo } from "react";
+import * as React from "react";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
 import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
@@ -27,7 +27,7 @@ import { Count, LatencyDot, Rate, resourcesOf, ResourceValue } from "./styledRea
  * 与经典迷你同口径：只看单条 Ping（不拉三网）、不显示 24h 胶囊；标签用 footerTags（迷你不显示路线胶囊，
  * 路线标签保留在标签里）。
  */
-export const MiniCardClean = memo(function MiniCardClean({
+export const MiniCardClean = React.memo(function MiniCardClean({
   uuid,
   showTodayTraffic,
   showCosts,

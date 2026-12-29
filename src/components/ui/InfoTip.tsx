@@ -1,13 +1,5 @@
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import * as React from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { clsx } from "clsx";
 import { clampTipOffset } from "@/utils/tipPosition";
 
@@ -35,16 +27,16 @@ export function InfoTip({
   className?: string;
   triggerClassName?: string;
 }) {
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLSpanElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const bubbleRef = useRef<HTMLSpanElement>(null);
-  const tipId = useId();
-  const [placement, setPlacement] = useState<{ left: number; arrow: number } | null>(null);
+  const [open, setOpen] = React.useState(false);
+  const rootRef = React.useRef<HTMLSpanElement>(null);
+  const buttonRef = React.useRef<HTMLButtonElement>(null);
+  const bubbleRef = React.useRef<HTMLSpanElement>(null);
+  const tipId = React.useId();
+  const [placement, setPlacement] = React.useState<{ left: number; arrow: number } | null>(null);
 
   // 提示框默认从按钮左缘展开，超出所在卡片（最近的 [data-tip-boundary]，没有就用视口）时往回挪，
   // 小三角始终指着按钮中心。按钮可能在行尾（节点明细的 ⓘ），只靠 CSS 左/右对齐会在 390 宽溢出。
-  useLayoutEffect(() => {
+  React.useLayoutEffect(() => {
     if (!open) {
       setPlacement(null);
       return;
@@ -70,14 +62,14 @@ export function InfoTip({
     setPlacement({ left, arrow: buttonRect.left + buttonRect.width / 2 - rootRect.left - left });
   }, [open]);
 
-  const close = useCallback((restoreFocus: boolean) => {
+  const close = React.useCallback((restoreFocus: boolean) => {
     setOpen(false);
     if (restoreFocus) {
       buttonRef.current?.focus();
     }
   }, []);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!open) {
       return;
     }

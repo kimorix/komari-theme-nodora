@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import * as React from "react";
 import { clsx } from "clsx";
 import { useMetricColorsVersion } from "@/features/nodes/hooks/appliedPalette";
 import { usePreferences } from "@/hooks/usePreferences";
@@ -77,14 +77,14 @@ interface MultiPingMetricRowProps {
   columnHead?: boolean;
 }
 
-const MultiPingMetricRow = memo(function MultiPingMetricRow({
+const MultiPingMetricRow = React.memo(function MultiPingMetricRow({
   line,
   metric,
   density,
   redrawKey,
   columnHead = false,
 }: MultiPingMetricRowProps) {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [hoveredIndex, setHoveredIndex] = React.useState<number | null>(null);
   const { value, color, unit, Bars } = resolveMetricView(line, metric);
   const hoveredBucket = hoveredIndex == null ? undefined : line.buckets[hoveredIndex];
   return (
@@ -142,7 +142,7 @@ const MultiPingMetricRow = memo(function MultiPingMetricRow({
   );
 });
 
-const MultiPingMetricColumn = memo(function MultiPingMetricColumn({
+const MultiPingMetricColumn = React.memo(function MultiPingMetricColumn({
   lines,
   metric,
   density,
@@ -172,7 +172,7 @@ const MultiPingMetricColumn = memo(function MultiPingMetricColumn({
   );
 });
 
-export const MultiPingStatus = memo(function MultiPingStatus({
+export const MultiPingStatus = React.memo(function MultiPingStatus({
   lines,
   density,
   className,

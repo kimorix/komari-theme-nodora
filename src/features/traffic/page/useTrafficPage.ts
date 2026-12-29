@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import * as React from "react";
 import { useVisibleNodes } from "@/features/nodes/hooks/useVisibleNodes";
 import { useTodayTrafficStats } from "@/features/traffic/hooks/useTodayTrafficStats";
 import {
@@ -53,7 +53,7 @@ function statusOf(nodeCount: number, query: { isPending: boolean; isError: boole
 export function useTrafficPage() {
   const now = useMinuteClock();
   const nodes = useVisibleNodes();
-  const uuids = useMemo(() => nodes.map((node) => node.uuid), [nodes]);
+  const uuids = React.useMemo(() => nodes.map((node) => node.uuid), [nodes]);
   const todayQuery = useTodayTrafficStats(uuids, now);
   const yesterdayQuery = useYesterdayTrafficStats(uuids);
   // 拿不到昨日同时段时按昨日全天 × 时间进度折算，见 samePeriodCompare.ts。
@@ -63,7 +63,7 @@ export function useTrafficPage() {
   const samePeriodData = samePeriodQuery.data;
   const updatedAt = todayData?.rangeEndMs ?? now;
 
-  const details = useMemo(
+  const details = React.useMemo(
     () =>
       buildTrafficDetails({
         nodes,
@@ -82,9 +82,9 @@ export function useTrafficPage() {
       yesterdayData?.errors,
     ],
   );
-  const today = useMemo(() => summarizeToday(details), [details]);
+  const today = React.useMemo(() => summarizeToday(details), [details]);
   // 不完整的节点计入昨日总量、不进对比；对比用每个节点的同时段基线。
-  const yesterday = useMemo(
+  const yesterday = React.useMemo(
     () =>
       summarizeYesterday(
         details.map((detail) => ({

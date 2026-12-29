@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import * as React from "react";
+import type { ReactNode, RefObject } from "react";
 import { Calendar, CircleDollarSign, Timer } from "lucide-react";
 import { joinTagTitle } from "@/features/nodes/cards/nodeCardShared";
 import type { ReadyCardModel } from "@/features/nodes/cards/styledReadings";
@@ -31,8 +32,8 @@ function useFittingTagCount(
   tags: FooterTag[],
   price: string | null,
 ): number {
-  const [count, setCount] = useState(tags.length);
-  useLayoutEffect(() => {
+  const [count, setCount] = React.useState(tags.length);
+  React.useLayoutEffect(() => {
     const row = rowRef.current;
     const measure = measureRef.current;
     if (!row || !measure) {
@@ -74,8 +75,8 @@ interface ClassicFooterProps {
 /** 一行收尾：左侧标签与续费价格（放不下的标签收进这一行的 tooltip），右侧在线 / 到期。 */
 export function ClassicFooter({ model, price }: ClassicFooterProps) {
   const { cardFooterTags: tags, uptime, expire, expireColor } = model;
-  const rowRef = useRef<HTMLDivElement>(null);
-  const measureRef = useRef<HTMLDivElement>(null);
+  const rowRef = React.useRef<HTMLDivElement>(null);
+  const measureRef = React.useRef<HTMLDivElement>(null);
   const visibleCount = useFittingTagCount(rowRef, measureRef, tags, price);
   return (
     <div className="server-card-footer">

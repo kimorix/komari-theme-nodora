@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { calculateCostSummary } from "@/features/billing/cost";
 import { getExchangeRates } from "@/features/billing/exchangeRates";
@@ -25,7 +25,7 @@ export function useHomeCosts({ nodes, now, sortByPrice, preloadAssets }: HomeCos
   const hasNodes = nodes.length > 0;
   const showAssets = costsVisible && hasNodes && settings.showCostSummary;
 
-  useEffect(
+  React.useEffect(
     () => (showAssets ? runWhenIdle(preloadAssets) : undefined),
     [preloadAssets, showAssets],
   );
@@ -39,7 +39,7 @@ export function useHomeCosts({ nodes, now, sortByPrice, preloadAssets }: HomeCos
     enabled: costsVisible && hasNodes && (showAssets || sortByPrice),
     retry: 1,
   });
-  const summary = useMemo(
+  const summary = React.useMemo(
     () =>
       costsVisible && exchange
         ? calculateCostSummary(nodes, costIgnoredNodes, exchange.rates, costPremiums, now)
@@ -47,7 +47,7 @@ export function useHomeCosts({ nodes, now, sortByPrice, preloadAssets }: HomeCos
     [costIgnoredNodes, costPremiums, costsVisible, exchange, nodes, now],
   );
   // 月化价格（CNY）；免费/忽略/汇率缺失的节点为 null，排到默认序之后。
-  const priceByUuid = useMemo(
+  const priceByUuid = React.useMemo(
     () =>
       new Map(
         summary?.details.map((detail) => [

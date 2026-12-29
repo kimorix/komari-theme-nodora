@@ -1,21 +1,14 @@
-import {
-  memo,
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
-  type SyntheticEvent,
+import * as React from "react";
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  MouseEvent as ReactMouseEvent,
+  PointerEvent as ReactPointerEvent,
+  SyntheticEvent,
 } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router";
 import { clsx } from "clsx";
 import { computePopoverPosition } from "@/utils/popoverPosition";
-import type { MouseEvent as ReactMouseEvent } from "react";
 import { useFineHover } from "@/hooks/useMediaQuery";
 import {
   describeUptimeBucketDetail,
@@ -45,7 +38,7 @@ const stopReactPropagation = (event: SyntheticEvent) => event.stopPropagation();
  * 弹层 portal 到 body,避免被卡片 overflow:hidden 裁剪,也不参与卡片布局。
  * density="compact" 只显示可用率一段,给小卡省位置。
  */
-export const UptimeBadge = memo(function UptimeBadge({
+export const UptimeBadge = React.memo(function UptimeBadge({
   uuid,
   summary,
   density = "default",
@@ -55,38 +48,38 @@ export const UptimeBadge = memo(function UptimeBadge({
   density?: "default" | "compact";
 }) {
   const fineHover = useFineHover();
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const popoverRef = useRef<HTMLDivElement>(null);
-  const popoverId = useId();
-  const timerRef = useRef<number | null>(null);
-  const [open, setOpen] = useState(false);
-  const [pinned, setPinned] = useState(false);
-  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const popoverRef = React.useRef<HTMLDivElement>(null);
+  const popoverId = React.useId();
+  const timerRef = React.useRef<number | null>(null);
+  const [open, setOpen] = React.useState(false);
+  const [pinned, setPinned] = React.useState(false);
+  const [position, setPosition] = React.useState<{ top: number; left: number } | null>(null);
 
-  const clearTimer = useCallback(() => {
+  const clearTimer = React.useCallback(() => {
     if (timerRef.current != null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
     }
   }, []);
-  const scheduleOpen = useCallback(() => {
+  const scheduleOpen = React.useCallback(() => {
     clearTimer();
     timerRef.current = window.setTimeout(() => setOpen(true), HOVER_OPEN_DELAY_MS);
   }, [clearTimer]);
-  const scheduleClose = useCallback(() => {
+  const scheduleClose = React.useCallback(() => {
     clearTimer();
     if (pinned) {
       return;
     }
     timerRef.current = window.setTimeout(() => setOpen(false), HOVER_CLOSE_DELAY_MS);
   }, [clearTimer, pinned]);
-  const keepOpen = useCallback(() => clearTimer(), [clearTimer]);
-  const close = useCallback(() => {
+  const keepOpen = React.useCallback(() => clearTimer(), [clearTimer]);
+  const close = React.useCallback(() => {
     clearTimer();
     setOpen(false);
     setPinned(false);
   }, [clearTimer]);
-  const handleClick = useCallback((event: ReactMouseEvent<HTMLButtonElement>) => {
+  const handleClick = React.useCallback((event: ReactMouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
     clearTimer();
     if (pinned) {
@@ -98,9 +91,9 @@ export const UptimeBadge = memo(function UptimeBadge({
     }
   }, [clearTimer, pinned]);
 
-  useEffect(() => clearTimer, [clearTimer]);
+  React.useEffect(() => clearTimer, [clearTimer]);
 
-  useLayoutEffect(() => {
+  React.useLayoutEffect(() => {
     if (!open) {
       setPosition(null);
       return;
@@ -137,7 +130,7 @@ export const UptimeBadge = memo(function UptimeBadge({
     };
   }, [open]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!open) {
       return;
     }
@@ -269,7 +262,7 @@ function pickHighlight(buckets: UptimeBucket[]): number | null {
  * 单个格子。只依赖自己的状态/是否高亮,memo 后悬停/点选只会重渲染前后两格。
  * 事件统一挂在父级格条上(按指针 x 换算格子下标),格子本身不绑回调。
  */
-const UptimeCell = memo(function UptimeCell({
+const UptimeCell = React.memo(function UptimeCell({
   status,
   active,
   selected,
@@ -300,13 +293,13 @@ function UptimePopoverBody({ uuid, summary }: { uuid: string; summary: UptimeSum
   const { buckets, slotMs } = summary;
   const count = buckets.length;
   // 悬停只做预览;点选会“钉住”某一格。选中按格子起始时间记,分钟时钟前移后仍指向同一时段。
-  const [hovered, setHovered] = useState<number | null>(null);
-  const [selectedStart, setSelectedStart] = useState<number | null>(null);
-  const scrubRef = useRef<number | null>(null);
-  const touchSelectedRef = useRef(false);
+  const [hovered, setHovered] = React.useState<number | null>(null);
+  const [selectedStart, setSelectedStart] = React.useState<number | null>(null);
+  const scrubRef = React.useRef<number | null>(null);
+  const touchSelectedRef = React.useRef(false);
   const now = buckets[count - 1]!.end;
-  const highlight = useMemo(() => pickHighlight(buckets), [buckets]);
-  const selectedIndex = useMemo(() => {
+  const highlight = React.useMemo(() => pickHighlight(buckets), [buckets]);
+  const selectedIndex = React.useMemo(() => {
     if (selectedStart == null) {
       return null;
     }
@@ -318,7 +311,7 @@ function UptimePopoverBody({ uuid, summary }: { uuid: string; summary: UptimeSum
   const detail = active ? describeUptimeBucketDetail(active, slotMs, now - 1) : null;
   const axis = [0, 12, 24, 36].map((index) => formatClockLabel(buckets[index]!.start, now - 1));
 
-  const toggleSelect = useCallback(
+  const toggleSelect = React.useCallback(
     (index: number) => {
       const start = buckets[index]!.start;
       setSelectedStart((current) => (current === start ? null : start));

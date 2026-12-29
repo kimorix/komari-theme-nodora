@@ -21,8 +21,8 @@ function ViewModeField({ label, hint, options, value, onChange }: ViewModeFieldP
   return (
     <div className="surface-inset flex min-w-0 flex-col gap-3 px-4 py-4">
       <div>
-        <div className="text-[13px] font-semibold text-[var(--text-primary)]">{label}</div>
-        <div className="mt-1 text-[11px] text-[var(--text-tertiary)]">{hint}</div>
+        <div className="text-body font-semibold text-primary">{label}</div>
+        <div className="mt-1 text-caption text-tertiary">{hint}</div>
       </div>
       <div className="instance-segmented is-scrollable">
         {options.map(({ value: mode, label: modeLabel, icon: Icon }) => (

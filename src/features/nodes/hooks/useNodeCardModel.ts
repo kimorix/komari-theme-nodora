@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import * as React from "react";
 import { useHourlyClock, useMinuteClock } from "@/hooks/useClock";
 import { useFleetCumulative } from "@/features/traffic/hooks/useFleetCumulative";
 import { useNodeCardSnapshots } from "@/hooks/useNode";
@@ -85,7 +85,7 @@ export function useNodeCardModel(
   // vnstat 真累计汇总（同源 /fleet-traffic-total.json，5 分钟一刷）：
   // 与 /busiest 同一查询键去重，各卡只发一次请求；读不到时回退 agent 计数器。
   const { data: fleetCumulative } = useFleetCumulative();
-  const effectiveMultiPingTaskIds = useMemo(
+  const effectiveMultiPingTaskIds = React.useMemo(
     () =>
       resolveHomepageMultiPingTaskIds(
         uuid,
@@ -100,7 +100,7 @@ export function useNodeCardModel(
     effectiveMultiPingTaskIds.length === HOMEPAGE_MULTI_PING_TASK_COUNT;
   const realPing = useNodePingOverview(uuid, !multiPingActive);
   const realPingLines = useNodePingOverviewLines(uuid, multiPingActive);
-  const hasRealHomepagePingBinding = useMemo(
+  const hasRealHomepagePingBinding = React.useMemo(
     () =>
       multiPingActive || hasHomepagePingTaskBinding(uuid, homepagePingBindings),
     [homepagePingBindings, multiPingActive, uuid],
@@ -125,7 +125,7 @@ export function useNodeCardModel(
   );
   // 与 usePingBuckets 同理:窗口按分钟前移,不依赖数据刷新才滑动。
   const bucketNow = useMinuteClock(multiPingActive);
-  const homepagePingLines = useMemo<HomepagePingDisplayLine[]>(() => {
+  const homepagePingLines = React.useMemo<HomepagePingDisplayLine[]>(() => {
     if (
       !multiPingActive
     ) {
@@ -169,7 +169,7 @@ export function useNodeCardModel(
     uuid,
   ]);
 
-  const metaModel = useMemo(() => {
+  const metaModel = React.useMemo(() => {
     if (!meta) {
       return null;
     }
@@ -212,7 +212,7 @@ export function useNodeCardModel(
   }, [meta, multiPingNodeRoutes, now, showCarrierRoutes, trafficResetDays, uuid]);
 
   // ping 派生的颜色只在 ping item 变化时才变。
-  const pingModel = useMemo(
+  const pingModel = React.useMemo(
     () => ({
       // 卡片里这两个颜色只用在延迟 / 丢包数字上，取文字墨色；图形色由 pingBuckets 自带。
       latencyColor: latencyInk(ping.lastValue),
@@ -233,7 +233,7 @@ export function useNodeCardModel(
     ],
   );
 
-  return useMemo(() => {
+  return React.useMemo(() => {
     if (!meta || !metrics || !metaModel) {
       return {
         node: undefined,

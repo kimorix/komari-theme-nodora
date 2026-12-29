@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from "react";
+import * as React from "react";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import { MOBILE_VIEWPORT_QUERY, subscribeMediaQuery } from "@/utils/mediaQuery";
 import {
@@ -189,7 +189,7 @@ function subscribe(listener: () => void) {
 
 export function useViewMode() {
   const themeSettings = useThemeSettings();
-  const state = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const state = React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   const isMobile = state.device === "mobile";
   const defaultMode = isMobile
     ? themeSettings.mobileNodeViewMode
@@ -198,7 +198,7 @@ export function useViewMode() {
   // 移动端若解析成仅桌面可用的视图(同一会话里从宽屏缩到窄屏等),兜底回 compact。
   const mode = normalizeViewModeForDevice(resolved, state.device);
 
-  const setMode = useCallback(
+  const setMode = React.useCallback(
     (next: NodeViewMode) => {
       const key = getOverrideKey(state.device);
       // 选中当前主题默认值时，清掉 session override 重新跟随默认值，而不是钉一个

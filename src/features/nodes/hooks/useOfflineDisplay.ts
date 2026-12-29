@@ -1,6 +1,10 @@
-import { useMemo } from "react";
+import * as React from "react";
 import { useMinuteClock } from "@/hooks/useClock";
-import { buildOfflineDisplay, resolveLastSeenAt, type OfflineDisplay } from "@/features/nodes/model/offlineStatus";
+import {
+  buildOfflineDisplay,
+  resolveLastSeenAt,
+  type OfflineDisplay,
+} from "@/features/nodes/model/offlineStatus";
 
 /**
  * 离线时长徽标的数据:只有离线节点订阅分钟时钟,在线卡不因此重渲染。
@@ -13,7 +17,7 @@ export function useOfflineDisplay(
 ): OfflineDisplay | null {
   const lastSeenAt = resolveLastSeenAt(updatedAt);
   const now = useMinuteClock(isOffline && lastSeenAt != null);
-  return useMemo(() => {
+  return React.useMemo(() => {
     if (!isOffline) {
       return null;
     }

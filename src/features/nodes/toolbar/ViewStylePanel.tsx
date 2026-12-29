@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import * as React from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { clsx } from "clsx";
 import { Check, RotateCcw } from "lucide-react";
 import "@/features/nodes/toolbar/styles/view-style.css";
@@ -14,7 +15,11 @@ import {
   type CardStyle,
   type CardStyleView,
 } from "@/features/nodes/model/cardStyle";
-import { cardStyleViewOf, NODE_VIEW_LABELS, type ViewStyleSwitch } from "@/features/nodes/hooks/useViewStyleSwitch";
+import {
+  cardStyleViewOf,
+  NODE_VIEW_LABELS,
+  type ViewStyleSwitch,
+} from "@/features/nodes/hooks/useViewStyleSwitch";
 import { haptic } from "@/utils/haptics";
 import type { NodeViewMode } from "@/features/settings/themeSettings";
 import { VIEW_ICONS } from "./viewIcons";
@@ -116,9 +121,9 @@ export function ViewStylePanel({
   footer?: ReactNode;
 }) {
   const { views, mode, cardStyle } = ctl;
-  const viewGroupId = useId();
-  const styleGroupId = useId();
-  const viewGroupRef = useRef<HTMLDivElement | null>(null);
+  const viewGroupId = React.useId();
+  const styleGroupId = React.useId();
+  const viewGroupRef = React.useRef<HTMLDivElement | null>(null);
   const styleView = cardStyleViewOf(mode);
   const showStyles = cardStyle.allowVisitor;
   const resolved = styleView ? cardStyle.resolve(styleView) : null;
@@ -128,7 +133,7 @@ export function ViewStylePanel({
   const viewLabel = NODE_VIEW_LABELS[mode];
 
   // 打开时焦点落在当前视图上（DESIGN.md §8）。
-  useEffect(() => {
+  React.useEffect(() => {
     const raf = window.requestAnimationFrame(() => {
       viewGroupRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus({ preventScroll: true });
     });

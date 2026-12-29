@@ -1,11 +1,5 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type RefObject,
-} from "react";
+import * as React from "react";
+import type { RefObject } from "react";
 import {
   currentDpr,
   normalizeWidth,
@@ -38,10 +32,10 @@ interface CanvasStripProps {
 
 /** 画布当前的 CSS 宽度与是否在视口附近（离屏时不绘制）。 */
 function useCanvasViewport(canvasRef: RefObject<HTMLCanvasElement | null>) {
-  const [width, setWidth] = useState(0);
-  const [visible, setVisible] = useState(() => typeof IntersectionObserver === "undefined");
+  const [width, setWidth] = React.useState(0);
+  const [visible, setVisible] = React.useState(() => typeof IntersectionObserver === "undefined");
 
-  useEffect(() => {
+  React.useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) {
       return;
@@ -91,9 +85,9 @@ export function CanvasStrip({
   accessibleLabel,
   getAccessibleText,
 }: CanvasStripProps) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const { width, visible } = useCanvasViewport(canvasRef);
-  const dpr = useSyncExternalStore(subscribeToDpr, currentDpr, () => 1);
+  const dpr = React.useSyncExternalStore(subscribeToDpr, currentDpr, () => 1);
   const keyboardEnabled = itemCount > 0 && accessibleLabel != null;
   const { interaction, activeIndex, pointerHandlers, keyboardHandlers } = useStripInteraction({
     width,
@@ -102,7 +96,7 @@ export function CanvasStrip({
     onHoverIndex,
   });
 
-  useLayoutEffect(() => {
+  React.useLayoutEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !visible || width <= 0) {
       return;

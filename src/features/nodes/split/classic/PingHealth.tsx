@@ -1,4 +1,4 @@
-import { memo } from "react";
+import * as React from "react";
 import {
   hasStalePing,
   PING_STALE_TITLE,
@@ -24,7 +24,7 @@ interface PingHealthProps extends PingQuality {
  * 网络质量分区：单条 Ping 的延迟与丢包两块。
  * memo：父组件每秒随指标刷新，而 ping 约 60 秒才变，两张图跳过其间的渲染。
  */
-export const PingHealth = memo(function PingHealth({ redrawKey, ...quality }: PingHealthProps) {
+export const PingHealth = React.memo(function PingHealth({ redrawKey, ...quality }: PingHealthProps) {
   const hover = usePingHover();
   return (
     <div className="card-metric-section server-health-grid">

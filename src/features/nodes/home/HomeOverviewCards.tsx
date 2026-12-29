@@ -1,4 +1,4 @@
-import * as React from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { ChevronRight } from "lucide-react";
 import { useResources, type useRateHistory } from "@/features/nodes/hooks/useDashboard";
@@ -21,7 +21,7 @@ interface OverviewProps {
   history: ReturnType<typeof useRateHistory>;
   regionCount: number;
   onShowOffline: () => void;
-  alerts: React.ReactNode;
+  alerts: ReactNode;
 }
 
 // 每圈 48 个刻度，未上报的节点只占灰色轨道。

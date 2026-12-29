@@ -60,7 +60,7 @@ export function NodeTaskEditor({
           />
         ))}
       </div>
-      <p className="mt-3 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
+      <p className="mt-3 text-caption leading-relaxed text-tertiary">
         显示名只改卡片上这条线的名字，不改 Komari 后台的任务名；留空则继续用任务名。
       </p>
 
@@ -88,8 +88,8 @@ function TaskSourceSwitch({ overridden, canOverride, actions }: TaskSourceSwitch
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <div className="text-[13px] font-medium text-[var(--text-primary)]">探测点来源</div>
-        <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-tertiary)]">
+        <div className="text-body font-medium text-primary">探测点来源</div>
+        <p className="mt-1 text-caption leading-relaxed text-tertiary">
           覆盖只影响当前服务器，并保留线路顺序。
         </p>
       </div>
@@ -134,7 +134,7 @@ function TaskLine({ slot, client, taskId, editable, label, directory, actions }:
     <div className={clsx("multi-ping-config-line", unbound && "is-invalid")}>
       <span className="multi-ping-config-line-number">{slot + 1}</span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[11px] font-medium text-[var(--text-secondary)]">
+        <span className="block text-caption font-medium text-secondary">
           线路 {slot + 1}
         </span>
         {editable ? (
@@ -146,7 +146,7 @@ function TaskLine({ slot, client, taskId, editable, label, directory, actions }:
             onSelect={(next) => actions.patchTask(slot, next)}
           />
         ) : (
-          <span className="mt-1.5 flex min-w-0 items-center gap-2 text-[13px] text-[var(--text-primary)]">
+          <span className="mt-1.5 flex min-w-0 items-center gap-2 text-body text-primary">
             <span className="truncate">
               {taskId != null ? directory.label(taskId) : "尚未设置全局默认"}
             </span>
@@ -167,7 +167,7 @@ function TaskLine({ slot, client, taskId, editable, label, directory, actions }:
             }
           }}
           aria-label={`${lineName} 显示名`}
-          className="surface-inset mt-1.5 w-full px-3 py-2 text-[13px] text-[var(--text-primary)] outline-none"
+          className="surface-inset mt-1.5 w-full px-3 py-2 text-body text-primary outline-none"
         />
       </span>
     </div>
@@ -192,7 +192,7 @@ function TaskSelect({ ariaLabel, clientUuid, taskId, directory, onSelect }: Task
         }
       }}
       aria-label={ariaLabel}
-      className="surface-inset mt-1.5 w-full px-3 py-2 text-[13px] text-[var(--text-primary)] outline-none"
+      className="surface-inset mt-1.5 w-full px-3 py-2 text-body text-primary outline-none"
     >
       {taskId != null && !directory.has(taskId) && (
         <option value={taskId} disabled>

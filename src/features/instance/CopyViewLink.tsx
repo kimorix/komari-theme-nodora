@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import * as React from "react";
 import { Check, Link2 } from "lucide-react";
 
 /** “已复制”停留的时间。 */
@@ -6,8 +6,8 @@ const COPIED_FEEDBACK_MS = 1600;
 
 /** 复制当前网址：标签页与时间范围都写在网址里，复制即可分享当前视图。 */
 export function CopyViewLink() {
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
+  const [copied, setCopied] = React.useState(false);
+  React.useEffect(() => {
     if (!copied) {
       return;
     }

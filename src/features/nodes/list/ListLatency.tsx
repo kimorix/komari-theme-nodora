@@ -1,4 +1,4 @@
-import { useState } from "react";
+import * as React from "react";
 import type { ReadyCardModel } from "@/features/nodes/cards/styledReadings";
 import type { ListPingState, ListPingStatus } from "@/features/nodes/model/listPing";
 import { HealthBucketTooltip } from "@/features/ping/HealthBucketTooltip";
@@ -15,7 +15,7 @@ interface ListLatencyProps {
 /** 网络列：当前延迟在上，聚合延迟柱状图在下（热力着色，与大卡同一视觉语言）。 */
 export function ListLatency({ model, state, status, redrawKey }: ListLatencyProps) {
   const { ping, pingBuckets, latencyColor, isOffline } = model;
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [hoveredIndex, setHoveredIndex] = React.useState<number | null>(null);
   const hoveredBucket = hoveredIndex == null ? null : pingBuckets[hoveredIndex];
   return (
     <div

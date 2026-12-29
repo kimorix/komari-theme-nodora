@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import * as React from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { fetchWithTimeout } from "@/utils/abort";
 import { useMinuteClock } from "@/hooks/useClock";
@@ -64,12 +64,12 @@ export function useBusiestLocations(
   // 只留收到后 150 秒内的(见 mergeBusiestLocationsWithMeta):/busiest 响应没有每节点时间戳,
   // 超 150 秒未更新即视为过期、不再展示;弹窗开关不清空,
   // 同一页面会话里来回开关、节点进进出出都接着用。
-  const cacheRef = useRef(new Map<string, BusiestLocationCacheEntry>());
-  const prevRef = useRef<Record<string, string[]>>({});
-  const prevEntriesRef = useRef<Record<string, BusiestLocationEntry>>({});
+  const cacheRef = React.useRef(new Map<string, BusiestLocationCacheEntry>());
+  const prevRef = React.useRef<Record<string, string[]>>({});
+  const prevEntriesRef = React.useRef<Record<string, BusiestLocationEntry>>({});
   // 请求序号：先后两轮乱序返回时，只有最新一轮能写缓存、能成为查询结果，
   // 旧响应丢弃，不让旧地点顶掉新地点。
-  const seqRef = useRef(0);
+  const seqRef = React.useRef(0);
   const { data, isError } = useQuery({
     queryKey: ["busiest-locations", key],
     queryFn: async ({ signal }): Promise<BusiestPayload> => {
@@ -128,7 +128,7 @@ export function useBusiestLocations(
   });
   // 新数据优先,没有新数据时用 150 秒内的缓存顶上;内容和上次一致就不换引用。
   // now 每分钟变一次,过期数据到点下线,不靠请求失败才发现。
-  const merged = useMemo(() => {
+  const merged = React.useMemo(() => {
     const entries = mergeBusiestLocationsWithMeta(data?.nodes ?? {}, cacheRef.current, uuids, now);
     const locations: Record<string, string[]> = {};
     for (const [uuid, entry] of Object.entries(entries)) {
@@ -144,11 +144,11 @@ export function useBusiestLocations(
     prevEntriesRef.current = entries;
     return { locations, entries };
   }, [data, uuids, now]);
-  const failed = useMemo(
+  const failed = React.useMemo(
     () => (isError || !data?.failed.length ? NO_FAILED : new Set(data.failed)),
     [data, isError],
   );
-  const ageLabel = useMemo(() => {
+  const ageLabel = React.useMemo(() => {
     return (uuid: string): string | null => {
       const entry = merged.entries[uuid];
       if (!entry || entry.fresh) {

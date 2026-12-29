@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { buildShareSlices } from "@/features/billing/assetShare";
 import { calculateCostSummary } from "@/features/billing/cost";
@@ -27,7 +27,7 @@ export function useAssetsSummary() {
   const now = useHourlyClock();
   const nodes = useVisibleNodes();
   const { costRateApiUrl, costIgnoredNodes, costPremiums } = useThemeSettings();
-  const forceRateRefresh = useRef(false);
+  const forceRateRefresh = React.useRef(false);
   const rateQuery = useQuery({
     queryKey: ["cost-rates", costRateApiUrl],
     queryFn: ({ signal }) => {
@@ -42,7 +42,7 @@ export function useAssetsSummary() {
   const rates = rateQuery.data?.rates;
 
   // 资产详情页是风险核对入口：这里始终按真实到期数据展示，不读取首页的关闭/稍后偏好。
-  const renewalByUuid = useMemo(
+  const renewalByUuid = React.useMemo(
     () =>
       new Map(
         getRenewalReminders(nodes, now).map(
@@ -51,12 +51,12 @@ export function useAssetsSummary() {
       ),
     [nodes, now],
   );
-  const summary = useMemo(
+  const summary = React.useMemo(
     () => (rates ? calculateCostSummary(nodes, costIgnoredNodes, rates, costPremiums, now) : null),
     [costIgnoredNodes, costPremiums, nodes, now, rates],
   );
-  const shares = useMemo(() => sharesOf(summary), [summary]);
-  const rateRows = useMemo(() => buildExchangeRateRows(rates), [rates]);
+  const shares = React.useMemo(() => sharesOf(summary), [summary]);
+  const rateRows = React.useMemo(() => buildExchangeRateRows(rates), [rates]);
 
   return {
     hasNodes: nodes.length > 0,

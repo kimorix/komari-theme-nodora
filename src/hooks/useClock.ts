@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from "react";
+import * as React from "react";
 
 interface ClockStore {
   subscribe: (listener: () => void) => () => void;
@@ -69,11 +69,11 @@ const MINUTE_CLOCK = createClockStore(60_000);
 const HOUR_CLOCK = createClockStore(3_600_000);
 
 function useClock(store: ClockStore, enabled: boolean) {
-  const subscribe = useCallback(
+  const subscribe = React.useCallback(
     (listener: () => void) => (enabled ? store.subscribe(listener) : NOOP_SUBSCRIBE()),
     [enabled, store],
   );
-  return useSyncExternalStore(subscribe, store.getSnapshot, store.getSnapshot);
+  return React.useSyncExternalStore(subscribe, store.getSnapshot, store.getSnapshot);
 }
 
 export function useMinuteClock(enabled = true) {
