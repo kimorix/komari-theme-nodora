@@ -224,6 +224,8 @@ export function BusiestPopover() {
         <div className="busiest-popover-rows">
           {rows.map((entry) => {
             const labels = locations[entry.uuid];
+            const age = ageLabel(entry.uuid);
+            const staleTitle = age && `地点服务异常，显示的是 ${age}的数据`;
             return (
               <div key={entry.uuid} className="busiest-popover-row">
                 <span className="busiest-popover-rank" data-rank={entry.rank}>
@@ -246,15 +248,11 @@ export function BusiestPopover() {
                     <span
                       className="busiest-popover-location"
                       title={
-                        ageLabel(entry.uuid)
-                          ? `地点服务异常，显示的是 ${ageLabel(entry.uuid)}的数据`
-                          : busiestError
-                            ? "地点服务异常"
-                            : undefined
+                        staleTitle || (busiestError ? "地点服务异常" : undefined)
                       }
                     >
                       来自 {labels.join("、")}
-                      {ageLabel(entry.uuid) ? `（${ageLabel(entry.uuid)}的数据）` : ""}
+                      {age ? `（${age}的数据）` : ""}
                     </span>
                   )}
                   {loggedIn && !labels?.length && failed.has(entry.uuid) && (

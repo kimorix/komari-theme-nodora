@@ -15,12 +15,11 @@ export function OfflineBadge({
   variant?: "full" | "compact" | "short";
   className?: string;
 }) {
-  const text =
-    variant === "full"
-      ? display.badge
-      : variant === "compact"
-        ? display.compactBadge
-        : display.shortBadge;
+  const text = {
+    full: display.badge,
+    compact: display.compactBadge,
+    short: display.shortBadge,
+  }[variant];
   return (
     <span
       className={clsx("offline-badge", `is-${variant}`, className)}

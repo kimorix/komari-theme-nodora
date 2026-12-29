@@ -134,11 +134,8 @@ const FALLBACK: Scenario = {
   },
 };
 
-const MOCK_HOSTS = new Set(["stat.ripe.net", "ipinfo.io", "ipwho.is", "ipapi.co", "cloudflare-dns.com"]);
-
 function scenarioFor(ip: string): Scenario {
-  const key = ip.includes(":") ? ip.split(":").pop() ?? "" : ip.split(".").pop() ?? "";
-  return SCENARIOS[key] ?? FALLBACK;
+  return SCENARIOS[lastPart(ip)] ?? FALLBACK;
 }
 
 function ipFromArpa(name: string): string | null {
@@ -160,141 +157,194 @@ function respond(data: unknown, status = 200) {
 
 const delay = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
-export async function mockIpProfileFetch(url: URL): Promise<Response | null> {
-  if (!MOCK_HOSTS.has(url.hostname)) {
+const CUSTOM_HOSTS = ["mail", "www", "api", "mx1", "git", "shop", "cdn-edge", "db-primary", "status", "proxy-tokyo"];
+const CUSTOM_DOMAINS = ["example.jp", "acme-cloud.io", "nekonet.dev"];
+
+function lastPart(ip: string): string {
+  return ip.split(ip.includes(":") ? ":" : ".").pop() ?? "";
+}
+
+/** 整段示例：机房模板 PTR 为主，夹杂一些业务自定义域名和未配反解的地址。 */
+function mockPtr(host: string): string | null {
+  const owner = SCENARIOS[host];
+  if (owner) {
+    return owner.ptr(host);
+  }
+  const n = Number(host);
+  if (n % 9 === 4 || n % 13 === 6) {
     return null;
   }
-  // DoH 单次很快（C 段要查 254 次），其它接口模拟真实的数百毫秒。
-  await delay(
-    url.hostname === "cloudflare-dns.com" ? 40 + Math.round(Math.random() * 120) : 350 + Math.round(Math.random() * 500),
-  );
-
-  if (url.hostname === "cloudflare-dns.com") {
-    const name = url.searchParams.get("name") ?? "";
-    const ip = ipFromArpa(name);
-    const host = ip?.includes(":") ? ip.split(":").pop() ?? "" : ip?.split(".").pop() ?? "";
-    // 同段抽样时按“被画像节点”的风格命名；本机所在段以 .11 节点为准
-    const owner = Object.keys(SCENARIOS).find((key) => SCENARIOS[key] && host === key);
-    const scenario = owner ? SCENARIOS[owner] : scenarioFor(window.__mockIpProfileFocus ?? "");
-    const n = Number(host);
-    // 整段示例：机房模板 PTR 为主，夹杂一些业务自定义域名、未配反解的地址和个别查询失败。
-    if (!ip?.includes(":") && n % 61 === 17) {
-      return respond({ Status: 2 }, 502);
-    }
-    const custom = ["mail", "www", "api", "mx1", "git", "shop", "cdn-edge", "db-primary", "status", "proxy-tokyo"];
-    const ptr = ip?.includes(":")
-      ? null
-      : owner
-        ? scenario.ptr(host)
-        : n % 9 === 4 || n % 13 === 6
-          ? null
-          : n % 11 === 3
-            ? `${custom[n % custom.length]}.${["example.jp", "acme-cloud.io", "nekonet.dev"][n % 3]}`
-            : scenario.ptr(host);
-    return respond(
-      ptr
-        ? { Status: 0, Answer: [{ name, type: 12, TTL: 3600, data: `${ptr}.` }] }
-        : { Status: 3, Authority: [] },
-    );
+  if (n % 11 === 3) {
+    return `${CUSTOM_HOSTS[n % CUSTOM_HOSTS.length]}.${CUSTOM_DOMAINS[n % CUSTOM_DOMAINS.length]}`;
   }
+  // 同段抽样时按“被画像节点”的风格命名。
+  return scenarioFor(window.__mockIpProfileFocus ?? "").ptr(host);
+}
 
-  if (url.hostname === "stat.ripe.net") {
-    const resource = url.searchParams.get("resource") ?? "";
-    const call = url.pathname.split("/")[2];
-    if (call === "announced-prefixes") {
-      const asn = Number(resource.replace(/^AS/i, ""));
-      const scenario = Object.values(SCENARIOS).find((item) => item.asn === asn) ?? FALLBACK;
-      const [v4, v6] = scenario.asnPrefixes;
-      const prefixes = [
-        ...Array.from({ length: v4 }, (_, index) => ({ prefix: `198.${index % 256}.${index % 200}.0/24` })),
-        ...Array.from({ length: v6 }, (_, index) => ({ prefix: `2001:db8:${index.toString(16)}::/48` })),
-      ];
-      return respond({ data: { prefixes, resource } });
-    }
-    window.__mockIpProfileFocus = resource;
-    const scenario = scenarioFor(resource);
-    const isV6 = resource.includes(":");
-    if (call === "prefix-overview") {
+function mockDns(url: URL) {
+  const name = url.searchParams.get("name") ?? "";
+  const ip = ipFromArpa(name) ?? "";
+  const host = lastPart(ip);
+  const isV6 = ip.includes(":");
+  // 个别地址演示查询失败。
+  if (!isV6 && Number(host) % 61 === 17) {
+    return respond({ Status: 2 }, 502);
+  }
+  const ptr = isV6 ? null : mockPtr(host);
+  return respond(
+    ptr
+      ? { Status: 0, Answer: [{ name, type: 12, TTL: 3600, data: `${ptr}.` }] }
+      : { Status: 3, Authority: [] },
+  );
+}
+
+function mockAnnouncedPrefixes(resource: string) {
+  const asn = Number(resource.replace(/^AS/i, ""));
+  const scenario = Object.values(SCENARIOS).find((item) => item.asn === asn) ?? FALLBACK;
+  const [v4, v6] = scenario.asnPrefixes;
+  const prefixes = [
+    ...Array.from({ length: v4 }, (_, index) => ({
+      prefix: `198.${index % 256}.${index % 200}.0/24`,
+    })),
+    ...Array.from({ length: v6 }, (_, index) => ({
+      prefix: `2001:db8:${index.toString(16)}::/48`,
+    })),
+  ];
+  return respond({ data: { prefixes, resource } });
+}
+
+function mockMaxmind(resource: string, scenario: Scenario) {
+  if (!scenario.geo.maxmind || scenario.fail?.includes("maxmind")) {
+    return respond({ data: { located_resources: [] } });
+  }
+  const [country, city] = scenario.geo.maxmind;
+  return respond({
+    data: {
+      located_resources: [{ resource, locations: [{ country, city, covered_percentage: 100 }] }],
+    },
+  });
+}
+
+function mockRipe(url: URL) {
+  const resource = url.searchParams.get("resource") ?? "";
+  const call = url.pathname.split("/")[2];
+  if (call === "announced-prefixes") {
+    return mockAnnouncedPrefixes(resource);
+  }
+  window.__mockIpProfileFocus = resource;
+  const scenario = scenarioFor(resource);
+  const isV6 = resource.includes(":");
+  const prefix = isV6 ? scenario.prefix6 : scenario.prefix4;
+  switch (call) {
+    case "prefix-overview":
       return respond({
         data: {
           announced: true,
           asns: [{ asn: scenario.asn, holder: scenario.holder }],
-          resource: isV6 ? scenario.prefix6 : scenario.prefix4,
-          block: { resource: isV6 ? "2001:db8::/32" : "203.0.113.0/24", desc: `${scenario.rir} (Status: ALLOCATED)` },
+          resource: prefix,
+          block: {
+            resource: isV6 ? "2001:db8::/32" : "203.0.113.0/24",
+            desc: `${scenario.rir} (Status: ALLOCATED)`,
+          },
         },
       });
-    }
-    if (call === "rir-stats-country") {
-      return respond({ data: { located_resources: [{ resource: isV6 ? scenario.prefix6 : scenario.prefix4, location: scenario.registered }] } });
-    }
-    if (call === "maxmind-geo-lite") {
-      if (!scenario.geo.maxmind || scenario.fail?.includes("maxmind")) {
-        return respond({ data: { located_resources: [] } });
-      }
-      const [country, city] = scenario.geo.maxmind;
+    case "rir-stats-country":
       return respond({
-        data: {
-          located_resources: [{ resource, locations: [{ country, city, covered_percentage: 100 }] }],
-        },
+        data: { located_resources: [{ resource: prefix, location: scenario.registered }] },
       });
-    }
-    return respond({ data: {} });
+    case "maxmind-geo-lite":
+      return mockMaxmind(resource, scenario);
+    default:
+      return respond({ data: {} });
   }
+}
 
-  const ip = decodeURIComponent(url.pathname.split("/").filter(Boolean)[0] ?? "");
+/** 这几家都把 IP 放在路径第一段。 */
+function ipFromPath(url: URL) {
+  return decodeURIComponent(url.pathname.split("/").filter(Boolean)[0] ?? "");
+}
+
+function mockIpinfo(url: URL) {
+  const ip = ipFromPath(url);
   const scenario = scenarioFor(ip);
-
-  if (url.hostname === "ipinfo.io") {
-    if (!scenario.geo.ipinfo || scenario.fail?.includes("ipinfo")) {
-      return respond({ error: { title: "Rate limit" } }, 429);
-    }
-    const [country, region, city] = scenario.geo.ipinfo;
-    const ptr = scenario.ptr(ip.split(".").pop() ?? "");
-    return respond({
-      ip,
-      ...(ptr && !ip.includes(":") ? { hostname: ptr } : {}),
-      city,
-      region,
-      country,
-      org: `AS${scenario.asn} ${scenario.org}`,
-      ...(scenario.anycast ? { anycast: true } : {}),
-    });
+  if (!scenario.geo.ipinfo || scenario.fail?.includes("ipinfo")) {
+    return respond({ error: { title: "Rate limit" } }, 429);
   }
+  const [country, region, city] = scenario.geo.ipinfo;
+  const ptr = ip.includes(":") ? null : scenario.ptr(lastPart(ip));
+  return respond({
+    ip,
+    ...(ptr ? { hostname: ptr } : {}),
+    city,
+    region,
+    country,
+    org: `AS${scenario.asn} ${scenario.org}`,
+    ...(scenario.anycast ? { anycast: true } : {}),
+  });
+}
 
-  if (url.hostname === "ipwho.is") {
-    if (!scenario.geo.ipwhois || scenario.fail?.includes("ipwhois")) {
-      return respond({ success: false, message: "rate limit" });
-    }
-    const [code, country, region, city] = scenario.geo.ipwhois;
-    return respond({
-      ip,
-      success: true,
-      country,
-      country_code: code,
-      region,
-      city,
-      connection: { asn: scenario.asn, org: scenario.org, isp: scenario.org, domain: scenario.domain },
-    });
+function mockIpwhois(url: URL) {
+  const ip = ipFromPath(url);
+  const scenario = scenarioFor(ip);
+  if (!scenario.geo.ipwhois || scenario.fail?.includes("ipwhois")) {
+    return respond({ success: false, message: "rate limit" });
   }
-
-  if (url.hostname === "ipapi.co") {
-    if (!scenario.geo.ipapi || scenario.fail?.includes("ipapi")) {
-      return respond({ error: true, reason: "RateLimited" }, 429);
-    }
-    const [code, country, region, city] = scenario.geo.ipapi;
-    return respond({
-      ip,
-      network: ip.includes(":") ? scenario.prefix6 : scenario.prefix4,
-      country_code: code,
-      country_name: country,
-      region,
-      city,
-      asn: `AS${scenario.asn}`,
+  const [code, country, region, city] = scenario.geo.ipwhois;
+  return respond({
+    ip,
+    success: true,
+    country,
+    country_code: code,
+    region,
+    city,
+    connection: {
+      asn: scenario.asn,
       org: scenario.org,
-    });
-  }
+      isp: scenario.org,
+      domain: scenario.domain,
+    },
+  });
+}
 
-  return null;
+function mockIpapi(url: URL) {
+  const ip = ipFromPath(url);
+  const scenario = scenarioFor(ip);
+  if (!scenario.geo.ipapi || scenario.fail?.includes("ipapi")) {
+    return respond({ error: true, reason: "RateLimited" }, 429);
+  }
+  const [code, country, region, city] = scenario.geo.ipapi;
+  return respond({
+    ip,
+    network: ip.includes(":") ? scenario.prefix6 : scenario.prefix4,
+    country_code: code,
+    country_name: country,
+    region,
+    city,
+    asn: `AS${scenario.asn}`,
+    org: scenario.org,
+  });
+}
+
+const HOST_HANDLERS: Record<string, (url: URL) => Response> = {
+  "stat.ripe.net": mockRipe,
+  "ipinfo.io": mockIpinfo,
+  "ipwho.is": mockIpwhois,
+  "ipapi.co": mockIpapi,
+  "cloudflare-dns.com": mockDns,
+};
+
+/** DoH 单次很快（C 段要查 254 次），其它接口模拟真实的数百毫秒。 */
+function mockLatency(hostname: string) {
+  return hostname === "cloudflare-dns.com" ? 40 + Math.random() * 120 : 350 + Math.random() * 500;
+}
+
+export async function mockIpProfileFetch(url: URL): Promise<Response | null> {
+  const handler = HOST_HANDLERS[url.hostname];
+  if (!handler) {
+    return null;
+  }
+  await delay(mockLatency(url.hostname));
+  return handler(url);
 }
 
 declare global {

@@ -83,11 +83,8 @@ export const NodeTrafficQuota = memo(function NodeTrafficQuota({
           TRAFFIC_QUOTA_SEGMENTS) *
         100;
   // 今日与剩余合并成一行：原先“今日用量”单独占一行、右边大片空白。
-  const todayLabel = showTodayUsage
-    ? todayUp != null && todayDown != null
-      ? formatBytes(todayUp + todayDown)
-      : null
-    : undefined;
+  const todayTotal = todayUp != null && todayDown != null ? formatBytes(todayUp + todayDown) : null;
+  const todayLabel = showTodayUsage ? todayTotal : undefined;
   return (
     <div
       className="card-metric-section traffic-quota"

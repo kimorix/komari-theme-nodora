@@ -25,7 +25,7 @@ export const ToggleRow = memo(function ToggleRow({
   return (
     <label
       className="surface-inset flex items-center justify-between gap-3 px-4 py-3"
-      data-warning={warning ? (checked ? "active" : "idle") : undefined}
+      data-warning={warning && (checked ? "active" : "idle")}
     >
       <span className="min-w-0">
         <span className="block text-[13px] font-medium text-[var(--text-primary)]">{title}</span>

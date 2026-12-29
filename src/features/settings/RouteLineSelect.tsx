@@ -17,6 +17,13 @@ function carrierNameOf(key: CarrierKey) {
   return CARRIERS.find((item) => item.key === key)?.name ?? key;
 }
 
+function resolveRouteKind(value: string): "auto" | "other" | "line" {
+  if (value === "") {
+    return "auto";
+  }
+  return isHiddenRouteValue(value) ? "other" : "line";
+}
+
 /**
  * 回程 / 去程路线栏位:主线下拉 + 转接幽灵按钮;去程栏位与回程共用同一套下拉(leg="out")。
  * 没有自由输入,没有「自定义」;选项只有三类:自动识别 / 线路 / 其他。
@@ -41,7 +48,7 @@ export function RouteField({
   // 回程转接沿用原文案(「电信转接」),去程转接加方向字区分。
   const transitName = `${directionName}${leg === "out" ? "去程" : ""}转接`;
   const trimmed = value.trim();
-  const kind = trimmed === "" ? "auto" : isHiddenRouteValue(trimmed) ? "other" : "line";
+  const kind = resolveRouteKind(trimmed);
   const parsed = kind === "line" ? parseRouteValue(trimmed) : { main: "", transit: null };
   const line = kind === "line" ? findRouteLine(parsed.main) : undefined;
   const owner = line?.carrier ?? null;

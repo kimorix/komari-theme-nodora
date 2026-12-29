@@ -246,14 +246,17 @@ export const UptimeBadge = memo(function UptimeBadge({
   );
 });
 
+/** 中断优先，其次丢包最高的降级格；正常格不参与。 */
+const STATUS_WEIGHT: Partial<Record<UptimeBucketStatus, number>> = { down: 3, degraded: 1 };
+
 function pickHighlight(buckets: UptimeBucket[]): number | null {
-  // 默认展示最值得看的一格:中断优先,其次丢包最高的降级格。
+  // 默认展示最值得看的一格。
   let best: number | null = null;
   let bestScore = 0;
   buckets.forEach((bucket, index) => {
     const loss = bucket.total > 0 ? bucket.lost / bucket.total : 0;
-    const score =
-      bucket.status === "down" ? 3 + loss : bucket.status === "degraded" ? 1 + loss : 0;
+    const weight = STATUS_WEIGHT[bucket.status];
+    const score = weight == null ? 0 : weight + loss;
     if (score > bestScore) {
       bestScore = score;
       best = index;

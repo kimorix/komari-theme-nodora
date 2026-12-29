@@ -271,8 +271,8 @@ export const YesterdayTopNode = memo(function YesterdayTopNode({ nodes }: { node
         }}
       >
         {items.map((item, position) => {
-          const state =
-            position === safeIndex ? "active" : position === prevIndex ? "leaving" : "waiting";
+          const inactiveState = position === prevIndex ? "leaving" : "waiting";
+          const state = position === safeIndex ? "active" : inactiveState;
           return (
             <Link
               key={item.key}

@@ -12,6 +12,21 @@ import {
 
 type PremiumDetail = ReturnType<typeof calculateCostSummary>["details"][number];
 
+function remainingValueLabel(detail: PremiumDetail | undefined): string {
+  if (!detail) {
+    return "--";
+  }
+  return detail.counted ? formatCnyMoney(detail.remainingCny) : detail.note || "--";
+}
+
+/** 多付为红、捡漏为绿。 */
+function premiumColor(amount: number): string {
+  if (amount === 0) {
+    return "var(--text-tertiary)";
+  }
+  return amount > 0 ? "var(--status-error)" : "var(--status-success)";
+}
+
 // 溢价录入列表。memo:编辑其他设置的击键不重渲整表——引用变化只来自
 // costPremiums 切片、搜索结果与汇率加载态。
 export const PremiumList = memo(function PremiumList({
@@ -36,13 +51,7 @@ export const PremiumList = memo(function PremiumList({
       {clients.map((client) => {
         const entry = costPremiums[client.uuid];
         const detail = detailByUuid.get(client.uuid);
-        const referenceLabel = rateLoading
-          ? "计算中"
-          : detail
-            ? detail.counted
-              ? formatCnyMoney(detail.remainingCny)
-              : detail.note || "--"
-            : "--";
+        const referenceLabel = rateLoading ? "计算中" : remainingValueLabel(detail);
         const canCompute = detail != null && (detail.counted || detail.note === "免费");
         return (
           <div
@@ -67,12 +76,7 @@ export const PremiumList = memo(function PremiumList({
                 <span
                   className="shrink-0 text-[11px] font-medium"
                   style={{
-                    color:
-                      entry.amount > 0
-                        ? "var(--status-error)"
-                        : entry.amount < 0
-                          ? "var(--status-success)"
-                          : "var(--text-tertiary)",
+                    color: premiumColor(entry.amount),
                   }}
                   title={
                     entry.paidCny != null

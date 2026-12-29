@@ -10,6 +10,14 @@ const IGNORED_TARGETS =
 
 type PullState = "idle" | "pulling" | "ready" | "refreshing" | "offline";
 
+const STATE_LABELS: Record<PullState, string> = {
+  idle: "下拉刷新",
+  pulling: "下拉刷新",
+  ready: "松开刷新",
+  refreshing: "正在刷新",
+  offline: "网络不可用",
+};
+
 export function isIosStandalone(
   userAgent = navigator.userAgent,
   platform = navigator.platform,
@@ -115,8 +123,6 @@ export function PwaPullToRefresh({ active = true }: { active?: boolean }) {
   if (!enabled) {
     return null;
   }
-  const label =
-    state === "ready" ? "松开刷新" : state === "refreshing" ? "正在刷新" : state === "offline" ? "网络不可用" : "下拉刷新";
   const progress = Math.min(1, distance / REFRESH_THRESHOLD);
   const style = {
     "--pull-refresh-progress": progress,
@@ -132,7 +138,7 @@ export function PwaPullToRefresh({ active = true }: { active?: boolean }) {
       aria-hidden={state === "idle"}
     >
       <RotateCw size={15} strokeWidth={2.2} aria-hidden />
-      <span>{label}</span>
+      <span>{STATE_LABELS[state]}</span>
     </div>
   );
 }

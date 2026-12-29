@@ -9,11 +9,8 @@ function normalizeNodeIdentityValue(value: unknown): string {
 
 // 把用户输入(字符串按换行/逗号/分号分隔,或已是数组)归一化成去重、去空的列表。
 export function normalizeNodeIdentityList(value: unknown): string[] {
-  const rawValues = Array.isArray(value)
-    ? value
-    : typeof value === "string"
-      ? value.split(/[\n,，;；]+/)
-      : [];
+  const list = typeof value === "string" ? value.split(/[\n,，;；]+/) : value;
+  const rawValues: unknown[] = Array.isArray(list) ? list : [];
 
   return Array.from(
     new Set(
