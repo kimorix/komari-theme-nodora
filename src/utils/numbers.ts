@@ -10,3 +10,8 @@ export function isPositiveNumber(value: unknown): value is number {
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
+
+/** 钳到 [0, 1]；非有限值按 0 处理。 */
+export function clamp01(value: number) {
+  return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
+}

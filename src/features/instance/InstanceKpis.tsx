@@ -1,9 +1,18 @@
 import type { ReactNode } from "react";
-import { Activity, ArrowDown, ArrowUp, Cpu, Gauge, HardDrive, MemoryStick, Radio } from "lucide-react";
+import {
+  Activity,
+  ArrowDown,
+  ArrowUp,
+  Cpu,
+  Gauge,
+  HardDrive,
+  MemoryStick,
+  Radio,
+} from "lucide-react";
 import { useNodeMeta, useNodeMetrics } from "@/hooks/useNode";
 import { usePingRecords } from "@/features/charts/useRecords";
 import { formatByteRate, formatByteRateLabel, formatBytes } from "@/utils/format";
-import { clamp01 } from "@/utils/hsl";
+import { clamp01 } from "@/utils/numbers";
 import { latencyHeatColor } from "@/features/nodes/model/metricTone";
 
 type Tone = "ok" | "warn" | "bad";

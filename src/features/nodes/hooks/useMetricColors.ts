@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { clearCssColorCache } from "@/features/charts/CanvasStrip";
+import { clearCssColorCache } from "@/features/charts/canvasColors";
 import { PUBLIC_CONFIG_QUERY_KEY, usePublicConfig } from "@/features/settings/usePublicConfig";
 import {
   updateThemeSettings,

@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { formatBytes } from "@/utils/format";
-import { clamp } from "@/utils/hsl";
+import { clamp } from "@/utils/numbers";
 import { trafficQuotaSegmentColor } from "@/features/nodes/model/metricTone";
 import { TrafficQuotaLabel, TrafficQuotaMeta } from "./TrafficQuotaLabel";
 import type { TrafficResetDisplay } from "@/features/traffic/model/trafficReset";

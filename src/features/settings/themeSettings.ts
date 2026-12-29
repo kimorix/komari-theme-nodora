@@ -13,9 +13,11 @@ import {
 } from "@/utils/background";
 import {
   DEFAULT_COST_RATE_API_URL,
+  normalizeCostRateApiUrl,
+} from "@/features/billing/exchangeRates";
+import {
   normalizeCostIgnoredNodes,
   normalizeCostPremiums,
-  normalizeCostRateApiUrl,
   type CostPremiumEntry,
 } from "@/features/billing/cost";
 import { normalizeNodeIdentityList } from "@/features/nodes/model/nodeIdentity";
@@ -26,8 +28,14 @@ import {
   type CardStyle,
   type CardStyleMap,
 } from "@/features/nodes/model/cardStyle";
-import { normalizeMultiPingNodeRoutes, type MultiPingNodeRoutes } from "@/features/ping/carrierRoutes";
-import { normalizeHomeGroupOrder, normalizeHomeRegionOrder } from "@/features/nodes/model/homeNodes";
+import {
+  normalizeMultiPingNodeRoutes,
+  type MultiPingNodeRoutes,
+} from "@/features/ping/carrierRoutes";
+import {
+  normalizeHomeGroupOrder,
+  normalizeHomeRegionOrder,
+} from "@/features/nodes/model/homeNodes";
 import {
   HOME_SORT_NATURAL_DIRECTION,
   isHomeSortDirection,

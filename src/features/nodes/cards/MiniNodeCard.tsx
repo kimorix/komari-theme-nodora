@@ -34,7 +34,7 @@ import {
 } from "./nodeCardShared";
 import { formatHealthBucketTooltip } from "@/features/ping/pingBucketText";
 import { formatBytes, type ByteRateDisplay } from "@/utils/format";
-import { clamp } from "@/utils/hsl";
+import { clamp } from "@/utils/numbers";
 import type { NodeInfo, NodeMetrics, PingOverviewItem, PingOverviewBucket } from "@/types/komari";
 
 // 迷你卡固定为巡检布局，不跟随紧凑卡的可选指标开关；数据仍走共享模型。

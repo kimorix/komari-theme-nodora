@@ -10,7 +10,17 @@ import {
 } from "react";
 import UplotReact from "uplot-react";
 import type uPlot from "uplot";
-import { ArrowDown, ArrowUp, Cpu, Gauge, HardDrive, MemoryStick, Network, RefreshCw, Workflow } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Cpu,
+  Gauge,
+  HardDrive,
+  MemoryStick,
+  Network,
+  RefreshCw,
+  Workflow,
+} from "lucide-react";
 import { useLoadRecords } from "./useRecords";
 import { useNodeMeta, useNodeMetrics } from "@/hooks/useNode";
 import { InstancePanel, InstanceChartLoading } from "@/components/layout/InstancePanel";
@@ -26,11 +36,9 @@ import {
   readCssColorHex,
 } from "./chartShared";
 import { ChartTooltip, SwitchToggle } from "./ChartParts";
-import {
-  downsampleAligned,
-  fillMissingMetricPoints,
-  interpolateMetricGaps,
-} from "./chartData";
+import { downsampleAligned } from "./downsample";
+import { fillMissingMetricPoints } from "./metricPoints";
+import { interpolateMetricGaps } from "./seriesSmoothing";
 import { formatBytes, formatTrafficRateLabel } from "@/utils/format";
 import { historyChartRangeSeconds, historyCoverageLabel } from "./historyRange";
 import { resolveLoadRecordTotals } from "./loadMetrics";

@@ -1,6 +1,7 @@
 import type { NodeMetrics } from "@/types/komari";
 import { HOUR_MS, MINUTE_MS } from "@/utils/time";
 import type { TodayTrafficSample } from "@/features/traffic/model/trafficStats";
+import { clamp } from "@/utils/numbers";
 
 // 同一轮询中节点上报时间可能相差几秒，以分钟对齐，每台只计一次。
 export function hourlyRates(samples: Record<string, TodayTrafficSample[]>, end: number) {
@@ -87,7 +88,8 @@ export function resourceLabel(used: number, total: number) {
   if (total <= 0) {
     return "—";
   }
-  const unit = total >= 1024 ** 4 ? 4 : total >= 1024 ** 3 ? 3 : 2;
+  // 单位按总量选，已用与总量同一单位才好比；最小到 MB。
+  const unit = clamp(Math.floor(Math.log2(total) / 10), 2, 4);
   const fmt = (value: number) => {
     const amount = value / 1024 ** unit;
     return String(Number(amount.toFixed(amount >= 100 ? 0 : 1)));

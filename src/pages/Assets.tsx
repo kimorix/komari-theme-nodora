@@ -13,12 +13,8 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { MOBILE_VIEWPORT_QUERY } from "@/utils/mediaQuery";
 import { useHourlyClock } from "@/hooks/useClock";
 import { useVisibleNodes } from "@/features/nodes/hooks/useVisibleNodes";
-import {
-  calculateCostSummary,
-  formatCnyMoney,
-  formatSignedCny,
-  getExchangeRates,
-} from "@/features/billing/cost";
+import { calculateCostSummary, formatCnyMoney, formatSignedCny } from "@/features/billing/cost";
+import { getExchangeRates } from "@/features/billing/exchangeRates";
 import { formatBillingCycle } from "@/features/billing/billing";
 import { getExpireDaysRemaining, LONG_TERM_EXPIRE_DAYS } from "@/utils/format";
 import { HOUR_MS } from "@/utils/time";

@@ -73,8 +73,10 @@ function formatBytesAmount(v: number, idx: number): string {
   if (idx === 0) {
     return String(Math.round(v));
   }
-  const dec = v >= 100 ? 0 : v >= 10 ? 1 : 2;
-  return v.toFixed(dec);
+  if (v >= 100) {
+    return v.toFixed(0);
+  }
+  return v.toFixed(v >= 10 ? 1 : 2);
 }
 
 /** 数字补零到两位，用于拼时钟/日期字符串。 */

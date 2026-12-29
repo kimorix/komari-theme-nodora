@@ -1,7 +1,12 @@
 import { useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getNodes } from "@/services/api";
-import { calculateCostSummary, calculateCostPremiumBasisAt, getExchangeRates, type CostSummaryDetail } from "@/features/billing/cost";
+import {
+  calculateCostSummary,
+  calculateCostPremiumBasisAt,
+  type CostSummaryDetail,
+} from "@/features/billing/cost";
+import { getExchangeRates } from "@/features/billing/exchangeRates";
 import { HOUR_MS } from "@/utils/time";
 import { type ResolvedThemeSettings } from "@/features/settings/themeSettings";
 import { localDateInputMax } from "./model";

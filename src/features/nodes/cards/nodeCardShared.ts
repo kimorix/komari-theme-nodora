@@ -3,7 +3,7 @@
 import { formatUptimeDays, trimFixed } from "@/utils/format";
 import { latencyHeatColor, lossHeatColor } from "@/features/nodes/model/metricTone";
 import type { PingOverviewBucket } from "@/types/komari";
-import { clamp, clamp01 } from "@/utils/hsl";
+import { clamp, clamp01 } from "@/utils/numbers";
 
 /** 卡片标签行的完整 tag 列表 tooltip(几种卡片布局共用同一文案)。 */
 export function joinTagTitle(tags: { label: string }[]) {

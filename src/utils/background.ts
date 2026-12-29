@@ -1,4 +1,5 @@
 import type { Appearance } from "@/features/settings/themeSettings";
+import { isFiniteNumber, clamp } from "./numbers";
 
 type ResolvedAppearance = Exclude<Appearance, "system">;
 
@@ -105,16 +106,11 @@ export function normalizeBackgroundAlignment(value: unknown): string {
 }
 
 export function normalizeSurfaceOpacity(value: unknown): number {
-  const num =
-    typeof value === "number"
-      ? value
-      : typeof value === "string"
-        ? Number.parseFloat(value)
-        : Number.NaN;
-  if (!Number.isFinite(num)) {
+  const num = typeof value === "string" ? Number.parseFloat(value) : value;
+  if (!isFiniteNumber(num)) {
     return DEFAULT_SURFACE_OPACITY;
   }
-  return Math.min(100, Math.max(0, Math.round(num)));
+  return clamp(Math.round(num), 0, 100);
 }
 
 /** 由卡片不透明度推导 0–16% 的背景遮罩；高于阈值时不绘制。 */

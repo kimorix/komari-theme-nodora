@@ -1,4 +1,5 @@
-import { clamp, toHsl, toOklch } from "@/utils/hsl";
+import { clamp } from "@/utils/numbers";
+import { toHsl, toOklch } from "@/utils/hsl";
 import { formatByteRate } from "@/utils/format";
 
 export function latencyHeatColor(ms: number | null | undefined): string {

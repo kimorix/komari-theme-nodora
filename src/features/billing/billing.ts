@@ -1,4 +1,8 @@
-import { getExpireDaysRemaining, LONG_TERM_EXPIRE_DAYS, TWO_DECIMAL_NUMBER_FORMATTER } from "@/utils/format";
+import {
+  getExpireDaysRemaining,
+  LONG_TERM_EXPIRE_DAYS,
+  TWO_DECIMAL_NUMBER_FORMATTER,
+} from "@/utils/format";
 
 /** 账单周期档位天数：周期档位政策只存在这一处，cost.ts 的摊销也共用它。 */
 export const BILLING_CYCLE_DAYS = {
@@ -32,27 +36,42 @@ function isLongTermExpire(value: string | number | null | undefined) {
 
 type BillingCycleKind = "month" | "quarter" | "halfYear" | "year" | "lifetime";
 
-/**
- * 把自由文本的账单周期关键词(须预先 lowercase/trim)归类成标准周期,识别不出时返回 null。
- * 这里的标签格式化和 utils/cost.ts 里的天数解析共用它,让这套正则只存在一处。
- */
-function classifyBillingCycleWord(normalized: string): BillingCycleKind | null {
-  if (/^(monthly|month|mo|月|每月|月付)$/.test(normalized)) {
-    return "month";
-  }
-  if (/^(quarterly|quarter|季|季度|每季|季付)$/.test(normalized)) {
-    return "quarter";
-  }
-  if (/^(semi-?annual(ly)?|halfyear|half-year|半年|半年付)$/.test(normalized)) {
-    return "halfYear";
-  }
-  if (/^(annual(ly)?|yearly|year|yr|年|每年|年付)$/.test(normalized)) {
-    return "year";
-  }
-  if (/^(lifetime|once|one-time|永久|一次性|买断)$/.test(normalized)) {
-    return "lifetime";
-  }
-  return null;
+/** 自由文本的周期写法 → 标准周期；写法政策只存在这一处。 */
+const BILLING_CYCLE_WORDS: ReadonlyArray<readonly [BillingCycleKind, RegExp]> = [
+  ["month", /^(monthly|month|mo|月|每月|月付)$/],
+  ["quarter", /^(quarterly|quarter|季|季度|每季|季付)$/],
+  ["halfYear", /^(semi-?annual(ly)?|halfyear|half-year|半年|半年付)$/],
+  ["year", /^(annual(ly)?|yearly|year|yr|年|每年|年付)$/],
+  ["lifetime", /^(lifetime|once|one-time|永久|一次性|买断)$/],
+];
+
+/** 永久/一次性买断没有周期天数，用 -1 表示。 */
+const LIFETIME_DAYS = -1;
+
+/** 固定档位的天数 → 周期。90/180 是本主题旧口径，92/184 是 Komari 官方预设，两套都认。 */
+const CYCLE_KIND_BY_DAYS: ReadonlyMap<number, BillingCycleKind> = new Map<number, BillingCycleKind>([
+  [LIFETIME_DAYS, "lifetime"],
+  [BILLING_CYCLE_DAYS.MONTH, "month"],
+  [BILLING_CYCLE_DAYS.QUARTER, "quarter"],
+  [BILLING_CYCLE_DAYS.KOMARI_QUARTER, "quarter"],
+  [BILLING_CYCLE_DAYS.HALF_YEAR, "halfYear"],
+  [BILLING_CYCLE_DAYS.KOMARI_HALF_YEAR, "halfYear"],
+  [BILLING_CYCLE_DAYS.YEAR, "year"],
+  [BILLING_CYCLE_DAYS.COMMERCIAL_YEAR, "year"],
+]);
+
+const DAYS_BY_CYCLE_KIND: Record<BillingCycleKind, number> = {
+  month: BILLING_CYCLE_DAYS.MONTH,
+  quarter: BILLING_CYCLE_DAYS.QUARTER,
+  halfYear: BILLING_CYCLE_DAYS.HALF_YEAR,
+  year: BILLING_CYCLE_DAYS.YEAR,
+  lifetime: LIFETIME_DAYS,
+};
+
+/** 把周期关键词归类成标准周期（不分大小写），识别不出时返回 null。 */
+function classifyBillingCycleWord(word: string): BillingCycleKind | null {
+  const normalized = word.toLowerCase();
+  return BILLING_CYCLE_WORDS.find(([, pattern]) => pattern.test(normalized))?.[0] ?? null;
 }
 
 interface NormalizedBillingCycle {
@@ -63,60 +82,39 @@ interface NormalizedBillingCycle {
   years?: number;
 }
 
+/** 天数写法的周期；0 与其他负数视为未设置，返回 null。 */
+function normalizeCycleDays(days: number): NormalizedBillingCycle | null {
+  const kind = CYCLE_KIND_BY_DAYS.get(days);
+  if (kind) {
+    return kind === "year" ? { kind, days, years: 1 } : { kind, days };
+  }
+  if (days <= 0) {
+    return null;
+  }
+  return days % BILLING_CYCLE_DAYS.YEAR === 0
+    ? { kind: "year", days, years: days / BILLING_CYCLE_DAYS.YEAR }
+    : { kind: "days", days };
+}
+
 /**
- * 数字/文本账单周期的唯一归一化入口,标签渲染(formatBillingCycle)与成本摊销
- * (cost.ts billingCycleDays)共用,周期档位政策只存在这一处。
- * 注意:360 天(商用年)按「年」展示,但 days 保留原值 360,摊销不悄悄改成 365;
- * 0/负数/不可解析视为未设置,回退年付。
+ * 数字/文本账单周期的唯一归一化入口，标签渲染（formatBillingCycle）与成本摊销
+ * （cost.ts billingCycleDays）共用。
+ * 注意：360 天（商用年）按「年」展示，但 days 保留原值 360，摊销不悄悄改成 365；
+ * 0/负数/不可解析视为未设置，回退年付。
  */
 export function normalizeBillingCycle(
   value: string | number | null | undefined,
 ): NormalizedBillingCycle {
   const raw = String(value ?? "").trim();
   const numeric = Number(raw);
-  // 仅当源是真实的非空数字时才当成天数。`Number("")` 是 0(有限值),以前会让未设置的周期渲染成 "0天"。
-  if (raw !== "" && Number.isFinite(numeric)) {
-    if (numeric === -1) {
-      return { kind: "lifetime", days: -1 };
-    }
-    if (numeric === BILLING_CYCLE_DAYS.MONTH) {
-      return { kind: "month", days: BILLING_CYCLE_DAYS.MONTH };
-    }
-    // 90/180 是本主题旧口径,92/184 是 Komari 官方预设;两套都认,days 保留原值,摊销不变。
-    if (numeric === BILLING_CYCLE_DAYS.QUARTER || numeric === BILLING_CYCLE_DAYS.KOMARI_QUARTER)
-      {
-      return { kind: "quarter", days: numeric };
-    }
-    if (numeric === BILLING_CYCLE_DAYS.HALF_YEAR || numeric === BILLING_CYCLE_DAYS.KOMARI_HALF_YEAR)
-      {
-      return { kind: "halfYear", days: numeric };
-    }
-    if (numeric === BILLING_CYCLE_DAYS.YEAR || numeric === BILLING_CYCLE_DAYS.COMMERCIAL_YEAR)
-      {
-      return { kind: "year", days: numeric, years: 1 };
-    }
-    if (numeric > 0 && numeric % BILLING_CYCLE_DAYS.YEAR === 0) {
-      return { kind: "year", days: numeric, years: numeric / BILLING_CYCLE_DAYS.YEAR };
-    }
-    if (numeric > 0) {
-      return { kind: "days", days: numeric };
-    }
-    // numeric <= 0(如 0)落到下面的标签兜底分支。
+  // 仅当源是真实的非空数字时才当成天数：`Number("")` 是 0，会让未设置的周期渲染成“0天”。
+  const byDays = raw !== "" && Number.isFinite(numeric) ? normalizeCycleDays(numeric) : null;
+  if (byDays) {
+    return byDays;
   }
-
-  switch (classifyBillingCycleWord(raw.toLowerCase())) {
-    case "month":
-      return { kind: "month", days: BILLING_CYCLE_DAYS.MONTH };
-    case "quarter":
-      return { kind: "quarter", days: BILLING_CYCLE_DAYS.QUARTER };
-    case "halfYear":
-      return { kind: "halfYear", days: BILLING_CYCLE_DAYS.HALF_YEAR };
-    case "lifetime":
-      return { kind: "lifetime", days: -1 };
-    case "year":
-    default:
-      return { kind: "year", days: BILLING_CYCLE_DAYS.YEAR, years: 1 };
-  }
+  const kind = classifyBillingCycleWord(raw) ?? "year";
+  const days = DAYS_BY_CYCLE_KIND[kind];
+  return kind === "year" ? { kind, days, years: 1 } : { kind, days };
 }
 
 export function formatBillingCycle(value: string | number | null | undefined) {

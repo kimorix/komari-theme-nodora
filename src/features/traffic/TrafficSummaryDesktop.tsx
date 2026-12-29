@@ -1,3 +1,7 @@
+import {
+  YESTERDAY_STATUS_TEXT,
+  type YesterdayStatus,
+} from "@/features/traffic/model/yesterdayStatus";
 import { Link } from "react-router";
 import { ArrowDown, ArrowUp, CircleAlert } from "lucide-react";
 import { Flag } from "@/components/ui/Flag";
@@ -37,12 +41,11 @@ export function TodayTrafficSummaryDesktop({
   totalUp: number;
   totalDown: number;
   yesterday: YesterdaySummary;
-  yesterdayStatus: "ready" | "pending" | "error" | "empty";
+  yesterdayStatus: YesterdayStatus;
   /** 对比口径说明（同时段实测 / 折算），用于胶囊 title 与提示。 */
   basisText: string;
 }) {
-  const yesterdayReady = yesterdayStatus === "ready";
-  const canCompare = hasToday && yesterdayReady;
+  const canCompare = hasToday && yesterdayStatus === "ready";
   const noComparable = yesterday.compare.nodes === 0;
   const incomplete = yesterday.incompleteNames;
   const compare = (today: number, base: number) => (
@@ -94,7 +97,7 @@ export function TodayTrafficSummaryDesktop({
       <footer className="traffic-sum-foot">
         <span className="traffic-sum-foot-main">
           <span className="traffic-sum-foot-label">昨日全天</span>
-          {yesterdayReady ? (
+          {yesterdayStatus === "ready" ? (
             <>
               <strong>{formatBytes(yesterday.up + yesterday.down)}</strong>
               <span className="traffic-sum-foot-dirs">
@@ -103,11 +106,11 @@ export function TodayTrafficSummaryDesktop({
             </>
           ) : (
             <span className="traffic-no-data">
-              {yesterdayStatus === "pending" ? "加载中…" : yesterdayStatus === "error" ? "读取失败" : "暂无数据"}
+              {YESTERDAY_STATUS_TEXT[yesterdayStatus]}
             </span>
           )}
         </span>
-        {yesterdayReady && incomplete.length > 0 && (
+        {yesterdayStatus === "ready" && incomplete.length > 0 && (
           // 之前只有 title，键盘与触屏都看不到；改成可聚焦、可点开的提示，并点名是哪几台。
           <InfoTip
             className="traffic-sum-incomplete"

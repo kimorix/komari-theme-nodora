@@ -17,9 +17,11 @@ import type { TodayTrafficStat } from "@/features/traffic/model/trafficStats";
 import { useOfflineDisplay } from "@/features/nodes/hooks/useOfflineDisplay";
 import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
 import { formatBytes } from "@/utils/format";
-import { clamp01 } from "@/utils/hsl";
+import { clamp01 } from "@/utils/numbers";
 import { speedRateInk } from "@/features/nodes/model/metricTone";
-import { CanvasStrip, fillRoundedRect, safeCanvasColor } from "@/features/charts/CanvasStrip";
+import { CanvasStrip } from "@/features/charts/CanvasStrip";
+import { fillRoundedRect } from "@/features/charts/canvasShapes";
+import { safeCanvasColor } from "@/features/charts/canvasColors";
 import { LatencyBars } from "@/features/ping/LatencyBars";
 import { HealthBucketTooltip } from "@/features/ping/HealthBucketTooltip";
 import {

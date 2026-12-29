@@ -9,7 +9,7 @@ import { usePreferences } from "@/hooks/usePreferences";
 import { useMetricColorsVersion } from "@/features/nodes/hooks/useMetricColors";
 import { useNodeYesterdayTraffic } from "@/features/traffic/hooks/useYesterdayTrafficStats";
 import { formatByteRateLabel, formatBytes } from "@/utils/format";
-import { clamp01 } from "@/utils/hsl";
+import { clamp01 } from "@/utils/numbers";
 import { HOMEPAGE_MULTI_PING_TASK_COUNT } from "@/features/ping/pingTasks";
 import { yesterdayUsage } from "@/features/traffic/model/yesterdayUsage";
 import { TRAFFIC_SLIVER_RATIO, pingEmptyLabels } from "./nodeCardShared";

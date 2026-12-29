@@ -15,14 +15,10 @@ import {
 } from "./chartShared";
 import { ChartTooltip, SwitchToggle } from "./ChartParts";
 import { alignPingChartRecords } from "./pingChartData";
-import {
-  cutPeakValues,
-  detectTypicalIntervalSeconds,
-  downsampleAligned,
-  downsampleWeightedAligned,
-  insertMetricGapSentinels,
-  smoothByCount,
-} from "./chartData";
+import { cutPeakValues, smoothByCount } from "./seriesSmoothing";
+import { detectTypicalIntervalSeconds } from "./metricPoints";
+import { downsampleAligned, downsampleWeightedAligned } from "./downsample";
+import { insertMetricGapSentinels } from "./gapSentinels";
 import { latencyHeatColor } from "@/features/nodes/model/metricTone";
 import { historyChartRangeSeconds, historyCoverageLabel } from "./historyRange";
 import {

@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { usePingRecords } from "@/features/charts/useRecords";
 import { useMinuteClock } from "@/hooks/useClock";
+import { computeUptimeSummary } from "@/features/nodes/model/uptimeSummary";
 import {
-  computeUptimeSummary,
   sameUptimeSummary,
   UPTIME_WINDOW_HOURS,
   type UptimeSummary,

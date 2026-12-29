@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PUBLIC_CONFIG_QUERY_KEY } from "@/features/settings/usePublicConfig";
 import { updateThemeSettings } from "@/features/settings/themeSettingsStore";
 import { DEFAULT_THEME_SETTINGS, normalizeThemeSettings } from "@/features/settings/themeSettings";
-import { isCostRateApiUrlValid } from "@/features/billing/cost";
+import { isCostRateApiUrlValid } from "@/features/billing/exchangeRates";
 import { HOMEPAGE_MULTI_PING_TASK_COUNT } from "@/features/ping/pingTasks";
 import { isAuthError } from "@/services/http/apiClient";
 import { queryClient } from "@/services/http/queryClient";

@@ -20,9 +20,9 @@ import { normalizeMultiPingNodeRoutes } from "@/features/ping/carrierRoutes";
 import {
   normalizeCostIgnoredNodes,
   normalizeCostPremiums,
-  normalizeCostRateApiUrl,
   type CostPremiumEntry,
 } from "@/features/billing/cost";
+import { normalizeCostRateApiUrl } from "@/features/billing/exchangeRates";
 import { normalizeNodeIdentityList } from "@/features/nodes/model/nodeIdentity";
 import { formatLocalDateKey } from "@/utils/time";
 import { stableStringify } from "@/utils/stableStringify";

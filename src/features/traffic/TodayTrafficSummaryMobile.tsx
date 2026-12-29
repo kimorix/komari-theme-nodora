@@ -1,3 +1,7 @@
+import {
+  YESTERDAY_STATUS_TEXT,
+  type YesterdayStatus,
+} from "@/features/traffic/model/yesterdayStatus";
 import type { ReactNode } from "react";
 import { ArrowDown, ArrowUp, ChevronRight, Info } from "lucide-react";
 import { InfoTip } from "@/components/ui/InfoTip";
@@ -31,12 +35,11 @@ export function TodayTrafficSummaryMobile({
   totalDown: number;
   yesterday: YesterdaySummary;
   /** 昨日查询状态：ready 才有数可比。 */
-  yesterdayStatus: "ready" | "pending" | "error" | "empty";
+  yesterdayStatus: YesterdayStatus;
   /** 对比口径说明（昨日同时段），写进胶囊 title；布局不变。 */
   basisText?: string;
 }) {
-  const yesterdayReady = yesterdayStatus === "ready";
-  const canCompare = hasToday && yesterdayReady;
+  const canCompare = hasToday && yesterdayStatus === "ready";
   const noComparable = yesterday.compare.nodes === 0;
   const incomplete = yesterday.incompleteNames;
   return (
@@ -97,25 +100,21 @@ export function TodayTrafficSummaryMobile({
       <div className="traffic-today-m-yesterday">
         <span className="traffic-today-m-yesterday-main">
           <span className="traffic-summary-yesterday-label">昨日</span>
-          {yesterdayReady ? (
+          {yesterdayStatus === "ready" ? (
             <strong>{formatBytes(yesterday.up + yesterday.down)}</strong>
           ) : (
             <span className="traffic-no-data">
-              {yesterdayStatus === "pending"
-                ? "加载中…"
-                : yesterdayStatus === "error"
-                  ? "读取失败"
-                  : "暂无数据"}
+              {YESTERDAY_STATUS_TEXT[yesterdayStatus]}
             </span>
           )}
         </span>
-        {yesterdayReady && (
+        {yesterdayStatus === "ready" && (
           <span className="traffic-summary-yesterday-dirs">
             ↑ {formatBytes(yesterday.up)} · ↓ {formatBytes(yesterday.down)}
           </span>
         )}
       </div>
-      {yesterdayReady && incomplete.length > 0 && (
+      {yesterdayStatus === "ready" && incomplete.length > 0 && (
         <InfoTip
           className="traffic-today-m-incomplete"
           triggerClassName="traffic-incomplete-chip"

@@ -31,8 +31,12 @@ import {
 } from "@/features/nodes/model/metricTone";
 import { compactUsageLabel } from "@/features/traffic/model/quotaSummary";
 import { resolveNodeCumulative } from "@/features/traffic/model/fleetCumulative";
-import { resolveTrafficUsage, trafficTypeLabel, type TrafficDisplay } from "@/features/traffic/model/traffic";
-import { clamp01 } from "@/utils/hsl";
+import {
+  resolveTrafficUsage,
+  trafficTypeLabel,
+  type TrafficDisplay,
+} from "@/features/traffic/model/traffic";
+import { clamp01 } from "@/utils/numbers";
 import { resolveOsInfo } from "@/components/ui/OsLogo";
 import {
   hasHomepagePingTaskBinding,

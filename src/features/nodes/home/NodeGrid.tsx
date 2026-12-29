@@ -19,7 +19,10 @@ import {
 } from "@/hooks/useNode";
 import { useHomepagePingOverview } from "@/features/ping/usePingOverview";
 import { useFleetCumulative } from "@/features/traffic/hooks/useFleetCumulative";
-import { resolveOverviewCumulative, resolveNodeCumulative } from "@/features/traffic/model/fleetCumulative";
+import {
+  resolveOverviewCumulative,
+  resolveNodeCumulative,
+} from "@/features/traffic/model/fleetCumulative";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import { useViewMode } from "@/features/nodes/hooks/useViewMode";
 import { useCardStyle } from "@/features/nodes/hooks/useCardStyle";
@@ -28,7 +31,8 @@ import { restoreScrollAnchor, SCROLL_ANCHOR_ATTR } from "@/utils/scrollAnchor";
 import { REDUCED_MOTION_QUERY } from "@/utils/mediaQuery";
 import { runWhenIdle } from "@/utils/idle";
 import { HOUR_MS } from "@/utils/time";
-import { calculateCostSummary, getExchangeRates } from "@/features/billing/cost";
+import { calculateCostSummary } from "@/features/billing/cost";
+import { getExchangeRates } from "@/features/billing/exchangeRates";
 import { useHiddenNodeUuids, useVisibleNodes } from "@/features/nodes/hooks/useVisibleNodes";
 import { summarizeOverviewNodes } from "@/features/nodes/model/homeOverview";
 import {

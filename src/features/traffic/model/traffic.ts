@@ -1,4 +1,4 @@
-import { clamp01 } from "@/utils/hsl";
+import { clamp01 } from "@/utils/numbers";
 
 // 与后端 computeUsedByType 保持一致，空或未知类型按 max 处理。
 export interface TrafficDisplay {

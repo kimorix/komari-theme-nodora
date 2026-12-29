@@ -1,5 +1,12 @@
-import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
-import { clamp } from "@/utils/hsl";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
+import { clamp } from "@/utils/numbers";
 import { pad2 } from "@/utils/format";
 import type uPlot from "uplot";
 

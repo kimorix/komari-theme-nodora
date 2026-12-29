@@ -1,5 +1,7 @@
 import { useCallback, useMemo } from "react";
-import { CanvasStrip, fillRoundedRect, safeCanvasColor } from "@/features/charts/CanvasStrip";
+import { CanvasStrip } from "@/features/charts/CanvasStrip";
+import { fillRoundedRect } from "@/features/charts/canvasShapes";
+import { safeCanvasColor } from "@/features/charts/canvasColors";
 import {
   getBarGeometry,
   getBarSlot,

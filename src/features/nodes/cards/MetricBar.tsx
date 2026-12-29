@@ -1,6 +1,8 @@
 import { useCallback, type ReactNode } from "react";
-import { clamp } from "@/utils/hsl";
-import { CanvasStrip, fillRoundedRect, safeCanvasColor } from "@/features/charts/CanvasStrip";
+import { clamp } from "@/utils/numbers";
+import { CanvasStrip } from "@/features/charts/CanvasStrip";
+import { fillRoundedRect } from "@/features/charts/canvasShapes";
+import { safeCanvasColor } from "@/features/charts/canvasColors";
 
 interface MetricBarProps {
   icon: ReactNode;
