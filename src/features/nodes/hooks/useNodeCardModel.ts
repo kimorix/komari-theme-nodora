@@ -8,7 +8,8 @@ import {
   usePingBuckets,
 } from "@/features/ping/usePingOverview";
 import { buildPingBuckets } from "@/features/ping/pingBuckets";
-import { isCarrierRouteTag, resolveCarrierRoutes } from "@/features/ping/carrierRoutes";
+import { isCarrierRouteTag } from "@/features/ping/routeLines";
+import { resolveCarrierRoutes } from "@/features/ping/carrierRoutes";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import type { HomepagePingDisplayLine, HomepagePingLine } from "@/types/komari";
 import { formatRenewalPrice } from "@/features/billing/billing";

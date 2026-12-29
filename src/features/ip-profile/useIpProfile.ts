@@ -16,11 +16,11 @@ import {
   writeIpProfileThirdPartyEnabled
 } from "./ipProfileCache";
 import { segmentCacheKey, type SegmentProfile } from "./ipProfileSegment";
-import { type IpProfile } from "./ipProfileModel";
+import type { IpProfile } from "./ipProfileModel";
 import { clearCachesForSegmentRefresh, requestSegmentGridRefresh } from "./segmentRefresh";
 
 /** 第三方查询开关被别的标签页/抽屉改动时同步。 */
-export const IP_PROFILE_CONSENT_EVENT = "komaritheme:ip-profile-consent-changed";
+const IP_PROFILE_CONSENT_EVENT = "komaritheme:ip-profile-consent-changed";
 
 /** 画像抽屉里的第三方查询开关：默认开，状态存 localStorage（键见 utils/ipProfile 的 IP_PROFILE_THIRD_PARTY_KEY）。 */
 export function useIpProfileThirdPartyEnabled() {

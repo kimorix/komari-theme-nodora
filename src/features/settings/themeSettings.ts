@@ -1,3 +1,4 @@
+import type { Appearance } from "@/types/appearance";
 import type { ThemeSettings } from "@/types/komari";
 import { normalizeTrafficResetDays } from "@/features/traffic/model/trafficReset";
 import {
@@ -28,10 +29,7 @@ import {
   type CardStyle,
   type CardStyleMap,
 } from "@/features/nodes/model/cardStyle";
-import {
-  normalizeMultiPingNodeRoutes,
-  type MultiPingNodeRoutes,
-} from "@/features/ping/carrierRoutes";
+import { normalizeMultiPingNodeRoutes, type MultiPingNodeRoutes } from "@/features/ping/routeLines";
 import {
   normalizeHomeGroupOrder,
   normalizeHomeRegionOrder,
@@ -53,7 +51,6 @@ import {
   type HomepagePingTaskBindings,
 } from "@/features/ping/pingTasks";
 
-export type Appearance = "system" | "light" | "dark";
 
 /**
  * 外观单按钮只在浅色与深色之间切换,不再经过“跟随系统”。

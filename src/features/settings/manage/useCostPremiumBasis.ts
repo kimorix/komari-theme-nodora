@@ -8,7 +8,7 @@ import {
 } from "@/features/billing/cost";
 import { getExchangeRates } from "@/features/billing/exchangeRates";
 import { HOUR_MS } from "@/utils/time";
-import { type ResolvedThemeSettings } from "@/features/settings/themeSettings";
+import type { ResolvedThemeSettings } from "@/features/settings/themeSettings";
 import { localDateInputMax } from "./model";
 import type { PremiumBasisAt } from "./premiumEditing";
 

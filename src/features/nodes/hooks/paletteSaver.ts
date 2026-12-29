@@ -3,7 +3,7 @@ import type { PaletteDraft } from "@/features/nodes/model/metricColors";
 /** 停手这么久才落库：取色器拖动时每秒会产生几十次改动。 */
 const SAVE_DEBOUNCE_MS = 500;
 
-export interface PaletteSaverOptions {
+interface PaletteSaverOptions {
   save: (palette: PaletteDraft) => Promise<unknown>;
   onSaved: (palette: PaletteDraft) => void;
   onError: () => void;
@@ -11,7 +11,7 @@ export interface PaletteSaverOptions {
   onIdle: (result: { settled: boolean; savedAny: boolean }) => void;
 }
 
-export interface PaletteSaver {
+interface PaletteSaver {
   schedule: (palette: PaletteDraft) => void;
   /** 立刻保存还在防抖窗口里的草稿。返回是否还有保存在途。 */
   flush: () => boolean;

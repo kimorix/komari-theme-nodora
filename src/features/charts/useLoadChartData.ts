@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNodeMeta, useNodeMetrics } from "@/hooks/useNode";
-import { formatChartCoverageTime, toChartSeconds } from "./chartShared";
+import { formatChartCoverageTime, toChartSeconds } from "./chartTime";
 import { historyChartRangeSeconds, historyCoverageLabel } from "./historyRange";
 import {
   buildHistoryPoints,

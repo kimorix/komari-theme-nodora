@@ -1,7 +1,7 @@
 // 各公开数据源（RIPEstat / ipinfo / ipwho.is / ipapi.co / DoH）响应的解析：字段缺失或类型不对一律当作没有。
 
 import { isRecord } from "@/utils/guards";
-import type { AnnouncedPrefix, GeoReading } from "./ipProfileModel";
+import type { AnnouncedPrefix, GeoReading } from "./ipProfileTypes";
 
 function toRecord(value: unknown): Record<string, unknown> | null {
   return isRecord(value) ? value : null;

@@ -12,11 +12,11 @@ import type uPlot from "uplot";
 import { ChartTooltip } from "./ChartParts";
 import {
   buildChartTooltipHooks,
-  detailAreaFill,
   EMPTY_CHART_TOOLTIP,
-  useResponsiveChartSize,
   type ChartTooltipState,
-} from "./chartShared";
+} from "./chartTooltip";
+import { detailAreaFill } from "./chartColors";
+import { useResponsiveChartSize } from "./useResponsiveChartSize";
 import { buildDetailChartOptions } from "./detailChartOptions";
 import {
   formatAxisTicks,

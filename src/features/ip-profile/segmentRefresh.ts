@@ -7,7 +7,7 @@ import {
 
 /** 顶栏“重新查询”要联动 C 段网格重新扫描：画像 hook 与网格 hook 不共享组件状态，
  * 用窗口事件把刷新请求递给网格（带 ip，只有同段的网格响应）。 */
-export const SEGMENT_GRID_REFRESH_EVENT = "komaritheme:segment-grid-refresh";
+const SEGMENT_GRID_REFRESH_EVENT = "komaritheme:segment-grid-refresh";
 export function requestSegmentGridRefresh(ip: string) {
   window.dispatchEvent(new CustomEvent(SEGMENT_GRID_REFRESH_EVENT, { detail: { ip } }));
 }

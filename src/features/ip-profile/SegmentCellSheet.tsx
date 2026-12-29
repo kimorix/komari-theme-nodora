@@ -28,7 +28,7 @@ export function isSegmentCellSheetOpen() {
 }
 
 /** 一格的全部信息。 */
-export interface SegmentCellDetail {
+interface SegmentCellDetail {
   ip: string;
   host: number;
   kind: SegmentCellKind;

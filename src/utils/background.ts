@@ -1,4 +1,4 @@
-import type { Appearance } from "@/features/settings/themeSettings";
+import type { Appearance } from "@/types/appearance";
 import { isFiniteNumber, clamp } from "./numbers";
 
 type ResolvedAppearance = Exclude<Appearance, "system">;

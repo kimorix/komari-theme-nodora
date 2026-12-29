@@ -32,7 +32,7 @@ export type StreamServiceId =
   | "cl"
   | "gm"
   | "sp";
-export type StreamStatus = "unlock" | "native" | "originals" | "blocked" | "unknown";
+type StreamStatus = "unlock" | "native" | "originals" | "blocked" | "unknown";
 
 /** 展示顺序即数组顺序；id 与 scripts/stream-check.sh 输出的键一致。 */
 export const STREAM_SERVICES: ReadonlyArray<{ id: StreamServiceId; name: string }> = [
@@ -71,7 +71,7 @@ interface StreamServiceResult {
   region: string | null;
 }
 
-export interface StreamCheck {
+interface StreamCheck {
   /** 检测时间（毫秒）。 */
   checkedAt: number;
   families: Partial<Record<StreamFamily, Partial<Record<StreamServiceId, StreamServiceResult>>>>;

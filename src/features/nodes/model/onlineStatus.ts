@@ -1,4 +1,4 @@
-export type OnlineStatus = "online" | "offline" | "unknown";
+type OnlineStatus = "online" | "offline" | "unknown";
 
 /** 节点在线状态的样式值；null / undefined 表示还没有实时数据。 */
 export function onlineStatus(online: boolean | null | undefined): OnlineStatus {

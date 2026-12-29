@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import type { MultiPingNodeRoutes } from "@/features/ping/carrierRoutes";
+import type { MultiPingNodeRoutes } from "@/features/ping/routeLines";
 import {
   normalizeHomepageMultiPingNodeTaskIds,
   normalizeHomepageMultiPingTaskIds,

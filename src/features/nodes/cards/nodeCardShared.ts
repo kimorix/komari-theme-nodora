@@ -1,6 +1,6 @@
 // 大卡与紧凑卡共享的格式化和命中逻辑。
 
-import { formatUptimeDays, trimFixed } from "@/utils/format";
+import { trimFixed } from "@/utils/format";
 import { latencyHeatColor, lossHeatColor } from "@/features/nodes/model/metricTone";
 import type { PingOverviewBucket } from "@/types/komari";
 import { clamp, clamp01 } from "@/utils/numbers";
@@ -10,20 +10,9 @@ export function joinTagTitle(tags: { label: string }[]) {
   return tags.map((tag) => tag.label).join(" / ");
 }
 
-/** ≥10% 取整，否则保留一位小数。 */
-export function formatCompactPercent(value: number) {
-  if (!Number.isFinite(value) || value <= 0) {
-    return "0%";
-  }
-  if (value >= 10) {
-    return `${Math.round(value)}%`;
-  }
-  return `${trimFixed(value, 1)}%`;
-}
-
 /**
- * 同上规则的不带 % 的数字版，供大卡/迷你卡（单位另在独立 span 里渲染）用，
- * 让三张卡的百分比精度走同一条规则，不再出现 0.01% 与 18% 混排。
+ * 百分比数字，不带 %（单位另在独立 span 里渲染）：≥10 取整，否则保留一位小数。
+ * 几种卡片都走这一条，不再出现 0.01% 与 18% 混排。
  */
 export function formatPercentValue(value: number) {
   if (!Number.isFinite(value) || value <= 0) {
@@ -51,23 +40,6 @@ export function expireBadgeLabel(expire: { value: string; unit: string }): strin
     return null;
   }
   return `${expire.value}天后到期`;
-}
-
-/** 卡片到期文案:"余 X天";无到期时 "余 --"。 */
-export function formatCompactExpire({ value, unit }: { value: string; unit: string }) {
-  if (value === "—") {
-    return "余 --";
-  }
-  return unit ? `余 ${value}${unit}` : value;
-}
-
-/** 非法或非正时长返回空串。 */
-export function formatCompactUptime(seconds: number) {
-  if (!Number.isFinite(seconds) || seconds <= 0) {
-    return "";
-  }
-  const uptime = formatUptimeDays(seconds);
-  return `在线：${uptime.value}${uptime.unit}`;
 }
 
 /** 区分已绑定但无样本与未配置 Ping。 */
@@ -103,9 +75,6 @@ export function nodeDetailLinkLabels(name: string, osName: string) {
     ariaLabel: `查看 ${name} 详情，系统 ${osName}`,
   };
 }
-
-/** 极小但非零流量只显示一段内的细提示，避免夸大用量。 */
-export const TRAFFIC_SLIVER_RATIO = 0.1;
 
 // LatencyBars(延迟)和 QualityBars(丢包)共享的柱状条几何/命中检测。两者都渲染
 // 定数量的 canvas 柱子行,所以 slot 计算和柱宽/间距必须保持一致。

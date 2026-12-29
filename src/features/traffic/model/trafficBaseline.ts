@@ -75,7 +75,7 @@ export function getTrafficPeriodStart(resetDay: number, now: number): string | n
   return formatDateParts(resolveCycleStart(shanghaiDateParts(now), resetDay));
 }
 
-export interface PeriodTraffic {
+interface PeriodTraffic {
   up: number;
   down: number;
 }

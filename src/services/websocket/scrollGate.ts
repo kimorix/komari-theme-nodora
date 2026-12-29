@@ -2,7 +2,7 @@
 
 const SCROLL_IDLE_DELAY_MS = 160;
 
-export interface ScrollGate {
+interface ScrollGate {
   start: () => void;
   stop: () => void;
   /** 正在滚动时返回 true，并记下停止后要补一次。 */

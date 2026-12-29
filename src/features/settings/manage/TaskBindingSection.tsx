@@ -3,7 +3,7 @@ import { Search } from "lucide-react";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
 import type { AdminClient, PingTask } from "@/types/komari";
-import { type HomepagePingTaskBindings } from "@/features/ping/pingTasks";
+import type { HomepagePingTaskBindings } from "@/features/ping/pingTasks";
 import {
   summarizeNodes,
   pruneBindings,

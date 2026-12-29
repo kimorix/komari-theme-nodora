@@ -11,7 +11,7 @@ import {
   queryPingMetricStatsPayload,
   waitForMetricQueryCapability,
 } from "@/services/rpc/metricQuery";
-import { type PingRecordsResponse, type PingTask, type PingTaskStats } from "@/types/komari";
+import type { PingRecordsResponse, PingTask, PingTaskStats } from "@/types/komari";
 import { rethrowIfAborted } from "@/utils/abort";
 import {
   mergePingMetricSeries,

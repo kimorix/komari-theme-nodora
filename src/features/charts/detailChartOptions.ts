@@ -1,5 +1,6 @@
 import type uPlot from "uplot";
-import { createTimeAxisFormatter, getDetailChartTheme } from "./chartShared";
+import { createTimeAxisFormatter } from "./chartTime";
+import { getDetailChartTheme } from "./chartColors";
 
 export type SizelessOptions = Omit<uPlot.Options, "width" | "height">;
 

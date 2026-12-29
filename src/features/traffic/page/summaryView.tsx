@@ -9,7 +9,7 @@ const DAY_FORMATTER = new Intl.DateTimeFormat("zh-CN", {
   weekday: "short",
 });
 
-export interface SummaryView {
+interface SummaryView {
   dayLabel: string;
   total: string;
   up: string;

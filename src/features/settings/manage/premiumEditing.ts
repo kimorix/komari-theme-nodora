@@ -1,7 +1,7 @@
 import { calculateCostPremiumAmount, type CostPremiumEntry } from "@/features/billing/cost";
 import { buildPremiumEntry, localDateInputMax } from "./model";
 
-export type CostPremiums = Record<string, CostPremiumEntry>;
+type CostPremiums = Record<string, CostPremiumEntry>;
 
 /** 某节点在某天的剩余价值；汇率或节点数据没到位时为 null。 */
 export type PremiumBasisAt = (uuid: string, acquiredAt?: string) => number | null;

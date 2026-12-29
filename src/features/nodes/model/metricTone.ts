@@ -1,6 +1,5 @@
 import { clamp } from "@/utils/numbers";
 import { toHsl, toOklch } from "@/utils/hsl";
-import { formatByteRate } from "@/utils/format";
 
 export function latencyHeatColor(ms: number | null | undefined): string {
   // 0ms 表示亚毫秒成功探测；仅无样本和负值回退中性色。
@@ -84,10 +83,6 @@ export function speedRateColor(unit: string): string {
   return SPEED_RATE_COLOR[unit] ?? "var(--text-tertiary)";
 }
 
-export function speedRateColorFromBytes(bytesPerSec: number): string {
-  return speedRateColor(formatByteRate(bytesPerSec).unit);
-}
-
 export function lossHeatColor(pct: number | null | undefined): string {
   if (pct == null || !Number.isFinite(pct) || pct < 0) {
     return "var(--text-tertiary)";
@@ -111,7 +106,7 @@ export function lossHeatColor(pct: number | null | undefined): string {
 // ---- 文字用的状态墨色（DESIGN.md §2）----
 // 上面的 *HeatColor / speedRateColor 是给图形（条、点、柱）用的，直接当文字色时浅色下只有
 // 1.5–2.9:1。数字与状态文字统一走下面这组，只落在 --ink-* 三档（及速率四档），全部 ≥4.5:1。
-export type InkTone = "ok" | "warn" | "crit" | "muted";
+type InkTone = "ok" | "warn" | "crit" | "muted";
 
 export function inkVar(tone: InkTone): string {
   return tone === "muted" ? "var(--text-tertiary)" : `var(--ink-${tone})`;

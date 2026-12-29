@@ -11,7 +11,7 @@ import type { StreamServiceId } from "./streamCheck";
  * 统一放进一个浅色圆角底块承托，保留品牌色（样式见 stream-unlock.css）。
  * dp / pv 的路径含镂空子路径，须用 fill-rule="evenodd" 渲染，见 StreamBrandIcon.fillRule。
  */
-export interface StreamBrandIcon {
+interface StreamBrandIcon {
   title: string;
   hex: string;
   path: string;

@@ -1,5 +1,5 @@
 import { formatTrafficRateLabel } from "@/utils/format";
-import { getDetailChartTheme, readCssColorHex } from "./chartShared";
+import { getDetailChartTheme, readCssColorHex } from "./chartColors";
 
 export type LoadAxisKind = "percent" | "network" | "count";
 

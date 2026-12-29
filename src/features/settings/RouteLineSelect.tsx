@@ -10,7 +10,7 @@ import {
   ROUTE_LINE_GROUPS,
   ROUTE_TIER_LABELS,
   type CarrierKey,
-} from "@/features/ping/carrierRoutes";
+} from "@/features/ping/routeLines";
 import { NodePopover } from "@/components/ui/NodePopover";
 
 function carrierNameOf(key: CarrierKey) {

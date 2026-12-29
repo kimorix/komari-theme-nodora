@@ -49,7 +49,7 @@ function Ring({ online, total }: { online: number; total: number }) {
   );
 }
 
-export function Speed({ rate, up = false }: { rate: number | null; up?: boolean }) {
+function Speed({ rate, up = false }: { rate: number | null; up?: boolean }) {
   const speed = rate == null ? null : formatByteRate(rate);
   return (
     <div className="lp-rate">

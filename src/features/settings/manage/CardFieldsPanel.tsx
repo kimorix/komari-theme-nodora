@@ -1,7 +1,7 @@
 // 由 ThemeManage.tsx 拆出的设置分区。
 import { Rows3 } from "lucide-react";
 import { InstancePanel } from "@/components/layout/InstancePanel";
-import { type ThemeDraft, type PatchDraft } from "./model";
+import type { ThemeDraft, PatchDraft } from "./model";
 import { ToggleRow } from "./ToggleRow";
 
 export function CardFieldsPanel({ draft, patch }: { draft: ThemeDraft; patch: PatchDraft }) {

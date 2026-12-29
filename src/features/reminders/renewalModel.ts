@@ -47,11 +47,6 @@ export const EMPTY_RENEWAL_REMINDER_PREFERENCES: RenewalReminderPreferences = {
   snoozedUntil: {},
 };
 
-export function renewalCycleKey(node: RenewalReminderSource, expiresAt?: number) {
-  const resolved = expiresAt ?? resolveExpireTimestamp(node.expired_at);
-  return resolved == null ? null : `${node.uuid}:${resolved}`;
-}
-
 /** 3 天内到期（含已过期）为紧急；其余按是否开了自动续费区分。 */
 const CRITICAL_RENEWAL_DAYS = 3;
 

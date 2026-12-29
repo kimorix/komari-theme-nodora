@@ -1,6 +1,6 @@
 import { ListFilter } from "lucide-react";
 import { InstancePanel } from "@/components/layout/InstancePanel";
-import { type ThemeDraft, type PatchDraft } from "./model";
+import type { ThemeDraft, PatchDraft } from "./model";
 import { ToggleRow } from "./ToggleRow";
 
 export function HomeBehaviorPanel({ draft, patch }: { draft: ThemeDraft; patch: PatchDraft }) {

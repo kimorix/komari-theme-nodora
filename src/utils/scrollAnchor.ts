@@ -4,13 +4,13 @@
 
 export const SCROLL_ANCHOR_ATTR = "data-node-uuid";
 
-export interface AnchorCandidate {
+interface AnchorCandidate {
   uuid: string;
   top: number;
   bottom: number;
 }
 
-export interface ScrollAnchor {
+interface ScrollAnchor {
   uuid: string;
   /** 卡片顶边相对视口顶部的距离（可为负：卡片上半截已滚出视口）。 */
   offset: number;

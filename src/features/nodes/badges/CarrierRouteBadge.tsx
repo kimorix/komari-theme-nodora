@@ -9,8 +9,8 @@ import {
   heroRouteSegments,
   routeLegLines,
   routeLegChipText,
-  type CarrierRoute,
-} from "@/features/ping/carrierRoutes";
+} from "@/features/ping/routeDisplay";
+import type { CarrierRoute } from "@/features/ping/carrierRoutes";
 
 // 三网路线:卡片只看回程。每段 = 方向字｜回程主线,｜恒有(联｜9929、移｜CMNET)。
 // 线路归属别家时是跨网:只写“经X”(联｜经移动)、按普通档灰色显示,具体线路名进悬停提示与详情页;

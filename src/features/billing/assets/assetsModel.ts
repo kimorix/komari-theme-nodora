@@ -11,7 +11,7 @@ export type AssetsSortField =
   | "premium"
   | "premiumMonthly"
   | "expiry";
-export type AssetsSortDirection = "asc" | "desc";
+type AssetsSortDirection = "asc" | "desc";
 
 export interface AssetsSort {
   field: AssetsSortField;
@@ -118,7 +118,7 @@ export function renewalNoteOf(daysRemaining: number): RenewalNote {
   };
 }
 
-export interface LedgerRow {
+interface LedgerRow {
   label: string;
   value: string;
   tone?: string;

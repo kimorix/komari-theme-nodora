@@ -179,7 +179,7 @@ export interface ResolvedCardStyle {
   skipped: CardStyle | null;
 }
 
-export interface ResolveCardStyleInput {
+interface ResolveCardStyleInput {
   view: CardStyleView;
   urlMap: CardStyleMap | null;
   visitorMap: CardStyleMap;

@@ -16,7 +16,7 @@ export interface SplitLayoutProps {
 /** 选中写在 URL `?sel=<uuid>`（replace）；`node` 已被首页 IP 画像占用。 */
 export const SPLIT_SELECTED_PARAM = "sel";
 
-export interface SplitSelection {
+interface SplitSelection {
   /** 实际高亮 / 右侧展示的节点；列表为空时为 null。 */
   selected: string | null;
   /** 需要把 URL 改写成的值（undefined = 不用动；null = 删掉参数）。 */
@@ -58,7 +58,7 @@ export function splitNeighbor(uuids: readonly string[], current: string | null, 
   return next === index ? null : (uuids[next] ?? null);
 }
 
-export type SplitKeyAction =
+type SplitKeyAction =
   | { kind: "move"; to: "prev" | "next" | "first" | "last" }
   | { kind: "enter" }
   | { kind: "search" }

@@ -4,7 +4,7 @@ import {
   buildLoadTimeRangeOptions,
   buildPingTimeRangeOptions,
   type TimeRangeOption,
-} from "@/features/charts/chartShared";
+} from "@/features/charts/timeRangeOptions";
 import { useIpInfo } from "@/features/ip-profile/useIpInfo";
 import { usePublicConfig } from "@/features/settings/usePublicConfig";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
@@ -20,7 +20,7 @@ import {
 } from "./instanceUrlState";
 
 /** 带时间档的标签页。 */
-export type RangeTab = "load" | "ping";
+type RangeTab = "load" | "ping";
 
 const DEFAULT_PING_HOURS = 4;
 

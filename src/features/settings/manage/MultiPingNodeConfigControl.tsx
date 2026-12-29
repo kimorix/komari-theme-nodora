@@ -6,10 +6,10 @@ import {
 import { SlidersHorizontal } from "lucide-react";
 import { MultiPingNodeConfigPanel } from "@/features/settings/MultiPingNodeConfigPanel";
 import type { AdminClient, PingTask } from "@/types/komari";
-import { type MultiPingNodeRoutes } from "@/features/ping/carrierRoutes";
-import {
-  type HomepageMultiPingNodeLabels,
-  type HomepageMultiPingNodeTaskIds,
+import type { MultiPingNodeRoutes } from "@/features/ping/routeLines";
+import type {
+  HomepageMultiPingNodeLabels,
+  HomepageMultiPingNodeTaskIds,
 } from "@/features/ping/pingTasks";
 
 // 弹窗开关留在这个小组件内，打开面板时不再让整个设置页跟着重渲染。

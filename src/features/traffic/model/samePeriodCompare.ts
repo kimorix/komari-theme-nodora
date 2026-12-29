@@ -16,7 +16,7 @@ export const MIN_COMPARE_ELAPSED_MS = 30 * 60_000;
 
 export type CompareBasis = "same-period" | "prorated";
 
-export interface TrafficTotalsLike {
+interface TrafficTotalsLike {
   trafficUp: number;
   trafficDown: number;
   hasSamples: boolean;

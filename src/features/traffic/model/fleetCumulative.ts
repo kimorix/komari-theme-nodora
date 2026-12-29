@@ -25,7 +25,7 @@ const FleetCumulativeSchema = z.looseObject({
   nodes: z.record(z.string(), FleetCumulativeNodeSchema),
 });
 
-export interface FleetCumulativeTotals {
+interface FleetCumulativeTotals {
   up: number;
   down: number;
   total: number;

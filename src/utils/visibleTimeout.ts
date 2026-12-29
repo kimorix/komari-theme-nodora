@@ -1,4 +1,4 @@
-export interface VisibleTimeout {
+interface VisibleTimeout {
   schedule: (delayMs: number) => void;
   cancel: () => void;
   /** 已排期，或已到点但在等页面切回前台。 */

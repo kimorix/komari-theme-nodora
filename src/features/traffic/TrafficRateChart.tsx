@@ -5,13 +5,12 @@ import "uplot/dist/uPlot.min.css";
 import { ChartTooltip } from "@/features/charts/ChartParts";
 import {
   buildChartTooltipHooks,
-  CHART_PALETTE,
-  createTimeAxisFormatter,
   EMPTY_CHART_TOOLTIP,
-  getAxisColors,
-  useResponsiveChartSize,
   type ChartTooltipState,
-} from "@/features/charts/chartShared";
+} from "@/features/charts/chartTooltip";
+import { CHART_PALETTE, getAxisColors } from "@/features/charts/chartColors";
+import { createTimeAxisFormatter } from "@/features/charts/chartTime";
+import { useResponsiveChartSize } from "@/features/charts/useResponsiveChartSize";
 import { usePreferences } from "@/hooks/usePreferences";
 import { formatByteRateLabel } from "@/utils/format";
 import type { TodayTrafficSample } from "@/features/traffic/model/trafficStats";

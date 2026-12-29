@@ -1,7 +1,7 @@
 import { memo, useId } from "react";
 import { TriangleAlert } from "lucide-react";
-import {
-  type BooleanDraftKey,
+import type {
+  BooleanDraftKey,
 } from "./model";
 
 // 统一的「标题 + 说明 + 开关」行。memo + 稳定的 patch 引用:编辑无关字段的击键不再重渲这些行。

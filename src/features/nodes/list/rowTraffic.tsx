@@ -28,7 +28,7 @@ function sampled(stat: TodayTrafficStat | null | undefined): TodayTrafficStat | 
   return stat?.hasSamples ? stat : null;
 }
 
-export interface RowTrafficView {
+interface RowTrafficView {
   today: DirectionTotals;
   yesterday: DirectionTotals;
   yesterdayReady: boolean;

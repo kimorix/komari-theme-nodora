@@ -1,9 +1,6 @@
 import { Route } from "lucide-react";
-import {
-  cardCarrierRoutes,
-  formatCarrierRoutesTitle,
-  type CarrierRoute,
-} from "@/features/ping/carrierRoutes";
+import { cardCarrierRoutes, formatCarrierRoutesTitle } from "@/features/ping/routeDisplay";
+import type { CarrierRoute } from "@/features/ping/carrierRoutes";
 import { RouteLegList } from "./CarrierRouteBadge";
 import { NodePopover } from "@/components/ui/NodePopover";
 

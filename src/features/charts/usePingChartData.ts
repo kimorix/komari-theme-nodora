@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { PingTask, PingTaskStats } from "@/types/komari";
-import { detailSeriesColor, toChartSeconds } from "./chartShared";
+import { detailSeriesColor } from "./chartColors";
+import { toChartSeconds } from "./chartTime";
 import { historyChartRangeSeconds, historyCoverageLabel } from "./historyRange";
 import {
   alignPingSeries,

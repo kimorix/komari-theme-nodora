@@ -1,4 +1,4 @@
-import type { ChartTooltipState } from "./chartShared";
+import type { ChartTooltipState } from "./chartTooltip";
 import { InstancePanel } from "@/components/layout/InstancePanel";
 import "@/features/charts/styles/chart-tooltip.css";
 

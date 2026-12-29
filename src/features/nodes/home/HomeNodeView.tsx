@@ -60,7 +60,7 @@ const LIST_COMPONENTS: Record<CardStyle, ComponentType<NodeListProps>> = {
   data: ListViewData,
 };
 
-export interface HomeNodeViewProps {
+interface HomeNodeViewProps {
   uuids: string[];
   mode: NodeViewMode;
   cardStyle: CardStyle;

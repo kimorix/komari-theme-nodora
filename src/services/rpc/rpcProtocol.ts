@@ -9,13 +9,13 @@ export interface JsonRpcRequest<TParams = unknown> {
   id?: JsonRpcId;
 }
 
-export interface JsonRpcSuccess<TResult = unknown> {
+interface JsonRpcSuccess<TResult = unknown> {
   jsonrpc?: string;
   id?: JsonRpcId;
   result: TResult;
 }
 
-export interface JsonRpcFailure {
+interface JsonRpcFailure {
   jsonrpc?: string;
   id?: JsonRpcId;
   error: {

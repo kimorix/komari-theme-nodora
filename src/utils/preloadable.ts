@@ -6,7 +6,7 @@ import {
   type FunctionComponent,
 } from "react";
 
-export type PreloadableComponent<P extends object> = FunctionComponent<P> & {
+type PreloadableComponent<P extends object> = FunctionComponent<P> & {
   /** 提前下载分包；失败只是没预热上，真正渲染时会再取一次并交给错误边界。 */
   preload: () => void;
 };

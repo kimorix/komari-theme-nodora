@@ -27,7 +27,7 @@ export interface PingOverviewSelection {
   multiTaskIdsByClient: Map<string, number[]>;
 }
 
-export interface LoadedPingOverviewTask {
+interface LoadedPingOverviewTask {
   taskId: number;
   entityIds: string[];
   overview: Awaited<ReturnType<typeof getPingOverview>>;

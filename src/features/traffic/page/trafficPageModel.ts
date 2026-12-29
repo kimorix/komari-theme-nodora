@@ -37,7 +37,7 @@ function emptyStat(uuid: string): TodayTrafficStat {
 
 type ResultsByUuid = Record<string, WindowTrafficResult | undefined>;
 
-export interface TrafficDetailInput {
+interface TrafficDetailInput {
   nodes: readonly NodeInfo[];
   today: readonly TodayTrafficStat[] | undefined;
   yesterday: ResultsByUuid | undefined;

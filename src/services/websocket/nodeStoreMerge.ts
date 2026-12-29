@@ -88,7 +88,7 @@ function mergeStatusRecord(record: unknown, meta: NodeInfo, previous: NodeMetric
   return realtime ? mergeRealtime(previous, realtime, online) : { ...previous, online };
 }
 
-export interface StatusMergeResult {
+interface StatusMergeResult {
   metricsByUuid: Record<string, NodeMetrics>;
   trafficTrends: Record<string, NodeTrafficTrend>;
   touchedMetrics: string[];
@@ -134,7 +134,7 @@ export function mergeLatestStatus(
   };
 }
 
-export interface NodeListMergeResult {
+interface NodeListMergeResult {
   next: NodeStoreState;
   touchedMeta: Set<string>;
   touchedMetrics: Set<string>;

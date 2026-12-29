@@ -1,5 +1,5 @@
 import { ChevronRight } from "lucide-react";
-import { CARRIERS, OUTBOUND_SLOT_OFFSET } from "@/features/ping/carrierRoutes";
+import { CARRIERS, OUTBOUND_SLOT_OFFSET } from "@/features/ping/routeLines";
 import { RouteField } from "@/features/settings/RouteLineSelect";
 import type { AdminClient } from "@/types/komari";
 

@@ -5,7 +5,7 @@ import { Eye, EyeOff, RefreshCw } from "lucide-react";
 import { InstanceChartLoading, InstancePanel } from "@/components/layout/InstancePanel";
 import { usePreferences } from "@/hooks/usePreferences";
 import { ChartLoadError, ChartTooltip, SwitchToggle } from "./ChartParts";
-import { useResponsiveChartSize } from "./chartShared";
+import { useResponsiveChartSize } from "./useResponsiveChartSize";
 import type { PingChartMetric } from "./pingChartSeries";
 import { PingLineButton } from "./PingLineButton";
 import { usePingChartData, type PingLine } from "./usePingChartData";

@@ -1,4 +1,4 @@
-export interface OverviewNodeInput {
+interface OverviewNodeInput {
   /** true 在线、false 离线、null 尚未拿到状态。 */
   online: boolean | null;
   netUp: number;

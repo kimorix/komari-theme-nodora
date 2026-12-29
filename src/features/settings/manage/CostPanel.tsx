@@ -7,9 +7,9 @@ import {
 import {
   DEFAULT_THEME_SETTINGS,
 } from "@/features/settings/themeSettings";
-import {
-  type ThemeDraft,
-  type PatchDraft,
+import type {
+  ThemeDraft,
+  PatchDraft,
 } from "./model";
 import { ToggleRow } from "./ToggleRow";
 

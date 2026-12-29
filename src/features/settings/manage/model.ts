@@ -16,7 +16,7 @@ import {
   type BackgroundPosition,
   type BackgroundSize,
 } from "@/utils/background";
-import { normalizeMultiPingNodeRoutes } from "@/features/ping/carrierRoutes";
+import { normalizeMultiPingNodeRoutes } from "@/features/ping/routeLines";
 import {
   normalizeCostIgnoredNodes,
   normalizeCostPremiums,
@@ -223,7 +223,7 @@ export function applyAvailableClientAssignments(
 // 本页托管设置的键清单唯一来源:草稿类型(ThemeDraft)、seed(draftFromSettings)与内容签名
 // 都从它派生。新增一项设置只需在这里加一行,再到 JSX 里接 patch()。
 // 刻意不标注返回类型:让推断给出全字段必填的具体类型,ThemeDraft 才能安全地 Omit/扩展。
-export function pickManagedThemeSettings(settings: ResolvedThemeSettings) {
+function pickManagedThemeSettings(settings: ResolvedThemeSettings) {
   return {
     desktopNodeViewMode: settings.desktopNodeViewMode,
     mobileNodeViewMode: settings.mobileNodeViewMode,

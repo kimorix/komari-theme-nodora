@@ -4,7 +4,7 @@ import {
   type HomepageMultiPingNodeLabels,
   type HomepageMultiPingNodeTaskIds,
 } from "@/features/ping/pingTasks";
-import { OUTBOUND_SLOT_OFFSET, type MultiPingNodeRoutes } from "@/features/ping/carrierRoutes";
+import { OUTBOUND_SLOT_OFFSET, type MultiPingNodeRoutes } from "@/features/ping/routeLines";
 import type { AdminClient, PingTask } from "@/types/komari";
 
 // 按服务器配置三网探测点 / 线路：数据与改写规则，界面在同目录各组件。
@@ -46,7 +46,7 @@ export function useTaskDirectory(tasks: PingTask[]): TaskDirectory {
   }, [tasks]);
 }
 
-export type InvalidTaskLookup = (clientUuid: string) => number[];
+type InvalidTaskLookup = (clientUuid: string) => number[];
 
 /** 每台服务器实际生效、但后台没绑定的探测点。 */
 export function useInvalidTasks(
@@ -111,7 +111,7 @@ function replaceSlot<T>(items: readonly T[], slot: number, value: T): T[] {
 }
 
 /** 换掉某条线的探测点；新任务已在别的线上时两条对调，不会出现重复。 */
-export function swapTask(taskIds: number[], slot: number, nextTaskId: number): number[] {
+function swapTask(taskIds: number[], slot: number, nextTaskId: number): number[] {
   const previousTaskId = taskIds[slot];
   const occupiedSlot = taskIds.indexOf(nextTaskId);
   const next = replaceSlot(taskIds, slot, nextTaskId);

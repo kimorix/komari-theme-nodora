@@ -60,15 +60,6 @@ export function applyHomeFilterParams(
   return next;
 }
 
-export function isHomeFilterActive(state: HomeFilterState): boolean {
-  return (
-    state.group !== HOME_ALL_GROUP ||
-    state.region !== HOME_ALL_REGION ||
-    state.query.trim() !== "" ||
-    state.offlineOnly
-  );
-}
-
 /** 搜索用的节点字段:名称/标签来自完整 meta,分组/地区来自摘要。 */
 export interface HomeSearchSource {
   name?: string | null;

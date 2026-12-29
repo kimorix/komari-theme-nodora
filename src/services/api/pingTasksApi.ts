@@ -29,9 +29,9 @@ let publicPingTasksCache: PingTask[] | null = null;
 let publicPingTasksCachedAt = 0;
 let publicPingTasksRequest: Promise<PingTask[]> | null = null;
 
-export const PUBLIC_PING_TASKS_CACHE_TTL_MS = 60_000;
+const PUBLIC_PING_TASKS_CACHE_TTL_MS = 60_000;
 
-export function requestPublicPingTasks(): Promise<PingTask[]> {
+function requestPublicPingTasks(): Promise<PingTask[]> {
   // 共享请求只用自己的超时，不绑定任何调用方的 signal：先来的一取消，后来的会跟着丢任务名。
   publicPingTasksRequest ??= rpcCall(
     "public:getPublicPingTasks",

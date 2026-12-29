@@ -1,7 +1,8 @@
 // 详情页主信息卡的展示文案：从节点资料与实时指标推导，不含界面。
 
 import { resolveOsInfo } from "@/utils/osInfo";
-import { isCarrierRouteTag, resolveCarrierRoutes } from "@/features/ping/carrierRoutes";
+import { isCarrierRouteTag } from "@/features/ping/routeLines";
+import { resolveCarrierRoutes } from "@/features/ping/carrierRoutes";
 import { stripStreamCheck } from "@/features/ip-profile/streamCheck";
 import { onlineStatus } from "@/features/nodes/model/onlineStatus";
 import type { useThemeSettings } from "@/features/settings/useThemeSettings";

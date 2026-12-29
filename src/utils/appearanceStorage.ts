@@ -1,4 +1,5 @@
-import { isAppearance, type Appearance } from "@/features/settings/themeSettings";
+import { isAppearance } from "@/features/settings/themeSettings";
+import type { Appearance } from "@/types/appearance";
 
 /**
  * 外观偏好的本地存储键。以前用的是裸键 `appearance`,
@@ -11,7 +12,7 @@ export const APPEARANCE_STORAGE_KEY = "komaritheme:appearance";
 export const LEGACY_APPEARANCE_STORAGE_KEY = "appearance";
 
 /** 没有手动选过外观的访客看到的外观;index.html 的首帧脚本要保持一致。 */
-export const DEFAULT_APPEARANCE: Appearance = "dark";
+const DEFAULT_APPEARANCE: Appearance = "dark";
 
 interface StoredAppearance {
   appearance: Appearance;

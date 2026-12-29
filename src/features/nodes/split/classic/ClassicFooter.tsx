@@ -6,7 +6,7 @@ import type { ReadyCardModel } from "@/features/nodes/cards/styledReadings";
 type FooterTag = ReadyCardModel["footerTags"][number];
 
 /** 从左到右能放下几枚标签；价格胶囊先占位，第一枚标签放不下也照样显示，交给省略号截断。 */
-export function countFittingTags(
+function countFittingTags(
   tagWidths: readonly number[],
   priceWidth: number,
   gap: number,

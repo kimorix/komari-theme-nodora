@@ -10,7 +10,7 @@ export const RpcRecordsSchema = z
   })
   .loose();
 
-export const MAX_RPC_RECORDS = 20_000;
+const MAX_RPC_RECORDS = 20_000;
 
 // RPC 方法名：getRecords 三处调用共用（getNodesLatestStatus/getNodes 各 1 次，不提）。
 export const RPC_METHOD_GET_RECORDS = "common:getRecords";

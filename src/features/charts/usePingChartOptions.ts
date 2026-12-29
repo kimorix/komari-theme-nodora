@@ -4,7 +4,7 @@ import {
   buildChartTooltipHooks,
   EMPTY_CHART_TOOLTIP,
   type ChartTooltipState,
-} from "./chartShared";
+} from "./chartTooltip";
 import { buildDetailChartOptions, type SizelessOptions } from "./detailChartOptions";
 import { resolvePingYRange, type PingChartMetric } from "./pingChartSeries";
 import type { PingLine } from "./usePingChartData";

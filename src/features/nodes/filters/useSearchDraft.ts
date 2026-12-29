@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 /** 停手这么久才筛选，避免每击键都重算节点列表；与筛选条件回写 URL 的延迟一致。 */
 const SEARCH_DEBOUNCE_MS = 180;
 
-export interface SearchDraft {
+interface SearchDraft {
   draft: string;
   type: (text: string) => void;
   /** 立刻清空并提交，不等防抖。 */

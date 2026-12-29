@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchYesterdaySnapshot } from "./yesterdaySnapshotSource";
-import { type YesterdayTopSnapshot } from "@/features/traffic/model/yesterdayTopSnapshot";
+import type { YesterdayTopSnapshot } from "@/features/traffic/model/yesterdayTopSnapshot";
 
 
 const SNAPSHOT_STALE_MS = 15 * 60_000;

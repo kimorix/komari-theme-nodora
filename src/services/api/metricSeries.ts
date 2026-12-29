@@ -53,7 +53,7 @@ export function getMetricPayloadRange(
 
 export type MetricPayloadSeries = z.output<typeof MetricSeriesSchema>;
 
-export function resolveRawPointCount(point: MetricPayloadSeries["points"][number]): number {
+function resolveRawPointCount(point: MetricPayloadSeries["points"][number]): number {
   if (point.count > 0) {
     return point.count;
   }

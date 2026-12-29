@@ -37,7 +37,7 @@ export interface TrafficPageData {
   samplesOf: (uuid: string) => TodayTrafficSample[];
 }
 
-export type TrafficPageStatus = "empty" | "pending" | "error" | "ready";
+type TrafficPageStatus = "empty" | "pending" | "error" | "ready";
 
 function statusOf(nodeCount: number, query: { isPending: boolean; isError: boolean }) {
   if (nodeCount === 0) {

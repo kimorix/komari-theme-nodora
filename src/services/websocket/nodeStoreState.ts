@@ -17,7 +17,7 @@ export interface NodeStoreState {
   nodeInfoError: boolean;
 }
 
-export interface CommitTouches {
+interface CommitTouches {
   meta?: Iterable<string>;
   metrics?: Iterable<string>;
   trafficTrends?: Iterable<string>;

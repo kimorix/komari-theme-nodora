@@ -6,8 +6,8 @@ import {
   formatCnyMoney,
   formatSignedCny,
 } from "@/features/billing/cost";
-import {
-  type ThemeDraft,
+import type {
+  ThemeDraft,
 } from "./model";
 
 type PremiumDetail = ReturnType<typeof calculateCostSummary>["details"][number];
