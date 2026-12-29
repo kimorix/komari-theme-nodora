@@ -1,34 +1,15 @@
-import { fetchWithTimeout } from "@/utils/abort";
-import { fetchPreferringEarly, hasEarlyRequest } from "@/utils/earlyRequests";
-
-type JsonRpcId = number | string;
-
-interface JsonRpcRequest<TParams = unknown> {
-  jsonrpc: "2.0";
-  method: string;
-  params?: TParams;
-  id?: JsonRpcId;
-}
-
-interface JsonRpcSuccess<TResult = unknown> {
-  jsonrpc?: string;
-  id?: JsonRpcId;
-  result: TResult;
-}
-
-interface JsonRpcFailure {
-  jsonrpc?: string;
-  id?: JsonRpcId;
-  error: {
-    code?: number;
-    message?: string;
-    data?: unknown;
-  };
-}
-
-type JsonRpcResponse<TResult = unknown> =
-  | JsonRpcSuccess<TResult>
-  | JsonRpcFailure;
+import { hasEarlyRequest } from "@/utils/earlyRequests";
+import { callRpcViaHttp } from "./rpcHttp";
+import {
+  DEFAULT_TIMEOUT_MS,
+  RpcResponseError,
+  hasNoParams,
+  toRpcError,
+  type JsonRpcId,
+  type JsonRpcRequest,
+  type JsonRpcResponse,
+  type RpcCallOptions,
+} from "./rpcProtocol";
 
 type PendingRequest = {
   resolve: (value: unknown) => void;
@@ -36,12 +17,6 @@ type PendingRequest = {
   timeout: number;
 };
 
-type RpcCallOptions = {
-  timeout?: number;
-  signal?: AbortSignal;
-};
-
-const DEFAULT_TIMEOUT_MS = 30_000;
 const HEARTBEAT_INTERVAL_MS = 15_000;
 const RECONNECT_INTERVAL_MS = 3_000;
 const MAX_RECONNECT_INTERVAL_MS = 30_000;
@@ -67,23 +42,6 @@ type RpcConnectionState =
   | typeof RPC_STATE_RECONNECTING
   | typeof RPC_STATE_ERROR
   | typeof RPC_STATE_EXHAUSTED;
-
-// 服务端 RPC 错误不可再用 HTTP 重试，否则可能重复处理请求。
-// 注意:WS 超时(结果未知)也会自动用 HTTP 重放同一调用,因此本客户端只可用于幂等的只读方法。
-export class RpcResponseError extends Error {
-  constructor(
-    message: string,
-    public readonly code?: number,
-  ) {
-    super(message);
-    this.name = "RpcResponseError";
-  }
-}
-
-/** 早发请求都不带参数，只有同样不带参数的调用才能接管。 */
-function hasNoParams(params: unknown): boolean {
-  return params == null || Object.keys(params).length === 0;
-}
 
 export class RPC2Client {
   private ws: WebSocket | null = null;
@@ -150,20 +108,15 @@ export class RPC2Client {
    * 连接正常时调用是空操作。
    */
   reconnect() {
-    if (this.closed || this.state === "connected" || this.state === "connecting") {
+    if (this.closed || this.state === RPC_STATE_CONNECTED || this.state === RPC_STATE_CONNECTING) {
       return;
     }
     this.stopExhaustedRecovery();
     this.reconnectAttempts = 0;
     this.reconnectStartedAt = null;
     this.reconnectPendingWhileHidden = false;
-    if (typeof document !== "undefined") {
-      document.removeEventListener(
-        "visibilitychange",
-        this.handleVisibilityForReconnect,
-      );
-    }
-    this.state = "disconnected";
+    document.removeEventListener("visibilitychange", this.handleVisibilityForReconnect);
+    this.state = RPC_STATE_DISCONNECTED;
     this.autoConnect();
   }
 
@@ -172,12 +125,7 @@ export class RPC2Client {
     this.stopHeartbeat();
     this.stopExhaustedRecovery();
     this.reconnectPendingWhileHidden = false;
-    if (typeof document !== "undefined") {
-      document.removeEventListener(
-        "visibilitychange",
-        this.handleVisibilityForReconnect,
-      );
-    }
+    document.removeEventListener("visibilitychange", this.handleVisibilityForReconnect);
     if (this.reconnectTimer != null) {
       window.clearTimeout(this.reconnectTimer);
       this.reconnectTimer = null;
@@ -317,12 +265,7 @@ export class RPC2Client {
     window.clearTimeout(pending.timeout);
 
     if ("error" in payload) {
-      pending.reject(
-        new RpcResponseError(
-          payload.error.message || `RPC Error ${payload.error.code ?? "unknown"}`,
-          payload.error.code,
-        ),
-      );
+      pending.reject(toRpcError(payload));
       return;
     }
 
@@ -394,53 +337,12 @@ export class RPC2Client {
     });
   }
 
-  private async callViaHttp<TParams, TResult>(
+  private callViaHttp<TParams, TResult>(
     method: string,
     params?: TParams,
-    options: RpcCallOptions = {},
+    options?: RpcCallOptions,
   ): Promise<TResult> {
-    const id = ++this.requestId;
-    const timeoutMs = options.timeout ?? DEFAULT_TIMEOUT_MS;
-    const payload = await fetchWithTimeout(
-      this.baseUrl,
-      {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-          // 自定义头让请求变成非简单请求、触发 CORS 预检,跨站表单无法伪造;
-          // 同源请求不走 CORS 预检,Komari 后端忽略该头,不影响 RPC 兜底调用。
-          "X-Requested-With": "XMLHttpRequest",
-        },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id,
-          method,
-          params,
-        } satisfies JsonRpcRequest<TParams>),
-      },
-      timeoutMs,
-      async (response) => {
-        if (!response.ok) {
-          throw new Error(`Request ${this.baseUrl} failed: ${response.status}`);
-        }
-        return (await response.json()) as JsonRpcResponse<TResult>;
-      },
-      options.signal,
-      hasNoParams(params)
-        ? (input, init) => fetchPreferringEarly(method, input, init)
-        : undefined,
-    );
-
-    if ("error" in payload) {
-      throw new RpcResponseError(
-        payload.error.message || `RPC Error ${payload.error.code ?? "unknown"}`,
-        payload.error.code,
-      );
-    }
-
-    return payload.result;
+    return callRpcViaHttp(this.baseUrl, ++this.requestId, method, params, options);
   }
 
   private startHeartbeat() {
@@ -516,13 +418,10 @@ export class RPC2Client {
     }
 
     // 页面不可见时不启动重连计时,切回可见再继续,避免后台页空转重连。
-    if (typeof document !== "undefined" && document.hidden) {
+    if (document.hidden) {
       this.reconnectPendingWhileHidden = true;
-      this.state = "reconnecting";
-      document.addEventListener(
-        "visibilitychange",
-        this.handleVisibilityForReconnect,
-      );
+      this.state = RPC_STATE_RECONNECTING;
+      document.addEventListener("visibilitychange", this.handleVisibilityForReconnect);
       return;
     }
 
@@ -547,12 +446,9 @@ export class RPC2Client {
     this.reconnectTimer = window.setTimeout(() => {
       this.reconnectTimer = null;
       // 计时跑完时页面不可见:不建连,等切回可见再继续(不消耗额外重试次数)。
-      if (typeof document !== "undefined" && document.hidden) {
+      if (document.hidden) {
         this.reconnectPendingWhileHidden = true;
-        document.addEventListener(
-          "visibilitychange",
-          this.handleVisibilityForReconnect,
-        );
+        document.addEventListener("visibilitychange", this.handleVisibilityForReconnect);
         return;
       }
       this.autoConnect();
@@ -567,6 +463,8 @@ export class RPC2Client {
     }
   }
 }
+
+export { RpcResponseError } from "./rpcProtocol";
 
 let rpc2Client: RPC2Client | null = null;
 

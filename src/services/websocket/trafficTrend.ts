@@ -20,6 +20,8 @@ export interface NodeTrafficTrend {
 }
 
 const TRAFFIC_TREND_SAMPLE_COUNT = 18;
+/** 有流量时的最低柱高，保证看得见。 */
+const MIN_ACTIVE_LEVEL = 0.2;
 const EMPTY_TRAFFIC_TREND_SAMPLE: TrafficTrendSample = {
   value: 0,
   level: 0.25,
@@ -69,6 +71,34 @@ function materializeTrafficTrendSnapshot(
   return snapshot;
 }
 
+/** 与现有样本里的最大值相比，算出新样本的柱高与透明度。 */
+function createTrafficTrendSample(value: number, series: TrafficTrendSeries): TrafficTrendSample {
+  if (value <= 0) {
+    return EMPTY_TRAFFIC_TREND_SAMPLE;
+  }
+  const values = listSamples(series).map((sample) => sample.value);
+  const level = Math.max(MIN_ACTIVE_LEVEL, value / Math.max(value, ...values));
+  return { value, level, opacity: 0.4 + level * 0.48 };
+}
+
+/** 按时间先后列出已有样本。 */
+function listSamples({ buffer, start, size }: TrafficTrendSeries): TrafficTrendSample[] {
+  return Array.from(
+    { length: size },
+    (_, index) => buffer[(start + index) % TRAFFIC_TREND_SAMPLE_COUNT]!,
+  );
+}
+
+/** 写入一个样本；满了就覆盖最旧的那个。 */
+function appendSample(series: TrafficTrendSeries, sample: TrafficTrendSample) {
+  const { start, size } = series;
+  const buffer = [...series.buffer];
+  buffer[(start + size) % TRAFFIC_TREND_SAMPLE_COUNT] = sample;
+  return size < TRAFFIC_TREND_SAMPLE_COUNT
+    ? { buffer, start, size: size + 1 }
+    : { buffer, start: (start + 1) % TRAFFIC_TREND_SAMPLE_COUNT, size };
+}
+
 export function updateTrafficTrendSeries(
   prevSeries: TrafficTrendSeries,
   value: number,
@@ -76,10 +106,10 @@ export function updateTrafficTrendSeries(
   online: boolean | null,
 ) {
   if (online === false) {
-    if (!prevSeries.signature && prevSeries.size === 0) {
-      return { series: prevSeries, changed: false };
-    }
-    return { series: EMPTY_TRAFFIC_TREND_SERIES, changed: true };
+    const alreadyEmpty = !prevSeries.signature && prevSeries.size === 0;
+    return alreadyEmpty
+      ? { series: prevSeries, changed: false }
+      : { series: EMPTY_TRAFFIC_TREND_SERIES, changed: true };
   }
 
   const safeValue = Number.isFinite(value) && value > 0 ? value : 0;
@@ -88,50 +118,12 @@ export function updateTrafficTrendSeries(
     return { series: prevSeries, changed: false };
   }
 
-  let visibleMax = safeValue > 0 ? safeValue : 1;
-  for (let i = 0; i < prevSeries.size; i++) {
-    const sample = prevSeries.buffer[(prevSeries.start + i) % TRAFFIC_TREND_SAMPLE_COUNT];
-    if (sample && sample.value > visibleMax) {
-      visibleMax = sample.value;
-    }
-  }
-
-  const level = safeValue > 0 ? Math.max(0.2, Math.min(1, safeValue / visibleMax)) : EMPTY_TRAFFIC_TREND_SAMPLE.level;
-  const nextSample: TrafficTrendSample = {
-    value: safeValue,
-    level,
-    opacity: safeValue > 0 ? 0.4 + level * 0.48 : EMPTY_TRAFFIC_TREND_SAMPLE.opacity,
-  };
-
-  const buffer = new Array<TrafficTrendSample>(TRAFFIC_TREND_SAMPLE_COUNT);
-  const nextSize =
-    prevSeries.size < TRAFFIC_TREND_SAMPLE_COUNT
-      ? prevSeries.size + 1
-      : TRAFFIC_TREND_SAMPLE_COUNT;
-  const nextStart =
-    prevSeries.size < TRAFFIC_TREND_SAMPLE_COUNT
-      ? prevSeries.start
-      : (prevSeries.start + 1) % TRAFFIC_TREND_SAMPLE_COUNT;
-  const insertIndex =
-    prevSeries.size < TRAFFIC_TREND_SAMPLE_COUNT
-      ? (prevSeries.start + prevSeries.size) % TRAFFIC_TREND_SAMPLE_COUNT
-      : prevSeries.start;
-
-  if (prevSeries.size > 0) {
-    for (let i = 0; i < prevSeries.size; i++) {
-      buffer[(prevSeries.start + i) % TRAFFIC_TREND_SAMPLE_COUNT] =
-        prevSeries.buffer[(prevSeries.start + i) % TRAFFIC_TREND_SAMPLE_COUNT]!;
-    }
-  }
-  buffer[insertIndex] = nextSample;
-
+  const next = appendSample(prevSeries, createTrafficTrendSample(safeValue, prevSeries));
   return {
     series: {
-      buffer,
-      start: nextStart,
-      size: nextSize,
+      ...next,
       signature,
-      snapshot: materializeTrafficTrendSnapshot(buffer, nextStart, nextSize),
+      snapshot: materializeTrafficTrendSnapshot(next.buffer, next.start, next.size),
     },
     changed: true,
   };
