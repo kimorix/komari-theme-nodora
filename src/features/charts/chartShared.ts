@@ -164,6 +164,14 @@ export interface ChartTooltipState {
   time: string;
 }
 
+export const EMPTY_CHART_TOOLTIP: ChartTooltipState = {
+  show: false,
+  left: 0,
+  top: 0,
+  rows: [],
+  time: "",
+};
+
 interface TimeRangeOption {
   label: string;
   value: number;
@@ -422,36 +430,28 @@ export function buildChartTooltipHooks({
   };
 }
 
+function wideChartHeight(viewportWidth: number) {
+  if (viewportWidth < 720) {
+    return WIDE_CHART_MOBILE_HEIGHT;
+  }
+  return viewportWidth < 1024 ? WIDE_CHART_TABLET_HEIGHT : WIDE_CHART_HEIGHT;
+}
+
+function gridChartHeight(viewportWidth: number) {
+  return viewportWidth < 768 ? 136 : GRID_CHART_HEIGHT;
+}
+
 function computeChartSize(
   mode: "grid" | "wide",
   viewportWidth: number,
-  containerWidth?: number,
+  containerWidth = 0,
 ): { w: number; h: number } {
-  const quantize = (value: number) =>
-    Math.max(1, Math.floor(value / CHART_WIDTH_STEP) * CHART_WIDTH_STEP);
-  const measuredWidth =
-    typeof containerWidth === "number" && containerWidth > 0
-      ? containerWidth
-      : mode === "wide"
-        ? viewportWidth - WIDE_CHART_GUTTER
-        : GRID_CHART_DEFAULT.w;
-
-  if (mode === "wide") {
-    const height =
-      viewportWidth < 720
-        ? WIDE_CHART_MOBILE_HEIGHT
-        : viewportWidth < 1024
-          ? WIDE_CHART_TABLET_HEIGHT
-          : WIDE_CHART_HEIGHT;
-    return {
-      w: quantize(measuredWidth),
-      h: height,
-    };
-  }
-
+  const isWide = mode === "wide";
+  const fallbackWidth = isWide ? viewportWidth - WIDE_CHART_GUTTER : GRID_CHART_DEFAULT.w;
+  const width = containerWidth > 0 ? containerWidth : fallbackWidth;
   return {
-    w: quantize(measuredWidth),
-    h: viewportWidth < 768 ? 136 : GRID_CHART_HEIGHT,
+    w: Math.max(1, Math.floor(width / CHART_WIDTH_STEP) * CHART_WIDTH_STEP),
+    h: isWide ? wideChartHeight(viewportWidth) : gridChartHeight(viewportWidth),
   };
 }
 

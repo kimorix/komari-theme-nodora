@@ -1,4 +1,5 @@
 import type { ChartTooltipState } from "./chartShared";
+import { InstancePanel } from "@/components/layout/InstancePanel";
 import "@/features/charts/styles/chart-tooltip.css";
 
 export function ChartTooltip({ tooltip }: { tooltip: ChartTooltipState }) {
@@ -53,5 +54,32 @@ export function SwitchToggle({
       </span>
       <span className="instance-switch-state">{active ? "开启" : "关闭"}</span>
     </button>
+  );
+}
+
+interface ChartLoadErrorProps {
+  title: string;
+  message: string;
+  isFetching: boolean;
+  onRetry: () => Promise<unknown>;
+}
+
+/** 图表首次加载失败、没有任何可画数据时的面板。 */
+export function ChartLoadError({ title, message, isFetching, onRetry }: ChartLoadErrorProps) {
+  return (
+    <InstancePanel title={title}>
+      <div className="instance-empty">
+        <span>{message}</span>
+        <button
+          type="button"
+          className="instance-toggle-button"
+          onClick={() => void onRetry()}
+          disabled={isFetching}
+          aria-busy={isFetching}
+        >
+          {isFetching ? "重试中" : "重试"}
+        </button>
+      </div>
+    </InstancePanel>
   );
 }

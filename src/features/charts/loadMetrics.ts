@@ -23,7 +23,7 @@ export const LOAD_LAST_AGGREGATION = {
   "net.total.down": "last",
 } as const;
 
-interface LoadRecordTotalFallbacks {
+export interface LoadRecordTotalFallbacks {
   ramTotal?: number;
   swapTotal?: number;
   diskTotal?: number;

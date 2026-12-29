@@ -7,6 +7,7 @@ import {
   buildChartTooltipHooks,
   CHART_PALETTE,
   createTimeAxisFormatter,
+  EMPTY_CHART_TOOLTIP,
   getAxisColors,
   useResponsiveChartSize,
   type ChartTooltipState,
@@ -36,13 +37,7 @@ export function TrafficRateChart({ samples }: { samples: TodayTrafficSample[] })
   }, [samples]);
   const dataRef = useRef<uPlot.AlignedData>(data);
   dataRef.current = data;
-  const [tooltip, setTooltip] = useState<ChartTooltipState>({
-    show: false,
-    left: 0,
-    top: 0,
-    rows: [],
-    time: "",
-  });
+  const [tooltip, setTooltip] = useState<ChartTooltipState>(EMPTY_CHART_TOOLTIP);
   const tooltipHooks = useMemo(
     () =>
       buildChartTooltipHooks({
