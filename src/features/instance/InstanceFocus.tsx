@@ -2,7 +2,7 @@ import { ONLINE_STATUS_LABELS, onlineStatus } from "@/features/nodes/model/onlin
 import * as React from "react";
 import { Search } from "lucide-react";
 import { Flag } from "@/components/ui/Flag";
-import { resolveOsInfo } from "@/components/ui/OsLogo";
+import { resolveOsInfo } from "@/utils/osInfo";
 import { NodeResources, NodeState, UsageMeter } from "@/features/nodes/home/NodeReadings";
 import { TrafficChart } from "@/features/nodes/home/HomeOverviewCards";
 import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";

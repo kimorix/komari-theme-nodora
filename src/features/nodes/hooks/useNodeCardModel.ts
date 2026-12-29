@@ -37,7 +37,7 @@ import {
   type TrafficDisplay,
 } from "@/features/traffic/model/traffic";
 import { clamp01 } from "@/utils/numbers";
-import { resolveOsInfo } from "@/components/ui/OsLogo";
+import { resolveOsInfo } from "@/utils/osInfo";
 import {
   hasHomepagePingTaskBinding,
   HOMEPAGE_MULTI_PING_TASK_COUNT,

@@ -11,7 +11,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { InstanceChartLoading, InstancePanel } from "@/components/layout/InstancePanel";
-import { useMetricColorsVersion } from "@/features/nodes/hooks/useMetricColors";
+import { useMetricColorsVersion } from "@/features/nodes/hooks/appliedPalette";
 import { usePreferences } from "@/hooks/usePreferences";
 import { ChartLoadError, SwitchToggle } from "./ChartParts";
 import { buildLoadColors, type LoadChartColors } from "./loadChartFormat";

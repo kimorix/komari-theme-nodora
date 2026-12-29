@@ -17,7 +17,7 @@ import {
   type ReadyCardModel,
   type ResourceKey,
 } from "@/features/nodes/cards/styledReadings";
-import { useMetricColorsVersion } from "@/features/nodes/hooks/useMetricColors";
+import { useMetricColorsVersion } from "@/features/nodes/hooks/appliedPalette";
 import { useQuotaDaily } from "@/features/nodes/split/useQuotaDaily";
 import { MultiPingStatus } from "@/features/ping/MultiPingStatus";
 import { HOMEPAGE_MULTI_PING_TASK_COUNT } from "@/features/ping/pingTasks";

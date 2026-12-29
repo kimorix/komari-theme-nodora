@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { clsx } from "clsx";
 import { StaleBars } from "@/features/nodes/badges/StaleBars";
-import { useMetricColorsVersion } from "@/features/nodes/hooks/useMetricColors";
+import { useMetricColorsVersion } from "@/features/nodes/hooks/appliedPalette";
 import { usePreferences } from "@/hooks/usePreferences";
 import {
   hasStalePing,

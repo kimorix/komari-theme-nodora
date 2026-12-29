@@ -1,6 +1,6 @@
 import { memo, useState } from "react";
 import { clsx } from "clsx";
-import { useMetricColorsVersion } from "@/features/nodes/hooks/useMetricColors";
+import { useMetricColorsVersion } from "@/features/nodes/hooks/appliedPalette";
 import { usePreferences } from "@/hooks/usePreferences";
 import type { HomepagePingDisplayLine } from "@/types/komari";
 import { latencyInk, lossInk } from "@/features/nodes/model/metricTone";

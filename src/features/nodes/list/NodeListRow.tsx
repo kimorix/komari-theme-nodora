@@ -11,7 +11,7 @@ import {
   nodeDetailLinkLabels,
 } from "@/features/nodes/cards/nodeCardShared";
 import { resourcesOf, type ReadyCardModel } from "@/features/nodes/cards/styledReadings";
-import { useMetricColorsVersion } from "@/features/nodes/hooks/useMetricColors";
+import { useMetricColorsVersion } from "@/features/nodes/hooks/appliedPalette";
 import { useNodeCardModel } from "@/features/nodes/hooks/useNodeCardModel";
 import { useOfflineDisplay } from "@/features/nodes/hooks/useOfflineDisplay";
 import {

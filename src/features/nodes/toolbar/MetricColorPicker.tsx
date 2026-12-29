@@ -16,10 +16,10 @@ import {
   DEFAULT_DARK_DEPTH,
   METRIC_COLOR_GROUPS,
   METRIC_COLOR_META,
-  readEffectiveColors,
-  useMetricColorsEditor,
   type MetricColorKey,
-} from "@/features/nodes/hooks/useMetricColors";
+} from "@/features/nodes/model/metricColors";
+import { readEffectiveColors } from "@/features/nodes/hooks/appliedPalette";
+import { useMetricColorsEditor } from "@/features/nodes/hooks/useMetricColors";
 
 const DARK_DEPTH_PRESETS = [
   { value: 0, label: "灰黑", title: "当前默认色" },

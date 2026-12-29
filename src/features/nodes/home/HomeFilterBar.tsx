@@ -1,7 +1,8 @@
 import { useCallback } from "react";
 import { Search, X } from "lucide-react";
 import { GroupTabs, RegionSelect, RegionTabs } from "@/features/nodes/filters/HomeFilterTabs";
-import { HomeSearch, OfflineFilterPill } from "@/features/nodes/filters/HomeSearch";
+import { HomeSearch } from "@/features/nodes/filters/HomeSearch";
+import { OfflineFilterPill } from "@/features/nodes/filters/OfflineFilterPill";
 import { HomeSortControl } from "@/features/nodes/filters/HomeSortControl";
 import { useHomeFilterOrder } from "@/features/nodes/filters/useHomeFilterOrder";
 import type { useHomeSort } from "@/features/nodes/filters/useHomeSort";
