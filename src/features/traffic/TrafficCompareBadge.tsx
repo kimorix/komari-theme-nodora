@@ -5,6 +5,8 @@ import {
   formatTrafficCompare,
 } from "@/features/traffic/model/trafficCompare";
 
+const DIRECTION_ICONS = { up: TrendingUp, down: TrendingDown, flat: Minus, none: null } as const;
+
 /**
  * 今日 vs 昨日对比小胶囊。用倾斜趋势图标而非 ↑↓，避免与“上行/下行”箭头混淆；
  * 增长暖色、减少冷色、持平/不可比中性，不用红绿暗示好坏。
@@ -34,8 +36,7 @@ export function TrafficCompareBadge({
     yesterdayZero: yesterday === 0,
     base: basis,
   });
-  const Icon =
-    result.direction === "up" ? TrendingUp : result.direction === "down" ? TrendingDown : result.direction === "flat" ? Minus : null;
+  const Icon = DIRECTION_ICONS[result.direction];
   return (
     <span
       className={`traffic-compare is-${result.direction}${className ? ` ${className}` : ""}`}

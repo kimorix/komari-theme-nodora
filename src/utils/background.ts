@@ -228,8 +228,7 @@ export function applyBackgroundCache(
     root.style.setProperty("--surface-alpha", cache.alpha);
     if (cache.scrim) {
       root.style.setProperty("--bg-scrim", cache.scrim);
-    }
-    else {
+    } else {
       root.style.removeProperty("--bg-scrim");
     }
   } else {
@@ -245,8 +244,7 @@ export function persistBackgroundCache(cache: BackgroundCache | null): void {
   try {
     if (cache) {
       localStorage.setItem(BACKGROUND_CACHE_KEY, JSON.stringify(cache));
-    }
-    else {
+    } else {
       localStorage.removeItem(BACKGROUND_CACHE_KEY);
     }
   } catch {

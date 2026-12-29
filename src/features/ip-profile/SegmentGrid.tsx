@@ -1,4 +1,15 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type RefObject,
+} from "react";
 import { RotateCcw, ScanSearch, X } from "lucide-react";
 import { readSegmentGrid, SEGMENT_GRID_REFRESH_EVENT, useSegmentGrid } from "./useIpProfile";
 import {
@@ -432,8 +443,7 @@ export function SegmentGrid({
     const cell = gridRef.current?.querySelector<HTMLElement>(`[data-host="${host}"]`);
     if (cell) {
       cell.focus();
-    }
-    else {
+    } else {
       gridRef.current?.focus();
     }
   }, [sheetHost]);

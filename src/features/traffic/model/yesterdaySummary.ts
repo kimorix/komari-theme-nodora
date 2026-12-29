@@ -76,6 +76,7 @@ export function summarizeYesterday(entries: readonly YesterdaySummaryEntry[]): Y
     compare.yesterdayUp += baseUp;
     compare.yesterdayDown += baseDown;
   }
-  const compareBasis = bases.size === 0 ? null : bases.size === 1 ? [...bases][0] : "mixed";
+  const [firstBasis = null] = bases;
+  const compareBasis = bases.size > 1 ? "mixed" : firstBasis;
   return { up, down, sampled, incompleteNames, compare, compareBasis };
 }

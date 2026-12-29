@@ -235,8 +235,7 @@ export function setVisitorCardStyle(
   const next: CardStyleMap = { ...map };
   if (style === siteDefault) {
     delete next[view];
-  }
-  else {
+  } else {
     next[view] = style;
   }
   return next;

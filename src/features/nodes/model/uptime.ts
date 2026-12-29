@@ -80,8 +80,7 @@ function inferSlotMs(times: Array<{ task: number; time: number }>): number {
     const list = byTask.get(task);
     if (list) {
       list.push(time);
-    }
-    else {
+    } else {
       byTask.set(task, [time]);
     }
   }
@@ -212,8 +211,7 @@ export function computeUptimeSummary(
     const slot = slots.get(slotKey);
     if (slot) {
       slot.up ||= counts.valid > 0;
-    }
-    else {
+    } else {
       slots.set(slotKey, { up: counts.valid > 0, bucket: bucketIndex });
     }
   }
@@ -223,8 +221,7 @@ export function computeUptimeSummary(
     buckets[slot.bucket]!.slots += 1;
     if (slot.up) {
       upSlots += 1;
-    }
-    else {
+    } else {
       buckets[slot.bucket]!.downSlots += 1;
     }
   }
@@ -264,11 +261,9 @@ export function computeUptimeSummary(
     const lossPct = (bucket.lost / bucket.total) * 100;
     if (bucket.lost >= bucket.total) {
       bucket.status = "down";
-    }
-    else if (lossPct > 1 || bucket.downSlots > 0) {
+    } else if (lossPct > 1 || bucket.downSlots > 0) {
       bucket.status = "degraded";
-    }
-    else {
+    } else {
       bucket.status = "ok";
     }
   }

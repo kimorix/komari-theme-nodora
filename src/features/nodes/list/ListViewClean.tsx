@@ -5,7 +5,8 @@ import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
 import { useMinuteClock } from "@/hooks/useClock";
 import { useTodayTrafficStats } from "@/features/traffic/hooks/useTodayTrafficStats";
-import { useYesterdayTrafficStats, type WindowTrafficResult } from "@/features/traffic/hooks/useYesterdayTrafficStats";
+import { useYesterdayTrafficStats } from "@/features/traffic/hooks/useYesterdayTrafficStats";
+import { type WindowTrafficResult } from "@/features/traffic/model/yesterdayCoverage";
 import { TrafficCompareBadge } from "@/features/traffic/TrafficCompareBadge";
 import type { TodayTrafficStat } from "@/features/traffic/model/trafficStats";
 import { formatBytes } from "@/utils/format";
@@ -14,7 +15,17 @@ import { inkVar, latencyHeatColor, uptimeInkTone } from "@/features/nodes/model/
 import { SCROLL_ANCHOR_ATTR } from "@/utils/scrollAnchor";
 import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
 import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
-import { Bar, carrierShort, LossText, Pct, pingRowsOf, QuotaBar, StatusDot, TagChips, useStyledCard } from "@/features/nodes/cards/shared";
+import {
+  Bar,
+  carrierShort,
+  LossText,
+  Pct,
+  pingRowsOf,
+  QuotaBar,
+  StatusDot,
+  TagChips,
+  useStyledCard,
+} from "@/features/nodes/cards/shared";
 
 /**
  * 列表 · 清爽风格（设计稿 LTA“稳健改良”）：保留经典列表的表格与列顺序

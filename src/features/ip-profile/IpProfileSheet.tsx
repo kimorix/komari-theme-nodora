@@ -2,9 +2,24 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import clsx from "clsx";
-import { ArrowRight, Check, Copy, Fingerprint, Globe2, Network, RefreshCw, ScanSearch, X } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Copy,
+  Fingerprint,
+  Globe2,
+  Network,
+  RefreshCw,
+  ScanSearch,
+  X,
+} from "lucide-react";
 import { Flag } from "@/components/ui/Flag";
-import { readSegmentGrid, useIpProfile, useIpProfileThirdPartyEnabled, useIpSegment } from "./useIpProfile";
+import {
+  readSegmentGrid,
+  useIpProfile,
+  useIpProfileThirdPartyEnabled,
+  useIpSegment,
+} from "./useIpProfile";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useNodeMeta } from "@/hooks/useNode";
 import { lockBodyScroll } from "@/utils/scrollLock";
@@ -131,8 +146,7 @@ export function IpProfileEntry({
         const params = new URLSearchParams(prev);
         if (next == null) {
           params.delete(IP_PROFILE_PARAM);
-        }
-        else {
+        } else {
           params.set(IP_PROFILE_PARAM, `v${next}`);
         }
         return params;
@@ -149,8 +163,7 @@ export function IpProfileEntry({
   const closeSheet = () => {
     if (pushed) {
       navigate(-1);
-    }
-    else {
+    } else {
       setFamily(null, "replace");
     }
   };
@@ -244,8 +257,7 @@ function HomeIpProfileHost({
       onClose={() => {
         if (pushed) {
           navigate(-1);
-        }
-        else {
+        } else {
           update(null);
         }
       }}

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchYesterdaySnapshot } from "./useYesterdayTrafficStats";
+import { fetchYesterdaySnapshot } from "./yesterdaySnapshotSource";
 import { type YesterdayTopSnapshot } from "@/features/traffic/model/yesterdayTopSnapshot";
 
 

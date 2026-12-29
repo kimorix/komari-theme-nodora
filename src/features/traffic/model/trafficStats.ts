@@ -1,3 +1,4 @@
+import { appendToGroup } from "@/utils/collections";
 import type { LoadRecord, MetricSeriesPoint, NodeTrafficTotals } from "@/types/komari";
 import {
   compareTimeMs,
@@ -72,119 +73,102 @@ function emptyStat(uuid: string): TodayTrafficStat {
   };
 }
 
+interface TimedValue {
+  timeMs: number;
+  value: number;
+}
+
+/** 序列里可用的采样点：空格、负计数和坏时间都去掉，负值按 0 算。 */
+function usableValues(series: TrafficMetricSeries): TimedValue[] {
+  return series.points
+    .filter(isUsableMetricPoint)
+    .map((point) => ({ timeMs: pointTimeMs(point), value: Math.max(0, point.value ?? 0) }))
+    .filter(({ timeMs }) => Number.isFinite(timeMs));
+}
+
+/**
+ * 累计计数器的区间增量：按时间升序逐点做 counterDelta，计数器重置时只计回落后的当前值。
+ * 绝不能像区间流量那样把点值直接加和。范围内第一个点没有前一点，贡献 0
+ * （午夜到首个采样之间不足一个桶，可忽略）。
+ */
+function sumCounterDeltas(values: TimedValue[]): number {
+  const sorted = [...values].sort((left, right) => left.timeMs - right.timeMs);
+  let total = 0;
+  for (let index = 1; index < sorted.length; index += 1) {
+    total += counterDelta(sorted[index].value, sorted[index - 1].value);
+  }
+  return total;
+}
+
+function findPeak(values: TimedValue[]): { peak: number; peakAt: number | null } {
+  let peak = 0;
+  let peakAt: number | null = null;
+  for (const { timeMs, value } of values) {
+    if (value > peak) {
+      peak = value;
+      peakAt = timeMs;
+    }
+  }
+  return { peak, peakAt };
+}
+
+function summarizeNodeSeries(uuid: string, series: TrafficMetricSeries[]): TodayTrafficStat {
+  const times = new Set<number>();
+  const byMetric = new Map<string, TimedValue[]>();
+  for (const item of series) {
+    const values = usableValues(item);
+    values.forEach(({ timeMs }) => times.add(timeMs));
+    byMetric.set(item.metricKey, [...(byMetric.get(item.metricKey) ?? []), ...values]);
+  }
+  if (times.size === 0) {
+    return emptyStat(uuid);
+  }
+  const valuesOf = (metricKey: string) => byMetric.get(metricKey) ?? [];
+  const up = findPeak(valuesOf(RATE_UP_METRIC));
+  const down = findPeak(valuesOf(RATE_DOWN_METRIC));
+  return {
+    uuid,
+    // traffic.up/down 序列也会拉取（昨日覆盖率判定要用），但总量只认累计计数器。
+    trafficUp: sumCounterDeltas(valuesOf(NET_TOTAL_UP_METRIC)),
+    trafficDown: sumCounterDeltas(valuesOf(NET_TOTAL_DOWN_METRIC)),
+    peakUp: up.peak,
+    peakUpAt: up.peakAt,
+    peakDown: down.peak,
+    peakDownAt: down.peakAt,
+    sampleCount: times.size,
+    hasSamples: true,
+  };
+}
+
 export function summarizeTodayTrafficMetrics(
   series: TrafficMetricSeries[],
   uuids: string[],
 ): TodayTrafficStat[] {
-  const stats = new Map(uuids.map((uuid) => [uuid, emptyStat(uuid)] as const));
-  const sampleTimes = new Map(uuids.map((uuid) => [uuid, new Set<number>()] as const));
-  // net.total 是累计计数器：先按（节点、方向）收点，汇总时再按时间排好逐点做
-  // counterDelta。绝不能像 traffic.up/down 那样把点值直接加和——累计量加和会
-  // 把同一流量重复计算。traffic.up/down 序列仍会拉取（昨日覆盖率判定要用），
-  // 但这里不再用它算今日总量。
-  const counterPoints = new Map<string, Array<{ timeMs: number; value: number }>>();
-  const counterKey = (uuid: string, metricKey: string) => `${uuid}\u0000${metricKey}`;
-
+  const seriesByNode = new Map<string, TrafficMetricSeries[]>();
   for (const item of series) {
-    const stat = stats.get(item.client);
-    if (!stat) {
-      continue;
-    }
-    for (const point of item.points) {
-      if (!isUsableMetricPoint(point)) {
-        continue;
-      }
-      const timeMs = pointTimeMs(point);
-      if (!Number.isFinite(timeMs)) {
-        continue;
-      }
-      const value = Math.max(0, point.value ?? 0);
-      sampleTimes.get(item.client)?.add(timeMs);
-      stat.hasSamples = true;
-
-      switch (item.metricKey) {
-        case NET_TOTAL_UP_METRIC:
-        case NET_TOTAL_DOWN_METRIC: {
-          const key = counterKey(item.client, item.metricKey);
-          const list = counterPoints.get(key) ?? [];
-          list.push({ timeMs, value });
-          counterPoints.set(key, list);
-          break;
-        }
-        case RATE_UP_METRIC:
-          if (value > (stat.peakUp ?? 0)) {
-            stat.peakUp = value;
-            stat.peakUpAt = timeMs;
-          }
-          break;
-        case RATE_DOWN_METRIC:
-          if (value > (stat.peakDown ?? 0)) {
-            stat.peakDown = value;
-            stat.peakDownAt = timeMs;
-          }
-          break;
-      }
-    }
+    appendToGroup(seriesByNode, item.client, item);
   }
-
-  // 累计计数器：同一方向按时间升序，逐点与前一点做 counterDelta（与 records 回退
-  // 路径 summarizeTodayTrafficRecords 同一算法；计数器重置时只计回落后的当前值）。
-  // 范围内第一个点没有前一点，贡献 0（午夜到首个采样之间不足一个桶，可忽略）。
-  for (const uuid of uuids) {
-    const stat = stats.get(uuid);
-    if (!stat) {
-      continue;
-    }
-    for (const [metricKey, field] of [
-      [NET_TOTAL_UP_METRIC, "trafficUp"],
-      [NET_TOTAL_DOWN_METRIC, "trafficDown"],
-    ] as const) {
-      const points = counterPoints.get(counterKey(uuid, metricKey)) ?? [];
-      points.sort((left, right) => left.timeMs - right.timeMs);
-      let previous: number | null = null;
-      for (const { value } of points) {
-        if (previous !== null) {
-          stat[field] += counterDelta(value, previous);
-        }
-        previous = value;
-      }
-    }
-  }
-
-  for (const [uuid, stat] of stats) {
-    stat.sampleCount = sampleTimes.get(uuid)?.size ?? 0;
-  }
-  return [...stats.values()];
+  return [...new Set(uuids)].map((uuid) => summarizeNodeSeries(uuid, seriesByNode.get(uuid) ?? []));
 }
 
+/** 某节点逐点的上下行速率，最新在前。 */
 export function buildTodayTrafficMetricSamples(
   series: TrafficMetricSeries[],
   uuid: string,
 ): TodayTrafficSample[] {
+  const fieldByMetric: Partial<Record<string, "up" | "down">> = {
+    [RATE_UP_METRIC]: "up",
+    [RATE_DOWN_METRIC]: "down",
+  };
   const samples = new Map<number, TodayTrafficSample>();
   for (const item of series) {
-    if (
-      item.client !== uuid ||
-      (item.metricKey !== RATE_UP_METRIC && item.metricKey !== RATE_DOWN_METRIC)
-    ) {
+    const field = fieldByMetric[item.metricKey];
+    if (item.client !== uuid || !field) {
       continue;
     }
-    for (const point of item.points) {
-      if (!isUsableMetricPoint(point)) {
-        continue;
-      }
-      const timeMs = pointTimeMs(point);
-      if (!Number.isFinite(timeMs)) {
-        continue;
-      }
+    for (const { timeMs, value } of usableValues(item)) {
       const sample = samples.get(timeMs) ?? { timeMs, up: 0, down: 0 };
-      if (item.metricKey === RATE_UP_METRIC) {
-        sample.up = Math.max(0, point.value ?? 0);
-      }
-      else {
-        sample.down = Math.max(0, point.value ?? 0);
-      }
-      samples.set(timeMs, sample);
+      samples.set(timeMs, { ...sample, [field]: value });
     }
   }
   return [...samples.values()].sort((left, right) => right.timeMs - left.timeMs);

@@ -1,4 +1,5 @@
 import type { PingOverviewItem, PingRecord, PingTaskStats } from "@/types/komari";
+import { appendToGroup } from "@/utils/collections";
 import { isPositiveNumber } from "@/utils/numbers";
 import { SECOND_MS, normalizeEpochMs } from "@/utils/time";
 import { resolvePingSampleCounts } from "./pingMetrics";
@@ -14,14 +15,8 @@ function toTimestamp(value: string | number) {
 function groupByClient(records: PingRecord[], taskId: number): Map<string, PingRecord[]> {
   const grouped = new Map<string, PingRecord[]>();
   for (const record of records) {
-    if (record.task_id !== taskId || !record.client) {
-      continue;
-    }
-    const current = grouped.get(record.client);
-    if (current) {
-      current.push(record);
-    } else {
-      grouped.set(record.client, [record]);
+    if (record.task_id === taskId && record.client) {
+      appendToGroup(grouped, record.client, record);
     }
   }
   return grouped;

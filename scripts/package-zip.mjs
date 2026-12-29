@@ -41,8 +41,7 @@ function walk(dir, base = dir) {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) {
       out.push(...walk(full, base));
-    }
-    else if (entry.isFile()) {
+    } else if (entry.isFile()) {
       out.push({ path: relative(base, full), full });
     }
   }

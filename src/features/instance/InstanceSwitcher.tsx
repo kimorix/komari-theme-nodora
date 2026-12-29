@@ -32,8 +32,7 @@ export function InstanceSwitcher({
       const value = typeof next === "function" ? next(open) : next;
       if (controlled) {
         onOpenChange?.(value);
-      }
-      else {
+      } else {
         setUncontrolledOpen(value);
       }
     },

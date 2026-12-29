@@ -49,8 +49,7 @@ function setOrigin(next: DetailOrigin | null) {
   try {
     if (next) {
       window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    }
-    else {
+    } else {
       window.sessionStorage.removeItem(STORAGE_KEY);
     }
   } catch {

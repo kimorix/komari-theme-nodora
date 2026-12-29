@@ -188,8 +188,7 @@ export function Instance() {
           next.set("tab", tab);
           if (hours == null) {
             next.delete("range");
-          }
-          else {
+          } else {
             next.set("range", formatRangeParam(hours));
           }
           return next;

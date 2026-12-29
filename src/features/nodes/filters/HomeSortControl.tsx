@@ -65,8 +65,7 @@ export function HomeSortControl({
   const select = (next: HomeSortField) => {
     if (next === field) {
       toggleDirection();
-    }
-    else {
+    } else {
       setField(next);
     }
     setOpen(false);

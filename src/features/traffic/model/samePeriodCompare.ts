@@ -108,3 +108,13 @@ export function describeCompareBasis(basis: CompareBasis | "mixed", nowMs: numbe
   }
   return `${head}（部分节点有昨日同时段实测，其余按昨日全天 × 时间进度折算，仅供参考）`;
 }
+
+/**
+ * 昨天窗口 = 昨天本地 0 点 → 今天本地 0 点。昨日 0 点按本地日历算，
+ * 不用 todayStart - 24h：夏令时切换日的本地日是 23/25 小时，定死 24h 会错位。
+ */
+export function yesterdayWindow(todayStartMs: number) {
+  const prevDay = new Date(todayStartMs - 1);
+  prevDay.setHours(0, 0, 0, 0);
+  return { startMs: prevDay.getTime(), endMs: todayStartMs };
+}

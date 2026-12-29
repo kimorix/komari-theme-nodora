@@ -1,3 +1,5 @@
+import { isRecord } from "@/utils/guards";
+import { isFiniteNumber } from "@/utils/numbers";
 import type { NodeTrafficTotals } from "@/types/komari";
 import { validBytes } from "./traffic";
 
@@ -132,59 +134,46 @@ export function snapshotMatchesYesterday(snapshot: YesterdayTopSnapshot, endMs: 
   }
 }
 
-/** 严格校验快照文件：坏节点只跳过该节点，保留其他好节点继续参与排名与总量
- * （与昨日流量统计的坏节点跳过逻辑一致）；只有文件整体结构非法（顶层不是对象、
- * 日期不对、nodes 不是数组）或没有任何可用节点时才返回 null，调用方回退现算。
- * coverage 非法（>1、<0、非数、缺失）时该节点直接跳过，不用其流量数——
- * 脏 coverage 不再静默置 0 标不完整继续用。 */
+/** 坏节点返回 null。coverage 非法（>1、<0、非数、缺失）也算坏：不静默置 0 继续用它的流量数。 */
+function parseSnapshotNode(value: unknown): YesterdayTopSnapshotNode | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+  const { uuid, trafficUp, trafficDown, coverage, hasSamples } = value;
+  if (typeof uuid !== "string" || uuid.length === 0) {
+    return null;
+  }
+  if (!validBytes(trafficUp) || !validBytes(trafficDown) || !validCoverage(coverage)) {
+    return null;
+  }
+  return {
+    uuid,
+    trafficUp,
+    trafficDown,
+    coverage,
+    hasSamples: typeof hasSamples === "boolean" ? hasSamples : trafficUp + trafficDown > 0,
+  };
+}
+
+/**
+ * 严格校验快照文件：坏节点只跳过自己，好节点继续参与排名与总量；
+ * 整体结构不对（顶层不是对象、日期不对、nodes 不是数组）或没有可用节点时返回 null，调用方回退现算。
+ */
 export function parseYesterdayTopSnapshot(value: unknown): YesterdayTopSnapshot | null {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value) || typeof value.date !== "string" || !validDateString(value.date)) {
     return null;
   }
-  const record = value as Record<string, unknown>;
-  if (typeof record.date !== "string" || !validDateString(record.date)) {
-    return null;
-  }
-  if (!Array.isArray(record.nodes)) {
-    return null;
-  }
-  const nodes: YesterdayTopSnapshotNode[] = [];
-  for (const item of record.nodes) {
-    if (typeof item !== "object" || item === null || Array.isArray(item)) {
-      continue;
-    }
-    const node = item as Record<string, unknown>;
-    if (typeof node.uuid !== "string" || node.uuid.length === 0) {
-      continue;
-    }
-    if (!validBytes(node.trafficUp) || !validBytes(node.trafficDown)) {
-      continue;
-    }
-    if (!validCoverage(node.coverage)) {
-      continue;
-    }
-    const hasSamples =
-      typeof node.hasSamples === "boolean"
-        ? node.hasSamples
-        : node.trafficUp + node.trafficDown > 0;
-    nodes.push({
-      uuid: node.uuid,
-      trafficUp: node.trafficUp,
-      trafficDown: node.trafficDown,
-      coverage: node.coverage,
-      hasSamples,
-    });
-  }
+  const items: unknown[] = Array.isArray(value.nodes) ? value.nodes : [];
+  const nodes = items.map(parseSnapshotNode).filter((node) => node !== null);
   if (nodes.length === 0) {
     return null;
   }
   // 时区/生成时刻是可选字段：老格式的快照没有也不算坏，匹配时按服务端时区算。
-  const snapshot: YesterdayTopSnapshot = { date: record.date, nodes };
-  if (typeof record.timezone === "string" && record.timezone.trim()) {
-    snapshot.timezone = record.timezone.trim();
-  }
-  if (typeof record.generatedAt === "number" && Number.isFinite(record.generatedAt)) {
-    snapshot.generatedAt = record.generatedAt;
-  }
-  return snapshot;
+  const timezone = typeof value.timezone === "string" ? value.timezone.trim() : "";
+  return {
+    date: value.date,
+    nodes,
+    ...(timezone ? { timezone } : {}),
+    ...(isFiniteNumber(value.generatedAt) ? { generatedAt: value.generatedAt } : {}),
+  };
 }

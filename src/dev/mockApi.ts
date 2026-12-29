@@ -180,11 +180,9 @@ function trafficMetricPayload(params: {
               + peak*(up ? 1.7 : 0.8) + (up ? 0.5 : 4)*burst(14,1));
           } else if (metricKey === "traffic.up") {
             value = upBytes;
-          }
-          else if (metricKey === "traffic.down") {
+          } else if (metricKey === "traffic.down") {
             value = downBytes;
-          }
-          else if (metricKey === "net.total.up") {
+          } else if (metricKey === "net.total.up") {
             cumulative += Math.max(0, upBytes);
             value = cumulative;
           } else if (metricKey === "net.total.down") {

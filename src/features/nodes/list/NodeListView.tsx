@@ -10,10 +10,8 @@ import { usePreferences } from "@/hooks/usePreferences";
 import { useMetricColorsVersion } from "@/features/nodes/hooks/useMetricColors";
 import { useMinuteClock } from "@/hooks/useClock";
 import { useTodayTrafficStats } from "@/features/traffic/hooks/useTodayTrafficStats";
-import {
-  useYesterdayTrafficStats,
-  type WindowTrafficResult,
-} from "@/features/traffic/hooks/useYesterdayTrafficStats";
+import { useYesterdayTrafficStats } from "@/features/traffic/hooks/useYesterdayTrafficStats";
+import { type WindowTrafficResult } from "@/features/traffic/model/yesterdayCoverage";
 import { TrafficCompareBadge } from "@/features/traffic/TrafficCompareBadge";
 import type { TodayTrafficStat } from "@/features/traffic/model/trafficStats";
 import { useOfflineDisplay } from "@/features/nodes/hooks/useOfflineDisplay";
@@ -24,7 +22,11 @@ import { speedRateInk } from "@/features/nodes/model/metricTone";
 import { CanvasStrip, fillRoundedRect, safeCanvasColor } from "@/features/charts/CanvasStrip";
 import { LatencyBars } from "@/features/ping/LatencyBars";
 import { HealthBucketTooltip } from "@/features/ping/HealthBucketTooltip";
-import { formatOsLabel, joinTagTitle, nodeDetailLinkLabels } from "@/features/nodes/cards/nodeCardShared";
+import {
+  formatOsLabel,
+  joinTagTitle,
+  nodeDetailLinkLabels,
+} from "@/features/nodes/cards/nodeCardShared";
 import { formatHealthBucketTooltip } from "@/features/ping/pingBucketText";
 import type { PingOverviewTaskLoadState } from "@/types/komari";
 

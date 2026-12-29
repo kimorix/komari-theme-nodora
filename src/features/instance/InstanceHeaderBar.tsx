@@ -50,8 +50,7 @@ export function InstanceHeaderBar({ uuid, nodeName }: { uuid: string; nodeName?:
   const goBack = useCallback(() => {
     if (canPopToHome) {
       navigate(-1);
-    }
-    else {
+    } else {
       navigate("/");
     }
   }, [canPopToHome, navigate]);

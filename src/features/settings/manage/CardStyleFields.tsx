@@ -32,8 +32,7 @@ export function CardStyleFields({ draft, patch }: { draft: ThemeDraft; patch: Pa
     const next = { ...byView };
     if (value === FOLLOW || !isCardStyle(value)) {
       delete next[view];
-    }
-    else {
+    } else {
       next[view] = value;
     }
     patch("cardStyleByView", normalizeCardStyleByView(next, defaultStyle));

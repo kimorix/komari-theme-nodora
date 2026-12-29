@@ -31,8 +31,7 @@ export function trafficQuotaLitCount(fraction: number) {
   for (let i = 0; i < TRAFFIC_QUOTA_SEGMENTS; i++) {
     if ((i + 0.5) / TRAFFIC_QUOTA_SEGMENTS <= fraction) {
       count += 1;
-    }
-    else {
+    } else {
       break;
     }
   }

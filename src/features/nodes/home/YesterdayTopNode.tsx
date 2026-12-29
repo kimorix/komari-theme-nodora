@@ -265,8 +265,7 @@ export const YesterdayTopNode = memo(function YesterdayTopNode({ nodes }: { node
           const dx = end - start;
           if (dx < -SWIPE_THRESHOLD_PX) {
             goTo((safeIndex + 1) % items.length);
-          }
-          else if (dx > SWIPE_THRESHOLD_PX) {
+          } else if (dx > SWIPE_THRESHOLD_PX) {
             goTo((safeIndex - 1 + items.length) % items.length);
           }
         }}

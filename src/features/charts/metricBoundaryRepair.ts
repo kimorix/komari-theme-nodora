@@ -1,3 +1,5 @@
+import { appendToGroup } from "@/utils/collections";
+import { isFiniteNumber, isPositiveNumber } from "@/utils/numbers";
 import type { MetricSeriesPoint } from "@/types/komari";
 import { MINUTE_MS, SECOND_MS } from "@/utils/time";
 
@@ -75,42 +77,69 @@ export function getMetricBoundaryRepairRange(
   return endMs > startMs ? { startMs, endMs } : null;
 }
 
+/** 相邻点间隔超过 1.5 个采样周期才算断档，容忍时间戳抖动。 */
+const GAP_TOLERANCE_INTERVALS = 1.5;
+
+function hasGapInSeries(
+  points: MetricSeriesPoint[],
+  intervalMs: number,
+  range: MetricBoundaryRange,
+): boolean {
+  const timed = pointsWithTimeMs(points).filter(({ timeMs }) => Number.isFinite(timeMs));
+  const emptyInRange = timed.some(
+    ({ point, timeMs }) =>
+      !isUsableMetricPoint(point) && overlapsRange(timeMs, timeMs + intervalMs, range),
+  );
+  if (emptyInRange) {
+    return true;
+  }
+  const populatedTimes = timed
+    .filter(({ point }) => isUsableMetricPoint(point))
+    .map(({ timeMs }) => timeMs)
+    .sort((left, right) => left - right);
+  return populatedTimes.some((current, index) => {
+    const previous = populatedTimes[index - 1];
+    return (
+      previous !== undefined &&
+      current - previous > intervalMs * GAP_TOLERANCE_INTERVALS &&
+      overlapsRange(previous + intervalMs, current, range)
+    );
+  });
+}
+
 export function hasMetricBoundaryGap(
   series: MetricBoundarySeries[],
   range: MetricBoundaryRange,
 ) {
-  for (const item of series) {
+  return series.some((item) => {
     const intervalMs = (item.intervalSeconds ?? 0) * SECOND_MS;
-    if (!Number.isFinite(intervalMs) || intervalMs <= 0) {
-      continue;
-    }
+    return isPositiveNumber(intervalMs) && hasGapInSeries(item.points, intervalMs, range);
+  });
+}
 
-    const populatedTimes: number[] = [];
-    for (const point of item.points) {
-      const timeMs = pointTimeMs(point);
-      if (!Number.isFinite(timeMs)) {
-        continue;
-      }
-      if (isUsableMetricPoint(point)) {
-        populatedTimes.push(timeMs);
-      } else if (overlapsRange(timeMs, timeMs + intervalMs, range)) {
-        return true;
-      }
-    }
+/** 旧后端的 raw 点可能不带 count，按单样本计；混合结果里的 rollup 点保留真实样本数。 */
+function sampleWeight(point: MetricSeriesPoint): number {
+  return point.count > 0 ? point.count : 1;
+}
 
-    populatedTimes.sort((left, right) => left - right);
-    for (let index = 1; index < populatedTimes.length; index += 1) {
-      const previous = populatedTimes[index - 1];
-      const current = populatedTimes[index];
-      if (
-        current - previous > intervalMs * 1.5 &&
-        overlapsRange(previous + intervalMs, current, range)
-      ) {
-        return true;
-      }
+function aggregateValues(
+  points: MetricSeriesPoint[],
+  aggregation: MetricBoundaryAggregation,
+): number {
+  const values = points.map((point) => point.value ?? 0);
+  switch (aggregation) {
+    case "last":
+      return values[values.length - 1];
+    case "sum":
+      return values.reduce((sum, value) => sum + value, 0);
+    case "max":
+      return Math.max(...values);
+    default: {
+      const weights = points.map(sampleWeight);
+      const weightedSum = values.reduce((sum, value, index) => sum + value * weights[index], 0);
+      return weightedSum / weights.reduce((sum, weight) => sum + weight, 0);
     }
   }
-  return false;
 }
 
 function aggregateRawPoints(
@@ -118,40 +147,66 @@ function aggregateRawPoints(
   aggregation: MetricBoundaryAggregation,
 ): MetricSeriesPoint | null {
   const valid = pointsWithTimeMs(points)
-    .filter(
-      ({ point, timeMs }) =>
-        Number.isFinite(timeMs) && point.value != null && Number.isFinite(point.value),
-    )
-    .sort(compareTimeMs);
+    .filter(({ point, timeMs }) => Number.isFinite(timeMs) && isFiniteNumber(point.value))
+    .sort(compareTimeMs)
+    .map(({ point }) => point);
   if (valid.length === 0) {
     return null;
   }
-
-  const values = valid.map((item) => item.point.value ?? 0);
-  // 旧后端的 raw 点可能不带 count，按单样本计；新后端的混合结果
-  // 可包含 count > 1 的 rollup 点，必须保留真实样本数。
-  const count = valid.reduce(
-    (sum, item) => sum + (item.point.count > 0 ? item.point.count : 1),
-    0,
-  );
-  const weightedValueSum = valid.reduce(
-    (sum, item) =>
-      sum +
-      (item.point.value ?? 0) * (item.point.count > 0 ? item.point.count : 1),
-    0,
-  );
-  const value =
-    aggregation === "last"
-      ? values[values.length - 1]
-      : aggregation === "sum"
-        ? values.reduce((sum, current) => sum + current, 0)
-        : aggregation === "max"
-          ? Math.max(...values)
-          : weightedValueSum / count;
   return {
-    time: valid[0].point.time,
-    value,
-    count,
+    time: valid[0].time,
+    value: aggregateValues(valid, aggregation),
+    count: valid.reduce((sum, point) => sum + sampleWeight(point), 0),
+  };
+}
+
+function groupByBucket(
+  points: MetricSeriesPoint[],
+  intervalMs: number,
+): Map<number, MetricSeriesPoint[]> {
+  const buckets = new Map<number, MetricSeriesPoint[]>();
+  for (const { point, timeMs } of pointsWithTimeMs(points)) {
+    if (Number.isFinite(timeMs)) {
+      appendToGroup(buckets, Math.floor(timeMs / intervalMs) * intervalMs, point);
+    }
+  }
+  return buckets;
+}
+
+/** 用原始点补上聚合序列里缺失或为空的桶；已有数据的桶不动。 */
+function repairSeries<T extends MetricBoundarySeries>(
+  aggregate: T | undefined,
+  raw: T,
+  aggregation: MetricBoundaryAggregation,
+): { series: T; repairedSamples: number } {
+  const intervalSeconds = aggregate?.intervalSeconds ?? raw.intervalSeconds ?? 0;
+  const intervalMs = intervalSeconds * SECOND_MS;
+  if (!isPositiveNumber(intervalMs)) {
+    return { series: aggregate ?? raw, repairedSamples: 0 };
+  }
+
+  const points = [...(aggregate?.points ?? [])];
+  const existingBuckets = groupByBucket(points, intervalMs);
+  let repairedSamples = 0;
+  for (const [bucketMs, rawPoints] of groupByBucket(raw.points, intervalMs)) {
+    const existing = existingBuckets.get(bucketMs)?.at(-1);
+    const repaired =
+      existing && isUsableMetricPoint(existing) ? null : aggregateRawPoints(rawPoints, aggregation);
+    if (!repaired) {
+      continue;
+    }
+    const time = existing?.time ?? new Date(bucketMs).toISOString();
+    const position = existing ? points.indexOf(existing) : points.length;
+    points[position] = { ...repaired, time };
+    repairedSamples += repaired.count;
+  }
+
+  const orderedPoints = pointsWithTimeMs(points)
+    .sort(compareTimeMs)
+    .map(({ point }) => point);
+  return {
+    series: { ...(aggregate ?? raw), intervalSeconds, points: orderedPoints },
+    repairedSamples,
   };
 }
 
@@ -161,92 +216,27 @@ export function fillMetricBoundaryGaps<T extends MetricBoundarySeries>(
   aggregationByMetric: Partial<Record<string, MetricBoundaryAggregation>> = {},
 ) {
   const rawBySeries = new Map(rawSeries.map((item) => [seriesKey(item), item] as const));
+  const aggregateKeys = new Set(aggregateSeries.map(seriesKey));
   const output: T[] = [];
-  const seen = new Set<string>();
   let repairedSamples = 0;
-
-  const repairOne = (aggregate: T | undefined, raw: T) => {
-    const intervalSeconds = aggregate?.intervalSeconds ?? raw.intervalSeconds ?? 0;
-    const intervalMs = intervalSeconds * SECOND_MS;
-    if (!Number.isFinite(intervalMs) || intervalMs <= 0) {
-      return aggregate ?? raw;
-    }
-
-    const points = [...(aggregate?.points ?? [])];
-    const pointIndexByBucket = new Map<number, number>();
-    for (let index = 0; index < points.length; index += 1) {
-      const timeMs = pointTimeMs(points[index]);
-      if (Number.isFinite(timeMs)) {
-        pointIndexByBucket.set(Math.floor(timeMs / intervalMs) * intervalMs, index);
-      }
-    }
-
-    const rawBuckets = new Map<number, MetricSeriesPoint[]>();
-    for (const point of raw.points) {
-      const timeMs = pointTimeMs(point);
-      if (!Number.isFinite(timeMs)) {
-        continue;
-      }
-      const bucketMs = Math.floor(timeMs / intervalMs) * intervalMs;
-      const current = rawBuckets.get(bucketMs);
-      if (current) {
-        current.push(point);
-      }
-      else {
-        rawBuckets.set(bucketMs, [point]);
-      }
-    }
-
-    for (const [bucketMs, rawPoints] of rawBuckets) {
-      const existingIndex = pointIndexByBucket.get(bucketMs);
-      const existing = existingIndex == null ? undefined : points[existingIndex];
-      if (existing && isUsableMetricPoint(existing)) {
-        continue;
-      }
-
-      const repaired = aggregateRawPoints(
-        rawPoints,
-        aggregationByMetric[raw.metricKey] ?? "avg",
-      );
-      if (!repaired) {
-        continue;
-      }
-
-      const replacement = {
-        ...repaired,
-        time: existing?.time ?? new Date(bucketMs).toISOString(),
-      };
-      if (existingIndex == null) {
-        points.push(replacement);
-      }
-      else {
-        points[existingIndex] = replacement;
-      }
-      repairedSamples += repaired.count;
-    }
-
-    const orderedPoints = pointsWithTimeMs(points)
-      .sort(compareTimeMs)
-      .map(({ point }) => point);
-    return {
-      ...(aggregate ?? raw),
-      intervalSeconds,
-      points: orderedPoints,
-    } as T;
+  const repairInto = (aggregate: T | undefined, raw: T) => {
+    const repaired = repairSeries(aggregate, raw, aggregationByMetric[raw.metricKey] ?? "avg");
+    output.push(repaired.series);
+    repairedSamples += repaired.repairedSamples;
   };
 
   for (const aggregate of aggregateSeries) {
-    const key = seriesKey(aggregate);
-    const raw = rawBySeries.get(key);
-    seen.add(key);
-    output.push(raw ? repairOne(aggregate, raw) : aggregate);
-  }
-  for (const raw of rawSeries) {
-    const key = seriesKey(raw);
-    if (!seen.has(key)) {
-      output.push(repairOne(undefined, raw));
+    const raw = rawBySeries.get(seriesKey(aggregate));
+    if (raw) {
+      repairInto(aggregate, raw);
+    } else {
+      output.push(aggregate);
     }
   }
-
+  for (const raw of rawSeries) {
+    if (!aggregateKeys.has(seriesKey(raw))) {
+      repairInto(undefined, raw);
+    }
+  }
   return { series: output, repairedSamples };
 }

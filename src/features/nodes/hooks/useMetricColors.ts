@@ -2,7 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { useQueryClient } from "@tanstack/react-query";
 import { clearCssColorCache } from "@/features/charts/CanvasStrip";
 import { PUBLIC_CONFIG_QUERY_KEY, usePublicConfig } from "@/features/settings/usePublicConfig";
-import { updateThemeSettings, type StoredThemeSettings } from "@/features/settings/themeSettingsStore";
+import {
+  updateThemeSettings,
+  type StoredThemeSettings,
+} from "@/features/settings/themeSettingsStore";
 
 // 指标色和暗色深度保存到 theme_settings，并通过 CSS 变量全局应用。
 
@@ -146,8 +149,7 @@ function applyMetricColors(colors: MetricColors) {
     const v = colors[key];
     if (v) {
       root.style.setProperty(cssVar, v);
-    }
-    else {
+    } else {
       root.style.removeProperty(cssVar);
     }
   }
@@ -165,8 +167,7 @@ function applyDarkDepth(value: number) {
   const root = document.documentElement;
   if (depth === DEFAULT_DARK_DEPTH) {
     root.style.removeProperty("--dark-depth");
-  }
-  else {
+  } else {
     root.style.setProperty("--dark-depth", String(depth));
   }
   clearCssColorCache();
@@ -174,8 +175,7 @@ function applyDarkDepth(value: number) {
   try {
     if (depth === DEFAULT_DARK_DEPTH) {
       localStorage.removeItem(DARK_DEPTH_CACHE_KEY);
-    }
-    else {
+    } else {
       localStorage.setItem(DARK_DEPTH_CACHE_KEY, String(depth));
     }
   } catch {
@@ -189,8 +189,7 @@ function applyPalette(palette: PaletteDraft) {
   if (mono !== (root.dataset.monoMetrics === "true")) {
     if (mono) {
       root.dataset.monoMetrics = "true";
-    }
-    else {
+    } else {
       delete root.dataset.monoMetrics;
     }
     clearCssColorCache();
@@ -208,14 +207,12 @@ export function withPalette(settings: StoredThemeSettings, palette: PaletteDraft
   }
   if (Object.keys(palette.colors).length > 0) {
     next[SETTINGS_KEY] = palette.colors;
-  }
-  else {
+  } else {
     delete next[SETTINGS_KEY];
   }
   if (palette.darkDepth !== DEFAULT_DARK_DEPTH) {
     next[DARK_DEPTH_SETTINGS_KEY] = palette.darkDepth;
-  }
-  else {
+  } else {
     delete next[DARK_DEPTH_SETTINGS_KEY];
   }
   return next;

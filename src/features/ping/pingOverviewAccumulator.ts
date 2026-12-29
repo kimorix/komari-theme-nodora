@@ -5,6 +5,7 @@ import type {
   PingOverviewTaskLoadState,
   PingTaskStats,
 } from "@/types/komari";
+import { appendToGroup } from "@/utils/collections";
 import {
   assignedEmptyLine,
   assignedEmptyPing,
@@ -38,12 +39,7 @@ function indexUuidsByTask(taskIdsByClient: Map<string, number[]>): Map<number, s
   const index = new Map<number, string[]>();
   for (const [uuid, taskIds] of taskIdsByClient) {
     for (const taskId of taskIds) {
-      const uuids = index.get(taskId);
-      if (uuids) {
-        uuids.push(uuid);
-      } else {
-        index.set(taskId, [uuid]);
-      }
+      appendToGroup(index, taskId, uuid);
     }
   }
   return index;

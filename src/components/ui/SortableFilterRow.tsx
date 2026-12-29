@@ -217,8 +217,7 @@ export function SortableFilterRow({
       session.y = event.clientY;
       if (session.active) {
         event.preventDefault();
-      }
-      else if (Math.hypot(session.x - session.startX, session.y - session.startY) > MOVE_TOLERANCE_PX) {
+      } else if (Math.hypot(session.x - session.startX, session.y - session.startY) > MOVE_TOLERANCE_PX) {
         suppressClickRef.current = true;
         finish(false);
       }

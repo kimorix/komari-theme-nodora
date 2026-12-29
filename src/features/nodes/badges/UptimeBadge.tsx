@@ -380,14 +380,11 @@ function UptimePopoverBody({ uuid, summary }: { uuid: string; summary: UptimeSum
     let next: number | null = null;
     if (event.key === "ArrowLeft") {
       next = Math.max(0, current - 1);
-    }
-    else if (event.key === "ArrowRight") {
+    } else if (event.key === "ArrowRight") {
       next = Math.min(count - 1, current + 1);
-    }
-    else if (event.key === "Home") {
+    } else if (event.key === "Home") {
       next = 0;
-    }
-    else if (event.key === "End") {
+    } else if (event.key === "End") {
       next = count - 1;
     }
     if (next == null) {

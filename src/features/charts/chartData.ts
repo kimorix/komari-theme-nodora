@@ -456,8 +456,7 @@ function downsampleAlignedWith(
     let bucket = Math.floor((times[pointIndex] - min) / bucketDuration);
     if (bucket < 0) {
       bucket = 0;
-    }
-    else if (bucket >= maxPoints) {
+    } else if (bucket >= maxPoints) {
       bucket = maxPoints - 1;
     }
     timeSum[bucket] += times[pointIndex];

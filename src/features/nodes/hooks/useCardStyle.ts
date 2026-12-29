@@ -86,8 +86,7 @@ export function writeVisitorCardStyleMap(map: CardStyleMap) {
   try {
     if (serialized == null) {
       window.localStorage.removeItem(CARD_STYLE_STORAGE_KEY);
-    }
-    else {
+    } else {
       window.localStorage.setItem(CARD_STYLE_STORAGE_KEY, serialized);
     }
   } catch {

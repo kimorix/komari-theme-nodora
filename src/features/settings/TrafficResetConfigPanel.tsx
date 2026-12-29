@@ -72,8 +72,7 @@ export function TrafficResetConfigPanel({
     for (const uuid of uuids) {
       if (value === "") {
         delete next[uuid];
-      }
-      else {
+      } else {
         next[uuid] = Number(value);
       }
     }
@@ -180,8 +179,7 @@ export function TrafficResetConfigPanel({
                       const next = new Set(selected);
                       if (event.target.checked) {
                         next.add(client.uuid);
-                      }
-                      else {
+                      } else {
                         next.delete(client.uuid);
                       }
                       setSelected(next);

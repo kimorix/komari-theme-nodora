@@ -1,4 +1,5 @@
 import type { HomepagePingLine, PingOverviewItem } from "@/types/komari";
+import { isRecord } from "@/utils/guards";
 import { isFiniteNumber, isPositiveNumber } from "@/utils/numbers";
 import { MINUTE_MS } from "@/utils/time";
 import { DEFAULT_PING_REFRESH_INTERVAL, type PingOverviewMapResult } from "./pingOverview";
@@ -28,10 +29,6 @@ function assertValid(condition: unknown, field: string): asserts condition {
   if (!condition) {
     throw new InvalidPingCacheError(field);
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
 function parseNullableNumber(value: unknown, field: string): number | null {

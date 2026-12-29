@@ -1,6 +1,14 @@
 import { Fragment, Suspense, lazy, useMemo, useState } from "react";
 import { Link } from "react-router";
-import { ArrowDown, ArrowUp, ChevronDown, ChevronLeft, CircleAlert, Info, RefreshCw } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronDown,
+  ChevronLeft,
+  CircleAlert,
+  Info,
+  RefreshCw,
+} from "lucide-react";
 import "@/styles/subpage-panel.css";
 import "@/features/billing/styles/cost-summary.css";
 import "@/features/traffic/styles/traffic-stats.css";
@@ -14,8 +22,8 @@ import { useTodayTrafficStats } from "@/features/traffic/hooks/useTodayTrafficSt
 import {
   useYesterdaySamePeriodStats,
   useYesterdayTrafficStats,
-  type WindowTrafficResult,
 } from "@/features/traffic/hooks/useYesterdayTrafficStats";
+import { type WindowTrafficResult } from "@/features/traffic/model/yesterdayCoverage";
 import { TrafficCompareBadge } from "@/features/traffic/TrafficCompareBadge";
 import { TodayTrafficSummaryMobile } from "@/features/traffic/TodayTrafficSummaryMobile";
 import {

@@ -80,8 +80,7 @@ export function NodeSplitView({ uuids, device, cardStyle, showCosts, showTodayTr
           const params = new URLSearchParams(prev);
           if (next) {
             params.set(SPLIT_SELECTED_PARAM, next);
-          }
-          else {
+          } else {
             params.delete(SPLIT_SELECTED_PARAM);
           }
           return params;

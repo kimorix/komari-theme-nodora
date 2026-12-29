@@ -1,6 +1,10 @@
 import { parseTags } from "@/utils/format";
 import { getDisplayRegionCode } from "@/utils/geo";
-import { getHomeGroupLabel, HOME_ALL_GROUP, HOME_ALL_REGION } from "@/features/nodes/model/homeNodes";
+import {
+  getHomeGroupLabel,
+  HOME_ALL_GROUP,
+  HOME_ALL_REGION,
+} from "@/features/nodes/model/homeNodes";
 
 /** 首页筛选状态:分组 / 地区 / 搜索词 / 只看离线。全部写进 URL 查询参数,刷新、返回都能恢复。 */
 export interface HomeFilterState {
@@ -45,8 +49,7 @@ export function applyHomeFilterParams(
   const set = (key: string, value: string | null) => {
     if (value) {
       next.set(key, value);
-    }
-    else {
+    } else {
       next.delete(key);
     }
   };

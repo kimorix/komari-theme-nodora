@@ -494,8 +494,7 @@ export function PingChart({
       const bucket = grouped.get(record.task_id);
       if (bucket) {
         bucket.push(record);
-      }
-      else {
+      } else {
         grouped.set(record.task_id, [record]);
       }
     }
@@ -559,8 +558,7 @@ export function PingChart({
       const next = new Set(prev);
       if (next.has(taskId)) {
         next.delete(taskId);
-      }
-      else {
+      } else {
         next.add(taskId);
       }
       return next;

@@ -34,8 +34,7 @@ function takeBurstSnapshot(current: Snapshot): Snapshot {
   const now = Date.now();
   if (!burst || now - burst.at > BURST_WINDOW_MS) {
     burst = { snapshot: current, at: now };
-  }
-  else {
+  } else {
     burst.at = now;
   }
   return burst.snapshot;

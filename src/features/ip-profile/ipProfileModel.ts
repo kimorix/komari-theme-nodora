@@ -350,8 +350,7 @@ export function parseAnnouncedPrefixCount(payload: unknown): { v4: number; v6: n
     }
     if (prefix.includes(":")) {
       v6 += 1;
-    }
-    else {
+    } else {
       v4 += 1;
     }
   }
@@ -513,8 +512,7 @@ export function mergeGeo(geo: GeoReading[]): MergedGeo[] {
     const group = groups.find((item) => item.countryCode === reading.countryCode);
     if (group) {
       group.sources.push(reading.source);
-    }
-    else {
+    } else {
       groups.push(newGroup(reading, null));
     }
   }
@@ -821,17 +819,13 @@ export function buildSegmentActiveAnnouncement(
   let status: string;
   if (kind === "reserved") {
     status = "保留地址";
-  }
-  else if (kind === "pending") {
+  } else if (kind === "pending") {
     status = "反查中";
-  }
-  else if (kind === "unknown") {
+  } else if (kind === "unknown") {
     status = "查询失败";
-  }
-  else if (letter) {
+  } else if (letter) {
     status = SEGMENT_LETTER_LABELS[letter];
-  }
-  else {
+  } else {
     status = "干净";
   }
   return `${address}，${status}${isSelf ? "，本机" : ""}`;

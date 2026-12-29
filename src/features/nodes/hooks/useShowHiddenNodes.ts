@@ -35,8 +35,7 @@ export function setShowHiddenNodes(value: boolean) {
   try {
     if (value) {
       window.sessionStorage.setItem(STORAGE_KEY, "1");
-    }
-    else {
+    } else {
       window.sessionStorage.removeItem(STORAGE_KEY);
     }
   } catch {

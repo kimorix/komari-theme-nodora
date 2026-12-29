@@ -75,8 +75,7 @@ export function useHomeFilterOrder() {
         const settings = { ...current.theme_settings };
         if (context?.previousOrder === undefined) {
           delete settings[change.field];
-        }
-        else {
+        } else {
           settings[change.field] = context.previousOrder;
         }
         return { ...current, theme_settings: settings };
