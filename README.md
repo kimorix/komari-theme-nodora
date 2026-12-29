@@ -126,10 +126,15 @@ pnpm dev
 | `pnpm dev` | 启动开发服务器 |
 | `pnpm typecheck` | TypeScript 类型检查 |
 | `pnpm lint` | ESLint 检查 |
-| `pnpm test` | 运行 Vitest 单元测试 |
+| `pnpm test` | 运行 Vitest 单元与整站行为测试 |
+| `pnpm test:coverage` | 同上，并检查覆盖率下限 |
+| `pnpm test:scripts` | 用临时数据库测试 `scripts/services/` 的 Python 脚本 |
+| `pnpm check:structure` | 检查循环依赖与超长文件 |
 | `pnpm build` | 生产构建，输出到 `dist/` |
 | `pnpm package` | 构建并生成预览图与主题 ZIP |
 | `pnpm run release` | 校验版本号一致性后完成检查、构建与打包 |
+
+源码按功能归在 `src/features/<领域>/`（节点、流量、延迟、IP 画像、资产、详情、设置等），`src/pages/` 只做组合；跨领域的组件、请求与工具分别在 `src/components/`、`src/services/`、`src/utils/`。提交 PR 前请跑通上表的检查，CI 会执行同一套。
 
 **技术栈**：React 19 · TypeScript · Vite · TanStack Query · Vitest
 

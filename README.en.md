@@ -128,10 +128,15 @@ Append `?mock=1` to the dev URL to preview the full UI without a Komari backend.
 | `pnpm dev` | Start the dev server |
 | `pnpm typecheck` | TypeScript type check |
 | `pnpm lint` | ESLint |
-| `pnpm test` | Vitest unit tests |
+| `pnpm test` | Vitest unit and whole-app behaviour tests |
+| `pnpm test:coverage` | Same, plus the coverage floor |
+| `pnpm test:scripts` | Test the Python scripts in `scripts/services/` against temporary databases |
+| `pnpm check:structure` | Check for import cycles and oversized files |
 | `pnpm build` | Production build into `dist/` |
 | `pnpm package` | Build, then generate the preview image and theme ZIP |
 | `pnpm run release` | Check version numbers match, then check, build and package |
+
+Source is grouped by feature under `src/features/<area>/` (nodes, traffic, ping, IP profile, billing, instance, settings and so on); `src/pages/` only composes them. Shared components, requests and helpers live in `src/components/`, `src/services/` and `src/utils/`. Run the checks above before opening a PR; CI runs the same set.
 
 **Stack**: React 19 · TypeScript · Vite · TanStack Query · Vitest
 
