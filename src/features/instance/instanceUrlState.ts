@@ -60,6 +60,31 @@ export function pickRange(
   return options.some((option) => option.value === hours) ? hours : null;
 }
 
+interface ViewParamCheck {
+  tab: string | null;
+  range: string | null;
+  /** 请求的标签页确定不可用（被关闭或没有权限）。 */
+  forbidden: boolean;
+  /** 当前标签页的可选档位；null 表示还没拿到配置，只检查格式。 */
+  rangeOptions: readonly { value: number }[] | null;
+}
+
+/** 网址里要清掉的参数名：只列确定非法的。标签页失效时它的时间档一并失效。 */
+export function findInvalidViewParams({
+  tab,
+  range,
+  forbidden,
+  rangeOptions,
+}: ViewParamCheck): string[] {
+  const parsedTab = parseInstanceTab(tab);
+  const dropTab = tab != null && (parsedTab == null || forbidden);
+  const isRangeValid = rangeOptions
+    ? pickRange(range, rangeOptions) != null
+    : parseRangeParam(range) != null;
+  const dropRange = range != null && (dropTab || parsedTab === "ip" || !isRangeValid);
+  return [...(dropTab ? ["tab"] : []), ...(dropRange ? ["range"] : [])];
+}
+
 /** 首页筛选参数（同事把分组 / 地区写进首页网址）。只认 group / region，空值忽略。 */
 interface HomeFilterSummary {
   group: string | null;

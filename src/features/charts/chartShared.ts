@@ -172,7 +172,7 @@ export const EMPTY_CHART_TOOLTIP: ChartTooltipState = {
   time: "",
 };
 
-interface TimeRangeOption {
+export interface TimeRangeOption {
   label: string;
   value: number;
 }

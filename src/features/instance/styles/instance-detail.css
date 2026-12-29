@@ -938,3 +938,35 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* 节点不存在或加载失败时的整页提示 */
+.instance-unavailable {
+  display: flex;
+  min-height: 50vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.instance-unavailable strong {
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.instance-unavailable p {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.instance-unavailable .control-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-top: 4px;
+  padding: 0 20px;
+  font-size: 13px;
+  font-weight: 500;
+}

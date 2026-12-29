@@ -1,7 +1,6 @@
-// C 段画像（/24 全段 PTR 网格）：画像、格子分类、字母、风险、前缀位置与网格缓存编解码。
-// 从 utils/ipProfile.ts 纯移动抽出（step4-new-r2-w4），不改任何逻辑；
-// 只依赖 ./ipAddress（叶模块），不依赖 ipProfile.ts，故无循环引用。
+// C 段画像（/24 全段 PTR 网格）的分类与统计：格子种类、字母、风险、前缀位置、扫描进度与播报文案。
 
+import { sha256Hex } from "@/utils/sha256";
 import { cleanIp, ipFamily, normalizeIpForKey, segmentOf } from "./ipAddress";
 
 interface PtrSample {
@@ -16,77 +15,6 @@ export interface SegmentProfile {
   fetchedAt: number;
   samples: PtrSample[];
   asnPrefixes: { v4: number; v6: number } | null;
-}
-
-// ---------------------------------------------------------------- 去标识化哈希（与 segmentCacheKey 同文件，避免循环引用）
-
-const SHA256_K = [
-  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
-];
-const SHA256_H0 = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
-
-function rotr32(value: number, bits: number): number {
-  return (value >>> bits) | (value << (32 - bits));
-}
-
-/**
- * 同步 SHA-256（十六进制小写）。浏览器没有同步的 SHA-256（crypto.subtle 是异步），
- * 缓存键在渲染/初始化等同步路径里算，await 不进来，所以这里用纯 JS 实现；向量见单测。
- */
-export function sha256Hex(input: string): string {
-  const data = new TextEncoder().encode(input);
-  const paddedLen = (((data.length + 9 + 63) >> 6) << 6);
-  const padded = new Uint8Array(paddedLen);
-  padded.set(data);
-  padded[data.length] = 0x80;
-  const view = new DataView(padded.buffer);
-  view.setUint32(paddedLen - 8, Math.floor(data.length / 0x20000000));
-  view.setUint32(paddedLen - 4, (data.length << 3) >>> 0);
-  const h = [...SHA256_H0];
-  const w = new Array<number>(64);
-  for (let block = 0; block < paddedLen; block += 64) {
-    for (let t = 0; t < 16; t += 1) {
-      w[t] = view.getUint32(block + t * 4);
-    }
-    for (let t = 16; t < 64; t += 1) {
-      const s0 = rotr32(w[t - 15], 7) ^ rotr32(w[t - 15], 18) ^ (w[t - 15] >>> 3);
-      const s1 = rotr32(w[t - 2], 17) ^ rotr32(w[t - 2], 19) ^ (w[t - 2] >>> 10);
-      w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
-    }
-    let [a, b, c, d, e, f, g, hh] = h;
-    for (let t = 0; t < 64; t += 1) {
-      const s1 = rotr32(e, 6) ^ rotr32(e, 11) ^ rotr32(e, 25);
-      const ch = (e & f) ^ (~e & g);
-      const temp1 = (hh + s1 + ch + SHA256_K[t] + w[t]) | 0;
-      const s0 = rotr32(a, 2) ^ rotr32(a, 13) ^ rotr32(a, 22);
-      const maj = (a & b) ^ (a & c) ^ (b & c);
-      const temp2 = (s0 + maj) | 0;
-      hh = g;
-      g = f;
-      f = e;
-      e = (d + temp1) | 0;
-      d = c;
-      c = b;
-      b = a;
-      a = (temp1 + temp2) | 0;
-    }
-    h[0] = (h[0] + a) | 0;
-    h[1] = (h[1] + b) | 0;
-    h[2] = (h[2] + c) | 0;
-    h[3] = (h[3] + d) | 0;
-    h[4] = (h[4] + e) | 0;
-    h[5] = (h[5] + f) | 0;
-    h[6] = (h[6] + g) | 0;
-    h[7] = (h[7] + hh) | 0;
-  }
-  return h.map((value) => (value >>> 0).toString(16).padStart(8, "0")).join("");
 }
 
 /**
@@ -108,10 +36,17 @@ export function segmentCacheKey(ip: string, asn?: number | null) {
   return asn ? `${base}:as${asn}` : base;
 }
 
-// ---------------------------------------------------------------- C 段画像（/24 全段 PTR 网格）
-
 /** 网格里每格的分类：自定义 PTR / 通用模板 PTR / 无 PTR / 网络与广播地址 / 查询失败 / 尚未返回。 */
 export type SegmentCellKind = "custom" | "generic" | "none" | "reserved" | "unknown" | "pending";
+
+/** 一次反查的结论：ok 为 false 是查询失败，ptr 为 null 是确实没有记录。 */
+export interface PtrResult {
+  ok: boolean;
+  ptr: string | null;
+}
+
+/** 整段 256 格的反查结果；undefined 表示还没查到。 */
+export type SegmentGridResults = ReadonlyArray<PtrResult | undefined>;
 
 /** a.b.c.0 ~ a.b.c.255 的 256 个地址；非 IPv4 返回空数组。 */
 export function segmentHosts(value: string): Array<{ ip: string; host: number }> {
@@ -161,56 +96,51 @@ export function classifyPtr(ptr: string, ip: string): "custom" | "generic" {
   return kind;
 }
 
+/** 反解里带着自己的 IP（逐段或整段十六进制）：批量生成的模板。 */
+function embedsAddress(name: string, octets: string[]) {
+  const runs: string[] = name.match(/\d+/g) ?? [];
+  const hits = octets.filter((octet) => runs.includes(octet));
+  const hex = octets.map((octet) => Number(octet).toString(16).padStart(2, "0")).join("");
+  return (runs.includes(octets[3]) && hits.length >= 2) || name.includes(hex);
+}
+
+/**
+ * 首段形如 abc37、编号正好是本机主机号：模板。
+ * 字母部分是业务服务名（mail37、mx12、web5）时不算，留给后面的词匹配。
+ */
+function isNumberedTemplate(firstLabel: string, host: string) {
+  const match = /^([a-z]{0,6})[-_]?(\d+)$/.exec(firstLabel);
+  return match != null && match[2] === host && !BUSINESS_PTR_PREFIXES.has(match[1]);
+}
+
+/** 除注册域名外的各段里，有没有机房批量反解的常见词。 */
+function hasGenericWord(labels: string[]) {
+  return labels
+    .slice(0, Math.max(1, labels.length - 2))
+    .flatMap((label) => label.split(/[-_]/))
+    .some((word) => GENERIC_PTR_WORDS.has(word.replace(/\d+/g, "")));
+}
+
 function classifyPtrUncached(ptr: string, ip: string): "custom" | "generic" {
   const name = ptr.toLowerCase().replace(/\.$/, "");
   const octets = cleanIp(ip).split(".");
   if (octets.length !== 4) {
     return "custom";
   }
-  const host = octets[3];
-  const runs: string[] = name.match(/\d+/g) ?? [];
-  const hits = octets.filter((octet) => runs.includes(octet));
-  if (runs.includes(host) && hits.length >= 2) {
-    return "generic";
-  }
-  const hex = octets.map((octet) => Number(octet).toString(16).padStart(2, "0")).join("");
-  if (name.includes(hex)) {
-    return "generic";
-  }
   const labels = name.split(".");
-  const first = labels[0] ?? "";
-  const firstDigits: string[] = first.match(/\d+/g) ?? [];
-  // 首段是业务服务名 + 主机号（mail37、mx12、web5）时不算模板：字母部分在业务名前缀表里
-  // 就跳过这条 generic 规则，留给后面的词匹配/默认 custom；纯模板形如 abc37 仍走这条。
-  const firstAlpha = /^[a-z]+/.exec(first)?.[0] ?? "";
-  if (
-    firstDigits.length === 1 &&
-    firstDigits[0] === host &&
-    /^[a-z]{0,6}[-_]?\d+$/.test(first) &&
-    !BUSINESS_PTR_PREFIXES.has(firstAlpha)
-  )
-    {
-    return "generic";
-  }
-  if (name.includes("your-server")) {
-    return "generic";
-  }
-  for (const label of labels.slice(0, Math.max(1, labels.length - 2))) {
-    for (const word of label.split(/[-_]/)) {
-      const bare = word.replace(/\d+/g, "");
-      if (bare && GENERIC_PTR_WORDS.has(bare)) {
-        return "generic";
-      }
-    }
-  }
-  return "custom";
+  const isTemplate =
+    embedsAddress(name, octets) ||
+    isNumberedTemplate(labels[0], octets[3]) ||
+    name.includes("your-server") ||
+    hasGenericWord(labels);
+  return isTemplate ? "generic" : "custom";
 }
 
 /** 一格的最终分类：保留地址优先；undefined 表示还没返回。 */
 export function segmentCellKind(
   host: number,
   ip: string,
-  result: { ok: boolean; ptr: string | null } | undefined,
+  result: PtrResult | undefined,
 ): SegmentCellKind {
   if (isReservedHost(host)) {
     return "reserved";
@@ -258,6 +188,14 @@ export interface SegmentRiskFlags {
   reported: boolean;
 }
 
+/** 风险字母，按优先级从高到低。 */
+const RISK_LETTERS: ReadonlyArray<readonly [keyof SegmentRiskFlags, SegmentCellLetter]> = [
+  ["malicious", "B"],
+  ["attacker", "A"],
+  ["tor", "T"],
+  ["reported", "R"],
+];
+
 /**
  * 一格显示的字母：风险按 B>A>T>R>p 只取最高优先级；
  * 无 PTR 又无风险返回 null（绿色底空白）；还没返回也是 null（灰色脉冲）。
@@ -266,31 +204,17 @@ export function segmentCellLetter(
   kind: SegmentCellKind,
   risks: SegmentRiskFlags | null,
 ): SegmentCellLetter | null {
-  if (kind === "reserved") {
-    return "×";
-  }
   if (kind === "pending") {
     return null;
   }
-  if (kind === "unknown") {
-    return "!";
+  if (kind === "reserved" || kind === "unknown") {
+    return kind === "reserved" ? "×" : "!";
   }
-  if (risks?.malicious) {
-    return "B";
+  const risk = RISK_LETTERS.find(([key]) => risks?.[key]);
+  if (risk) {
+    return risk[1];
   }
-  if (risks?.attacker) {
-    return "A";
-  }
-  if (risks?.tor) {
-    return "T";
-  }
-  if (risks?.reported) {
-    return "R";
-  }
-  if (kind === "custom" || kind === "generic") {
-    return "p";
-  }
-  return null;
+  return kind === "none" ? null : "p";
 }
 
 export function countSegmentLetters(
@@ -341,94 +265,11 @@ export function segmentGridCacheKey(ip: string) {
   return `${IP_SEGMENT_GRID_CACHE_PREFIX}${hashForCacheKey(segmentOf(ip) ?? cleanIp(ip))}`;
 }
 
-/** 网格缓存：cells 只存成功格的 PTR（字符串 / null 无记录），failed 列出失败主机位。
- * 失败格不冻结成“查询失败”：下次打开只补扫 failed 里的格子，成功格直接显示。 */
-interface SegmentGridCache {
-  cells: Array<string | null>;
-  failed: number[];
-}
-
-export function encodeSegmentGrid(results: Array<{ ok: boolean; ptr: string | null } | undefined>): SegmentGridCache {
-  const cells: Array<string | null> = [];
-  const failed: number[] = [];
-  for (let host = 0; host < 256; host += 1) {
-    const result = results[host];
-    if (isReservedHost(host)) {
-      cells.push(null);
-      continue;
-    }
-    if (!result || !result.ok) {
-      cells.push(null);
-      failed.push(host);
-      continue;
-    }
-    cells.push(result.ptr);
-  }
-  return { cells, failed };
-}
-
-function decodeGridCells(cells: unknown, failed: ReadonlySet<number>): Array<{ ok: boolean; ptr: string | null } | undefined> | null {
-  if (!Array.isArray(cells) || cells.length !== 256) {
-    return null;
-  }
-  const out: Array<{ ok: boolean; ptr: string | null } | undefined> = [];
-  for (let host = 0; host < 256; host += 1) {
-    const item: unknown = cells[host];
-    // 元素只允许字符串（PTR）或 null（无记录）：数字、布尔、对象等非法类型说明缓存已损坏，
-    // 整个缓存判无效（返回 null 触发重扫），不要静默当成“无 PTR”。
-    if (item !== null && typeof item !== "string") {
-      return null;
-    }
-    // 失败格解码成 undefined（未查询），调用方补扫，不冻结成“!”。保留格的 cells 是 null
-    // 且不在 failed 里，解成 { ok: true, ptr: null }，segmentCellKind 仍按 host 判保留。
-    out.push(failed.has(host) ? undefined : { ok: true, ptr: item });
-  }
-  return out;
-}
-
-export function decodeSegmentGrid(cache: unknown): Array<{ ok: boolean; ptr: string | null } | undefined> | null {
-  if (Array.isArray(cache)) {
-    // 旧格式数组（v1：PTR 字符串 / null / 0 查询失败）：逐项校验类型，非法元素整个缓存判无效；
-    // 0 是失败格，解码成 undefined 待补扫。
-    if (cache.length !== 256) {
-      return null;
-    }
-    const failed = new Set<number>();
-    const cells: Array<string | null> = [];
-    for (let host = 0; host < 256; host += 1) {
-      const item: unknown = cache[host];
-      if (item === 0) {
-        failed.add(host);
-        cells.push(null);
-        continue;
-      }
-      if (item !== null && typeof item !== "string") {
-        return null;
-      }
-      cells.push(item);
-    }
-    return decodeGridCells(cells, failed);
-  }
-  const record = cache && typeof cache === "object" ? (cache as Record<string, unknown>) : null;
-  if (!record || !Array.isArray(record.cells) || !Array.isArray(record.failed)) {
-    return null;
-  }
-  const failed = new Set<number>();
-  for (const host of record.failed as unknown[]) {
-    if (typeof host !== "number" || !Number.isInteger(host) || host < 0 || host > 255) {
-      return null;
-    }
-    failed.add(host);
-  }
-  return decodeGridCells(record.cells, failed);
-}
-
-
 /** 重扫前后有变化的格子数（“已更新 · N 格有变化”）：PTR 结论或查询成败不同都算一格变化；
  * 之前没有结果的格子（首次扫到）不算“变化”，否则首扫会报 254 格变化。 */
 export function countSegmentChanges(
-  before: ReadonlyArray<{ ok: boolean; ptr: string | null } | undefined> | null,
-  after: ReadonlyArray<{ ok: boolean; ptr: string | null } | undefined>,
+  before: SegmentGridResults | null,
+  after: SegmentGridResults,
 ): number {
   if (!before) {
     return 0;
@@ -478,4 +319,25 @@ export function segmentCellStatus(
     return { label: "干净 · 无 PTR", tone: "clean" };
   }
   return { label: "有 PTR", tone: "ptr" };
+}
+
+export function buildSegmentDoneAnnouncement(unknownCount: number): string {
+  return `扫描完成，254 个地址已反查${unknownCount > 0 ? `，其中 ${unknownCount} 个查询失败` : ""}`;
+}
+
+/** 还没有结论的格子，播报时只说状态。 */
+const PENDING_KIND_TEXT: Partial<Record<SegmentCellKind, string>> = {
+  reserved: "保留地址",
+  pending: "反查中",
+  unknown: "查询失败",
+};
+
+export function buildSegmentActiveAnnouncement(
+  address: string,
+  letter: SegmentCellLetter | null,
+  kind: SegmentCellKind,
+  isSelf: boolean,
+): string {
+  const status = PENDING_KIND_TEXT[kind] ?? (letter ? SEGMENT_LETTER_LABELS[letter] : "干净");
+  return `${address}，${status}${isSelf ? "，本机" : ""}`;
 }

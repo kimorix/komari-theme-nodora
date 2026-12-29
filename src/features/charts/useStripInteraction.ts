@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { REDUCED_MOTION_QUERY, supportsFineHover } from "@/utils/mediaQuery";
+import { prefersReducedMotion, supportsFineHover } from "@/utils/mediaQuery";
 import { moveCanvasStripIndex } from "./canvasStripKeyboard";
 
 const HOVER_ANIMATION_MS = 150;
@@ -42,8 +42,7 @@ function useHoverAnimation() {
     const duration = HOVER_ANIMATION_MS * Math.abs(target - startProgress);
     const finish = () =>
       commit({ hoverIndex: target === 0 ? null : hoverIndex, hoverProgress: target });
-    const reduceMotion = window.matchMedia?.(REDUCED_MOTION_QUERY).matches ?? false;
-    if (reduceMotion || duration <= 0) {
+    if (prefersReducedMotion() || duration <= 0) {
       finish();
       return;
     }

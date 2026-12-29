@@ -8,7 +8,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 
 const HomeIpProfile = lazy(() =>
-  import("@/features/ip-profile/IpProfileSheet").then((module) => ({ default: module.HomeIpProfile })),
+  import("@/features/ip-profile/IpProfileEntry").then((module) => ({ default: module.HomeIpProfile })),
 );
 
 const ThemeManage = lazy(() =>

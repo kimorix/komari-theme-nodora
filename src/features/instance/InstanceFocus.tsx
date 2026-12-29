@@ -1,3 +1,4 @@
+import { ONLINE_STATUS_LABELS, onlineStatus } from "@/features/nodes/model/onlineStatus";
 import * as React from "react";
 import { Search } from "lucide-react";
 import { Flag } from "@/components/ui/Flag";
@@ -104,7 +105,7 @@ function NodePicker({ uuid, nodes, onSelect }: FocusProps) {
             <i
               className="lp-dot"
               data-online={String(n.online)}
-              aria-label={n.online == null ? "待上报" : n.online ? "在线" : "离线"}
+              aria-label={ONLINE_STATUS_LABELS[onlineStatus(n.online)]}
               role="img"
             />
           </button>

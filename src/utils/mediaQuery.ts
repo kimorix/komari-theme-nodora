@@ -2,6 +2,15 @@
 export const MOBILE_VIEWPORT_QUERY = "(max-width: 720px)";
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
+export function prefersReducedMotion(): boolean {
+  return window.matchMedia?.(REDUCED_MOTION_QUERY).matches ?? false;
+}
+
+/** 主动滚动用的动画方式：系统要求减少动效时直接跳到位。 */
+export function preferredScrollBehavior(): ScrollBehavior {
+  return prefersReducedMotion() ? "auto" : "smooth";
+}
+
 /**
  * 订阅 MediaQueryList 的 `change` 事件并返回取消订阅函数。Safari < 14 没在 MediaQueryList 上
  * 实现 addEventListener,故回退到已废弃的 addListener/removeListener。

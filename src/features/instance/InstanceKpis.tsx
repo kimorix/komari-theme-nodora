@@ -15,6 +15,12 @@ import { formatByteRate, formatByteRateLabel, formatBytes } from "@/utils/format
 import { clamp01 } from "@/utils/numbers";
 import { latencyHeatColor } from "@/features/nodes/model/metricTone";
 
+/** 丢包率（%）达到这些值时提示 / 告警。 */
+const LOSS_WARN_PCT = 1;
+const LOSS_BAD_PCT = 5;
+/** 延迟达到这个值（ms）就不再显示小数。 */
+const LATENCY_INTEGER_FROM_MS = 100;
+
 type Tone = "ok" | "warn" | "bad";
 
 function usageTone(pct: number): Tone {
@@ -44,16 +50,7 @@ export function kpiMeterValueNow(bar: number): number {
   return Math.round(kpiBarWidthPct(bar));
 }
 
-function Kpi({
-  icon,
-  label,
-  value,
-  unit,
-  sub,
-  bar,
-  tone = "ok",
-  footer,
-}: {
+interface KpiProps {
   icon: ReactNode;
   label: string;
   value: ReactNode;
@@ -63,7 +60,18 @@ function Kpi({
   bar?: number;
   tone?: Tone;
   footer?: ReactNode;
-}) {
+}
+
+function Kpi({
+  icon,
+  label,
+  value,
+  unit,
+  sub,
+  bar,
+  tone = "ok",
+  footer,
+}: KpiProps) {
   return (
     <div className="instance-kpi" data-tone={tone}>
       <div className="instance-kpi-label">
@@ -93,39 +101,121 @@ function Kpi({
   );
 }
 
-function usePingKpi(uuid: string, enabled: boolean) {
+type PingPayload = NonNullable<ReturnType<typeof usePingRecords>["data"]>;
+
+type PingKpiState =
+  | { state: "off" | "loading" | "empty" }
+  | { state: "ready"; avg: number | null; loss: number | null; lines: number };
+
+const PING_STATE_TEXT = {
+  off: "Ping 图表已关闭",
+  loading: "加载中…",
+  empty: "未配置 Ping 任务",
+};
+
+function average(values: number[]): number | null {
+  return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+}
+
+function lossPercent(total: number, valid: number): number | null {
+  return total > 0 ? ((total - valid) / total) * 100 : null;
+}
+
+function summarizePing({ stats, records }: PingPayload, uuid: string) {
+  const own = (stats ?? []).filter((stat) => !stat.client || stat.client === uuid);
+  if (own.length > 0) {
+    const total = own.reduce((sum, stat) => sum + stat.total, 0);
+    const valid = own.reduce((sum, stat) => sum + stat.valid, 0);
+    const averages = own.flatMap(({ avg }) => (avg != null && avg >= 0 ? [avg] : []));
+    return { avg: average(averages), loss: lossPercent(total, valid) };
+  }
+  // 旧后端没有 stats：用原始记录粗算
+  const values = records.map((record) => record.value).filter((value) => value >= 0);
+  return { avg: average(values), loss: lossPercent(records.length, values.length) };
+}
+
+function usePingKpi(uuid: string, enabled: boolean): PingKpiState {
   const { data, isPending } = usePingRecords(uuid, 1, enabled);
   if (!enabled) {
-    return { state: "off" as const };
+    return { state: "off" };
   }
   if (isPending) {
-    return { state: "loading" as const };
+    return { state: "loading" };
   }
-  const stats = (data?.stats ?? []).filter((stat) => !stat.client || stat.client === uuid);
-  const lines = data?.tasks.length ?? 0;
-  if (!lines) {
-    return { state: "empty" as const };
+  if (!data?.tasks.length) {
+    return { state: "empty" };
   }
-  const avgs = stats.map((stat) => stat.avg).filter((v): v is number => v != null && v >= 0);
-  const total = stats.reduce((sum, stat) => sum + stat.total, 0);
-  const valid = stats.reduce((sum, stat) => sum + stat.valid, 0);
-  let avg = avgs.length ? avgs.reduce((a, b) => a + b, 0) / avgs.length : null;
-  let loss = total > 0 ? ((total - valid) / total) * 100 : null;
-  if (!stats.length) {
-    // 旧后端没有 stats：用原始记录粗算
-    const records = data?.records ?? [];
-    const ok = records.filter((record) => record.value >= 0);
-    avg = ok.length ? ok.reduce((sum, record) => sum + record.value, 0) / ok.length : null;
-    loss = records.length ? ((records.length - ok.length) / records.length) * 100 : null;
+  return { state: "ready", lines: data.tasks.length, ...summarizePing(data, uuid) };
+}
+
+function lossTone(loss: number | null): Tone {
+  if (loss == null || loss < LOSS_WARN_PCT) {
+    return "ok";
   }
-  return { state: "ready" as const, avg, loss, lines };
+  return loss >= LOSS_BAD_PCT ? "bad" : "warn";
+}
+
+function PingKpi({ uuid, enabled }: { uuid: string; enabled: boolean }) {
+  const ping = usePingKpi(uuid, enabled);
+  const icon = <Radio size={14} strokeWidth={1.9} aria-hidden />;
+  if (ping.state !== "ready") {
+    return <Kpi icon={icon} label="延迟" value="—" sub={PING_STATE_TEXT[ping.state]} />;
+  }
+  const { avg, loss, lines } = ping;
+  return (
+    <Kpi
+      icon={icon}
+      label="延迟"
+      value={
+        avg == null ? (
+          "—"
+        ) : (
+          <>
+            <i
+              className="instance-kpi-dot"
+              style={{ background: latencyHeatColor(avg) }}
+              aria-hidden
+            />
+            {avg.toFixed(avg >= LATENCY_INTEGER_FROM_MS ? 0 : 1)}
+          </>
+        )
+      }
+      unit={avg == null ? undefined : "ms"}
+      tone={lossTone(loss)}
+      footer={<span className="instance-kpi-note">近 1 小时 · {lines} 条线路</span>}
+      sub={`丢包 ${loss == null ? "—" : `${loss.toFixed(1)}%`}`}
+    />
+  );
+}
+
+function usagePercent(used: number, total: number) {
+  return total > 0 ? (used / total) * 100 : 0;
+}
+
+function CapacityKpi({ icon, label, used, total }: {
+  icon: ReactNode;
+  label: string;
+  used: number;
+  total: number;
+}) {
+  const percent = usagePercent(used, total);
+  return (
+    <Kpi
+      icon={icon}
+      label={label}
+      value={percent.toFixed(1)}
+      unit="%"
+      bar={percent}
+      tone={usageTone(percent)}
+      sub={`${formatBytes(used)} / ${formatBytes(total)}`}
+    />
+  );
 }
 
 /** 关键指标一排：CPU / 内存 / 磁盘 / 网络 / 负载 / 延迟。 */
 export function InstanceKpis({ uuid, pingEnabled }: { uuid: string; pingEnabled: boolean }) {
   const meta = useNodeMeta(uuid);
   const metrics = useNodeMetrics(uuid);
-  const ping = usePingKpi(uuid, pingEnabled);
   if (!meta || !metrics) {
     return null;
   }
@@ -135,8 +225,6 @@ export function InstanceKpis({ uuid, pingEnabled }: { uuid: string; pingEnabled:
   const down = formatByteRate(metrics.netDown);
   const netTotal = metrics.netDown + metrics.netUp;
   const downShare = netTotal > 0 ? (metrics.netDown / netTotal) * 100 : 50;
-  const ramPct = metrics.ramTotal > 0 ? (metrics.ramUsed / metrics.ramTotal) * 100 : 0;
-  const diskPct = metrics.diskTotal > 0 ? (metrics.diskUsed / metrics.diskTotal) * 100 : 0;
 
   return (
     <section className="instance-kpis" aria-label="关键指标">
@@ -149,23 +237,17 @@ export function InstanceKpis({ uuid, pingEnabled }: { uuid: string; pingEnabled:
         tone={usageTone(metrics.cpuPct)}
         sub={meta.cpu_cores > 0 ? `${meta.cpu_cores} 核` : meta.cpu_name || "—"}
       />
-      <Kpi
+      <CapacityKpi
         icon={<MemoryStick size={14} strokeWidth={1.9} aria-hidden />}
         label="内存"
-        value={ramPct.toFixed(1)}
-        unit="%"
-        bar={ramPct}
-        tone={usageTone(ramPct)}
-        sub={`${formatBytes(metrics.ramUsed)} / ${formatBytes(metrics.ramTotal)}`}
+        used={metrics.ramUsed}
+        total={metrics.ramTotal}
       />
-      <Kpi
+      <CapacityKpi
         icon={<HardDrive size={14} strokeWidth={1.9} aria-hidden />}
         label="磁盘"
-        value={diskPct.toFixed(1)}
-        unit="%"
-        bar={diskPct}
-        tone={usageTone(diskPct)}
-        sub={`${formatBytes(metrics.diskUsed)} / ${formatBytes(metrics.diskTotal)}`}
+        used={metrics.diskUsed}
+        total={metrics.diskTotal}
       />
       <Kpi
         icon={<Activity size={14} strokeWidth={1.9} aria-hidden />}
@@ -198,44 +280,7 @@ export function InstanceKpis({ uuid, pingEnabled }: { uuid: string; pingEnabled:
         tone={usageTone(loadPct)}
         sub={`5m ${metrics.load5.toFixed(2)} · 15m ${metrics.load15.toFixed(2)}`}
       />
-      <Kpi
-        icon={<Radio size={14} strokeWidth={1.9} aria-hidden />}
-        label="延迟"
-        value={
-          ping.state === "ready" && ping.avg != null ? (
-            <>
-              <i className="instance-kpi-dot" style={{ background: latencyHeatColor(ping.avg) }} aria-hidden />
-              {ping.avg.toFixed(ping.avg >= 100 ? 0 : 1)}
-            </>
-          ) : (
-            "—"
-          )
-        }
-        unit={ping.state === "ready" && ping.avg != null ? "ms" : undefined}
-        tone={
-          ping.state === "ready" && ping.loss != null
-            ? ping.loss >= 5
-              ? "bad"
-              : ping.loss >= 1
-                ? "warn"
-                : "ok"
-            : "ok"
-        }
-        footer={
-          ping.state === "ready" ? (
-            <span className="instance-kpi-note">近 1 小时 · {ping.lines} 条线路</span>
-          ) : null
-        }
-        sub={
-          ping.state === "ready"
-            ? `丢包 ${ping.loss != null ? `${ping.loss.toFixed(1)}%` : "—"}`
-            : ping.state === "loading"
-              ? "加载中…"
-              : ping.state === "off"
-                ? "Ping 图表已关闭"
-                : "未配置 Ping 任务"
-        }
-      />
+      <PingKpi uuid={uuid} enabled={pingEnabled} />
     </section>
   );
 }

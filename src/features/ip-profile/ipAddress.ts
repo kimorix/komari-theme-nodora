@@ -1,6 +1,4 @@
 // IP 地址原语：校验、展开、地址族、私网判断、反向解析名、网段归属、前缀规模。
-// 从 utils/ipProfile.ts 纯移动抽出（step4-new-r1-w4），不改任何逻辑；
-// ipProfile.ts 与 C 段网格都依赖它，故放在叶模块，避免循环引用。
 
 export type IpFamily = 4 | 6;
 
@@ -98,8 +96,10 @@ function cleanedIpFamily(value: string | null | undefined): {
   family: IpFamily | null;
 } {
   const address = cleanIp(value);
-  const family = IPV4_RE.test(address) ? 4 : expandIpv6(address) ? 6 : null;
-  return { address, family };
+  if (IPV4_RE.test(address)) {
+    return { address, family: 4 };
+  }
+  return { address, family: expandIpv6(address) ? 6 : null };
 }
 
 export function ipFamily(value: string): IpFamily | null {
@@ -119,50 +119,44 @@ export function normalizeIpForKey(value: string): string {
   return groups ? groups.join(":") : address;
 }
 
-/** 内网、回环、链路本地、CGNAT、组播等查不出公网画像的地址。 */
-function isPrivateIp(value: string): boolean {
-  const { address, family } = cleanedIpFamily(value);
-  if (family === 4) {
-    const [a, b] = address.split(".").map(Number);
-    return (
-      a === 0 ||
-      a === 10 ||
-      a === 127 ||
-      a >= 224 ||
-      (a === 100 && b >= 64 && b <= 127) ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168)
-    );
+/** IPv4 的内网、回环、链路本地、CGNAT、组播与保留段。 */
+function isPrivateIpv4(address: string): boolean {
+  const [a, b] = address.split(".").map(Number);
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    a >= 224 ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168)
+  );
+}
+
+/** IPv6 非公网段：[掩码, 首组取值]。 */
+const PRIVATE_IPV6_RANGES: ReadonlyArray<readonly [number, number]> = [
+  [0xfe00, 0xfc00], // fc00::/7 内网
+  [0xffc0, 0xfe80], // fe80::/10 链路本地
+  [0xff00, 0xff00], // ff00::/8 组播
+];
+
+function isPrivateIpv6(address: string): boolean {
+  const groups = expandIpv6(address)!.map((group) => Number.parseInt(group, 16));
+  // :: 未指定地址与 ::1 回环地址
+  if (groups.slice(0, 7).every((group) => group === 0) && groups[7] <= 1) {
+    return true;
   }
-  if (family === 6) {
-    const groups = expandIpv6(address)!;
-    const first = Number.parseInt(groups[0], 16);
-    if (groups.every((group) => group === "0000")) {
-      return true;
-    }
-    if (groups.slice(0, 7).every((group) => group === "0000") && groups[7] === "0001") {
-      return true;
-    }
-    // ::ffff:a.b.c.d 映射地址交给 IPv4 那边处理
-    if ((first & 0xfe00) === 0xfc00) {
-      return true; // fc00::/7
-    }
-    if ((first & 0xffc0) === 0xfe80) {
-      return true; // fe80::/10
-    }
-    if ((first & 0xff00) === 0xff00) {
-      return true; // ff00::/8
-    }
-    return false;
-  }
-  return true;
+  return PRIVATE_IPV6_RANGES.some(([mask, value]) => (groups[0] & mask) === value);
 }
 
 /** 能做画像的地址：完整合法（访客拿到的打码地址不算）且是公网地址。 */
 export function isProfileableIp(value: string | null | undefined): boolean {
   const { address, family } = cleanedIpFamily(value);
-  return Boolean(address) && family != null && !isPrivateIp(address);
+  if (family == null) {
+    return false;
+  }
+  return family === 4 ? !isPrivateIpv4(address) : !isPrivateIpv6(address);
 }
 
 export function ptrQueryName(value: string): string | null {

@@ -1,7 +1,7 @@
 import type { MouseEvent } from "react";
 import { useOpenHomeIpProfile } from "@/features/ip-profile/ipProfileNav";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
-import { isProfileableIp } from "@/features/ip-profile/ipProfileModel";
+import { isProfileableIp } from "@/features/ip-profile/ipAddress";
 
 // V4/V6 双栈标识：后端仅在登录态下发真实 ipv4/ipv6，前端只读"有没有"来亮对应标签，
 // 不渲染 IP 本身。两种卡片共用，样式由 .ip-stack-badge 提供（仅字样）。

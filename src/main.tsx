@@ -7,7 +7,7 @@ import { authQueryOptions } from "./hooks/useAuth";
 import { publicConfigQueryOptions } from "@/features/settings/usePublicConfig";
 import { queryClient } from "@/services/http/queryClient";
 import { runWhenIdle } from "./utils/idle";
-import { pruneExpiredIpProfileCache } from "@/features/ip-profile/ipProfileModel";
+import { pruneExpiredIpProfileCache } from "@/features/ip-profile/ipProfileCache";
 import { whenStylesReady } from "./utils/stylesReady";
 import {
   isAdminPath,

@@ -32,11 +32,9 @@ export function StreamUnlockCard({
   const families = streamFamilies(check);
   const [picked, setPicked] = useState<StreamFamily | null>(null);
   const family =
-    picked && families.includes(picked)
-      ? picked
-      : families.includes(preferredFamily)
-        ? preferredFamily
-        : (families[0] ?? preferredFamily);
+    [picked, preferredFamily].find((item) => item != null && families.includes(item)) ??
+    families[0] ??
+    preferredFamily;
   // 分钟级刷新“N 小时前”即可，不需要秒级时钟。
   const now = useMinuteClock();
   const rows = streamRows(check, family);

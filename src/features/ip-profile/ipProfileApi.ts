@@ -1,8 +1,7 @@
 import { fetchWithTimeout } from "@/utils/abort";
+import { assembleProfile, type IpProfile } from "./ipProfileModel";
+import { cleanIp, ipFamily, ptrQueryName, segmentOf } from "./ipAddress";
 import {
-  assembleProfile,
-  cleanIp,
-  ipFamily,
   parseAnnouncedPrefixCount,
   parseDohPtrResult,
   parseIpapi,
@@ -11,13 +10,8 @@ import {
   parseRipeMaxmind,
   parseRipePrefixOverview,
   parseRipeRirCountry,
-  ptrQueryName,
-  isReservedHost,
-  segmentHosts,
-  segmentOf,
-  type IpProfile,
-  type SegmentProfile,
-} from "./ipProfileModel";
+} from "./ipProfileSources";
+import { isReservedHost, segmentHosts, type SegmentProfile } from "./ipProfileSegment";
 import { mapLimit } from "@/utils/mapLimit";
 
 // 只用免 key、支持 https + CORS 的公开接口（2026-11-05 实测 Access-Control-Allow-Origin 均可用）。
