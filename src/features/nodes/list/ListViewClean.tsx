@@ -130,10 +130,10 @@ const ListRowClean = memo(function ListRowClean({
         {osName}
       </span>
 
-      {resourcesOf(model).map(({ key, fraction, color }) => (
-        <div key={key} className={clsx("lt-g", key === "load" && "lt-c-load")}>
-          <ResourceValue model={model} metric={key} />
-          <Bar fraction={fraction} color={color} stale={isOffline} />
+      {resourcesOf(model).map((metric) => (
+        <div key={metric.key} className={clsx("lt-g", metric.key === "load" && "lt-c-load")}>
+          <ResourceValue metric={metric} stale={isOffline} />
+          <Bar fraction={metric.fraction} color={metric.color} stale={isOffline} />
         </div>
       ))}
 

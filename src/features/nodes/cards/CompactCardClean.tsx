@@ -85,14 +85,14 @@ export const CompactCardClean = memo(function CompactCardClean({
       </div>
 
       <div className="cc-res">
-        {resourcesOf(model).map(({ key, label, total, fraction, color }) => (
-          <div key={key} className="cc-m">
+        {resourcesOf(model).map((metric) => (
+          <div key={metric.key} className="cc-m">
             <span className="cc-k">
-              {label}
-              {total && <small>{total}</small>}
+              {metric.label}
+              {metric.total && <small>{metric.total}</small>}
             </span>
-            <ResourceValue model={model} metric={key} />
-            <Bar fraction={fraction} color={color} stale={isOffline} />
+            <ResourceValue metric={metric} stale={isOffline} />
+            <Bar fraction={metric.fraction} color={metric.color} stale={isOffline} />
           </div>
         ))}
       </div>

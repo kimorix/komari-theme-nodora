@@ -35,7 +35,7 @@ import {
 import type { UptimeSummary } from "@/features/nodes/model/uptime";
 import { NodeTodayTrafficPopover } from "@/features/traffic/NodeTodayTrafficPopover";
 import type { TrafficTrendSample } from "@/types/komari";
-import { useQuotaDaily } from "./splitShared";
+import { useQuotaDaily } from "./useQuotaDaily";
 
 const EMPTY_TREND: { up: TrafficTrendSample[]; down: TrafficTrendSample[] } = { up: [], down: [] };
 const UNKNOWN_READING = { value: "—", unit: "" };

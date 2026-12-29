@@ -119,25 +119,21 @@ export const NodeListRow = memo(function NodeListRow({
         </span>
       </div>
 
-      {resourcesOf(model).map(({ key, fraction, color }) => (
-        <div
-          key={key}
-          className={clsx("node-list-cell", key === "load" ? "col-load" : "col-metric")}
-        >
-          <ListGauge
-            value={
-              key === "load"
-                ? node.load1.toFixed(2)
-                : pctText({ cpu: node.cpuPct, memory: node.ramPct, disk: node.diskPct }[key])
-            }
-            unit={key === "load" ? "" : "%"}
-            fraction={fraction}
-            paint={color}
-            redrawKey={redrawKey}
-            stale={isOffline}
-          />
-        </div>
-      ))}
+      {resourcesOf(model).map((metric) => {
+        const isLoad = metric.key === "load";
+        return (
+          <div key={metric.key} className={clsx("node-list-cell", isLoad ? "col-load" : "col-metric")}>
+            <ListGauge
+              value={isLoad ? metric.value.toFixed(2) : pctText(metric.value)}
+              unit={isLoad ? "" : "%"}
+              fraction={metric.fraction}
+              paint={metric.color}
+              redrawKey={redrawKey}
+              stale={isOffline}
+            />
+          </div>
+        );
+      })}
 
       <div className="node-list-cell col-live node-list-stack">
         <RateLine icon={<ArrowUp size={11} strokeWidth={2.4} />} rate={model.upRate} stale={isOffline} />

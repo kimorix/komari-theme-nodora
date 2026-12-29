@@ -876,6 +876,21 @@
   min-width: 0;
 }
 
+/* 地球图标右下角叠一枚方向小箭头。 */
+.traffic-stat-globe {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+}
+.traffic-stat-globe > svg + svg {
+  position: absolute;
+  right: -2px;
+  bottom: -1px;
+}
+
 /* 流量配额:今日 · 剩余在左、used/limit · 重置在右,单行;下方为一条连续填充条,整条渐变由
    trafficQuotaSegmentColor() 的位置色拼成,右侧遮罩按 litCount 盖掉未用部分。 */
 .traffic-quota, .multi-ping-metric-column {

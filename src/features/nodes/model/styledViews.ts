@@ -86,7 +86,7 @@ function peakOf(rate: number | null, at: number | null): PeakView {
 }
 
 /**
- * 今日 / 今日峰值 / 预计剩余（与 NodeQuotaDailyStats 同一口径）。
+ * 今日 / 今日峰值 / 预计剩余。
  * forecast 由调用方用 trafficForecast 算好传进来（null = 算不出，不编数、不占位）。
  */
 export function resolveQuotaDaily({

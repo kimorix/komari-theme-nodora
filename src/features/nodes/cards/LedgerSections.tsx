@@ -103,7 +103,7 @@ export function ResourceLedger({ model, rowsClassName }: LedgerSectionProps) {
             key={metric.key}
             label={metric.label}
             gauge={<Bar fraction={metric.fraction} color={metric.color} stale={isOffline} />}
-            value={<ResourceValue model={model} metric={metric.key} />}
+            value={<ResourceValue metric={metric} stale={isOffline} />}
             detail={<ResourceDetail metric={metric} cores={node.cpu_cores || 0} />}
           />
         ))}

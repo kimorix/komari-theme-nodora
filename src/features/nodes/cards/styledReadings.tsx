@@ -5,6 +5,7 @@ import { latencyHeatColor } from "@/features/nodes/model/metricTone";
 import { rateCell } from "@/features/nodes/model/styledViews";
 import type { TrafficDisplay } from "@/features/traffic/model/traffic";
 import { formatBytes, type ByteRateDisplay } from "@/utils/format";
+import { formatPercentValue } from "./nodeCardShared";
 import { Pct, worstLoss, type PingRow, type StyledCardModel } from "./shared";
 
 /** 节点数据已就绪的卡片模型。 */
@@ -15,6 +16,8 @@ export type ResourceKey = "cpu" | "memory" | "disk" | "load";
 export interface ResourceMetric {
   key: ResourceKey;
   label: string;
+  /** 百分比；负载是 1 分钟均值。 */
+  value: number;
   /** 条 / 柱的占比 0–1。 */
   fraction: number;
   color: string;
@@ -30,6 +33,7 @@ export function resourcesOf({ node, loadFraction }: ReadyCardModel): ResourceMet
     {
       key: "cpu",
       label: "CPU",
+      value: node.cpuPct,
       fraction: node.cpuPct / 100,
       color: "var(--progress-cpu)",
       total: `${node.cpu_cores || 0} 核`,
@@ -37,6 +41,7 @@ export function resourcesOf({ node, loadFraction }: ReadyCardModel): ResourceMet
     {
       key: "memory",
       label: "内存",
+      value: node.ramPct,
       fraction: node.ramPct / 100,
       color: "var(--progress-memory)",
       used: formatBytes(node.ramUsed),
@@ -45,12 +50,19 @@ export function resourcesOf({ node, loadFraction }: ReadyCardModel): ResourceMet
     {
       key: "disk",
       label: "磁盘",
+      value: node.diskPct,
       fraction: node.diskPct / 100,
       color: "var(--progress-disk)",
       used: formatBytes(node.diskUsed),
       total: formatBytes(node.diskTotal),
     },
-    { key: "load", label: "负载", fraction: loadFraction, color: "var(--progress-load)" },
+    {
+      key: "load",
+      label: "负载",
+      value: node.load1,
+      fraction: loadFraction,
+      color: "var(--progress-load)",
+    },
   ];
 }
 
@@ -62,23 +74,28 @@ export function resourceDetail({ used, total }: ResourceMetric, loadDetail: stri
   return total ?? loadDetail;
 }
 
+/** 经典视图的读数：数字与单位分开；负载保留两位小数、没有单位。 */
+export function resourceReading({ key, value }: ResourceMetric): { value: string; unit: string } {
+  return key === "load"
+    ? { value: value.toFixed(2), unit: "" }
+    : { value: formatPercentValue(value), unit: "%" };
+}
+
 interface ResourceValueProps {
-  model: ReadyCardModel;
-  metric: ResourceKey;
+  metric: ResourceMetric;
+  stale: boolean;
   /** 负载达到核数时用提醒色（只有小卡数据风格启用）。 */
   warnOnFullLoad?: boolean;
 }
 
-export function ResourceValue({ model, metric, warnOnFullLoad }: ResourceValueProps) {
-  const { node, isOffline, loadFraction } = model;
-  if (metric !== "load") {
-    const value = { cpu: node.cpuPct, memory: node.ramPct, disk: node.diskPct }[metric];
-    return <Pct value={value} stale={isOffline} />;
+export function ResourceValue({ metric, stale, warnOnFullLoad }: ResourceValueProps) {
+  if (metric.key !== "load") {
+    return <Pct value={metric.value} stale={stale} />;
   }
-  const warn = warnOnFullLoad && !isOffline && loadFraction >= 1;
+  const warn = warnOnFullLoad && !stale && metric.fraction >= 1;
   return (
-    <b className={clsx("sc-num", isOffline && "is-stale", warn && "is-warn")}>
-      {node.load1.toFixed(2)}
+    <b className={clsx("sc-num", stale && "is-stale", warn && "is-warn")}>
+      {metric.value.toFixed(2)}
     </b>
   );
 }

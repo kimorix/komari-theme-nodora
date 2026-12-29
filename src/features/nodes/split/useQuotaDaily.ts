@@ -1,4 +1,4 @@
-// 分栏清爽 / 数据摘要共用：今日 · 峰值 · 预计剩余（与经典摘要里的 NodeQuotaDailyStats 同源同口径）。
+// 分栏三种风格的摘要共用：今日 · 峰值 · 预计剩余。
 import { useMinuteClock } from "@/hooks/useClock";
 import { useNodeTodayTraffic } from "@/features/traffic/hooks/useTodayTrafficStats";
 import { resolveTrafficUsage } from "@/features/traffic/model/traffic";

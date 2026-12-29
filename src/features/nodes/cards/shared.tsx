@@ -3,6 +3,7 @@
 // - 条、柱用纯 DOM（宽 / 高百分比），没有 canvas，不需要 redrawKey；颜色走 CSS 变量，单色指标与
 //   自定义指标色（改的都是 --progress-*）自动生效；
 // - 可点的东西（24h 按钮、今日流量、V4/V6、路线）直接复用经典卡的同一个组件，入口与弹层全站一致。
+import { HOMEPAGE_MULTI_PING_TASK_COUNT } from "@/features/ping/pingTasks";
 import { memo, type CSSProperties, type ReactNode } from "react";
 import "@/features/nodes/cards/styles/styled-cards.css";
 import { Link } from "react-router";
@@ -232,7 +233,7 @@ export function pingRowsOf(model: StyledCardModel): PingRow[] {
   if (!model.node) {
     return [];
   }
-  if (model.homepagePingLines.length === 3) {
+  if (model.homepagePingLines.length === HOMEPAGE_MULTI_PING_TASK_COUNT) {
     return model.homepagePingLines.map((line) => ({
       key: String(line.taskId),
       label: line.taskName,

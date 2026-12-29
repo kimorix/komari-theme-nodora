@@ -39,7 +39,7 @@ import {
 } from "@/features/nodes/model/styledViews";
 import { NodeTodayTrafficPopover } from "@/features/traffic/NodeTodayTrafficPopover";
 import { formatBytes } from "@/utils/format";
-import { useQuotaDaily } from "./splitShared";
+import { useQuotaDaily } from "./useQuotaDaily";
 
 /**
  * 分栏摘要 · 清爽风格（设计稿 SA）：对齐网格、去装饰图标。四个分区排成 2×2
@@ -134,7 +134,7 @@ function ResourceSection({ model }: { model: ReadyCardModel }) {
             <span className="ss-k">{metric.label}</span>
             <span className="ss-det">{resourceDetail(metric, "1 分钟")}</span>
             <span className="ss-mv">
-              <ResourceValue model={model} metric={metric.key} />
+              <ResourceValue metric={metric} stale={model.isOffline} />
             </span>
             <Bar fraction={metric.fraction} color={metric.color} stale={model.isOffline} />
           </div>

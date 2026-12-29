@@ -104,7 +104,7 @@ function Kpi({ model, metric }: { model: ReadyCardModel; metric: ResourceMetric 
         <span className="cd-kpi-sub">{metric.total?.replace(" ", "") ?? "1m"}</span>
       </span>
       <span className="cd-kpi-v">
-        <ResourceValue model={model} metric={metric.key} warnOnFullLoad />
+        <ResourceValue metric={metric} stale={model.isOffline} warnOnFullLoad />
       </span>
       <Bar fraction={metric.fraction} color={metric.color} stale={model.isOffline} />
     </div>

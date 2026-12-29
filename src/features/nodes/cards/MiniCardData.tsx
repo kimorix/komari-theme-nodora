@@ -84,13 +84,13 @@ export const MiniCardData = memo(function MiniCardData({
         )}
       </div>
       <div className="sm-sky">
-        {resourcesOf(model).map(({ key, label, fraction, color }) => (
-          <div key={key} className="sm-col">
-            <Tube fraction={fraction} color={color} stale={isOffline} />
+        {resourcesOf(model).map((metric) => (
+          <div key={metric.key} className="sm-col">
+            <Tube fraction={metric.fraction} color={metric.color} stale={isOffline} />
             <span className="sm-v">
-              <ResourceValue model={model} metric={key} />
+              <ResourceValue metric={metric} stale={isOffline} />
             </span>
-            <span className="sm-k">{label}</span>
+            <span className="sm-k">{metric.label}</span>
           </div>
         ))}
       </div>

@@ -117,11 +117,11 @@ const ListRowData = memo(function ListRowData({
       </div>
 
       <div className="ld-res">
-        {resourcesOf(model).map(({ key, label, fraction, color }) => (
-          <div key={key} className="ld-g">
-            <span className="ld-gk">{label}</span>
-            <ResourceValue model={model} metric={key} />
-            <Bar fraction={fraction} color={color} stale={isOffline} />
+        {resourcesOf(model).map((metric) => (
+          <div key={metric.key} className="ld-g">
+            <span className="ld-gk">{metric.label}</span>
+            <ResourceValue metric={metric} stale={isOffline} />
+            <Bar fraction={metric.fraction} color={metric.color} stale={isOffline} />
           </div>
         ))}
       </div>

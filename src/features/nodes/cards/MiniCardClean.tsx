@@ -58,11 +58,11 @@ export const MiniCardClean = memo(function MiniCardClean({
       </div>
 
       <div className="mc-res">
-        {resourcesOf(model).map(({ key, label, fraction, color }) => (
-          <div key={key} className="mc-m">
-            <span className="mc-k">{label}</span>
-            <ResourceValue model={model} metric={key} />
-            <Bar fraction={fraction} color={color} stale={isOffline} />
+        {resourcesOf(model).map((metric) => (
+          <div key={metric.key} className="mc-m">
+            <span className="mc-k">{metric.label}</span>
+            <ResourceValue metric={metric} stale={isOffline} />
+            <Bar fraction={metric.fraction} color={metric.color} stale={isOffline} />
           </div>
         ))}
       </div>

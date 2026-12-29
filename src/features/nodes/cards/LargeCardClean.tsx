@@ -95,7 +95,7 @@ export const LargeCardClean = memo(function LargeCardClean({
                 {detail}
               </span>
               <span className="lc-v">
-                <ResourceValue model={model} metric={metric.key} />
+                <ResourceValue metric={metric} stale={isOffline} />
               </span>
               <Bar fraction={metric.fraction} color={metric.color} stale={isOffline} />
             </div>
