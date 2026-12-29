@@ -1,0 +1,170 @@
+/* 首页只看离线胶囊、空筛选提示与隐藏节点提示条 */
+
+.home-hidden-notice {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px dashed color-mix(in srgb, var(--text-tertiary) 45%, transparent);
+  border-radius: 12px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.home-filter-order-error {
+  position: fixed;
+  z-index: 100;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface-elev);
+  color: var(--text-primary);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  font-size: 12px;
+  transform: translateX(-50%);
+}
+
+.home-offline-pill {
+  display: inline-flex;
+  flex: none;
+  height: 32px;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid color-mix(in srgb, var(--status-offline) 26%, var(--border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--status-offline) 5%, var(--surface-a));
+  color: color-mix(in srgb, var(--status-offline) 88%, var(--text-primary));
+  padding: 0 6px 0 11px;
+  font-size: 12px;
+  font-weight: 620;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.home-offline-pill:hover {
+  border-color: color-mix(in srgb, var(--status-offline) 45%, var(--border));
+}
+
+.home-offline-pill[data-active="true"] {
+  border-color: color-mix(in srgb, var(--status-offline) 60%, transparent);
+  background: color-mix(in srgb, var(--status-offline) 11%, var(--surface-a));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-offline) 12%, transparent);
+}
+
+.home-offline-pill-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--status-offline);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-offline) 16%, transparent);
+}
+
+.home-offline-pill-count {
+  display: inline-flex;
+  min-width: 19px;
+  height: 19px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--status-offline);
+  color: #ffffff;
+  padding: 0 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-appearance="dark"] .home-offline-pill-count {
+  color: #1a0f0f;
+}
+
+/* 概览卡「N 台离线」:看起来仍是状态小字,悬停出现下划线提示可点。 */
+.overview-offline-link {
+  flex: 0 1 auto;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 140ms ease;
+}
+
+.overview-offline-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* 筛选结果为空的占位:虚线框 + 一个明确的清除动作。 */
+.home-filter-empty {
+  display: flex;
+  min-height: 240px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--surface-a) 45%, transparent);
+  padding: 32px 20px;
+  text-align: center;
+}
+
+.home-filter-empty-icon {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+  border-radius: 999px;
+  background: var(--segment-track);
+  color: var(--text-tertiary);
+}
+
+.home-filter-empty-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.home-filter-empty-sub {
+  max-width: 28rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-tertiary);
+  font-size: 12.5px;
+}
+
+.home-filter-empty-action {
+  margin-top: 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent-500) 10%, transparent);
+  color: var(--accent-500);
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.home-filter-empty-action:hover {
+  background: color-mix(in srgb, var(--accent-500) 16%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-offline-pill {
+    transition: none;
+  }
+}

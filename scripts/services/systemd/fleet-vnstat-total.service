@@ -1,0 +1,7 @@
+[Unit]
+Description=Fleet true-cumulative traffic total from vnstat
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/komari/fleet-vnstat-total.py

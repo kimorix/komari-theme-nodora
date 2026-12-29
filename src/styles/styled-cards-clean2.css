@@ -1,0 +1,926 @@
+/* 清爽风格：大卡 LargeCardClean（LA）、迷你 MiniCardClean（MA）、列表 ListViewClean（LTA），
+   以及全部清爽卡共用的字阶（DESIGN.md §3.1）。小卡清爽的基础样式仍在 styled-cards.css，
+   这里只做字阶统一与窄屏三格改排。 */
+
+/* ---------- 清爽字阶 ----------
+   四档，所有清爽卡共用；手机与桌面同一套（手机端不再放大或缩小个别格子）：
+   标签 12/400 secondary · 数值 13/600 primary tabular · 单位 11/500 tertiary · 次要 11/400 tertiary。
+   大读数（大卡速率）15/600，节点名沿用 .sc-name。 */
+.sc-compact,
+.lc-large,
+.mc-mini,
+.lt-wrap {
+  --scl-label: 12px;
+  --scl-value: 13px;
+  --scl-unit: 11px;
+  --scl-sub: 11px;
+  --scl-big: 15px;
+}
+
+/* :where 把选择器权重压到 0,1,0：.sc-num.is-stale / is-muted 与行内状态墨色照样盖过它。 */
+:where(.sc-compact, .lc-large, .mc-mini, .lt-wrap) .sc-num {
+  color: var(--text-primary);
+}
+
+.sc-compact .sc-num,
+.lc-large .sc-num,
+.mc-mini .sc-num,
+.lt-wrap .sc-num {
+  font-size: var(--scl-value);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-compact .sc-num small,
+.lc-large .sc-num small,
+.mc-mini .sc-num small,
+.lt-wrap .sc-num small {
+  margin-left: 2px;
+  color: var(--text-tertiary);
+  font-size: var(--scl-unit);
+  font-weight: 500;
+}
+
+/* 状态色写在 style 上的读数（到期、可用率）单位跟随墨色变淡，而不是突然变灰。 */
+.sc-compact .sc-num[style] small,
+.lc-large .sc-num[style] small,
+.mc-mini .sc-num[style] small,
+.lt-wrap .sc-num[style] small {
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* ---------- 小卡 · 清爽：字阶统一 ---------- */
+.sc-compact {
+  container: sc-compact / inline-size;
+}
+
+.sc-compact .cc-k,
+.sc-compact .cc-ln > span:first-child,
+.sc-compact .cc-q-h,
+.sc-compact .cc-ping {
+  color: var(--text-secondary);
+  font-size: var(--scl-label);
+  font-weight: 400;
+}
+
+.sc-compact .cc-k small,
+.sc-compact .cc-cap,
+.sc-compact .cc-conn,
+.sc-compact .cc-q-h.is-sub {
+  color: var(--text-tertiary);
+  font-size: var(--scl-sub);
+  font-weight: 400;
+}
+
+.sc-compact .cc-m .sc-num {
+  font-size: var(--scl-value);
+}
+
+.sc-compact .cc-ln {
+  align-items: baseline;
+  font-size: var(--scl-label);
+}
+
+/* ↑↓ 是方向记号，跟标签同字号，不再比数字更粗更大。 */
+/* 两边都写 span.：只写 .cc-up 时特异度低于上面的 span:first-child，↑ 会掉成 400 而 ↓ 是 600。 */
+.sc-compact .cc-ln > span.cc-up,
+.sc-compact .cc-ln > span.cc-dn {
+  font-weight: 600;
+}
+
+.sc-compact .cc-ln > span.cc-up {
+  color: var(--ink-traffic-up);
+}
+
+.sc-compact .cc-ln > span.cc-dn {
+  color: var(--ink-traffic-down);
+}
+
+.cc-kv {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cc-sep {
+  margin: 0 5px;
+  color: var(--text-tertiary);
+}
+
+.sc-compact .cc-q-h.is-sub {
+  color: var(--text-tertiary);
+}
+
+/* 窄卡（手机 390、桌面窄列）：三格并排时每格只剩约 100px，“$39.99/年”“355 天”会被裁。
+   改成三行小账本：左列格名，右侧两对“键 值”各占一半，值右对齐；不加宽、不缩字。 */
+@container sc-compact (max-width: 420px) {
+  .sc-compact .cc-tiles,
+  .sc-compact .cc-tiles.no-total,
+  .sc-compact .cc-tiles.no-billing {
+    grid-template-columns: 1fr;
+  }
+
+  .sc-compact .cc-tile {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 12px;
+    padding: 7px 10px;
+  }
+
+  .sc-compact .cc-tile + .cc-tile {
+    border-top: 1px solid var(--hairline);
+    border-left: 0;
+  }
+
+  .sc-compact .cc-cap {
+    font-size: var(--scl-sub);
+    white-space: nowrap;
+  }
+}
+
+/* ---------- 大卡 · 清爽（LA） ---------- */
+.lc-large {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px 14px;
+  contain-intrinsic-size: auto 520px;
+}
+
+.lc-hd {
+  display: grid;
+  grid-template-areas:
+    "title uptime"
+    "meta meta"
+    "chips chips";
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: 6px;
+  column-gap: 10px;
+}
+
+.lc-title {
+  display: flex;
+  grid-area: title;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lc-uptime {
+  display: flex;
+  grid-area: uptime;
+  justify-content: flex-end;
+}
+
+.lc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: meta;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+  color: var(--text-tertiary);
+  font-size: var(--scl-label);
+}
+
+.lc-meta-text {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lc-meta-text + .lc-meta-text::before {
+  margin-right: 6px;
+  color: var(--text-tertiary);
+  content: "·";
+}
+
+.lc-chips {
+  display: flex;
+  grid-area: chips;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.lc-chips .carrier-route-badge {
+  flex-shrink: 0.04;
+}
+
+.lc-chips .sc-tags {
+  flex: 1 1 0;
+}
+
+.lc-chips .sc-tag {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 20px;
+}
+
+.lc-chips .sc-tag-more {
+  flex: none;
+}
+
+.lc-k {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--text-secondary);
+  font-size: var(--scl-label);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.lc-res {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 20px;
+  row-gap: 10px;
+}
+
+.lc-m {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 6px;
+  min-width: 0;
+}
+
+.lc-det {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-family: var(--font-numeric);
+  font-size: var(--scl-sub);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lc-v {
+  text-align: right;
+}
+
+.lc-m .sc-bar {
+  grid-column: 1 / -1;
+  margin-top: 5px;
+}
+
+.lc-net,
+.lc-quota,
+.lc-ping,
+.lc-ft {
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+
+.lc-net {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 20px;
+  row-gap: 8px;
+}
+
+.lc-net-c {
+  display: grid;
+  grid-template-columns: auto minmax(24px, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 3px;
+  min-width: 0;
+}
+
+.lc-large .lc-rate {
+  font-size: var(--scl-big);
+  text-align: right;
+}
+
+.lc-tot {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-tertiary);
+  font-size: var(--scl-sub);
+}
+
+.lc-large .lc-tot .sc-num {
+  color: var(--text-secondary);
+  font-size: var(--scl-label);
+  font-weight: 500;
+}
+
+.lc-conn {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 14px;
+  color: var(--text-tertiary);
+  font-size: var(--scl-sub);
+}
+
+.lc-large .lc-conn .sc-num {
+  color: var(--text-secondary);
+  font-size: var(--scl-label);
+  font-weight: 500;
+}
+
+.lc-quota-h {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+  font-size: var(--scl-label);
+}
+
+.lc-quota-l,
+.lc-quota-r {
+  white-space: nowrap;
+}
+
+.lc-quota-r {
+  margin-left: auto;
+  color: var(--text-tertiary);
+  font-family: var(--font-numeric);
+  font-size: var(--scl-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.lc-used {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.lc-quota-r .is-warn {
+  color: var(--ink-warn);
+}
+
+.lc-sep {
+  margin: 0 5px;
+  color: var(--text-tertiary);
+}
+
+.lc-ping {
+  display: grid;
+  grid-template-columns: fit-content(76px) minmax(0, 1fr) 54px 44px;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 6px;
+}
+
+.lc-ph {
+  color: var(--text-tertiary);
+  font-size: var(--scl-sub);
+  white-space: nowrap;
+}
+
+.lc-ph.is-r,
+.lc-pv {
+  text-align: right;
+}
+
+.lc-pn {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lc-ft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 30px;
+  color: var(--text-secondary);
+  font-size: var(--scl-label);
+  white-space: nowrap;
+}
+
+.lc-sp {
+  flex: 1;
+}
+
+.lc-ft .node-traffic-trigger {
+  margin: -4px -6px -4px 0;
+}
+
+@media (max-width: 720px) {
+  .lc-large {
+    padding: 14px 14px 12px;
+  }
+
+  /* 24h 按钮下沉到身份信息下面，标题行留给节点名 + 离线标记。 */
+  .lc-hd {
+    grid-template-areas:
+      "title"
+      "meta"
+      "chips"
+      "uptime";
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lc-uptime {
+    justify-content: flex-start;
+  }
+
+  .lc-res,
+  .lc-net {
+    column-gap: 16px;
+  }
+
+  /* 手机两列各约 150px：去掉折线，只留“上行  读数”与累计；数字不缩字。 */
+  .lc-net-c .sc-spark {
+    display: none;
+  }
+
+  .lc-net-c {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .lc-ping {
+    grid-template-columns: fit-content(64px) minmax(0, 1fr) 54px 40px;
+    column-gap: 8px;
+  }
+
+  .lc-ft {
+    gap: 4px 10px;
+  }
+}
+
+/* ---------- 迷你 · 清爽（MA） ---------- */
+.mc-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  container: mc-mini / inline-size;
+  contain-intrinsic-size: auto 210px;
+}
+
+.mc-hd {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.mc-hd .sc-name {
+  flex: 1;
+  font-size: 13.5px;
+}
+
+.mc-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+  margin-top: -3px;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: var(--scl-sub);
+  white-space: nowrap;
+}
+
+.mc-meta-it {
+  flex: none;
+}
+
+.mc-meta > * + .mc-meta-it::before {
+  margin-right: 6px;
+  color: var(--text-tertiary);
+  content: "·";
+}
+
+.mc-price {
+  color: var(--text-primary);
+  font-family: var(--font-numeric);
+  font-size: var(--scl-sub);
+  font-weight: 600;
+}
+
+.mc-meta .sc-tags {
+  flex: 1 1 0;
+}
+
+.mc-meta .sc-tag {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 20px;
+}
+
+.mc-res {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12px;
+  row-gap: 8px;
+}
+
+.mc-m {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  row-gap: 4px;
+  min-width: 0;
+}
+
+.mc-k {
+  color: var(--text-secondary);
+  font-size: var(--scl-label);
+}
+
+.mc-m .sc-bar {
+  grid-column: 1 / -1;
+  height: 3px;
+}
+
+.mc-flow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 6px;
+  row-gap: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+  white-space: nowrap;
+}
+
+.mc-flow .cc-up,
+.mc-flow .cc-dn {
+  font-size: var(--scl-label);
+  font-weight: 600;
+}
+
+.mc-t {
+  text-align: right;
+}
+
+.mc-mini .mc-t .sc-num {
+  color: var(--text-tertiary);
+  font-size: var(--scl-label);
+  font-weight: 500;
+}
+
+.mc-hl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  color: var(--text-secondary);
+  font-size: var(--scl-label);
+  white-space: nowrap;
+}
+
+.mc-sp {
+  flex: 1;
+}
+
+.mc-ls {
+  display: none;
+}
+
+.mc-hl .node-traffic-trigger {
+  width: 26px;
+  height: 26px;
+  margin: -2px -4px -2px 0;
+}
+
+/* 手机两列迷你卡（卡内约 150px）：延迟 / 丢包的文字标签让位，只留圆点与读数，按钮不再被挤出卡外。 */
+@container mc-mini (max-width: 200px) {
+  .mc-hl {
+    gap: 6px;
+  }
+
+  .mc-lw {
+    display: none;
+  }
+
+  .mc-ls {
+    display: inline;
+  }
+}
+
+/* ---------- 列表 · 清爽（LTA） ---------- */
+.lt-wrap {
+  overflow-x: auto;
+  content-visibility: visible;
+}
+
+.lt-head,
+.lt-row {
+  display: grid;
+  grid-template-columns:
+    minmax(190px, 2.2fr) minmax(80px, 0.9fr) repeat(4, minmax(64px, 1fr))
+    120px 200px 132px 104px;
+  align-items: center;
+  column-gap: 14px;
+  padding: 0 16px;
+}
+
+.lt-head {
+  height: 36px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--text-tertiary);
+  font-size: var(--scl-sub);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.lt-head .is-r {
+  text-align: right;
+}
+
+.lt-row {
+  min-height: 66px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: background-color 140ms ease;
+}
+
+.lt-row:last-child {
+  border-bottom: 0;
+}
+
+.lt-row:hover {
+  background: var(--hover-bg-a, var(--hover-bg));
+}
+
+.lt-row:hover .lt-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lt-row:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.lt-row.is-offline {
+  background: color-mix(in srgb, var(--status-offline) 4%, transparent);
+}
+
+.lt-row.is-dimmed {
+  opacity: 0.55;
+}
+
+.lt-row.is-loading {
+  min-height: 66px;
+}
+
+.lt-id {
+  min-width: 0;
+}
+
+.lt-nm {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.lt-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.is-offline .lt-name {
+  color: var(--text-secondary);
+}
+
+.lt-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+  margin-top: 4px;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: var(--scl-sub);
+  white-space: nowrap;
+}
+
+.lt-price {
+  flex: none;
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+
+.lt-sub .sc-tags {
+  flex: 1 1 0;
+}
+
+.lt-sub .sc-tag,
+.mc-meta .sc-tag {
+  flex: 0 1 auto;
+}
+
+.lt-sub .sc-tag {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 20px;
+}
+
+.lt-os {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--scl-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lt-g {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  text-align: right;
+}
+
+.lt-g .sc-bar {
+  height: 3px;
+}
+
+.lt-two {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 6px;
+  row-gap: 2px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.lt-two > span {
+  color: var(--text-tertiary);
+  font-size: var(--scl-sub);
+}
+
+.lt-two > .cc-up,
+.lt-two > .cc-dn {
+  font-size: var(--scl-label);
+  font-weight: 600;
+}
+
+.lt-two > .cc-up {
+  color: var(--ink-traffic-up);
+}
+
+.lt-two > .cc-dn {
+  color: var(--ink-traffic-down);
+}
+
+.lt-two > b {
+  min-width: 0;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+}
+
+.lt-wrap .lt-two > b.is-l {
+  color: var(--text-secondary);
+  font-size: var(--scl-label);
+  font-weight: 500;
+}
+
+.lt-traffic {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.lt-traffic .sc-bar {
+  height: 3px;
+}
+
+.lt-ping {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lt-ping-r {
+  display: grid;
+  grid-template-columns: 8px 26px minmax(0, 1fr) 36px;
+  align-items: baseline;
+  column-gap: 4px;
+  white-space: nowrap;
+}
+
+.lt-ping-r > b {
+  text-align: right;
+}
+
+.lt-ping-r .sc-lat-dot {
+  margin-right: 0;
+}
+
+.lt-ping-r .sc-lat-dot.is-blank {
+  background: transparent;
+}
+
+/* 单条 Ping：两行“延迟 / 丢包”，读数都落在第三列右缘（第四列留空），与三网时的延迟列对齐。 */
+.lt-ping-r > :nth-child(3):last-child {
+  text-align: right;
+}
+
+.lt-muted {
+  color: var(--text-tertiary);
+  font-size: var(--scl-sub);
+}
+
+.lt-life {
+  justify-items: end;
+}
+
+.lt-life > span {
+  justify-self: start;
+}
+
+/* “+N”永远完整显示，前面的标签先省略。 */
+.lt-sub .sc-tag.sc-tag-more,
+.mc-meta .sc-tag.sc-tag-more {
+  flex: none;
+  overflow: visible;
+}
+
+/* 窄桌面：先让出“系统”，再让出“负载”（与经典列表同一取舍顺序），再窄整表横向滚动、节点列吸附。 */
+@media (max-width: 1280px) {
+  .lt-head,
+  .lt-row {
+    grid-template-columns:
+      minmax(180px, 2.2fr) repeat(4, minmax(60px, 1fr))
+      116px 196px 128px 100px;
+  }
+
+  .lt-c-os {
+    display: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .lt-head,
+  .lt-row {
+    grid-template-columns:
+      minmax(170px, 2.2fr) repeat(3, minmax(60px, 1fr))
+      116px 196px 128px 100px;
+    column-gap: 12px;
+  }
+
+  .lt-c-load {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .lt-list {
+    min-width: 900px;
+  }
+
+  .lt-head > .lt-c-node,
+  .lt-row > .lt-c-node {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    align-self: stretch;
+    margin: -10px 0 -10px -16px;
+    padding: 10px 0 10px 16px;
+    background: var(--surface);
+    box-shadow: 1px 0 0 var(--hairline);
+  }
+
+  .lt-row.is-offline > .lt-c-node {
+    background: color-mix(in srgb, var(--status-offline) 4%, var(--surface));
+  }
+
+  .lt-head > .lt-c-node {
+    display: flex;
+    align-items: center;
+    margin: 0 0 0 -16px;
+    padding: 0 0 0 16px;
+  }
+}

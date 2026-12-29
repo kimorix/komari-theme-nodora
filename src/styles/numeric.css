@@ -1,0 +1,16 @@
+/* 统一监控读数的字形和等宽数字特性。只列首屏样式里的类；按需加载的样式各自在文件末尾声明，
+   否则后加载的规则会反过来盖掉这里。 */
+.tabular,
+.overview-card-value,
+.overview-card-unit,
+.home-region-chip-count,
+.traffic-stat-value,
+.traffic-stat-unit,
+.traffic-quota-num,
+.traffic-quota-usage,
+.server-health-value,
+.server-card-meta-value,
+.server-card-meta-unit {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums slashed-zero;
+}

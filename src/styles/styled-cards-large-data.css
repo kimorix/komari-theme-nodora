@@ -1,0 +1,225 @@
+.sd-large {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px 14px;
+  contain-intrinsic-size: auto 560px;
+}
+
+.sd-hd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: 6px;
+  column-gap: 10px;
+}
+
+.sd-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sd-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.sd-meta-text {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sd-meta-text + .sd-meta-text::before {
+  margin-right: 6px;
+  color: var(--border-strong);
+  content: "/";
+}
+
+.sd-rows {
+  display: grid;
+  grid-template-columns: var(--sd-k-w, 34px) minmax(0, 1fr) 76px minmax(0, 116px);
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 7px;
+}
+
+/* 有三网时标签是“中国电信 / 杭州电信”四个字，34px 放不下会压到柱子上；整卡一起加宽，
+   各分区的四列仍竖向对齐。 */
+.sd-large.has-multi {
+  --sd-k-w: 56px;
+}
+
+/* 桌面：一行指标的四个格子直接挂在 .sd-rows 的共享网格上。 */
+.sd-row {
+  display: contents;
+}
+
+.sd-k {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  /* 标签列定宽，超长的自定义三网名（“浙江杭州移动”）省略号收尾，不压到柱子上（title 里有全名）。 */
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sd-v {
+  font-size: 13.5px;
+  text-align: right;
+}
+
+.sd-d {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-family: var(--font-numeric);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sd-d b {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.sd-full {
+  display: flex;
+  grid-column: 2 / -1;
+  gap: 14px;
+  margin-top: -2px;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+}
+
+.sd-full b {
+  color: var(--text-secondary);
+  font-family: var(--font-numeric);
+  font-weight: 500;
+}
+
+.sd-ft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 11px;
+  border-top: 1px solid var(--hairline);
+  color: var(--text-tertiary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.sd-ft b {
+  color: var(--text-primary);
+  font-family: var(--font-numeric);
+  font-weight: 600;
+}
+
+.sd-dotsep {
+  color: var(--border-strong);
+}
+
+@media (max-width: 720px) {
+  .sd-rows {
+    grid-template-columns: var(--sd-k-w, 28px) minmax(0, 1fr) 66px minmax(0, 112px);
+    column-gap: 8px;
+  }
+
+  .sd-large {
+    padding: 14px 14px 12px;
+  }
+}
+
+/* 手机 <640px（真机反馈）：四列挤在 390 宽里，条 / 折线只有半屏、三网名压柱子。
+   改成每个指标两行：上行“名称 · 数值 · 次要信息”（数值列定宽右对齐，跨行竖向对齐），
+   下行条 / 折线 / 三网柱 / 额度条占满整宽。 */
+@media (max-width: 639.98px) {
+  .sd-rows {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .sd-row {
+    display: grid;
+    grid-template-columns: var(--sd-k-w-m, 36px) 84px minmax(0, 1fr);
+    grid-template-areas:
+      "k v d"
+      "g g g";
+    align-items: baseline;
+    column-gap: 10px;
+    row-gap: 5px;
+  }
+
+  /* 标签列定宽（各行同宽，数值列才能跨行对齐）；有三网时整卡加宽到四个字，更长的自定义名省略号收尾。 */
+  .sd-large.has-multi {
+    --sd-k-w-m: 56px;
+  }
+
+  .sd-row > .sd-k {
+    grid-area: k;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sd-row > .sd-v {
+    grid-area: v;
+  }
+
+  .sd-row > .sd-d {
+    grid-area: d;
+  }
+
+  .sd-row > :nth-child(2) {
+    grid-area: g;
+    align-self: center;
+  }
+
+  .sd-row > .sd-g-none {
+    display: none;
+  }
+
+  .sd-row .sc-bar {
+    height: 5px;
+  }
+
+  .sd-row .sc-spark {
+    height: 20px;
+  }
+
+  .sd-row .sc-pingbars {
+    height: 16px;
+  }
+
+  .sd-row .sc-pingbars.is-empty {
+    height: 5px;
+  }
+
+  .sd-full {
+    margin-top: -4px;
+    padding-left: 0;
+  }
+}
+
+/* ---------- 小卡 · 清爽（CA） ---------- */

@@ -1,0 +1,9 @@
+[Unit]
+Description=Snapshot one day per-node traffic for Komari yesterday-top strip
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/komari/yesterday-snapshot.py --day auto
+StandardOutput=append:/opt/komari/yesterday-snapshot.log
+StandardError=append:/opt/komari/yesterday-snapshot.log

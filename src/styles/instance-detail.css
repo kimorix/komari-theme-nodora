@@ -1,0 +1,940 @@
+/* 节点详情页头部：返回 + 保留筛选 + 面包屑 + 上一台/下一台玻璃胶囊 + 分段控件。
+   只在详情页 chunk 里加载（Instance.tsx import）。 */
+
+.instance-headbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.instance-headbar-lead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* ---- 返回按钮 ---- */
+.instance-back-button {
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-elev-a, var(--surface-elev));
+  box-shadow: var(--surface-highlight), 0 1px 2px rgba(15, 23, 42, 0.04);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    transform 160ms ease;
+}
+
+.instance-back-button svg {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  transition: transform 180ms ease;
+}
+
+.instance-back-button:hover {
+  border-color: var(--border-strong);
+}
+
+.instance-back-button:hover svg {
+  transform: translateX(-2px);
+}
+
+.instance-back-button:active {
+  transform: translateY(0.5px);
+}
+
+.instance-back-button:focus-visible,
+.instance-stepper-button:focus-visible,
+.instance-share-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.instance-back-filters {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  margin-left: 4px;
+  padding-left: 10px;
+  border-left: 1px solid var(--hairline);
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.instance-back-filters-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.instance-back-filters-sep {
+  color: var(--text-tertiary);
+  opacity: 0.7;
+}
+
+.instance-back-chip {
+  display: inline-block;
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--accent-500) 11%, transparent);
+  color: color-mix(in srgb, var(--accent-500) 82%, var(--text-primary));
+  padding: 2px 7px;
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+/* ---- 面包屑 ---- */
+.instance-crumbs {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.instance-crumbs > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.instance-crumbs-sep {
+  flex: 0 0 auto;
+  opacity: 0.6;
+}
+
+.instance-crumbs-current {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* ---- 上一台 / 下一台：玻璃胶囊 ---- */
+.instance-stepper {
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: var(--surface-highlight), var(--shadow-float);
+}
+
+.instance-stepper-button {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.instance-stepper-button svg {
+  flex: 0 0 auto;
+}
+
+.instance-stepper-button:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--segment-thumb) 55%, transparent);
+}
+
+.instance-stepper-button.is-primary {
+  color: var(--text-primary);
+  background: var(--segment-thumb);
+  box-shadow:
+    0 0 0 0.5px rgba(15, 23, 42, 0.07),
+    0 1px 2px rgba(15, 23, 42, 0.07);
+}
+
+[data-appearance="dark"] .instance-stepper-button.is-primary {
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.07),
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.instance-stepper-copy {
+  display: inline-flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.instance-stepper-hint {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.instance-stepper-name {
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.instance-stepper-count {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  color: var(--text-tertiary);
+  font-family: var(--font-numeric);
+  font-size: 11.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.instance-stepper-keys {
+  display: inline-flex;
+  gap: 3px;
+  margin: 0 4px 0 4px;
+}
+
+.instance-stepper-keys kbd {
+  display: inline-grid;
+  min-width: 18px;
+  height: 18px;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--surface-elev) 80%, transparent);
+  color: var(--text-tertiary);
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ---- 图表控制条：分段控件（复用 --segment-track / --segment-thumb） ---- */
+.instance-chart-controls {
+  justify-content: space-between;
+}
+
+.instance-chart-controls-end {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.instance-segmented.is-segment {
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--segment-track);
+  box-shadow: inset 0 1px 1px rgba(15, 23, 42, 0.04);
+  scrollbar-width: none;
+}
+
+.instance-segmented.is-segment::-webkit-scrollbar {
+  display: none;
+}
+
+.instance-segmented.is-segment button {
+  min-height: 30px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 560;
+  transition:
+    background 180ms ease,
+    color 160ms ease,
+    box-shadow 180ms ease;
+}
+
+.instance-segmented.is-segment button:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--segment-thumb) 45%, transparent);
+}
+
+.instance-segmented.is-segment button[data-active="true"] {
+  background: var(--segment-thumb);
+  color: var(--text-primary);
+  font-weight: 650;
+  box-shadow:
+    0 0 0 0.5px rgba(15, 23, 42, 0.08),
+    0 1px 2px rgba(15, 23, 42, 0.08),
+    0 3px 8px -4px rgba(15, 23, 42, 0.12);
+}
+
+[data-appearance="dark"] .instance-segmented.is-segment {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+[data-appearance="dark"] .instance-segmented.is-segment button[data-active="true"] {
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.08),
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.instance-share-link {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  transition:
+    color 160ms ease,
+    background 160ms ease;
+}
+
+.instance-share-link:hover {
+  color: var(--text-primary);
+  background: var(--hover-bg);
+}
+
+.instance-share-link[data-copied="true"] {
+  color: var(--status-success);
+}
+
+/* =========================================================
+   详情页主体：Hero / KPI / 图表 / 系统信息
+   统一语言：单层卡片（--surface-a + 1px --border + 20px 圆角），
+   卡片内部不再套框，只用发丝线与留白分区。
+   ========================================================= */
+
+.instance-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  /* 兜底：任何子元素都不得把页面横向顶开（只裁横向，纵向滚动不受影响）。 */
+  overflow-x: clip;
+}
+
+.instance-hero,
+.instance-specs,
+.instance-charts .instance-panel {
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface-a, var(--surface));
+  box-shadow: var(--surface-highlight), 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+/* ---- Hero ---- */
+.instance-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px 32px;
+  padding: 22px 24px;
+}
+
+.instance-hero-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.instance-hero-flag {
+  display: grid;
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background: var(--surface-sunken, var(--fill-tertiary));
+}
+
+.instance-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.instance-hero-title-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.instance-hero-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.instance-status-pill {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-tertiary) 12%, transparent);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.instance-status-pill[data-status="online"] {
+  background: color-mix(in srgb, var(--status-online) 13%, transparent);
+  color: color-mix(in srgb, var(--status-online) 80%, var(--text-primary));
+}
+
+/* 黑夜下 13% 的绿洗在深色卡上几乎看不见，徽章太暗：底加深、字用亮绿、圆点用亮绿。 */
+:root[data-appearance="dark"] .instance-status-pill[data-status="online"] {
+  background: color-mix(in srgb, var(--status-online) 30%, transparent);
+  color: #86efac;
+}
+
+:root[data-appearance="dark"] .instance-status-pill[data-status="online"] .instance-status-dot {
+  background: #4ade80;
+}
+
+.instance-status-pill[data-status="offline"] {
+  background: color-mix(in srgb, var(--status-error) 12%, transparent);
+  color: color-mix(in srgb, var(--status-error) 82%, var(--text-primary));
+}
+
+.instance-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.instance-status-pill[data-status="online"] .instance-status-dot {
+  background: var(--status-online);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--status-online) 55%, transparent);
+  animation: instance-breathe 2.4s ease-out infinite;
+}
+
+@keyframes instance-breathe {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--status-online) 50%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 6px transparent; }
+}
+
+.instance-hero-remark {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.instance-hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.instance-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: var(--fill-tertiary, color-mix(in srgb, var(--text-tertiary) 10%, transparent));
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.instance-chip svg {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+}
+
+.instance-chip.is-tag {
+  background: var(--tag-bg);
+  color: var(--tag-fg);
+}
+
+.instance-chip.is-expire[data-tone="warn"] {
+  background: color-mix(in srgb, var(--status-warning) 14%, transparent);
+  color: color-mix(in srgb, var(--status-warning) 78%, var(--text-primary));
+}
+
+.instance-chip.is-expire[data-tone="critical"] {
+  background: color-mix(in srgb, var(--status-error) 13%, transparent);
+  color: color-mix(in srgb, var(--status-error) 82%, var(--text-primary));
+}
+
+.instance-chip.is-expire[data-tone="warn"] svg,
+.instance-chip.is-expire[data-tone="critical"] svg {
+  color: currentColor;
+}
+
+/* 三网线路 C 版「极简横排」:一行横排,电信｜联通｜移动三段细竖线分隔,去回同线只显示一次 + 「双向」标;
+   和标签行同一节奏,不另起卡片。三段自带省略号收缩,实在放不下整段换行、不断字。 */
+.instance-hero-routes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: 2px;
+}
+
+.hero-route-strip {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  word-break: keep-all;
+}
+
+.hero-route-seg, .hero-route-legs {
+  display: inline-flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.hero-route-div {
+  flex: 0 0 auto;
+  align-self: center;
+  width: 1px;
+  height: 12px;
+  margin: 0 8px;
+  background: var(--hairline);
+}
+
+.hero-route-carrier {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.hero-route-leg {
+  display: inline-flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.hero-route-dir {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.hero-route-line {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 线路名颜色与三网段三档一致(见 node-card.css 的 --route-fg);金色是精品专属,普通档用改浅后的蓝。 */
+.hero-route-line[data-tier="premium"] { color: #7a5a0e; }
+.hero-route-line[data-tier="optimized"] { color: #6d28d9; }
+.hero-route-line[data-tier="standard"] { color: #1d4ed8; }
+
+:root[data-appearance="dark"] .hero-route-line[data-tier="premium"] { color: #e8c877; }
+:root[data-appearance="dark"] .hero-route-line[data-tier="optimized"] { color: #c4b5fd; }
+:root[data-appearance="dark"] .hero-route-line[data-tier="standard"] { color: #93c5fd; }
+
+/* 跨网线路名用次级灰,与卡片上的跨网灰段一致。 */
+.hero-route-line[data-tier][data-cross],
+:root[data-appearance="dark"] .hero-route-line[data-tier][data-cross] { color: var(--text-secondary); }
+
+/* 精品线路名右上角一颗小金星。 */
+.hero-route-star {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-top: 1px;
+  color: #c9a227;
+  font-size: 8px;
+  line-height: 1;
+}
+
+:root[data-appearance="dark"] .hero-route-star {
+  color: #e8c877;
+}
+
+/* 去回同线的小标。 */
+.hero-route-both {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+}
+
+.hero-route-sep {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+/* 各 leg 后的转接(桌面与手机主行共用):过长可省略,次行的转接字不丢(见手机端规则)。 */
+.hero-route-transit {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 手机端 C 版「精简横排」:同样一行三段,去回不同的段加宽到 1.25 份;
+   去回不同的回程放段内次行(「回 163 · 经移动转接」完整一行,不截断);
+   去回同线只显示一次 + 双向标。分隔竖线拉满整条高度,三段结构同构对齐。 */
+.hero-route-strip.is-mobile {
+  display: flex;
+  width: 100%;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+
+.hero-route-strip.is-mobile .hero-route-seg {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+/* 去回不同的段内容最长,多给 0.25 份宽度,次行的回程才放得下。 */
+.hero-route-strip.is-mobile .hero-route-seg[data-legs="2"] {
+  flex-grow: 1.25;
+}
+
+/* 分隔竖线是段与段之间的兄弟节点,拉满整条高度。 */
+.hero-route-strip.is-mobile .hero-route-div {
+  align-self: stretch;
+  width: 1px;
+  height: auto;
+  margin: 2px 8px;
+}
+
+.hero-route-strip.is-mobile .hero-route-main,
+.hero-route-strip.is-mobile .hero-route-sub {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.hero-route-strip.is-mobile .hero-route-sub {
+  gap: 3px;
+  overflow: hidden;
+}
+
+/* 次行整行不换行:回程 + 转接一次放下,放不下时线路名先省略,转接再跟着缩
+   (转接不再 flex 0 0 auto 死撑,极窄时它自己也可以省略,绝不把段撑出卡片)。 */
+.hero-route-strip.is-mobile .hero-route-sub .hero-route-line,
+.hero-route-strip.is-mobile .hero-route-sub .hero-route-transit {
+  white-space: nowrap;
+}
+
+/* 手机三段一行很挤:线路名(如 CMIN2)不收缩,省略号让给后面的转接/跨网说明。 */
+.hero-route-strip.is-mobile .hero-route-main .hero-route-line {
+  flex-shrink: 0;
+}
+
+.hero-route-strip.is-mobile .hero-route-transit {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+/* 390px 及以下再收紧:分隔竖线边距与次行间距各让 2px,转接字号降到 10px,
+   给两腿段的次行多留约 8px,主行线路名少被省略。 */
+@media (max-width: 390px) {
+  .hero-route-strip.is-mobile .hero-route-div {
+    margin: 2px 6px;
+  }
+
+  .hero-route-strip.is-mobile .hero-route-main,
+  .hero-route-strip.is-mobile .hero-route-sub {
+    gap: 2px;
+  }
+
+  .hero-route-strip.is-mobile .hero-route-transit {
+    font-size: 10px;
+  }
+}
+
+/* 手机主行(首段/单段)的转接:与次行不同,主行空间紧张,过长时省略、转接字可截断。 */
+.hero-route-strip.is-mobile .hero-route-main .hero-route-transit {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 手机分层主信息卡:放在规格行下,和操作行之间留同样的节奏。 */
+.instance-hero-m .instance-hero-routes {
+  margin-top: 10px;
+}
+
+.instance-hero-aside {
+  display: flex;
+  margin: 0;
+}
+
+.instance-hero-aside > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 96px;
+  padding: 2px 0 2px 20px;
+  border-left: 1px solid var(--hairline);
+}
+
+.instance-hero-aside > div + div {
+  margin-left: 20px;
+}
+
+.instance-hero-aside dt {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  font-weight: 550;
+}
+
+.instance-hero-aside dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-numeric);
+  font-size: 15px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.instance-hero-aside dd svg {
+  color: var(--text-tertiary);
+}
+
+.instance-hero-offline {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--status-warning) 11%, transparent);
+  color: color-mix(in srgb, var(--status-warning) 72%, var(--text-primary));
+  font-size: 12.5px;
+  font-weight: 560;
+}
+
+/* ---- KPI ---- */
+.instance-kpis {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.instance-kpi {
+  --kpi-accent: var(--progress-cpu);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 15px 16px 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-a, var(--surface));
+  box-shadow: var(--surface-highlight), 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.instance-kpi:nth-child(2) { --kpi-accent: var(--progress-memory); }
+.instance-kpi:nth-child(3) { --kpi-accent: var(--progress-disk); }
+.instance-kpi:nth-child(4) { --kpi-accent: var(--progress-network); }
+.instance-kpi:nth-child(5) { --kpi-accent: var(--progress-load); }
+.instance-kpi:nth-child(6) { --kpi-accent: var(--latency-good); }
+.instance-kpi[data-tone="warn"] { --kpi-accent: var(--status-warning); }
+.instance-kpi[data-tone="bad"] { --kpi-accent: var(--status-error); }
+
+.instance-kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.instance-kpi-label svg {
+  flex: 0 0 auto;
+  color: var(--kpi-accent);
+}
+
+.instance-kpi-value {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  min-width: 0;
+  margin-top: 10px;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-family: var(--font-numeric);
+  font-size: 28px;
+  font-weight: 680;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.instance-kpi-value small {
+  color: var(--text-tertiary);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.instance-kpi[data-tone="warn"] .instance-kpi-value,
+.instance-kpi[data-tone="bad"] .instance-kpi-value {
+  color: color-mix(in srgb, var(--kpi-accent) 85%, var(--text-primary));
+}
+
+.instance-kpi-arrow {
+  align-self: center;
+  margin-right: 1px;
+  color: var(--traffic-down, var(--kpi-accent));
+}
+
+.instance-kpi-dot {
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+}
+
+.instance-kpi-bar,
+.instance-kpi-footer {
+  height: 4px;
+  margin-top: 14px;
+}
+
+.instance-kpi-bar {
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--progress-bg);
+}
+
+.instance-kpi-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--kpi-accent);
+  transition: width 400ms ease;
+}
+
+.instance-kpi-footer {
+  display: flex;
+  align-items: center;
+}
+
+.instance-kpi-split {
+  display: flex;
+  width: 100%;
+  height: 4px;
+  gap: 2px;
+}
+
+.instance-kpi-split > span {
+  border-radius: 999px;
+  background: var(--traffic-down, var(--kpi-accent));
+  transition: width 400ms ease;
+}
+
+.instance-kpi-split > span + span {
+  flex: 1 1 auto;
+  background: var(--traffic-up, var(--progress-bg));
+}
+
+.instance-kpi-note {
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.instance-kpi-sub {
+  margin-top: 8px;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  font-weight: 520;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

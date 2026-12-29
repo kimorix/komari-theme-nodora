@@ -1,0 +1,57 @@
+/* 今日 vs 昨日对比胶囊：增长暖色、减少冷色，持平/不可比中性；不用红绿，避免“好/坏”暗示。 */
+:root {
+  --traffic-compare-up: #b45309;
+  --traffic-compare-down: #0e7490;
+}
+
+:root[data-appearance="dark"] {
+  --traffic-compare-up: #e7a35a;
+  --traffic-compare-down: #67b8cc;
+}
+
+.traffic-compare {
+  --traffic-compare-color: var(--text-tertiary);
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--traffic-compare-color) 11%, transparent);
+  color: var(--traffic-compare-color);
+  padding: 0 6px;
+  font-family: var(--font-numeric);
+  font-size: 10.5px;
+  font-weight: 680;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  white-space: nowrap;
+  vertical-align: middle;
+  cursor: help;
+}
+
+.traffic-compare.is-up {
+  --traffic-compare-color: var(--traffic-compare-up);
+}
+
+.traffic-compare.is-down {
+  --traffic-compare-color: var(--traffic-compare-down);
+}
+
+.traffic-compare.is-none {
+  background: color-mix(in srgb, var(--text-tertiary) 8%, transparent);
+}
+
+.traffic-compare-label {
+  color: var(--text-tertiary);
+  font-weight: 620;
+}
+
+.traffic-compare-group {
+  display: inline-flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}

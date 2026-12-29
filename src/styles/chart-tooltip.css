@@ -1,0 +1,57 @@
+/* 图表悬停读数：详情页与流量页共用，跟着 ChartParts 组件加载。 */
+
+.instance-chart-tooltip {
+  position: absolute;
+  z-index: 5;
+  min-width: 132px;
+  max-width: 220px;
+  pointer-events: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.8);
+  padding: 8px 9px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition:
+    left 110ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 110ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 120ms ease;
+  will-change: left, top;
+}
+
+.instance-chart-tooltip-time {
+  margin-bottom: 5px;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.instance-chart-tooltip-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.instance-chart-tooltip-row strong {
+  color: var(--text-primary);
+  font-family: var(--font-numeric);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.instance-chart-tooltip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+}
+
+@media (max-width: 720px) {
+  .instance-chart-tooltip {
+    min-width: 126px;
+    max-width: 190px;
+  }
+}

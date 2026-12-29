@@ -1,0 +1,78 @@
+/* 顶部“已切换 · 撤销”提示。首页一进来就可能弹出，不能放在按需加载的 view-style.css 里。 */
+.undo-toast-region {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  z-index: 150;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.undo-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(560px, calc(100vw - 32px));
+  min-height: 40px;
+  padding: 0 6px 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-elev);
+  box-shadow: var(--shadow-float);
+  color: var(--text-primary);
+  font-size: 13px;
+  pointer-events: auto;
+  animation: undo-toast-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.undo-toast-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.undo-toast-action {
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+:root[data-appearance="dark"] .undo-toast-action {
+  color: var(--accent-500);
+}
+
+.undo-toast-action:hover {
+  background: var(--fill-tertiary);
+}
+
+.undo-toast-action:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+@keyframes undo-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (max-width: 720px) {
+  .undo-toast {
+    font-size: 13.5px;
+  }
+
+  .undo-toast-action {
+    min-height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .undo-toast {
+    animation: none;
+  }
+}

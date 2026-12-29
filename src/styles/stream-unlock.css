@@ -1,0 +1,154 @@
+/* IP 画像 · 流媒体解锁：每行 品牌图标 · 名称 · 地区胶囊 · 状态胶囊。
+   状态色：解锁/原生解锁绿（原生更实一档）、仅自制剧琥珀、不可用淡红、未检测中性灰。
+   文字色由状态色与正文色混出，浅深色都保持可读，不写死。 */
+
+.stream-unlock-head {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stream-unlock-head-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.stream-unlock-meta {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  font-weight: 560;
+}
+
+.stream-unlock-stale {
+  color: color-mix(in srgb, var(--status-warning) 70%, var(--text-primary));
+}
+
+/* 卡内地址族切换：手机端 .instance-segmented 默认撑满一行，这里固定成内容宽，不挤压标题。 */
+.stream-unlock .stream-unlock-family {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.stream-unlock .stream-unlock-family button {
+  flex: 0 0 auto;
+  min-height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.stream-unlock-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stream-unlock-row {
+  display: flex;
+  min-width: 0;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--ipp-line) 70%, transparent);
+  font-size: 13px;
+}
+
+.stream-unlock-row:first-child {
+  border-top: 0;
+}
+
+/* 品牌图标：20px 圆角底块承托 14px 图形；浅色底块很淡，深色下换成浅底，品牌色（含近黑的 HBO Max、TikTok）都看得清。 */
+.stream-unlock-icon {
+  display: inline-grid;
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--text-tertiary) 9%, transparent);
+  color: var(--stream-brand, var(--text-secondary));
+}
+
+:root[data-appearance="dark"] .stream-unlock-icon {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+/* 没有收录图标的服务：品牌色实心圆 + 白色首字母。 */
+.stream-unlock-icon.is-letter,
+:root[data-appearance="dark"] .stream-unlock-icon.is-letter {
+  border-radius: 999px;
+  background: var(--stream-brand, var(--text-tertiary));
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.stream-unlock-name {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-weight: 560;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stream-unlock-region {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-tertiary) 12%, transparent);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stream-unlock-status {
+  --stream-tone: var(--text-tertiary);
+  flex: 0 0 auto;
+  min-width: 4.6em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--stream-tone) 14%, transparent);
+  color: color-mix(in srgb, var(--stream-tone) 72%, var(--text-primary));
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.stream-unlock-status[data-status="unlock"] {
+  --stream-tone: var(--status-success);
+}
+
+.stream-unlock-status[data-status="native"] {
+  --stream-tone: var(--status-success);
+  background: color-mix(in srgb, var(--stream-tone) 24%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--stream-tone) 40%, transparent);
+}
+
+.stream-unlock-status[data-status="originals"] {
+  --stream-tone: var(--status-warning);
+}
+
+.stream-unlock-status[data-status="blocked"] {
+  --stream-tone: var(--status-error);
+}
+
+.stream-unlock-status[data-status="unknown"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-tertiary) 35%, transparent);
+  color: var(--text-tertiary);
+  font-weight: 600;
+}
+
+.stream-unlock-help code {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}

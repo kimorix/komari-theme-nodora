@@ -1,0 +1,253 @@
+/* 二级页面（详情 / 资产 / 流量 / 主题设置）共用的面板、返回按钮与分段切换骨架 */
+.instance-panel-headings {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+
+
+.instance-page-back {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--text-secondary);
+  font-size: 13px;
+  transition: color 160ms ease;
+}
+.instance-page-back:hover {
+  color: var(--text-primary);
+}
+
+.instance-panel {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--surface-a) 99%, white 1%) 0%, var(--surface-a) 100%);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 16px;
+}
+
+.instance-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+/* 编号分区小标(仅主题管理传入 kicker 时出现):两位序号用品牌色 + 分区名。 */
+.instance-panel-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.instance-panel-kicker-num {
+  color: var(--accent-500);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 带 kicker 的面板(主题管理各分区)标题区加一道发丝下线,读作报告的分节。 */
+.instance-panel.has-kicker .instance-panel-header {
+  border-bottom: 1px solid color-mix(in srgb, var(--hairline) 82%, transparent);
+  padding-bottom: 12px;
+}
+
+/* 标题 + 紧随其后的内联控件（如服务器切换器）同一行居中对齐 */
+.instance-panel-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.instance-panel-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+}
+
+.instance-panel-description {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.instance-panel-aside {
+  color: var(--text-tertiary);
+}
+
+/* 详情页标题旁的快速切换服务器下拉 */
+.instance-switcher {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.instance-switcher-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* 紧凑、轻量：默认透明 ghost，只在 hover/展开时显底，避免和标题文字挤在一起突兀 */
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+
+/* 图标块级居中，消除 svg 行内基线带来的偏移 */
+.instance-switcher-trigger svg {
+  display: block;
+}
+
+.instance-switcher-trigger:hover,
+.instance-switcher-trigger[aria-expanded="true"] {
+  color: var(--text-primary);
+  border-color: var(--border);
+  background: var(--hover-bg);
+}
+
+
+.instance-switcher-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--text-tertiary);
+}
+
+.instance-switcher-dot[data-status="online"] {
+  background: var(--status-online);
+}
+
+.instance-switcher-dot[data-status="offline"] {
+  background: var(--status-offline);
+}
+
+.instance-switcher-name {
+  flex: 1 1 auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.instance-switcher-check {
+  flex: none;
+  color: var(--text-tertiary);
+}
+
+
+.instance-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.instance-segmented.is-scrollable {
+  overflow-x: auto;
+}
+
+.instance-segmented button,
+.instance-toggle-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+.instance-switch-button {
+  gap: 8px;
+  padding-right: 10px;
+}
+
+.instance-switch-copy {
+  font-size: 12px;
+}
+
+.instance-switch-track {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-tertiary) 26%, transparent);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+  transition: background 160ms ease;
+}
+
+.instance-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-elev) 96%, white 4%);
+  box-shadow: 0 3px 8px -5px rgba(0, 0, 0, 0.7);
+  transition: transform 160ms ease, background 160ms ease;
+}
+
+.instance-switch-state {
+  min-width: 24px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.instance-segmented button[data-active="true"],
+.instance-toggle-button[data-active="true"],
+.instance-toggle-button:hover {
+  color: var(--text-primary);
+  background: var(--hover-bg);
+}
+
+.instance-toggle-button[data-active="true"] .instance-switch-track {
+  background: color-mix(in srgb, var(--progress-cpu) 74%, transparent);
+}
+
+.instance-toggle-button[data-active="true"] .instance-switch-thumb {
+  transform: translateX(14px);
+  background: color-mix(in srgb, white 84%, var(--progress-cpu) 16%);
+}
+
+.instance-toggle-button[data-active="true"] .instance-switch-state {
+  color: var(--text-primary);
+}
+
+@media (max-width: 720px) {
+  .instance-panel {
+    border-radius: 16px;
+  }
+
+  .instance-segmented {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

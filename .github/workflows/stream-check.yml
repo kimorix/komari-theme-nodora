@@ -1,0 +1,68 @@
+name: Stream unlock check
+
+# 流媒体解锁检测（首选方案，不需要 SSH）：借 Komari 自带的「远程执行」让各节点自己跑
+# scripts/stream-check.sh，结果写回节点公开备注末尾的 [nodora-stream:v1] 标记块，主题打开就有数据。
+# 需要在仓库 Settings → Secrets and variables → Actions 里配置（与 Deploy to Komari 共用）：
+#   Secret   KOMARI_API_KEY  Komari 后台「设置 → API 密钥」
+#   Secret 或 Variable  KOMARI_URL  面板地址（建议放 Secret，日志里会被打码）
+#   Variable STREAM_NODES    可选，只检测这些节点（名称或 uuid，逗号分隔）；默认全部节点
+# 没配置时直接跳过并以成功结束（fork 或未启用时不会报红）。详见 docs/stream-check.md。
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "试运行：只检测并打印新备注，不写回面板"
+        type: boolean
+        default: false
+      nodes:
+        description: "只检测这些节点（名称或 uuid，逗号分隔；留空 = 全部 / 用 STREAM_NODES 变量）"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stream-check
+  cancel-in-progress: false
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      KOMARI_URL: ${{ secrets.KOMARI_URL || vars.KOMARI_URL }}
+      KOMARI_API_KEY: ${{ secrets.KOMARI_API_KEY }}
+      STREAM_NODES: ${{ inputs.nodes || vars.STREAM_NODES }}
+      DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+    steps:
+      - name: Check config
+        id: cfg
+        run: |
+          if [ -z "$KOMARI_URL" ] || [ -z "$KOMARI_API_KEY" ]; then
+            echo "::notice::未配置 KOMARI_URL 或 KOMARI_API_KEY，跳过流媒体检测。配置方法见 docs/stream-check.md。"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Variable 不会自动打码；面板地址与主机名都手动打码，避免出现在公开日志里。
+          url="${KOMARI_URL%/}"
+          host="${url#*://}"
+          host="${host%%/*}"
+          echo "::add-mask::$url"
+          echo "::add-mask::$host"
+          echo "::add-mask::${host%%:*}"
+
+      - name: Checkout
+        if: steps.cfg.outputs.skip != 'true'
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Run stream-sync
+        if: steps.cfg.outputs.skip != 'true'
+        run: bash scripts/stream-sync.sh $DRY_RUN

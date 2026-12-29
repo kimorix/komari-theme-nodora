@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!--
+      Content-Security-Policy（纵深防御）：主题仓库改不了 HTTP 头，只能用 meta。
+      首帧内联脚本（主题/背景初始化）必须保留，所以 script-src 含 'unsafe-inline'；
+      样式同理。connect-src 除了同源（含 ws/wss 与最忙地点服务的 :29349 端口），
+      只放行画像与其它功能实际在用的第三方：RIPEstat、ipinfo、ipwho.is、ipapi.co、
+      Cloudflare DoH、风险表（raw.githubusercontent.com）、汇率（api.frankfurter.dev）。
+      注意：用户在主题设置里填的自定义汇率接口不在放行列表里，会被拦（默认接口不受影响）。
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' ws: wss: http://*:29349 https://stat.ripe.net https://ipinfo.io https://ipwho.is https://ipapi.co https://cloudflare-dns.com https://raw.githubusercontent.com https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'; manifest-src 'self'" />
+    <meta
+      name="keywords"
+      content="Komari-Theme-Nodora, Nodora, server monitor, real-time server status, server performance dashboard, monitoring tool" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Komari-Theme-Nodora" />
+    <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content="Komari-Theme-Nodora" />
+    <meta property="og:description" content="A Komari monitor theme." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Komari-Theme-Nodora" />
+    <meta name="twitter:description" content="A Komari monitor theme." />
+    <title>Komari-Theme-Nodora</title>
+    <meta name="description" content="A Komari monitor theme." />
+    <script>
+      (() => {
+        const appearances = new Set(["system", "light", "dark"]);
+        // normalize=false 用于旧裸键:旧键只读一次做迁移,不再写入。
+        const readAppearance = (key, normalize = true) => {
+          const raw = localStorage.getItem(key);
+          if (raw == null) return null;
+          let value = raw;
+          try {
+            value = JSON.parse(raw);
+          } catch {}
+          if (!appearances.has(value)) return null;
+          const normalized = JSON.stringify(value);
+          if (normalize && raw !== normalized) localStorage.setItem(key, normalized);
+          return value;
+        };
+        // 与 appearanceStorage.readStoredAppearance 同口径:先读 komaritheme: 新键,
+        // 新键缺失时才读旧裸键并迁移写回新键。旧键可能是旧版或同源其他主题留下的,
+        // 若无条件迁移,会把用户在本主题里新选的外观每次刷新都覆盖回旧值。
+        const readNamespaced = (key, legacyKey) => {
+          const current = readAppearance(key);
+          if (current != null) return current;
+          const legacy = readAppearance(legacyKey, false);
+          if (legacy != null) localStorage.setItem(key, JSON.stringify(legacy));
+          return legacy;
+        };
+
+        let appearance = "dark";
+        try {
+          appearance =
+            readNamespaced("komaritheme:appearance", "appearance") ??
+            "dark";
+        } catch {
+          appearance = "dark";
+        }
+        const resolved =
+          appearance === "system"
+            ? window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light"
+            : appearance;
+        document.documentElement.dataset.appearance = resolved;
+        document.documentElement.style.colorScheme = resolved;
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = resolved === "dark" ? "#000000" : "#F5F5F7";
+
+        try {
+          const rawDepth = localStorage.getItem("komaritheme:dark-depth");
+          if (rawDepth != null) {
+            const parsedDepth = Number(rawDepth);
+            const darkDepth = Number.isFinite(parsedDepth)
+              ? Math.min(100, Math.max(0, Math.round(parsedDepth)))
+              : 0;
+            if (darkDepth > 0) {
+              document.documentElement.style.setProperty(
+                "--dark-depth",
+                String(darkDepth),
+              );
+            } else {
+              document.documentElement.style.removeProperty("--dark-depth");
+            }
+          }
+        } catch {}
+
+        try {
+          const rawBg = localStorage.getItem("komaritheme:bg");
+          if (rawBg) {
+            const bg = JSON.parse(rawBg);
+            if (bg && (bg.v === 1 || bg.v === 2)) {
+              const sizes = new Set(["cover", "contain", "auto"]);
+              const positions = new Set(["top", "center", "bottom"]);
+              // 首帧只认 url("…") 或 none;再按 background.ts 同款白名单验 scheme:
+              // 相对路径、协议相对地址、http(s)、图片 data: 才放行,其余一律拒绝、
+              // 回落默认背景(旧缓存或手改过的 localStorage 也拦得住)。
+              const parseImage = (value) => {
+                if (typeof value !== "string") return null;
+                if (value === "none") return value;
+                const match = /^url\("([^"'` ()<>\\\s]+)"\)$/.exec(value);
+                if (!match) return null;
+                const inner = match[1];
+                if (/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(inner)) {
+                  if (/^data:image\//i.test(inner)) return value;
+                  try {
+                    const protocol = new URL(inner).protocol;
+                    if (protocol !== "http:" && protocol !== "https:") return null;
+                  } catch {
+                    return null;
+                  }
+                }
+                return value;
+              };
+              const dark = resolved === "dark";
+              const desktopImage =
+                parseImage(dark ? bg.darkDesktop : bg.lightDesktop) ?? "none";
+              const mobile =
+                parseImage(dark ? bg.darkMobile : bg.lightMobile) ?? desktopImage;
+              const isMobile = window.matchMedia("(max-width: 720px)").matches;
+              const desktop = desktopImage;
+              const parsedAlpha =
+                (typeof bg.alpha === "string" && bg.alpha.trim() !== "") ||
+                typeof bg.alpha === "number"
+                  ? Number(bg.alpha)
+                  : Number.NaN;
+              const alpha = Number.isFinite(parsedAlpha)
+                ? Math.min(100, Math.max(0, Math.round(parsedAlpha)))
+                : 100;
+              const scrim = alpha >= 95 ? 0 : Math.round(((95 - alpha) / 95) * 16);
+              const style = document.documentElement.style;
+              style.setProperty("--bg-image-desktop", desktop);
+              style.setProperty("--bg-image-mobile", mobile);
+              style.setProperty("--bg-size", sizes.has(bg.size) ? bg.size : "cover");
+              style.setProperty("--bg-position", positions.has(bg.position) ? bg.position : "center");
+              const selectedImage = isMobile ? mobile : desktop;
+              if (selectedImage !== "none") {
+                style.setProperty("--surface-alpha", String(alpha));
+              } else {
+                style.removeProperty("--surface-alpha");
+              }
+              if (selectedImage !== "none" && scrim > 0) {
+                style.setProperty(
+                  "--bg-scrim",
+                  `color-mix(in srgb, var(--bg-0) ${scrim}%, transparent)`,
+                );
+              } else {
+                style.removeProperty("--bg-scrim");
+              }
+              // v1 读到即迁移写回 v2：写入端只产 v2，旧 v1 条目否则在用户不改背景设置时永不升级。
+              if (bg.v === 1) {
+                try {
+                  localStorage.setItem("komaritheme:bg", JSON.stringify({ ...bg, v: 2 }));
+                } catch {}
+              }
+            }
+          }
+        } catch {}
+      })();
+    </script>
+    <script>
+      // 启动自救。发版会删掉旧脚本，手机清掉后台页面后又常用缓存的旧网页恢复，
+      // 引用的脚本已不存在，React 起不来就一直白屏。这时重新取一次网页即可。
+      // 必须内联：出事时外部脚本一个都用不了。main.tsx 渲染后置 __nodoraBooted。
+      (() => {
+        const KEY = "komaritheme:boot-retry";
+        const MAX_RETRIES = 3;
+        const RETRY_WINDOW_MS = 60_000;
+        // 回到前台时，启动超过这么久还没渲染出来就当作卡死。
+        const STALL_MS = 10_000;
+        let recovering = false;
+        // 开头几次重试的计数要跨刷新保留；存不了就不自动刷新，免得无限循环。
+        const nextRetry = () => {
+          try {
+            const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null");
+            const recent = saved && Date.now() - saved.at < RETRY_WINDOW_MS;
+            const count = recent ? saved.count + 1 : 1;
+            if (count > MAX_RETRIES) return 0;
+            sessionStorage.setItem(KEY, JSON.stringify({ count, at: Date.now() }));
+            return count;
+          } catch {
+            return 0;
+          }
+        };
+        const showRetry = () => {
+          const center = document.querySelector(".boot-center");
+          if (!center) return;
+          const box = document.createElement("div");
+          box.className = "boot-failed";
+          box.setAttribute("role", "alert");
+          const text = document.createElement("p");
+          text.textContent = "页面没有加载出来";
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = "重新加载";
+          button.addEventListener("click", () => {
+            try {
+              sessionStorage.removeItem(KEY);
+            } catch {}
+            window.location.reload();
+          });
+          box.append(text, button);
+          center.replaceChildren(box);
+        };
+        // 后台或断网时重试只会白白耗掉次数，等回到前台、网络恢复再继续。
+        const whenUsable = (run) => {
+          if (!document.hidden && navigator.onLine) return run();
+          const check = () => {
+            if (document.hidden || !navigator.onLine) return;
+            document.removeEventListener("visibilitychange", check);
+            window.removeEventListener("online", check);
+            run();
+          };
+          document.addEventListener("visibilitychange", check);
+          window.addEventListener("online", check);
+        };
+        const recover = (failedUrl) => {
+          if (recovering) return;
+          recovering = true;
+          whenUsable(async () => {
+            const count = nextRetry();
+            if (count === 0) return showRetry();
+            // 面板会把不存在的脚本回成网页并允许缓存，先把这份坏缓存换掉。
+            if (failedUrl) await fetch(failedUrl, { cache: "reload" }).catch(() => {});
+            window.setTimeout(() => window.location.reload(), (count - 1) * 1_000);
+          });
+        };
+        window.addEventListener(
+          "error",
+          (event) => {
+            const el = event.target;
+            const isScript = el instanceof HTMLScriptElement;
+            const isStyle = el instanceof HTMLLinkElement && el.rel === "stylesheet";
+            // 已经渲染出来的页面不强刷；分包加载失败有错误页兜底。
+            if (window.__nodoraBooted || !(isScript || isStyle)) return;
+            const url = isScript ? el.src : el.href;
+            if (url.startsWith(`${window.location.origin}/assets/`)) recover(url);
+          },
+          true,
+        );
+        const checkStalled = () => {
+          if (document.hidden || window.__nodoraBooted) return;
+          if (performance.now() > STALL_MS) recover();
+        };
+        document.addEventListener("visibilitychange", checkStalled);
+        window.addEventListener("pageshow", checkStalled);
+      })();
+    </script>
+    <script>
+      // 首屏接口和 JS 并行发，不等脚本下载执行完再一轮轮排队；由 src/utils/earlyRequests.ts 接管。
+      (() => {
+        const { pathname, search } = window.location;
+        const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
+        // 后台恢复页用不到；?mock=1 的请求要等模拟后端装好才有响应。
+        if (isAdmin || new URLSearchParams(search).get("mock") === "1") return;
+        const early = {};
+        const send = (key, url, init) => {
+          const controller = new AbortController();
+          const response = fetch(url, {
+            credentials: "include",
+            signal: controller.signal,
+            ...init,
+          });
+          // 可能没人接管（比如私有站点），接住失败避免控制台报未处理的拒绝。
+          response.catch(() => {});
+          early[key] = {
+            response,
+            sentAt: performance.now(),
+            abort: () => controller.abort(),
+          };
+        };
+        for (const path of ["/api/public", "/api/me"]) {
+          send(path, path, { headers: { Accept: "application/json" } });
+        }
+        ["common:getNodes", "common:getNodesLatestStatus"].forEach((method, id) => {
+          send(method, "/api/rpc2", {
+            method: "POST",
+            headers: {
+              Accept: "application/json",
+              "Content-Type": "application/json",
+              "X-Requested-With": "XMLHttpRequest",
+            },
+            body: JSON.stringify({ jsonrpc: "2.0", id, method, params: {} }),
+          });
+        });
+        window.__nodoraEarly = early;
+      })();
+    </script>
+    <style>
+      /* 主样式异步加载，到之前先用这几条画底色和加载圈，避免白屏。
+         放在最先声明的 layer 里，优先级最低，主样式一到就全部让位；色值同 tokens.css。 */
+      @layer boot {
+        html { background-color: #f5f6f8; }
+        html[data-appearance="dark"] { background-color: #09090b; }
+        body { margin: 0; }
+        .boot-shell { padding: calc(env(safe-area-inset-top, 0px) + 1.25rem) 0.75rem 2rem; }
+        .boot-center { display: flex; min-height: 60vh; align-items: center; justify-content: center; }
+        .boot-spinner {
+          box-sizing: border-box;
+          border: 2px solid rgba(15, 23, 42, 0.05);
+          border-top-color: #5b6cf9;
+          border-radius: 50%;
+          animation: boot-spin 1s linear infinite;
+        }
+        html[data-appearance="dark"] .boot-spinner {
+          border-color: rgba(255, 255, 255, 0.06);
+          border-top-color: #7c8cff;
+        }
+        .boot-failed { text-align: center; font: 14px/1.6 system-ui, sans-serif; color: #475569; }
+        .boot-failed p { margin: 0 0 12px; }
+        .boot-failed button {
+          min-height: 44px;
+          padding: 0 20px;
+          border: 0;
+          border-radius: 12px;
+          background: #4a57d6;
+          color: #fff;
+          font: inherit;
+          font-weight: 600;
+        }
+        html[data-appearance="dark"] .boot-failed { color: #aab3c2; }
+        @media (min-width: 1024px) {
+          .boot-shell { padding-top: calc(env(safe-area-inset-top, 0px) + 1.5rem); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .boot-spinner { animation: none; }
+        }
+      }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="relative z-30">
+      <!-- JS 到位前先画加载圈，位置与 AppShell 的一致，React 挂载后无缝接上。 -->
+      <main class="boot-shell app-main flex-1 px-3 pb-8 sm:px-5 md:px-6 lg:px-8">
+        <div class="boot-center flex min-h-[60vh] items-center justify-center">
+          <span
+            role="status"
+            aria-label="加载中"
+            class="boot-spinner inline-block animate-spin rounded-full border-2 border-[var(--border-subtle)] border-t-[var(--accent-500)] motion-reduce:animate-none"
+            style="width: 24px; height: 24px"
+          ></span>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

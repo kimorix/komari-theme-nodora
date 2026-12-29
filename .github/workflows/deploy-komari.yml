@@ -1,0 +1,172 @@
+name: Deploy to Komari
+
+# 发版成功后，把最新 Release 的主题包自动安装到自己的 Komari 面板并启用。
+# 需要在仓库 Settings → Secrets and variables → Actions 里配置：
+#   Secret   KOMARI_API_KEY  Komari 后台「设置 → API 密钥」
+#   Secret 或 Variable KOMARI_URL  面板地址，例如 http://203.0.113.1:25774（不带结尾斜杠）
+# 没配置时这个工作流会直接跳过，不影响发版。
+
+on:
+  workflow_run:
+    workflows: ["Build theme package"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "要安装的版本 tag（留空 = 最新 Release）"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       startsWith(github.event.workflow_run.head_branch, 'v'))
+    runs-on: ubuntu-latest
+    env:
+      KOMARI_URL: ${{ secrets.KOMARI_URL || vars.KOMARI_URL }}
+      KOMARI_API_KEY: ${{ secrets.KOMARI_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag || github.event.workflow_run.head_branch }}
+    steps:
+      - name: Check config
+        id: cfg
+        run: |
+          if [ -z "$KOMARI_URL" ] || [ -z "$KOMARI_API_KEY" ]; then
+            echo "::notice::KOMARI_URL 或 KOMARI_API_KEY 未配置，跳过自动安装。"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+          # 地址若存成 Variable 不会自动打码；手动打码，避免出现在公开日志里。
+          url="${KOMARI_URL%/}"
+          host="${url#*://}"
+          host="${host%%/*}"
+          for v in "$url" "$host" "${host%%:*}"; do [ -z "$v" ] || echo "::add-mask::$v"; done
+
+      - name: Resolve release asset
+        if: steps.cfg.outputs.skip != 'true'
+        id: asset
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/${GITHUB_REPOSITORY}/releases"
+          if [ -n "${TAG:-}" ]; then rel="$api/tags/$TAG"; else rel="$api/latest"; fi
+          asset=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$rel" \
+            | jq -ec '[.assets[] | select(.name | endswith(".zip"))][0]') \
+            || { echo "::error::找不到发布包"; exit 1; }
+          asset_api=$(jq -er '.url' <<<"$asset")
+          # 私有仓库的资产需要令牌，取一次性的签名下载地址交给面板去下载
+          signed=$(curl -sS -o /dev/null -w '%{redirect_url}' \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" "$asset_api")
+          [ -n "$signed" ] || { echo "::error::拿不到下载地址"; exit 1; }
+          echo "::add-mask::$signed"
+          echo "url=$signed" >> "$GITHUB_OUTPUT"
+
+      - name: Import and activate on Komari
+        if: steps.cfg.outputs.skip != 'true'
+        env:
+          ZIP_URL: ${{ steps.asset.outputs.url }}
+        run: |
+          set -euo pipefail
+          key=$(printf '%s' "$KOMARI_API_KEY" | tr -d '[:space:]')
+          base="${KOMARI_URL%/}"
+          auth="Authorization: Bearer $key"
+          res=$(curl -fsS -X POST "$base/api/admin/theme/import" -H "$auth" \
+            -H "Content-Type: application/json" -d "$(jq -n --arg u "$ZIP_URL" '{url:$u}')")
+          echo "$res" | jq -r '.message // .status'
+          short=$(echo "$res" | jq -er '.data.short // "Nodora"')
+          short_uri=$(jq -rn --arg v "$short" '$v | @uri')
+
+          # 确保任何异常退出都恢复启用目标主题。
+          trap 'curl -fsS "$base/api/admin/theme/set?theme=$short_uri" -H "$auth" >/dev/null 2>&1 || true' EXIT
+
+          curl -fsS "$base/api/admin/theme/set?theme=$short_uri" -H "$auth" >/dev/null
+          cur_cfg=$(curl -fsS "$base/api/public" -H "$auth" -H 'Cache-Control: no-cache' \
+            | jq -ec '(.data // .).theme_settings // {} | select(type == "object")')
+
+          needs_sync=$(jq -r '
+            (((.homepageMultiPingTaskIds // []) | length) == 0 and ((.homepagePingBindings // {}) | length) == 0)
+            or (((.trafficBaselines // {}) | length) == 0)
+          ' <<<"$cur_cfg")
+
+          if [ "$needs_sync" = "true" ]; then
+            code=$(curl -sS -o "$RUNNER_TEMP/themes.json" -w '%{http_code}' "$base/api/admin/theme/list" -H "$auth")
+            if [ "$code" = "200" ]; then
+              : > "$RUNNER_TEMP/candidates.jsonl"
+              jq -r --arg s "$short" '
+                (.data // .)
+                | if type == "array" then
+                    .[] | .short // empty | select(. != $s and (. | ascii_downcase) != "default")
+                  else empty end
+              ' "$RUNNER_TEMP/themes.json" > "$RUNNER_TEMP/cand_names.txt"
+              while IFS= read -r cand; do
+                [ -n "$cand" ] || continue
+                cand_uri=$(jq -rn --arg v "$cand" '$v | @uri')
+                curl -fsS "$base/api/admin/theme/set?theme=$cand_uri" -H "$auth" >/dev/null || continue
+                cand_cfg=$(curl -fsS "$base/api/public" -H "$auth" -H 'Cache-Control: no-cache' \
+                  | jq -ec '(.data // .).theme_settings // {} | select(type == "object")' 2>/dev/null || echo '{}')
+                if jq -e '
+                  has("trafficBaselines") or has("enableHomepageMultiPing")
+                  or has("homepageMultiPingTaskIds") or has("homepagePingBindings")
+                  or has("trafficResetDays") or has("multiPingNodeRoutes")
+                  or has("desktopNodeViewMode") or has("hiddenNodes")
+                ' <<<"$cand_cfg" >/dev/null; then
+                  printf '%s\n' "$cand_cfg" >> "$RUNNER_TEMP/candidates.jsonl"
+                fi
+              done < "$RUNNER_TEMP/cand_names.txt"
+
+              if [ -s "$RUNNER_TEMP/candidates.jsonl" ]; then
+                merged=$(jq -cs --argjson cur "$cur_cfg" '
+                  sort_by(
+                    ((.trafficBaselines // {}) | length) * 100
+                    + ((.homepageMultiPingTaskIds // []) | length) * 10
+                    + (keys | length)
+                  )
+                  | last as $best
+                  | ($best | to_entries | map(
+                      .key as $k
+                      | .value as $bv
+                      | if ($cur | has($k) | not) or $cur[$k] == null then {key: $k, value: $bv}
+                        elif ($cur[$k] | type) == "array" and ($cur[$k] | length) == 0 and ($bv | type) == "array" and ($bv | length) > 0 then {key: $k, value: $bv}
+                        elif ($cur[$k] | type) == "object" and ($cur[$k] | length) == 0 and ($bv | type) == "object" and ($bv | length) > 0 then {key: $k, value: $bv}
+                        else {key: $k, value: $cur[$k]} end
+                    ) | from_entries) as $base_merged
+                  | ($cur + $base_merged)
+                  | if (($best.trafficBaselines // {}) | type) == "object" and (($cur.trafficBaselines // {}) | type) == "object" then
+                      .trafficBaselines = (
+                        (($best.trafficBaselines // {}) + ($cur.trafficBaselines // {})) as $union
+                        | ($union | keys) | map(
+                            . as $u
+                            | ($best.trafficBaselines[$u] // null) as $b
+                            | ($cur.trafficBaselines[$u] // null) as $c
+                            | {
+                                key: $u,
+                                value: (
+                                  if $b == null then $c
+                                  elif $c == null then $b
+                                  elif (($b.periodStart // "") > ($c.periodStart // "")) then $b
+                                  elif (($b.periodStart // "") == ($c.periodStart // "")) and (($b.baselineAt // "") > ($c.baselineAt // "")) then $b
+                                  else $c end
+                                )
+                              }
+                          ) | from_entries
+                      )
+                      | if (.trafficBaselines | length) == 0 then del(.trafficBaselines) else . end
+                    else . end
+                ' "$RUNNER_TEMP/candidates.jsonl")
+
+                if [ "$(jq -cS . <<<"$merged")" != "$(jq -cS . <<<"$cur_cfg")" ]; then
+                  printf '%s' "$merged" \
+                    | curl -fsS -X POST "$base/api/admin/theme/settings?theme=$short_uri" -H "$auth" \
+                        -H "Content-Type: application/json" --data-binary @- \
+                    | jq -e '.status == "success"' >/dev/null
+                  echo "已自动从面板既有主题配置补齐设置（含三网 Ping 与流量基线）。"
+                fi
+              fi
+            fi
+          fi
+
+          trap - EXIT
+          curl -fsS "$base/api/admin/theme/set?theme=$short_uri" -H "$auth" | jq -r '.message // .status'
+          echo "已在 Komari 面板启用主题 $short"

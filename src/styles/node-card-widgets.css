@@ -1,0 +1,933 @@
+/* 流量额度下的今日 / 今日峰值 / 预计剩余三行（详情页顶卡限定）：额度条下方细线分隔；
+   视觉上是每行左右 flex（标签贴左、数值组贴右，数值组右缘与额度行右缘对齐），
+   但数值组不能是每行独立的 flex——每行按内容定宽时，峰值（"16.5 MB/s"）比今日
+   （"759 MB"）宽，↑/↓ 列会在两行间错位约 11px（实测）。所以容器用 grid 共享列轨：
+   标签列 1fr 顶左、↑/↓ 列 max-content（取三行里最宽的内容），行用 display: contents
+   让三行的格子共用同一组列轨，跨行对齐与按内容定宽同时成立；真实值更宽时列轨
+   跟着撑大，不裁剪。峰值时刻在各自数值正下方居中；↑/↓ 用色与最忙弹窗的速率行一致。 */
+.quota-daily {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content max-content;
+  column-gap: 12px;
+  row-gap: 3px;
+  align-items: baseline;
+  min-width: 0;
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--hairline);
+}
+
+.quota-daily-row {
+  display: contents;
+}
+
+.quota-daily-label {
+  grid-column: 1;
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.quota-daily-value {
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.quota-daily-value.is-up {
+  grid-column: 2;
+  color: #d99a63;
+}
+
+.quota-daily-value.is-down {
+  grid-column: 3;
+  color: #8fb8dd;
+}
+
+.quota-daily-value.is-empty {
+  color: var(--text-tertiary);
+}
+
+/* 峰值格：数值 + 时刻两行；wrap 贴格左缘，时刻在数值正下方居中。
+   inline-flex 的基线取首个子项（数值行），标签仍与数值行对齐。 */
+.quota-daily-value-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.quota-daily-value-line {
+  display: block;
+}
+
+.quota-daily-time {
+  display: block;
+  margin-top: 1px;
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.quota-daily-estimate {
+  grid-column: 2 / 4;
+  justify-self: end;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.quota-daily-note {
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+/* 三网模式沿用单线路“延迟 / 丢包”双图语义：左右按指标分组、每列三行线路，
+   分桶颜色表达真实延迟与丢包状态。 */
+.multi-ping-status {
+  min-width: 0;
+}
+
+.multi-ping-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.multi-ping-metric-row {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.multi-ping-metric-head {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.multi-ping-metric-head.is-value-only {
+  justify-content: flex-end;
+}
+
+.multi-ping-column-head {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 560;
+}
+
+.multi-ping-name-wrap {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.multi-ping-name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  font-weight: 640;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.multi-ping-unassigned {
+  flex: 0 0 auto;
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--status-warning) 14%, transparent);
+  color: color-mix(in srgb, var(--status-warning) 84%, var(--text-primary));
+  font-size: 8px;
+  font-weight: 680;
+  line-height: 1.25;
+}
+
+.multi-ping-value {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  font-weight: 720;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* 单位不低于 10px（手机字阶下限）；8.5px 在 iPhone 上已经认不清 “ms”。 */
+.multi-ping-value small {
+  margin-left: 2px;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 540;
+}
+
+.multi-ping-buckets {
+  position: relative;
+  display: block;
+  min-width: 0;
+  height: 11px;
+}
+
+.multi-ping-buckets .health-bar-row {
+  height: 100%;
+}
+
+.multi-ping-status.is-compact {
+  display: block;
+}
+
+.multi-ping-status.is-compact .multi-ping-columns {
+  gap: 14px;
+}
+
+.multi-ping-status.is-compact .multi-ping-metric-column {
+  gap: 6px;
+}
+
+.multi-ping-status.is-compact .multi-ping-buckets {
+  height: 9px;
+}
+
+.server-health-chart-wrap {
+  position: relative;
+}
+
+.server-health-value,
+.server-card-meta-value {
+  flex: 0 0 auto;
+  font-size: 15px;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+}
+
+.health-bar-row {
+  display: block;
+  width: 100%;
+  height: 14px;
+}
+
+.server-card-footer {
+  padding-top: 11px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  container-type: inline-size;
+}
+
+/* 页脚一行:标签/价格在左可收缩,在线/到期两枚数字在右。 */
+.server-card-footer-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.server-card-footer-row > .dstatus-tags-row {
+  flex: 1 1 0;
+  padding-top: 0;
+}
+
+.server-card-meta-inline {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.server-card-meta-inline .server-card-meta {
+  gap: 6px;
+}
+
+.server-card-meta-inline .server-card-meta-label {
+  gap: 4px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 560;
+}
+
+.server-card-meta-inline .server-card-meta-value {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.server-card-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+/* 标签行 — 无上边框,pill 紧贴 footer meta 行之后 */
+.dstatus-tags-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 0.375rem;
+  overflow: hidden;
+  padding-top: 0.125rem;
+}
+
+.dstatus-tags-measure {
+  position: absolute;
+  top: 0;
+  left: -9999px;
+  width: max-content;
+  overflow: visible;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.dstatus-tag-chip {
+  /* 可收缩:单个超宽标签(无标签能完整放下时保留)会省略号截断到行宽而非溢出;
+     能放下的标签永不收缩,因为 measure 阶段已保证其总宽度放得下。 */
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 10rem;
+  border-radius: 8px;
+  padding: 0.38rem 0.62rem;
+  font-size: 11px;
+  line-height: 1.15;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.01em;
+  /* 背景/前景取同元素 data-tag 对应的 --tag-bg/--tag-fg(tokens.css),
+     原两处内联 style 在此收进类规则,计算值不变。 */
+  background: var(--tag-bg);
+  color: var(--tag-fg);
+}
+
+.dstatus-price-chip {
+  /* 用可收缩(非 0 0 auto)配合 min-width:0 + overflow:hidden,让窄行优雅裁剪它,
+     而不是被父级 overflow:hidden 切成一块没内容的背景块。 */
+  flex: 0 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  /* 先 rgba() 兜底、后 color-mix() 覆盖:不支持 color-mix() 的浏览器(老 WebKit)
+     仍得到可读的绿色 pill,现代浏览器则用主题自适应的 mix。 */
+  border: 1px solid rgba(47, 158, 101, 0.22);
+  border: 1px solid color-mix(in srgb, var(--status-success) 18%, transparent);
+  border-radius: 8px;
+  background: rgba(47, 158, 101, 0.1);
+  background: color-mix(in srgb, var(--status-success) 10%, var(--surface-elev));
+  color: var(--status-success);
+  padding: 0.38rem 0.62rem;
+  font-size: 11px;
+  line-height: 1.15;
+  font-weight: 720;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.dstatus-price-chip svg {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 720px) {
+  .server-card-content {
+    padding: 16px;
+  }
+
+  .server-card-title-link {
+    font-size: 15px;
+  }
+
+  .server-traffic-section {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .server-health-grid,
+  .server-card-meta-grid {
+    gap: 14px;
+  }
+
+}
+
+/* 卡片窄(手机、平板两列)时页脚标签独占一行,在线/到期换到下一行靠右,标签不被挤成省略号。 */
+@container (max-width: 380px) {
+  .server-card-footer-row {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .server-card-footer-row > .dstatus-tags-row {
+    flex-basis: 100%;
+  }
+}
+
+/* 资源项列宽不够放下"标签 · 明细 · 数值"时,明细换到标签下面单独一行,不被省略号吃掉。
+   按资源项自身宽度判断(容器查询),手机、平板两列卡、宽屏三列卡各自适配;
+   不支持容器查询的老浏览器保持单行 + 省略号(title 里有完整明细)。 */
+@container (max-width: 186px) {
+  .metric-head {
+    flex-wrap: wrap;
+    row-gap: 3px;
+  }
+
+  .metric-detail {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  /* 负载没有明细:不占空行,进度条由 space-between 推到底,与同排磁盘条对齐。 */
+  .metric-detail[data-empty="true"] {
+    display: none;
+  }
+}
+
+/* 分栏右侧的节点摘要(sheet,NodeSummary):读起来像一页摘要。圆角更大、留白更足、柔和投影,
+   标题放大,每个分区带一个小标题,分区之间用细线隔开。只作用于摘要,网格卡不受影响。 */
+.server-card.is-sheet {
+  border-radius: var(--radius-xl);
+  border-color: color-mix(in srgb, var(--border) 80%, transparent);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 32px rgba(15, 23, 42, 0.08);
+  /* 摘要只有一张,不需要离屏跳过渲染。 */
+  content-visibility: visible;
+}
+
+:root[data-appearance="dark"] .server-card.is-sheet {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 16px 40px rgba(0, 0, 0, 0.35),
+    var(--surface-highlight);
+}
+
+.server-card.is-sheet:hover {
+  background: var(--surface-sheen), var(--surface-a);
+  border-color: color-mix(in srgb, var(--border) 80%, transparent);
+}
+
+.server-card.is-sheet.is-offline,
+.server-card.is-sheet.is-offline:hover {
+  background:
+    linear-gradient(180deg, var(--offline-wash), transparent 160px),
+    var(--surface-a);
+  border-color: var(--offline-ring);
+  box-shadow:
+    0 12px 32px rgba(15, 23, 42, 0.08),
+    0 0 0 0.5px var(--offline-ring),
+    0 0 0 5px var(--offline-halo);
+}
+
+.server-card.is-sheet .server-card-content {
+  padding: 20px 24px 16px;
+  gap: 14px;
+}
+
+.server-card.is-sheet .server-card-title-link {
+  font-size: 20px;
+  letter-spacing: -0.025em;
+}
+
+.server-card.is-sheet .server-card-header {
+  row-gap: 8px;
+}
+
+.server-card.is-sheet .sheet-section + .sheet-section {
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px solid var(--hairline);
+}
+
+/* 分区里原来的 card-metric-section 已由外层 sheet-section 负责分隔,去掉它自带的间距与细线。 */
+.server-card.is-sheet .sheet-section > .card-metric-section {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.server-card.is-sheet .sheet-section-title {
+  margin: 0 0 9px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+}
+
+.server-card.is-sheet .server-card-footer {
+  padding-top: 13px;
+}
+
+/* 宽屏摘要:分区排成两列(资源|网络、流量额度|网络质量),中间一道竖向细线,
+   纵向长度约减半;每行之间仍用横向细线分隔。 */
+@media (min-width: 1100px) {
+  .server-card.is-sheet .server-card-content {
+    padding: 22px 28px 18px;
+  }
+
+  .server-card.is-sheet .server-card-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .server-card.is-sheet .sheet-section,
+  .server-card.is-sheet .sheet-section + .sheet-section {
+    margin-top: 0;
+    padding-top: 14px;
+    padding-bottom: 14px;
+    border-top: 0;
+  }
+
+  .server-card.is-sheet .sheet-section:nth-child(odd) {
+    padding-right: 28px;
+  }
+
+  .server-card.is-sheet .sheet-section:nth-child(even) {
+    padding-left: 28px;
+    border-left: 1px solid var(--hairline);
+  }
+
+  .server-card.is-sheet .sheet-section:nth-child(-n + 2) {
+    padding-top: 2px;
+  }
+
+  .server-card.is-sheet .sheet-section:nth-child(n + 3) {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .server-card.is-sheet .server-card-footer {
+    padding-top: 12px;
+  }
+}
+
+@media (max-width: 720px) {
+  .server-card.is-sheet {
+    border-radius: 20px;
+  }
+
+  .server-card.is-sheet .server-card-content {
+    padding: 18px 16px 14px;
+    gap: 12px;
+  }
+
+  .server-card.is-sheet .server-card-title-link {
+    font-size: 18px;
+  }
+}
+
+/* ===== 24h 可用率角标 =====
+   双段胶囊:左段可用率(按阈值着色),右段丢包(弱化)。底色/描边由 currentColor 混出,
+   浅深色都只是一层很淡的色调。 */
+.uptime-badge {
+  --uptime-tone: var(--status-success);
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  position: relative;
+  height: 22px;
+  padding: 0;
+  /* 不再 overflow:hidden（审查 #7）：两段本身无底色，按钮自带圆角背景即可；去掉后 ::after 命中区才能扩出去。 */
+  border: 1px solid color-mix(in srgb, var(--uptime-tone) 28%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--uptime-tone) 7%, var(--surface-a));
+  /* 底色 / 描边仍由图形色混出；文字用状态墨色（DESIGN.md §2），浅色下琥珀字原来只有 2.3:1。 */
+  color: var(--uptime-ink, var(--ink-ok));
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
+}
+.uptime-badge[data-tone="warn"] {
+  --uptime-tone: var(--status-warning);
+  --uptime-ink: var(--ink-warn);
+}
+.uptime-badge[data-tone="bad"] {
+  --uptime-tone: var(--status-error);
+  --uptime-ink: var(--ink-crit);
+}
+.uptime-badge:hover,
+.uptime-badge[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--uptime-tone) 48%, transparent);
+  background: color-mix(in srgb, var(--uptime-tone) 12%, var(--surface-a));
+}
+.uptime-badge:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.uptime-badge-main,
+.uptime-badge-loss {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.uptime-badge-main {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.uptime-badge-loss {
+  border-left: 1px solid color-mix(in srgb, var(--uptime-tone) 22%, transparent);
+  color: var(--text-secondary);
+  font-weight: 560;
+}
+.uptime-badge[data-tone="good"] .uptime-badge-loss {
+  color: var(--text-tertiary);
+}
+.uptime-badge.is-compact {
+  height: 20px;
+  font-size: 10.5px;
+}
+.uptime-badge.is-compact .uptime-badge-main {
+  padding: 0 7px;
+}
+
+.uptime-loss-short {
+  display: none;
+}
+
+/* 窄卡里角标优先保留可用率:good 时丢包段让位(悬停/点按弹层里仍可看);
+   非 good 时保留短写“丢 x%”,否则只剩一个琥珀色“100%”看不出原因(审查 #3)。 */
+@container (max-width: 360px) {
+  .server-card .uptime-badge[data-tone="good"] .uptime-badge-loss {
+    display: none;
+  }
+
+  .server-card .uptime-badge-loss {
+    padding: 0 6px;
+  }
+
+  .server-card .uptime-loss-long {
+    display: none;
+  }
+
+  .server-card .uptime-loss-short {
+    display: inline;
+  }
+}
+
+.uptime-popover {
+  position: fixed;
+  z-index: 90;
+  width: 344px;
+  max-width: calc(100vw - 16px);
+  padding: 14px 14px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg, 14px);
+  background: var(--surface-elev);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.06);
+  color: var(--text-primary);
+  font-size: 12px;
+  line-height: 1.45;
+  /* 首帧先隐藏量尺寸,定位完成(.is-ready)才淡入;只动 opacity/transform,不触发布局。 */
+  opacity: 0;
+  transform: translate3d(0, -4px, 0) scale(0.985);
+  transform-origin: top right;
+  will-change: opacity, transform;
+  contain: layout paint;
+}
+.uptime-popover.is-ready {
+  animation: uptime-popover-in 140ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes uptime-popover-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+:root[data-appearance="dark"] .uptime-popover {
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.uptime-popover-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.uptime-popover-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.uptime-popover-title strong {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.uptime-popover-title span {
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+.uptime-popover-value {
+  flex: 0 0 auto;
+  color: var(--ink-ok);
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.uptime-popover-value[data-tone="warn"] {
+  color: var(--ink-warn);
+}
+.uptime-popover-value[data-tone="bad"] {
+  color: var(--ink-crit);
+}
+
+.uptime-popover-bars {
+  display: flex;
+  gap: 2px;
+  height: 26px;
+  /* 指针事件由格条统一处理;触屏在格条上横滑是“擦读”,不滚页面、不触发滑卡。 */
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 3px;
+}
+.uptime-popover-bars:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.uptime-cell {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 2px;
+  background: var(--status-success);
+  opacity: 0.82;
+  transform-origin: 50% 100%;
+  transition:
+    opacity 120ms ease,
+    transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.uptime-cell[data-status="degraded"] {
+  background: var(--status-warning);
+}
+.uptime-cell[data-status="down"] {
+  background: var(--status-error);
+}
+.uptime-cell[data-status="empty"] {
+  background: var(--progress-bg);
+  opacity: 1;
+}
+/* 高亮只改 transform/opacity,不改尺寸,邻格与弹层都不会重排。 */
+.uptime-cell.is-active {
+  opacity: 1;
+  transform: scaleY(1.15);
+}
+.uptime-cell.is-selected {
+  opacity: 1;
+  box-shadow: 0 0 0 1.5px var(--text-primary);
+}
+
+.uptime-popover-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.uptime-popover-detail {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--fill-tertiary);
+  color: var(--text-secondary);
+}
+.uptime-popover-detail[data-status="down"] {
+  background: color-mix(in srgb, var(--status-error) 9%, transparent);
+  color: color-mix(in srgb, var(--status-error) 80%, var(--text-primary));
+}
+.uptime-popover-detail[data-status="degraded"] {
+  background: color-mix(in srgb, var(--status-warning) 12%, transparent);
+  color: color-mix(in srgb, var(--status-warning) 55%, var(--text-primary));
+}
+.uptime-popover-detail-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.uptime-popover-detail-main strong {
+  font-weight: 700;
+}
+.uptime-popover-detail-status {
+  flex: 0 0 auto;
+  font-weight: 600;
+}
+.uptime-popover-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 6px 0 0;
+}
+.uptime-popover-stats > div {
+  min-width: 0;
+}
+.uptime-popover-stats dt {
+  font-size: 10.5px;
+  opacity: 0.75;
+}
+.uptime-popover-stats dd {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.uptime-popover-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 10px;
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+}
+.uptime-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.uptime-legend::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--status-success);
+}
+.uptime-legend[data-status="degraded"]::before {
+  background: var(--status-warning);
+}
+.uptime-legend[data-status="down"]::before {
+  background: var(--status-error);
+}
+.uptime-legend[data-status="empty"]::before {
+  background: var(--progress-bg);
+}
+.uptime-popover-link {
+  margin-left: auto;
+  color: var(--progress-cpu);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .uptime-popover.is-ready {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .uptime-cell {
+    transition: none;
+  }
+}
+
+/* 首页 V4/V6 标签作为画像的轻量入口 */
+button.ip-stack-badge {
+  position: relative;
+  margin: 0;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 150ms ease, box-shadow 150ms ease;
+}
+
+button.ip-stack-badge:hover {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tag-fg) 35%, transparent);
+}
+
+/* 触控扩大点击区：视觉 22px，手指命中区约 44px 高。 */
+button.ip-stack-badge::after {
+  content: "";
+  position: absolute;
+  inset: -11px -4px;
+}
+
+button.ip-stack-badge:focus-visible {
+  outline: 2px solid var(--accent-500);
+  outline-offset: 2px;
+}
+
+/* 手机:标签行的到期胶囊与卡片下方「余 X天」重复,让位给三网线路。桌面不动。 */
+@media (max-width: 720px) {
+  .server-card-subtitle-row .server-card-expire-badge,
+  .compact-node-chip-row .compact-node-expire-badge {
+    display: none;
+  }
+}
+
+/* 大卡 Ping/健康条悬停浮层（与小卡健康柱浮层同视觉，随大卡首屏常驻）。 */
+.node-health-hover-tooltip {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: var(--node-health-tooltip-x, var(--compact-health-tooltip-x, 50%));
+  z-index: 2;
+  width: max-content;
+  max-width: 156px;
+  pointer-events: none;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--text-primary) 90%, black 10%);
+  box-shadow: 0 10px 18px -14px rgba(0, 0, 0, 0.55);
+  color: var(--surface);
+  padding: 4px 6px;
+  font-size: 10.5px;
+  font-weight: 680;
+  line-height: 1.15;
+  text-align: center;
+  transform: translateX(-50%) translateY(0) scale(1);
+  animation: node-health-tooltip-in 150ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.node-health-hover-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  background: inherit;
+  transform: translate(-50%, -3px) rotate(45deg);
+}
+
+@keyframes node-health-tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+@media (any-hover: none) {
+  .node-health-hover-tooltip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node-health-hover-tooltip {
+    animation: none;
+  }
+}

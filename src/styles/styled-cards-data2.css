@@ -1,0 +1,290 @@
+/* 小卡 · 数据（CB“KPI 磁贴”）与分栏的清爽 / 数据皮肤（列表行 + 右侧摘要）。
+   原子（.sc-num / .sc-bar / .sc-pingbars / .sd-rows …）来自 styled-cards.css，这里只写各自的布局。
+   规则同 DESIGN.md：颜色只用 token；状态文字 --ink-*，图形 --status-* / --latency-*；读数等宽右对齐。 */
+
+/* =====================================================================
+   小卡 · 数据
+   ===================================================================== */
+.cd-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  contain-intrinsic-size: auto 330px;
+}
+
+.cd-hd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: 5px;
+  column-gap: 10px;
+}
+
+.cd-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+}
+
+.cd-sub {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cd-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cd-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  padding: 8px 9px 9px;
+  border-radius: 10px;
+  background: var(--surface-sunken);
+}
+
+.cd-kpi-k {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 4px;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.cd-kpi-sub {
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-family: var(--font-numeric);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cd-kpi-v .sc-num {
+  font-size: 18px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.sc-num.is-warn {
+  color: var(--ink-warn);
+}
+
+.cd-flow {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.cd-rate {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.cd-rate .sc-num {
+  font-size: 14.5px;
+}
+
+.cd-flow-r {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  min-width: 0;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  text-align: right;
+}
+
+.cd-flow-r > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cd-flow-r b {
+  color: var(--text-secondary);
+  font-family: var(--font-numeric);
+  font-weight: 600;
+}
+
+.cd-flow-r .is-stale b {
+  color: var(--stale-fg, var(--text-tertiary));
+}
+
+.cd-three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.cd-three.is-single {
+  display: flex;
+  justify-content: space-between;
+}
+
+.cd-cell {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.cd-cell .sc-lat-dot {
+  align-self: center;
+  margin-right: 1px;
+}
+
+.cd-c {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+}
+
+.cd-loss {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.cd-q {
+  display: grid;
+  grid-template-columns: auto minmax(40px, 1fr) auto;
+  align-items: center;
+  row-gap: 3px;
+  column-gap: 8px;
+  font-size: 12px;
+}
+
+.cd-q-today,
+.cd-q-used {
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.cd-q-today b,
+.cd-q-used b {
+  color: var(--text-primary);
+  font-family: var(--font-numeric);
+  font-weight: 600;
+}
+
+.cd-q-used {
+  text-align: right;
+}
+
+.cd-q-sub {
+  grid-column: 2 / -1;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cd-q-sub .is-warn {
+  color: var(--ink-warn);
+}
+
+.cd-ft {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding-top: 9px;
+  border-top: 1px solid var(--hairline);
+  color: var(--text-tertiary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.cd-ft b {
+  color: var(--text-primary);
+  font-family: var(--font-numeric);
+  font-weight: 600;
+}
+
+.cd-dotsep {
+  color: var(--border-strong);
+}
+
+.cd-sp {
+  flex: 1;
+}
+
+.cd-expire {
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .cd-compact {
+    padding: 13px;
+  }
+
+  .cd-kpis {
+    gap: 5px;
+  }
+
+  .cd-kpi {
+    padding: 7px 7px 8px;
+  }
+
+  .cd-kpi-v .sc-num {
+    font-size: 17px;
+  }
+
+  /* 窄格：容量（如 1.95GB）放不下就换到标签下一行，不和标签挤在一起。 */
+  .cd-kpi-k {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cd-cell {
+    padding: 0 6px;
+  }
+
+  .cd-flow {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+}

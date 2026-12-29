@@ -1,0 +1,7 @@
+{
+  "note": "offset = Komari net.total counter (bytes) at vnstat install time. true cumulative = offset + vnstat total (vnstat tx=upload/up, rx=download/down). Copy to /opt/komari/vnstat-offsets.json and fill in real node UUIDs and offsets.",
+  "offsets": {
+    "00000000-0000-0000-0000-000000000001": { "name": "Node A", "up": 0, "down": 0 },
+    "00000000-0000-0000-0000-000000000002": { "name": "Panel host (local)", "up": 0, "down": 0 }
+  }
+}
