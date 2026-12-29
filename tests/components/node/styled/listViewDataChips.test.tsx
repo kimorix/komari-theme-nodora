@@ -1,4 +1,4 @@
-// 1.8.959：列表 · 数据的节点列——三网路线胶囊与大卡 / 小卡同一组件（CarrierRouteBadge），
+// 列表 · 数据的节点列——三网路线胶囊与大卡 / 小卡同一组件（CarrierRouteBadge），
 // 和 V4/V6、标签胶囊一起放在节点名下面的标签行；该行 flex-wrap，放不下时胶囊整枚换行完整显示，
 // 不再被压成“电｜”；节点名一行只放名字与状态。顺带：经典迷你标签行 20px，V4/V6 胶囊同高不被裁。
 import { renderToStaticMarkup } from "react-dom/server";
@@ -40,7 +40,7 @@ function makeModel(uuid: string, online: boolean) {
       load1: 0.82,
       trafficUp: 5 * 1024 ** 3,
       trafficDown: 7 * 1024 ** 3,
-      // vnstat 真累计（1.8.961）：当期 5G/7G（12G），累计 45G/46.1G（91.1G）。
+      // vnstat 真累计：当期 5G/7G（12G），累计 45G/46.1G（91.1G）。
       cumulativeUp: 45 * 1024 ** 3,
       cumulativeDown: 46.1 * 1024 ** 3,
       connectionsTcp: 1234,

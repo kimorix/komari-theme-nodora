@@ -8,7 +8,7 @@ import {
   throwIfSignalAborted,
 } from "@/hooks/useTodayTrafficStats";
 
-// 1.8.967：激活注册表已删。挂载即查、卸载即停是 TanStack Query 自身语义，
+// 激活注册表已删。挂载即查、卸载即停是 TanStack Query 自身语义，
 // “只在某时查”由调用方把 enabled 传给查询选项——这里只测选项的门控，
 // 不再测“谁激活、谁失活”的共享状态（那套状态已不存在）。
 describe("getTodayTrafficQueryOptions（enabled 门控）", () => {

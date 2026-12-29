@@ -67,7 +67,7 @@ export function resolveNodeCumulative(
 }
 
 /**
- * 总览“累计流量”卡的求和口径（1.8.961）：汇总在就用 fleet.up/down
+ * 总览“累计流量”卡的求和口径：汇总在就用 fleet.up/down
  *（全舰队真累计，不再对各卡当期值求和）；读不到汇总时回退到可见节点
  * 的 agent 计数器原始值之和（rawNodes 是 useHomeNodeSummaries 的原始值，
  * 不是 visibleNodes 里已换算成当期的值）。

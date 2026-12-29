@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Nodora 流媒体解锁同步器（首选方案，1.8.953）：不需要 SSH，借 Komari 自带的「远程执行」让各节点
+# Nodora 流媒体解锁同步器（首选方案）：不需要 SSH，借 Komari 自带的「远程执行」让各节点
 # 自己跑 stream-check.sh，再把结果写回节点 public_remark 末尾的 [nodora-stream:v1]…[/nodora-stream] 标记块。
 # 平时由 .github/workflows/stream-check.yml 每 6 小时在 GitHub Actions 上运行，也可以在任意装了
 # bash + curl + jq 的机器上手动运行。

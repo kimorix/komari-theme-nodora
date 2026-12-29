@@ -227,7 +227,7 @@ describe("B6 返回形态含 cancel，取消按钮链路完整（934 侧核对�
   it("useSegmentGrid 返回 { results, done, retry, cancel, progress, lastScanAt, lastUpdate }", () => {
     // 合并后返回是 927 B6 形态：retry 字段挂 rescan（带 force 参数的首击重扫），
     // 934 的 bump-only retry 另存为内部 retry、由订阅 effect 调用。
-    // 1.8.950 加了重扫反馈三项：进度（x/256）、上次检测时间、本次变化格数。
+    // 加了重扫反馈三项：进度（x/256）、上次检测时间、本次变化格数。
     expect(hookSource).toContain("return { results, done, retry: rescan, cancel, progress, lastScanAt, lastUpdate };");
     expect(hookSource).toContain("const cancel = useCallback(() => {");
     expect(hookSource).toContain("controllerRef.current?.abort();");

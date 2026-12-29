@@ -116,7 +116,7 @@ export const nodes: NodeInfo[] = [
   },
   {
     uuid: "new-york-worker-01",
-    // 复现用（反馈 5 / IMG_1437）：长名 + 长价格 $39.99/年 + 三位数到期天数。
+    // 复现用：长名 + 长价格 $39.99/年 + 三位数到期天数。
     name: "NewYork-Worker-East41",
     group: "生产",
     region: "US",
@@ -148,7 +148,7 @@ export const nodes: NodeInfo[] = [
   },
   {
     uuid: "hong-kong-cache-01",
-    // 复现用（反馈 5）：更长的节点名 + $120.00/年级别的长价格 + 四位数到期天数。
+    // 复现用：更长的节点名 + $120.00/年级别的长价格 + 四位数到期天数。
     name: "HongKong-Cache-Premium-06",
     group: "边缘",
     region: "HK",
@@ -244,7 +244,7 @@ export const nodes: NodeInfo[] = [
     updated_at: new Date().toISOString(),
   },
   {
-    // 复现用（1.8.958 真机反馈）：无流量上限（traffic_limit 0）但有到期日 → 有“N天后重置”。
+    // 复现用（真机反馈）：无流量上限（traffic_limit 0）但有到期日 → 有“N天后重置”。
     // 与 Frankfurt Plain（无上限、无重置）、其余节点（有上限）凑齐各种组合。
     uuid: "istanbul-unlimited-01",
     name: "Istanbul Unlimited",

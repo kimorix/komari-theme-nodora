@@ -13,7 +13,7 @@ export interface YesterdaySummaryEntry {
     incomplete: boolean;
   } | null;
   /**
-   * 对比基线（1.8.956 起为“昨日同时段”，见 samePeriodCompare.ts）。
+   * 对比基线（为“昨日同时段”，见 samePeriodCompare.ts）。
    * 传了就按它比（status 为 none 的节点不进对比）；不传沿用旧口径“昨日全天”。
    */
   baseline?: CompareBaseline;

@@ -1001,7 +1001,7 @@ describe("B3/B5 r4：段摘要清缓存与第三方开关读值", () => {
   });
 });
 
-describe("1.8.950 C 段重扫反馈", () => {
+describe("C 段重扫反馈", () => {
   it("countSegmentChanges：只数前后都有结果且结论不同的格子", async () => {
     const { countSegmentChanges } = await import("@/utils/ipProfileSegment");
     const before = new Array(256).fill(undefined);

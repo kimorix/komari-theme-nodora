@@ -9,7 +9,7 @@ import type { CardStyle } from "@/utils/cardStyle";
  * - 经典：现版 NodeCard sheet（宽屏两列分区）；
  * - 清爽：SplitSummaryClean，对齐网格、去装饰图标、2×2 分区、今日 / 峰值 / 预计剩余右对齐小表；
  * - 数据：SplitSummaryData，两列账本网格、可用率大数字、今日分色条 / 峰值刻度 / 预计斜纹条。
- * 1.8.957 的清爽只给 NodeCard 加了 data-skin（藏几个图标），与经典几乎一样，1.8.958 改成独立组件。
+ * 清爽原先只给 NodeCard 加了 data-skin（藏几个图标），与经典几乎一样，所以改成独立组件。
  */
 export const NodeSummary = memo(function NodeSummary({
   uuid,

@@ -191,7 +191,7 @@ function StackLine({
 // 流量列：累计 / 当期 / 今日 / 昨日 四行 × 标签 · 上行 · 下行 · 附注 四列对齐的小表，单行不换行。
 // 附注列：累计行放配额占比，今日行放较昨日对比，昨日不完整时标签旁一个小图标（title 说明）。
 // 累计是 vnstat 真累计（cumulativeUp/cumulativeDown），当期是本计费周期用量
-// （node.trafficUp/trafficDown）；1.8.960 前累计行误读当期值，1.8.961 拆开。
+// （node.trafficUp/trafficDown），两者不能混用。
 function ListTrafficTable({
   cumulativeUp,
   cumulativeDown,

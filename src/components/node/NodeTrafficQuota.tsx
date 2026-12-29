@@ -69,7 +69,7 @@ export const NodeTrafficQuota = memo(function NodeTrafficQuota({
   /** 只在大卡显示今日用量；详情 sheet 里 NodeQuotaDailyStats 已有今日行。 */
   showTodayUsage: boolean;
 }) {
-  // 无上限节点（1.8.959）不再单独分支：fraction 为 0 → litCount 0，遮罩从 0% 盖满，
+  // 无上限节点不再单独分支：fraction 为 0 → litCount 0，遮罩从 0% 盖满，
   // 与“有上限、用量为 0”的节点画法完全相同。
   const filledPct =
     litCount === -1
@@ -77,7 +77,7 @@ export const NodeTrafficQuota = memo(function NodeTrafficQuota({
       : (clamp(litCount, 0, TRAFFIC_QUOTA_SEGMENTS) /
           TRAFFIC_QUOTA_SEGMENTS) *
         100;
-  // 今日与剩余合并成一行（1.8.950）：原先“今日用量”单独占一行、右边大片空白。
+  // 今日与剩余合并成一行：原先“今日用量”单独占一行、右边大片空白。
   const todayLabel = showTodayUsage
     ? todayUp != null && todayDown != null
       ? formatBytes(todayUp + todayDown)

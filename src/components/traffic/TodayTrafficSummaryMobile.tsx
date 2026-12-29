@@ -9,10 +9,10 @@ import type { YesterdaySummary } from "@/utils/yesterdaySummary";
 const INCOMPLETE_NAME_LIMIT = 4;
 
 /**
- * 流量详情页手机端的“今日流量”卡（1.8.950 按草图重排）：
+ * 流量详情页手机端的“今日流量”卡（按草图重排）：
  * 总量大字 + 右侧“较昨日”；上行/下行两格并排，标签、数值、涨跌胶囊位置固定，不随数字长短跳；
  * 昨日一行左总量右 ↑ · ↓；“N 台不完整”做成可点的胶囊，点开说明是哪几台、为什么、涨跌只比其余几台。
- * 桌面端见 TrafficSummaryDesktop.tsx（1.8.956 重排）。
+ * 桌面端见 TrafficSummaryDesktop.tsx。
  */
 export function TodayTrafficSummaryMobile({
   dayLabel,
@@ -32,7 +32,7 @@ export function TodayTrafficSummaryMobile({
   yesterday: YesterdaySummary;
   /** 昨日查询状态：ready 才有数可比。 */
   yesterdayStatus: "ready" | "pending" | "error" | "empty";
-  /** 对比口径说明（1.8.956 起为昨日同时段），写进胶囊 title；布局不变。 */
+  /** 对比口径说明（昨日同时段），写进胶囊 title；布局不变。 */
   basisText?: string;
 }) {
   const yesterdayReady = yesterdayStatus === "ready";

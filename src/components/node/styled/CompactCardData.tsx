@@ -145,7 +145,7 @@ export const CompactCardData = memo(function CompactCardData({
           <b style={traffic.fraction >= 0.85 ? { color: "var(--ink-warn)" } : undefined}>{used}</b> / {limit}
         </span>
         <span className="cd-q-sub">
-          {/* 无上限同样写“剩余 ∞”（1.8.959，与有上限同一结构）。 */}
+          {/* 无上限同样写“剩余 ∞”（与有上限同一结构）。 */}
           剩余 {traffic.remainingLabel}
           {showTotal && <> · 累计 {cumulativeLabel}</>}
           {trafficReset ? (

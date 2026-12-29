@@ -110,7 +110,7 @@ async function settle<T>(task: Promise<unknown>, parse: (payload: unknown) => T 
 /**
  * fresh=true（用户点“重新检测”）时绕过浏览器 HTTP 缓存：DoH 的 JSON 应答带 Cache-Control
  * max-age=TTL（PTR 常见 3600s），默认缓存模式下一小时内重扫拿到的全是浏览器本地的旧应答，
- * 界面当然“没变化”——这是 1.8.950 之前“重新检测像没用”的根因之一。
+ * 界面当然“没变化”——这是早先“重新检测像没用”的根因之一。
  */
 export async function lookupPtr(
   ip: string,

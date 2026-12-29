@@ -242,7 +242,7 @@ export function useNodeCardModel(
     // 流量配额：累计值本身从不按重置日归零，先用基线换算成当期用量再算
     // “已用”。基线缺失或过期时回退到累计值（老行为）。换算后的值同时
     // 写回 node.trafficUp/trafficDown，让预测（Hy）与配额条用同一口径。
-    // 当期与累计是两份口径（1.8.961）：trafficUp/trafficDown 继续是当期，
+    // 当期与累计是两份口径：trafficUp/trafficDown 继续是当期，
     // cumulativeUp/cumulativeDown 存 vnstat 真累计；读不到汇总时回退到
     // agent 计数器（metrics.trafficUp/trafficDown），标“累计”的地方读后者。
     const cumulative = resolveNodeCumulative(
@@ -251,7 +251,7 @@ export function useNodeCardModel(
       metrics.trafficUp,
       metrics.trafficDown,
     );
-    // 当期 = vnstat 累计 − vnstat 基线（1.8.962）：基线与累计必须同一口径，
+    // 当期 = vnstat 累计 − vnstat 基线：基线与累计必须同一口径，
     // 否则 vnstat 晚装的机器会把 agent 计数器当成当期；
     // 没装 vnstat 的机器累计来源仍是 agent 计数器，当期继续用 agent
     // 计数器减 agent 基线，口径天然对齐，不受影响。
@@ -282,7 +282,7 @@ export function useNodeCardModel(
       detail: `${trafficUsedLabel} / ${trafficLimitLabel}`,
       typeLabel: trafficTypeLabel(meta.traffic_limit_type),
       unlimited: trafficUsage.unlimited,
-      // 无上限同一格式（"66.0G/∞"，1.8.959 用户要求与有上限一致）。
+      // 无上限同一格式（"66.0G/∞"，与有上限一致）。
       usageCompact: compactUsageLabel(trafficUsedLabel, trafficLimitLabel),
     };
 

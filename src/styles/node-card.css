@@ -605,7 +605,7 @@
     inset 0 0 0 1px var(--route-edge);
 }
 
-/* 跨网线路(1.8.951):联通走移动 CMIN2 这类“经X”的段一律中性灰,和自家普通档的蓝区分开;
+/* 跨网线路:联通走移动 CMIN2 这类“经X”的段一律中性灰,和自家普通档的蓝区分开;
    选择器带 data-tier 抬高优先级,压过上面三档(含深色)的配色。 */
 .carrier-route-seg[data-tier][data-cross] {
   --route-bg: color-mix(in srgb, var(--text-tertiary) 10%, transparent);
@@ -914,7 +914,7 @@
   white-space: nowrap;
 }
 
-/* 合并行（1.8.950）："今日 x · 剩余 y"。数值按用户确认不加粗（正常字重），只用主文字色
+/* 合并行："今日 x · 剩余 y"。数值按用户确认不加粗（正常字重），只用主文字色
    与标签拉开层级；标签保持原来的次级色。 */
 .traffic-quota-item {
   display: inline-flex;

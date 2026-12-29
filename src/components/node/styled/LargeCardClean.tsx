@@ -118,7 +118,7 @@ export const LargeCardClean = memo(function LargeCardClean({
       </div>
 
       <div className="lc-quota">
-        {/* 两段各自可收缩：窄卡上右段整体换到下一行，而不是把左段挤没（IMG_1435 那类问题）。 */}
+        {/* 两段各自可收缩：窄卡上右段整体换到下一行，而不是把左段挤没。 */}
         <div className="lc-quota-h">
           <span className="lc-quota-l">
             今日 <NumUnit text={todayLabel ?? "—"} /><span className="lc-sep">·</span>剩余 <NumUnit text={traffic.remainingLabel} /><span className="lc-sep">·</span>累计 <NumUnit text={cumulativeLabel} />

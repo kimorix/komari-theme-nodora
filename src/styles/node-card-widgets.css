@@ -165,7 +165,7 @@
   white-space: nowrap;
 }
 
-/* 单位不低于 10px（手机字阶下限，1.8.958 反馈 5）；8.5px 在 iPhone 上已经认不清 “ms”。 */
+/* 单位不低于 10px（手机字阶下限）；8.5px 在 iPhone 上已经认不清 “ms”。 */
 .multi-ping-value small {
   margin-left: 2px;
   color: var(--text-tertiary);

@@ -1,4 +1,4 @@
-/* 1.8.958：小卡 · 数据（CB“KPI 磁贴”）与分栏的清爽 / 数据皮肤（列表行 + 右侧摘要）。
+/* 小卡 · 数据（CB“KPI 磁贴”）与分栏的清爽 / 数据皮肤（列表行 + 右侧摘要）。
    原子（.sc-num / .sc-bar / .sc-pingbars / .sd-rows …）来自 styled-cards.css，这里只写各自的布局。
    规则同 DESIGN.md：颜色只用 token；状态文字 --ink-*，图形 --status-* / --latency-*；读数等宽右对齐。 */
 

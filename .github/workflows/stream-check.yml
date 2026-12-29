@@ -1,6 +1,6 @@
 name: Stream unlock check
 
-# 流媒体解锁检测（1.8.953 起的首选方案，不需要 SSH）：借 Komari 自带的「远程执行」让各节点自己跑
+# 流媒体解锁检测（首选方案，不需要 SSH）：借 Komari 自带的「远程执行」让各节点自己跑
 # scripts/stream-check.sh，结果写回节点公开备注末尾的 [nodora-stream:v1] 标记块，主题打开就有数据。
 # 需要在仓库 Settings → Secrets and variables → Actions 里配置（与 Deploy to Komari 共用）：
 #   Secret   KOMARI_API_KEY  Komari 后台「设置 → API 密钥」

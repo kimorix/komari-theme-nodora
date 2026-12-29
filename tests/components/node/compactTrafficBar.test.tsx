@@ -1,4 +1,4 @@
-// 经典小卡 / 大卡流量额度行（1.8.959，用户 2026-11-12 要求）：无上限节点与有上限走同一组件同一结构——
+// 经典小卡 / 大卡流量额度行：无上限节点与有上限走同一组件同一结构——
 // 写“剩余 ∞”、已用/∞，轨道与有上限同一条（fraction 0 → 填充 0%），不再有 is-unlimited 分支 / 虚线。
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -45,7 +45,7 @@ describe("CompactTrafficBar", () => {
     expect(visibleText(out)).toContain("剩余∞");
     expect(visibleText(out)).toContain("66.0G/∞");
     expect(out).toContain("5天后重置");
-    // 1.8.961：额度行第三项是 vnstat 真累计，与今日、剩余同一格式。
+    // 额度行第三项是 vnstat 真累计，与今日、剩余同一格式。
     expect(visibleText(out)).toContain("累计91.1G");
   });
 
@@ -91,7 +91,7 @@ describe("NodeTrafficQuota（经典大卡）", () => {
     expect(out).toMatch(/traffic-quota-cover" style="left:0%"/);
     expect(visibleText(out)).toContain("剩余∞");
     expect(visibleText(out)).toContain("66.0G/∞");
-    // 1.8.961：额度行第三项是 vnstat 真累计，与今日、剩余同一格式。
+    // 额度行第三项是 vnstat 真累计，与今日、剩余同一格式。
     expect(visibleText(out)).toContain("累计91.1G");
   });
 
@@ -107,7 +107,7 @@ describe("NodeTrafficQuota（经典大卡）", () => {
   });
 });
 
-describe("UsageMeter（1.9.17 卡片流量额度平铺）", () => {
+describe("UsageMeter（卡片流量额度平铺）", () => {
   type LoadedCardModel = Extract<StyledCardModel, { node: object }>;
   const baseModel = {
     node: { uuid: "n1" },

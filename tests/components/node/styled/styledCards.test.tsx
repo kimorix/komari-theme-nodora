@@ -39,7 +39,7 @@ function makeModel(uuid: string, online: boolean) {
       load1: 0.82,
       trafficUp: 5 * 1024 ** 3,
       trafficDown: 7 * 1024 ** 3,
-      // vnstat 真累计（1.8.961）：当期 5G/7G（12G），累计 45G/46.1G（91.1G）。
+      // vnstat 真累计：当期 5G/7G（12G），累计 45G/46.1G（91.1G）。
       cumulativeUp: 45 * 1024 ** 3,
       cumulativeDown: 46.1 * 1024 ** 3,
       connectionsTcp: 1234,
@@ -244,7 +244,7 @@ describe("开关", () => {
   });
 });
 
-describe("无流量上限节点（1.8.959：与有上限同一结构，用户 2026-11-12 要求）", () => {
+describe("无流量上限节点（与有上限同一结构）", () => {
   // 无上限与有上限走同一组件同一结构：写“剩余 ∞”、上限写 ∞，轨道与有上限同一条实心 .sc-bar.sc-quota
   // （fraction 0 → 与“有上限、用量为 0”同样的最小填充），不再有虚线 / 不限量的单独分支。
   it.each([
@@ -296,7 +296,7 @@ describe("无流量上限节点（1.8.959：与有上限同一结构，用户 20
   });
 });
 
-describe("大卡 · 数据手机布局类名（1.8.958）", () => {
+describe("大卡 · 数据手机布局类名", () => {
   it("每个指标包成 .sd-row（手机两行：名称 · 数值 · 次要信息 / 全宽图），三网卡带 has-multi", () => {
     const out = html(<LargeCardData uuid="unl" showTodayTraffic showCosts />);
     expect(out).toContain("has-multi");

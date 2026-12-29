@@ -536,7 +536,7 @@ export function useNodeYesterdayTraffic(uuid: string, enabled: boolean): Yesterd
   };
 }
 
-// ── 昨日同时段（1.8.956，流量详情页“较昨日”口径）──
+// ── 昨日同时段（流量详情页“较昨日”口径）──
 // 窗口终点按 5 分钟对齐（与采样桶同粒度），同一个 5 分钟内复用结果，不每分钟重查。
 const SAME_PERIOD_STEP_MS = 5 * 60_000;
 const SAME_PERIOD_KEY = "yesterday-same-period";

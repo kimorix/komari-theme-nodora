@@ -52,7 +52,7 @@ export interface NodeSplitViewProps {
 }
 
 /**
- * 主从分栏（取代 1.8.956 及以前的“卡片集”叠牌）：
+ * 主从分栏：
  * - 桌面：左边 400px 粘性列表（listbox，↑↓ / J K / Home End 切换，Enter 进摘要），右边选中节点摘要；
  * - 手机：列表 → 点一行推入摘要页（压历史，返回手势回列表并恢复滚动），底部大号上一台 / 下一台。
  * 选中写 `?sel=<uuid>`（replace），和筛选联动：被筛掉就选结果第一台。
@@ -368,7 +368,7 @@ const SplitRow = memo(function SplitRow({
   const cpuTone = node && !nodeOffline ? usageInkTone(node.cpuPct) : null;
   const uptimeText = uptime ? formatUptimePercent(uptime.uptimePct) : "—";
 
-  // 清爽 / 数据行换成各自的格子（styled/SplitRowBody）；经典保持现版。1.8.958 之前三种风格
+  // 清爽 / 数据行换成各自的格子（styled/SplitRowBody）；经典保持现版。此前三种风格
   // 共用这一套格子，只靠列表底色区分，切换风格几乎看不出变化。
   const StyledBody = cardStyle === "data" ? SplitRowDataBody : cardStyle === "clean" ? SplitRowCleanBody : null;
   const body = node && StyledBody ? (

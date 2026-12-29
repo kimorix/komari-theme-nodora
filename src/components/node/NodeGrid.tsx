@@ -209,9 +209,9 @@ export function NodeGrid() {
       .filter((node) => metaByUuid.has(node.uuid))
       .map((node) => {
         // 提醒里的流量与卡片配额条同一口径：当期用量，不是累计值。
-        // 总览的“累计流量”卡不吃这里（1.8.961 改读 vnstat 真累计，见 overview）。
+        // 总览的“累计流量”卡不吃这里（读 vnstat 真累计，见 overview）。
         // 卡片本身不吃这里的流量值（只传 uuid，自己调 useNodeCardModel），不会重复减。
-        // 当期 = vnstat 累计 − vnstat 基线（1.8.962）：汇总读不到时回退 agent
+        // 当期 = vnstat 累计 − vnstat 基线：汇总读不到时回退 agent
         // 计数器，与 resolveNodeCumulative 的回退一致。
         const meta = metaByUuid.get(node.uuid);
         const resetDay =
@@ -292,7 +292,7 @@ export function NodeGrid() {
     });
   }, [visibleMeta, visibleNodes]);
   const overview = useMemo<HomeOverview>(() => {
-    // “累计流量”卡读 vnstat 真累计（1.8.961），不再对各卡当期值求和。
+    // “累计流量”卡读 vnstat 真累计，不再对各卡当期值求和。
     // fleet.up/down 是全舰队真累计；读不到汇总时回退到可见节点的 agent
     // 计数器原始值之和（nodes 是 useHomeNodeSummaries 的原始值，不是当期值）。
     const cumulative = resolveOverviewCumulative(

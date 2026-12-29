@@ -37,7 +37,7 @@ const SHANGHAI_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
 /**
  * 某时刻在 Asia/Shanghai 的日历日期。服务端脚本（流量基线快照、昨日快照）
  * 都按北京时间跑，周期/日期标签必须与它同口径，不能读访客本地时区——
- * 否则 UTC 以西的访客日期恒差一天，基线会被误判过期（1.8.970）。
+ * 否则 UTC 以西的访客日期恒差一天，基线会被误判过期。
  */
 export function shanghaiDateParts(ms: number): DateParts {
   const parts = SHANGHAI_DATE_FORMATTER.formatToParts(new Date(ms));

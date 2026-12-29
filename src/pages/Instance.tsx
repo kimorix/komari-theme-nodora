@@ -126,7 +126,7 @@ export function Instance() {
   usePageTitle(meta?.name);
 
   // 切换节点(uuid 变化)时页面回顶部:旧节点底部切过来时新节点的 Hero 不能落在视口外。
-  // 只对整个页面 scrollTo,不对图表 scrollIntoView(1.8.71 的教训)。首屏挂载不触发。
+  // 只对整个页面 scrollTo,不对图表 scrollIntoView(会连带滚动外层容器)。首屏挂载不触发。
   const prevUuidRef = useRef(uuid);
   useEffect(() => {
     if (prevUuidRef.current !== uuid) {

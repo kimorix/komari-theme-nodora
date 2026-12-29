@@ -113,7 +113,7 @@ describe("styled views · 今日 / 峰值 / 预计剩余", () => {
   });
 });
 
-describe("1.8.958 新组合登记", () => {
+describe("新组合登记", () => {
   it("小卡数据、分栏数据已在可用表里（不再显示“暂未提供”）", () => {
     expect(CARD_STYLE_AVAILABILITY.compact).toContain("data");
     expect(CARD_STYLE_AVAILABILITY.split).toEqual(expect.arrayContaining(["classic", "clean", "data"]));

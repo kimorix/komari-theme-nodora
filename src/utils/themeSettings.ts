@@ -177,7 +177,7 @@ export function isNodeViewMode(value: unknown): value is NodeViewMode {
   );
 }
 
-// 1.8.957 起“卡片集”（叠牌，内部值 stack，更早叫 deck）被主从分栏 split 取代；
+// 早期的“卡片集”（叠牌，内部值 stack，更早叫 deck）被主从分栏 split 取代；
 // 旧配置 / 旧会话里存的 stack、deck 都映射到 split，站长和访客升级后落在最接近的视图上。
 const LEGACY_NODE_VIEW_MODE_ALIASES: Readonly<Record<string, NodeViewMode>> = {
   stack: "split",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getTrafficResetDisplay, normalizeTrafficResetDays } from "@/utils/trafficReset";
 
-// 周期日期按 Asia/Shanghai 算（1.8.970）：构造上海时间 year-month-day hour 点
+// 周期日期按 Asia/Shanghai 算：构造上海时间 year-month-day hour 点
 // 的时刻（UTC+8），与运行时本地时区无关，CI（UTC）与本地结果一致。
 const local = (year: number, month: number, day: number, hour = 12) =>
   Date.UTC(year, month - 1, day, hour - 8);
@@ -41,7 +41,7 @@ describe("monthly traffic reset from expiry day", () => {
     expect(getTrafficResetDisplay(String(expiry / 1000), now)).toEqual(expected);
   });
 
-  it("derives the reset day in Asia/Shanghai, not the visitor timezone (1.8.970)", () => {
+  it("derives the reset day in Asia/Shanghai, not the visitor timezone", () => {
     // 到期 2027-01-13T00:00Z = 北京时间 1月13日 08:00；访客在芝加哥时
     // 本地还是 1月12日，旧口径推导出重置日 12 号、与基线 periodStart
     // （北京时间 12月13日）对不上，配额回退成开机累计。

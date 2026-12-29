@@ -32,7 +32,7 @@ describe("home responsive layout contracts", () => {
     expect(homeSource).toContain("<NodeGrid");
   });
 
-  it("has no timed header hiding (removed in 1.8.2)", () => {
+  it("has no timed header hiding", () => {
     expect(homeSource).not.toContain("is-home-header-hidden");
     expect(homeSource).not.toContain("enableHomeHeaderAutoHide");
     expect(homeCss).not.toContain("is-home-header-hidden");

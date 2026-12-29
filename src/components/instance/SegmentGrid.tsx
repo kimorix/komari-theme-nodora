@@ -209,7 +209,7 @@ function SegmentCellSheet({
     return risks?.[riskKind] ? "是" : "否";
   };
 
-  // 1.8.950 起任何格子都能打开本浮层：保留格（.0/.255）单独说明。
+  // 任何格子都能打开本浮层：保留格（.0/.255）单独说明。
   const ptrValue =
     kind === "reserved"
       ? host === 0
@@ -561,7 +561,7 @@ export function SegmentGrid({
   }
 
   // 弹窗切换逻辑：没开时点格子打开；开着时点别的格子直接切换、点当前格子关掉。
-  // 1.8.950 起任何格子都能打开（原先空白干净格、保留格、失败格点了没反应，用户以为坏了），
+  // 任何格子都能打开（原先空白干净格、保留格、失败格点了没反应，用户以为坏了），
   // 没数据的格子至少给 IP + 复制 + 状态。先 setActive：纯键盘 Enter 路径下没有 pointerover 先改 active。
   const openSheet = (host: number) => {
     setActive(host);

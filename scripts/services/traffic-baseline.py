@@ -6,7 +6,7 @@ start). The agent only reports ever-growing counters (network.totalUp /
 totalDown), so a baseline must be snapshotted on every reset day and kept
 in the theme config (trafficBaselines, keyed by node UUID).
 
-Caliber (1.8.962): the baseline MUST be in the same caliber as the
+Caliber: the baseline MUST be in the same caliber as the
 cumulative the theme reads. vnstat nodes (source == "vnstat" in
 /opt/komari/fleet-traffic-total.json) are snapshotted from the vnstat
 cumulative in that file (vnstat + install-time offset); counter-only nodes

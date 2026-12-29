@@ -684,7 +684,7 @@ export function Traffic() {
                   {stat.hasSamples && (
                     <>
                       {/* 今日、昨日同一格式“↑ 上行 · ↓ 下行”，两行共用列轨对齐；涨跌比的是
-                          “今日 vs 昨日”，所以放在今日那行（1.8.950）。 */}
+                          “今日 vs 昨日”，所以放在今日那行。 */}
                       <div className="traffic-node-card-rows" data-tip-boundary>
                         <div className="traffic-node-card-row is-today">
                           <span className="traffic-node-card-row-label">今日</span>

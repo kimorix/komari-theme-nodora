@@ -170,7 +170,7 @@ export function InstanceDetails({ uuid }: { uuid: string }) {
             <dd>
               <div className="instance-quota">
                 <div className="instance-quota-track" aria-hidden>
-                  {/* 无上限与有上限同一结构（1.8.959）：fraction 为 0，上限写 ∞。 */}
+                  {/* 无上限与有上限同一结构：fraction 为 0，上限写 ∞。 */}
                   <span style={{ width: `${Math.min(100, trafficUsage.fraction * 100)}%` }} />
                 </div>
                 <span className="instance-quota-label tabular">

@@ -1,4 +1,4 @@
-// 1.8.959：IP 栈 V4/V6 在所有视图 × 风格统一用同一个胶囊组件 IpStackBadges（DESIGN.md §4.8）。
+// IP 栈 V4/V6 在所有视图 × 风格统一用同一个胶囊组件 IpStackBadges（DESIGN.md §4.8）。
 // 这里不 mock IpStackBadges，直接出真组件的 HTML：每个清爽 / 数据组件都要有 .ip-stack-badge 的 V4、V6，
 // 不再出现拼成文字的“V4 · V6”；列表整行是链接，胶囊只能是静态 <span>，不能嵌 <button>。
 import { renderToStaticMarkup } from "react-dom/server";
@@ -39,7 +39,7 @@ function makeModel(uuid: string, online: boolean) {
       load1: 0.82,
       trafficUp: 5 * 1024 ** 3,
       trafficDown: 7 * 1024 ** 3,
-      // vnstat 真累计（1.8.961）：当期 5G/7G（12G），累计 45G/46.1G（91.1G）。
+      // vnstat 真累计：当期 5G/7G（12G），累计 45G/46.1G（91.1G）。
       cumulativeUp: 45 * 1024 ** 3,
       cumulativeDown: 46.1 * 1024 ** 3,
       connectionsTcp: 1234,

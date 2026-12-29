@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { resolveHomepageMultiPingTaskSource } from "@/utils/pingTasks";
 
 // A03 来源判定回归：逐台覆盖 / 继承全局 / 无任务三态由纯函数判定。
-// 卡片上的“继承全局任务”标注已删除（1.8.928），大卡/小卡不再透传来源，
+// 卡片上的“继承全局任务”标注已删除，大卡/小卡不再透传来源，
 // 接线断言随之移除；ThemeManage 的不完整覆盖提示仍在，保留对应断言。
 // 本仓库 vitest 为 node 环境、无 jsdom，ThemeManage 提示用源码断言钉住。
 const themeManageSource = readFileSync(

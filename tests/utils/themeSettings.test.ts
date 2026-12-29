@@ -59,7 +59,7 @@ describe("normalizeThemeSettings", () => {
   });
 
   it("ignores removed video and ambient settings from old saved configs", () => {
-    // 1.8.2 删除了视频背景与环境动效:旧配置里残留的字段只读已知键,加载不能崩,
+    // 已删除视频背景与环境动效:旧配置里残留的字段只读已知键,加载不能崩,
     // 归一化结果也不再包含这些字段。
     const settings = normalizeThemeSettings({
       backgroundMediaType: "video",
@@ -168,7 +168,7 @@ describe("normalizeThemeSettings", () => {
   });
 
   it("ignores the removed fake-ping and header-hiding settings from old saved configs", () => {
-    // 1.8.2 删除了访客假 Ping 与顶栏自动隐藏:旧配置里残留的字段只读已知键,
+    // 已删除访客假 Ping 与顶栏自动隐藏:旧配置里残留的字段只读已知键,
     // 归一化结果不再包含这些字段。
     const settings = normalizeThemeSettings({
       fakePingForUnbound: true,
@@ -232,13 +232,13 @@ describe("appearance single-button cycle", () => {
   });
 
   it("ignores the removed high-contrast-cards setting from old saved configs", () => {
-    // 1.8.2 删除了高对比卡片(surfaceOpacity 已覆盖):旧配置残留字段不进入归一化结果。
+    // 已删除高对比卡片(surfaceOpacity 已覆盖):旧配置残留字段不进入归一化结果。
     const settings = normalizeThemeSettings({ highContrastCards: true } as never);
     expect(settings).not.toHaveProperty("highContrastCards");
   });
 });
 
-describe("卡片风格设置（1.8.957）", () => {
+describe("卡片风格设置", () => {
   it("老配置零迁移：缺字段 = 经典、无覆盖、允许访客", () => {
     const s = normalizeThemeSettings({});
     expect(s.defaultCardStyle).toBe("classic");

@@ -58,7 +58,7 @@ export function CompactTrafficBar({
   } as CSSProperties;
   const meta = <TrafficQuotaMeta usageCompact={traffic.usageCompact} detail={traffic.detail} reset={reset} />;
 
-  // 无上限节点（1.8.959）与有上限同一结构：剩余 ∞、已用/∞、同一条分段轨道（fraction 为 0 不露填充）。
+  // 无上限节点与有上限同一结构：剩余 ∞、已用/∞、同一条分段轨道（fraction 为 0 不露填充）。
   return (
     <div
       className="compact-node-traffic"

@@ -91,7 +91,7 @@ export const Tube = memo(function Tube({ fraction, color, stale }: { fraction: n
 });
 
 /** 流量额度条：整条热度渐变固定铺满，按用量露出（与大卡 / 小卡同一色谱 --traffic-heat-spectrum）。 */
-// 无上限节点（1.8.959）不再单独分支：fraction 为 0，与“有上限、用量为 0”的节点画法完全相同。
+// 无上限节点不再单独分支：fraction 为 0，与“有上限、用量为 0”的节点画法完全相同。
 export const QuotaBar = memo(function QuotaBar({ fraction, stale }: { fraction: number; stale?: boolean }) {
   const f = Math.max(0.012, Math.min(1, fraction));
   return (

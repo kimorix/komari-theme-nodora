@@ -16,7 +16,7 @@ import { STREAM_BRAND_ICONS, STREAM_FALLBACKS } from "./streamBrandIcons";
 import "@/styles/stream-unlock.css";
 
 /**
- * IP 画像里 C 段画像下方的「流媒体解锁」（1.8.951）。
+ * IP 画像里 C 段画像下方的「流媒体解锁」。
  * 数据来自节点 public_remark 末尾的检测块（节点自己 curl 测，浏览器测的是访客 IP，不能用）；
  * 没有数据时整块仍显示：各服务“未检测”+ 启用说明，不留空白。
  * preferredFamily 是画像当前看的地址族：有该族结果就先显示它。

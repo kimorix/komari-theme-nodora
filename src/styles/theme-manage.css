@@ -44,7 +44,7 @@ label[data-warning="active"] {
   }
 }
 
-/* 默认卡片风格（1.8.957）：总默认单选 + 按视图覆盖表。 */
+/* 默认卡片风格：总默认单选 + 按视图覆盖表。 */
 .theme-card-style-option {
   display: flex;
   align-items: center;

@@ -1,6 +1,6 @@
 # 流媒体解锁检测（IP 画像 · 流媒体解锁）
 
-Nodora 1.8.951 起，IP 画像里 C 段画像下方有「流媒体解锁」板块：Netflix、YouTube Premium、Disney+、Prime Video、HBO Max、TikTok、ChatGPT、Claude、Gemini、Spotify，每项显示 解锁 / 原生解锁 / 仅自制剧 / 不可用 / 未检测 与地区。
+IP 画像里 C 段画像下方有「流媒体解锁」板块：Netflix、YouTube Premium、Disney+、Prime Video、HBO Max、TikTok、ChatGPT、Claude、Gemini、Spotify，每项显示 解锁 / 原生解锁 / 仅自制剧 / 不可用 / 未检测 与地区。
 
 ## 为什么要节点自己测
 
@@ -16,7 +16,7 @@ GitHub Actions：.github/workflows/stream-check.yml 每 6 小时运行 scripts/s
 Komari 面板 → 访客浏览器：主题解析标记块显示；所有展示备注的地方先把标记块剥掉
 ```
 
-1.8.953 起首选上面这条 **Actions + Komari 远程执行** 的通道：配好两个仓库密钥就自动跑，不需要 SSH、不需要常开的机器。旧的 **SSH 收集器**（`scripts/stream-collect.sh`）保留为备选，见文末。
+首选上面这条 **Actions + Komari 远程执行** 的通道：配好两个仓库密钥就自动跑，不需要 SSH、不需要常开的机器。旧的 **SSH 收集器**（`scripts/stream-collect.sh`）保留为备选，见文末。
 
 选 `public_remark` 的原因：访客本来就能读到、不需要新接口、不用改 Komari；节点上不放管理密钥。
 

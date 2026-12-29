@@ -231,7 +231,7 @@ export function useSegmentGrid(ip: string, enabled: boolean, thirdPartyEnabled =
   // 把新一轮的状态改掉。
   const controllerRef = useRef<AbortController | null>(null);
   const cancelledRef = useRef(false);
-  // 1.8.950 重扫反馈：重扫时旧结果占位显示、格子几乎不变，原来的进度又按“还在 pending 的格子”算，
+  // 重扫反馈：重扫时旧结果占位显示、格子几乎不变，原来的进度又按“还在 pending 的格子”算，
   // 一上来就是 254/254，界面看不出在干活。改成按本轮实际返回的格子计数，再记下检测时间与变化格数。
   const [scanTargets, setScanTargets] = useState(0);
   const [scanned, setScanned] = useState(0);

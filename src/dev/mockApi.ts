@@ -343,7 +343,7 @@ function pingRecords(uuid?: string, taskId = 1) {
 }
 
 const pingTasks = [
-  // 复现用（IMG_1434 / IMG_1438）：站长常把三网起成“杭州电信”这类带城市的长名。
+  // 复现用：站长常把三网起成“杭州电信”这类带城市的长名。
   { id: 1, name: "杭州电信", target: "电信探针" },
   { id: 2, name: "杭州联通", target: "联通探针" },
   { id: 3, name: "浙江杭州移动", target: "移动探针" },

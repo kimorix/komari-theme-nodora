@@ -360,7 +360,7 @@ export function decodeSegmentGrid(cache: unknown): Array<{ ok: boolean; ptr: str
 }
 
 
-/** 重扫前后有变化的格子数（1.8.950“已更新 · N 格有变化”）：PTR 结论或查询成败不同都算一格变化；
+/** 重扫前后有变化的格子数（“已更新 · N 格有变化”）：PTR 结论或查询成败不同都算一格变化；
  * 之前没有结果的格子（首次扫到）不算“变化”，否则首扫会报 254 格变化。 */
 export function countSegmentChanges(
   before: ReadonlyArray<{ ok: boolean; ptr: string | null } | undefined> | null,

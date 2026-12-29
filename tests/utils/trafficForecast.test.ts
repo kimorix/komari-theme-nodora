@@ -4,7 +4,7 @@ import {
   getTrafficCycleProgress,
 } from "@/utils/trafficForecast";
 
-// 周期日期按 Asia/Shanghai 算（1.8.970）：构造上海时间 year-month-day hour 点
+// 周期日期按 Asia/Shanghai 算：构造上海时间 year-month-day hour 点
 // 的时刻（UTC+8），与运行时本地时区无关，CI（UTC）与本地结果一致。
 const local = (year: number, month: number, day: number, hour = 12) =>
   Date.UTC(year, month - 1, day, hour - 8);

@@ -1,4 +1,4 @@
-// 1.8.958 补的三个清爽组件（大卡 / 迷你 / 列表）+ 小卡清爽字阶改动的渲染单测：在线 / 离线各一例。
+// 补的三个清爽组件（大卡 / 迷你 / 列表）+ 小卡清爽字阶改动的渲染单测：在线 / 离线各一例。
 // 用 renderToStaticMarkup 在 node 环境里出 HTML（不跑 effect），数据 hook 全部换成固定夹具，
 // 只验“信息在、开关生效、离线灰化与速率 —”这些结构性约定，不测像素。
 import { renderToStaticMarkup } from "react-dom/server";
@@ -38,7 +38,7 @@ function makeModel(uuid: string, online: boolean) {
       load1: 0.82,
       trafficUp: 5 * 1024 ** 3,
       trafficDown: 7 * 1024 ** 3,
-      // vnstat 真累计（1.8.961）：当期 5G/7G（12G），累计 45G/46.1G（91.1G）。
+      // vnstat 真累计：当期 5G/7G（12G），累计 45G/46.1G（91.1G）。
       cumulativeUp: 45 * 1024 ** 3,
       cumulativeDown: 46.1 * 1024 ** 3,
       connectionsTcp: 1234,
@@ -202,7 +202,7 @@ describe("清爽开关与字阶", () => {
   it("小卡：续费、累计、今日剩余的单位都拆成 <small>", () => {
     const out = html(<CompactCardClean uuid="on" showTodayTraffic showCosts />);
     expect(out).toContain("20<small>天</small>");
-    // 累计磁贴读 vnstat 真累计（1.8.961）：出 45.0 GB、入 46.1 GB，不再是当期 5G/7G。
+    // 累计磁贴读 vnstat 真累计：出 45.0 GB、入 46.1 GB，不再是当期 5G/7G。
     expect(out).toContain("45.0<small>GB</small>");
     expect(out).toContain("46.1<small>GB</small>");
     expect(out).toContain("2.00<small>GB</small>");

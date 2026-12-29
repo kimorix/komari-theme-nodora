@@ -15,7 +15,7 @@ import { clampTipOffset } from "@/utils/tipPosition";
 const TIP_EDGE_PX = 8;
 
 /**
- * 点按出的小提示（1.8.950 流量详情页的“N 台不完整”“昨日 ⓘ”）。
+ * 点按出的小提示（流量详情页的“N 台不完整”“昨日 ⓘ”）。
  * 手机上没有 hover，title 看不到，所以做成按钮：点一下出、再点或点别处收；Esc 收起并把焦点还给按钮。
  * 提示用 role="note" + aria-describedby 关联，读屏聚焦按钮时能读到说明；展开状态走 aria-expanded。
  */
