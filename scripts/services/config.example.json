@@ -1,0 +1,18 @@
+{
+  "ssh_key": "/root/.ssh/id_ed25519",
+  "vnstat_nodes": {
+    "00000000-0000-0000-0000-000000000001": {
+      "name": "Node A",
+      "host": "192.0.2.2",
+      "port": 22
+    },
+    "00000000-0000-0000-0000-000000000002": {
+      "name": "Panel host (local)",
+      "host": null,
+      "port": null
+    }
+  },
+  "komari_nodes": {
+    "00000000-0000-0000-0000-000000000003": "Node C (counter only)"
+  }
+}

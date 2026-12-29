@@ -1,0 +1,9 @@
+[Unit]
+Description=Komari rollup repair (backfill 5-min and 1-hour rollups)
+After=komari.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/komari/rollup-fix.py
+StandardOutput=append:/var/log/rollup-fix.log
+StandardError=append:/var/log/rollup-fix.log

@@ -1,0 +1,10 @@
+[Unit]
+Description=Hourly sweep of spurious Komari traffic-gauge rollups
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+Unit=traffic-sweep.service
+
+[Install]
+WantedBy=timers.target

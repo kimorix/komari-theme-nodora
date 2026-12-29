@@ -1,0 +1,488 @@
+/* 今日流量与峰值悬浮窗：卡片标题旁的触发按钮 + portal 弹层 */
+.node-traffic-trigger {
+  display: inline-grid;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-tertiary);
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    outline-color 160ms ease;
+}
+
+.node-traffic-trigger:hover,
+.node-traffic-trigger[aria-expanded="true"] {
+  background: var(--fill-tertiary);
+  color: var(--progress-cpu);
+}
+
+.node-traffic-trigger:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.mini-node-card .node-traffic-trigger {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+}
+
+.node-traffic-popover {
+  position: fixed;
+  z-index: 90;
+  width: 272px;
+  max-width: calc(100vw - 16px);
+  padding: 12px 12px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--surface-elev) 94%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 16px 40px rgba(0, 0, 0, 0.18);
+  color: var(--text-primary);
+  font-size: 12px;
+  line-height: 1.45;
+  animation: node-traffic-popover-in 120ms ease;
+}
+
+@keyframes node-traffic-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.node-traffic-popover-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--fill-tertiary);
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.node-traffic-popover-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 2px 0;
+  border-top: 1px solid var(--hairline);
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+}
+
+.node-traffic-popover-link {
+  flex: 0 0 auto;
+  color: var(--progress-cpu);
+  font-weight: 650;
+  transition: color 160ms ease;
+}
+
+.node-traffic-popover-link:hover {
+  color: var(--accent-strong);
+}
+
+.node-traffic-popover-empty, .node-mini-popover-empty {
+  padding: 10px 2px;
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+.node-traffic-popover-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  color: var(--status-error);
+}
+
+.node-traffic-popover-error.is-stale {
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 10.5px;
+}
+
+.node-traffic-popover-retry {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--fill-tertiary);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  transition:
+    color 160ms ease,
+    background 160ms ease;
+}
+
+.node-traffic-popover-retry:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+.node-traffic-popover-retry:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.node-traffic-popover-retry.is-spinning svg {
+  animation: node-traffic-popover-spin 900ms linear infinite;
+}
+
+@keyframes node-traffic-popover-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node-traffic-popover-retry.is-spinning svg {
+    animation: none;
+  }
+}
+
+/* 流量统计浮层：标题 → 今日/昨日两行三列表（标签 / ↑ / ↓，数字右对齐等宽）
+   → 今日峰值（速度在上、时刻小字在下）→ 页脚。区块之间用细分隔线。 */
+.node-traffic-popover-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.node-traffic-section {
+  padding: 10px 2px;
+  border-top: 1px solid var(--hairline);
+}
+
+.node-traffic-section-title {
+  margin-bottom: 6px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+
+.node-traffic-table {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 5px;
+}
+
+.node-traffic-table-row {
+  display: contents;
+}
+
+.node-traffic-table-label {
+  align-self: baseline;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.node-traffic-table-head {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.node-traffic-table-head.is-up svg,
+.node-traffic-peak-cell.is-up svg {
+  color: var(--traffic-up);
+}
+
+.node-traffic-table-head.is-down svg,
+.node-traffic-peak-cell.is-down svg {
+  color: var(--traffic-down);
+}
+
+.node-traffic-table-value {
+  align-self: baseline;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.node-traffic-table-status {
+  display: inline-flex;
+  grid-column: span 2;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.node-traffic-section.is-peak .node-traffic-table-status {
+  justify-content: flex-start;
+}
+
+.node-traffic-popover-incomplete {
+  margin-top: 6px;
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  text-align: right;
+}
+
+.node-traffic-peak {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.node-traffic-peak-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: var(--fill-tertiary);
+}
+
+.node-traffic-peak-rate {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.node-traffic-peak-rate svg {
+  flex: 0 0 auto;
+}
+
+.node-traffic-peak-time {
+  padding-left: 16px;
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+}
+
+:root[data-appearance="dark"] .node-traffic-popover {
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+}
+
+/* 点击打开的小弹窗(实时最忙、极限窄卡的路线弹窗、设置面板的下拉共用):
+   与今日流量弹窗同形式、同壳样式,只是内容更简单。 */
+.node-mini-popover-trigger {
+  display: inline-flex;
+}
+
+.node-mini-popover {
+  position: fixed;
+  z-index: 90;
+  max-width: calc(100vw - 16px);
+  padding: 12px 12px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--surface-elev) 94%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 16px 40px rgba(0, 0, 0, 0.18);
+  color: var(--text-primary);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+:root[data-appearance="dark"] .node-mini-popover {
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+}
+
+/* 设置面板里的下拉:面板遮罩 z-index 100,下拉必须盖过它(连同 PWA 下拉刷新 120 一起盖过),
+   否则下拉在 DOM 里存在、视觉上却被面板盖住。首页的弹窗没有这层遮罩,保持 90。 */
+.node-mini-popover-select {
+  z-index: 130;
+}
+
+.node-mini-popover-title {
+  padding: 0 2px 4px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.node-mini-popover-sub {
+  padding: 0 2px 8px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+/* 实时最忙:二行式——第 1 行序号 + 节点名 + ↑↓ 速率,第 2 行地点独占一行与名左对齐。
+   旧三栏在 272px 里地点列只有 92px,长地点会被挤换行,所以弹窗放宽到 380px(只改这次调用),
+   地点改到名下独占一行、永不断词(超长整词省略);无数据时地点行整行省略。 */
+.busiest-popover-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.busiest-popover-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 2px;
+}
+
+.busiest-popover-row + .busiest-popover-row {
+  border-top: 1px solid var(--hairline);
+}
+
+.busiest-popover-rank {
+  flex: 0 0 auto;
+  width: 18px;
+  padding-top: 1px;
+  color: var(--text-tertiary);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.busiest-popover-rank[data-rank="1"] {
+  color: #8a5a12;
+}
+
+:root[data-appearance="dark"] .busiest-popover-rank[data-rank="1"] {
+  color: #d8bc82;
+}
+
+.busiest-popover-main {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.busiest-popover-line1 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.busiest-popover-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.busiest-popover-rates {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.busiest-rate-up {
+  color: #d99a63;
+}
+
+.busiest-rate-down {
+  color: #8fb8dd;
+}
+
+.busiest-popover-location {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* HTTP 面板下的明文提示:只在地点行真的出现时才显示,样式与地点行同级弱化。 */
+.busiest-popover-http-note {
+  margin: 6px 2px 0;
+  border-top: 1px solid var(--hairline);
+  padding-top: 8px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+/* 极限窄卡的路线弹窗:左边方向名,右边去程 / 回程分行写全(RouteLegList)。 */
+.route-popover-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.route-popover-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 2px;
+}
+
+.route-popover-row + .route-popover-row {
+  border-top: 1px solid var(--hairline);
+}
+
+.route-popover-direction {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* 对比行：今日截至目前 vs 昨日全天，每列一枚小胶囊，右对齐到数值列。 */
+.node-traffic-table-row.is-compare > .node-traffic-table-label {
+  align-self: center;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.node-traffic-table-row.is-compare > .node-traffic-table-value {
+  align-self: center;
+  overflow: visible;
+  line-height: 1;
+}

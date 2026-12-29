@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Komari yesterday traffic snapshot (23:55 CST today, 00:10 CST yesterday; times in UTC because host TZ is UTC)
+
+[Timer]
+OnCalendar=*-*-* 15:55:00
+OnCalendar=*-*-* 16:10:00
+Persistent=true
+Unit=yesterday-snapshot.service
+
+[Install]
+WantedBy=timers.target

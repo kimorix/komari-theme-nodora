@@ -1,0 +1,30 @@
+name: Komari themes (inspect)
+
+# 手动运行：列出 Komari 面板上已安装的主题（只读）。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    env:
+      KOMARI_URL: ${{ secrets.KOMARI_URL || vars.KOMARI_URL }}
+      KOMARI_API_KEY: ${{ secrets.KOMARI_API_KEY }}
+    steps:
+      - name: Mask panel address
+        run: |
+          # 地址若存成 Variable 不会自动打码；手动打码，避免出现在公开日志里。
+          url="${KOMARI_URL%/}"
+          host="${url#*://}"
+          host="${host%%/*}"
+          for v in "$url" "$host" "${host%%:*}"; do [ -z "$v" ] || echo "::add-mask::$v"; done
+      - name: List installed themes
+        run: |
+          set -uo pipefail
+          key=$(printf '%s' "$KOMARI_API_KEY" | tr -d '[:space:]')
+          base="${KOMARI_URL%/}"
+          curl -sS "$base/api/admin/theme/list" -H "Authorization: Bearer $key" \
+            | jq -c '.data[]? | {short, name, version, preview}'

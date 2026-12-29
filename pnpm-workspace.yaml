@@ -1,0 +1,4 @@
+overrides:
+  "@typescript-eslint/typescript-estree>minimatch": "11.0.12"
+allowBuilds:
+  esbuild: true

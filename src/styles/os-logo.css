@@ -1,0 +1,22 @@
+.os-logo {
+  display: block;
+  width: var(--os-logo-size);
+  height: var(--os-logo-size);
+  flex: 0 0 auto;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.16));
+}
+
+/* 深色模式下 Debian（暗红）、macOS/Linux（黑）这类深色图标会融进底色，单靠描边仍看不清：
+   统一垫一枚浅色圆角底座（logo 在框内缩 1.5px），所有系统图标观感一致；外加一圈极淡亮边收边。
+   盒子尺寸不变，切换明暗不引起布局跳动。 */
+:root[data-appearance="dark"] .os-logo {
+  box-sizing: border-box;
+  padding: max(1.5px, calc(var(--os-logo-size) * 0.12));
+  border-radius: 30%;
+  background: rgba(241, 245, 249, 0.92);
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.35),
+    0 1px 3px rgba(0, 0, 0, 0.35);
+  filter: none;
+}

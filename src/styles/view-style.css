@@ -1,0 +1,633 @@
+/* ---------- 面板内容 ---------- */
+.vsp {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-primary);
+}
+
+.vsp-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 20px;
+}
+
+.vsp-head.is-styles {
+  margin-top: 6px;
+}
+
+.vsp-cap {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.vsp-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.vsp-views {
+  display: grid;
+  grid-template-columns: repeat(var(--vsp-cols, 5), minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--segment-track);
+}
+
+.vsp-views[data-count="3"] {
+  --vsp-cols: 3;
+}
+
+.vsp-view {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  height: 40px;
+  padding: 0 6px;
+  border-radius: 11px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.vsp-view:hover {
+  color: var(--text-primary);
+}
+
+.vsp-view.is-active {
+  background: var(--segment-thumb);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1), 0 0 0 0.5px var(--border-strong);
+}
+
+.vsp-view:focus-visible,
+.vsp-style:focus-visible,
+.vsp-link:focus-visible,
+.vsp-reset:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* 风格角标：灰描边＝跟随站长默认，实心强调色＝访客改过。 */
+.vsp-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.vsp-badge.is-custom {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+  color: #fff;
+}
+
+/* 手机菜单分段里的角标挂在右上角，不挤占两行文字。 */
+.vsp-badge.is-corner {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+}
+
+.m-sheet-seg.is-stacked {
+  position: relative;
+}
+
+.vsp-styles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vsp-style {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.vsp-style:hover:not(.is-unavailable) {
+  border-color: color-mix(in srgb, var(--accent-500) 45%, var(--border-strong));
+}
+
+.vsp-style.is-active {
+  border-color: var(--accent-500);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-500) 28%, transparent);
+}
+
+.vsp-style.is-unavailable {
+  cursor: not-allowed;
+  background: var(--surface-sunken);
+}
+
+.vsp-style.is-unavailable .vsp-thumb {
+  opacity: 0.38;
+  filter: grayscale(1);
+}
+
+.vsp-style-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.vsp-style-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.vsp-style.is-active .vsp-style-name {
+  color: var(--accent-strong);
+}
+
+:root[data-appearance="dark"] .vsp-style.is-active .vsp-style-name {
+  color: var(--accent-500);
+}
+
+.vsp-style-desc {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.vsp-style.is-unavailable .vsp-style-desc {
+  color: var(--text-secondary);
+}
+
+.vsp-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--fill-tertiary);
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.vsp-style-check {
+  position: absolute;
+  right: 10px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  color: #fff;
+}
+
+/* 风格示意图：只画骨架，三种风格一眼能分。 */
+.vsp-thumb {
+  display: block;
+  height: 92px;
+  padding: 8px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--bg-0);
+}
+
+.vsp-thumb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  height: 100%;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+}
+
+.vsp-thumb i {
+  display: block;
+  border-radius: 2px;
+}
+
+.vsp-thumb-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vsp-thumb-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50% !important;
+  background: var(--status-success);
+}
+
+.vsp-thumb-name {
+  width: 42%;
+  height: 5px;
+  background: var(--text-primary);
+}
+
+.vsp-thumb-pill {
+  width: 20%;
+  height: 7px;
+  margin-left: auto;
+  border: 1px solid var(--status-success);
+  border-radius: 99px !important;
+}
+
+.vsp-thumb-big {
+  width: 18%;
+  height: 7px;
+  margin-left: auto;
+  background: var(--ink-ok);
+}
+
+.vsp-thumb-tags {
+  display: flex;
+  gap: 3px;
+}
+
+.vsp-thumb-tags i {
+  width: 14%;
+  height: 4px;
+  background: var(--fill-secondary);
+}
+
+.vsp-thumb-rows {
+  display: grid;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.vsp-thumb-row {
+  display: grid;
+  grid-template-columns: 12% 1fr 12%;
+  align-items: center;
+  gap: 4px;
+}
+
+.vsp-thumb[data-style="classic"] .vsp-thumb-row {
+  grid-template-columns: 4px 10% 1fr 12%;
+}
+
+.vsp-thumb[data-style="data"] .vsp-thumb-row {
+  grid-template-columns: 10% 1fr 12% 16%;
+}
+
+.vsp-thumb[data-style="clean"] .vsp-thumb-rows {
+  grid-template-columns: 1fr 1fr;
+  column-gap: 8px;
+}
+
+.vsp-thumb-icon {
+  width: 4px;
+  height: 4px;
+}
+
+.vsp-thumb-label {
+  height: 3px;
+  background: var(--text-tertiary);
+  opacity: 0.6;
+}
+
+.vsp-thumb-bar {
+  display: block;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--progress-bg);
+}
+
+.vsp-thumb[data-style="classic"] .vsp-thumb-bar {
+  height: 4px;
+}
+
+.vsp-thumb-bar i {
+  height: 100%;
+}
+
+.vsp-thumb-num {
+  height: 4px;
+  background: var(--text-primary);
+}
+
+.vsp-thumb-num.is-detail {
+  height: 3px;
+  background: var(--text-tertiary);
+  opacity: 0.5;
+}
+
+.vsp-note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.vsp-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+.vsp-link,
+.vsp-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  color: var(--accent-strong);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:root[data-appearance="dark"] .vsp-link,
+:root[data-appearance="dark"] .vsp-reset {
+  color: var(--accent-500);
+}
+
+.vsp-reset {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+:root[data-appearance="dark"] .vsp-reset {
+  color: var(--text-secondary);
+}
+
+.vsp-link:disabled,
+.vsp-reset:disabled {
+  color: var(--text-tertiary);
+  font-weight: 500;
+  cursor: default;
+}
+
+.vsp-keys {
+  margin-left: auto;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.vsp-keys kbd {
+  display: inline-block;
+  min-width: 16px;
+  padding: 0 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 10.5px;
+  text-align: center;
+}
+
+/* ---------- 手机抽屉形态 ---------- */
+.vsp.is-sheet .vsp-views {
+  grid-template-columns: repeat(var(--vsp-cols, 4), minmax(0, 1fr));
+}
+
+.vsp.is-sheet .vsp-view {
+  flex-direction: column;
+  gap: 3px;
+  height: 56px;
+  font-size: 12px;
+}
+
+.vsp.is-sheet .vsp-view .vsp-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+}
+
+.vsp.is-sheet .vsp-styles {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.vsp.is-sheet .vsp-style {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 8px 44px 8px 8px;
+}
+
+.vsp.is-sheet .vsp-thumb {
+  flex: 0 0 120px;
+  height: 64px;
+  padding: 5px;
+}
+
+.vsp.is-sheet .vsp-thumb-card {
+  gap: 3px;
+  padding: 4px 5px;
+}
+
+.vsp.is-sheet .vsp-thumb-rows {
+  gap: 3px;
+}
+
+.vsp.is-sheet .vsp-style-check {
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+}
+
+.vsp.is-sheet .vsp-style-name {
+  font-size: 15px;
+}
+
+.vsp.is-sheet .vsp-style-desc {
+  font-size: 12.5px;
+}
+
+.vsp.is-sheet .vsp-link,
+.vsp.is-sheet .vsp-reset {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.vsp.is-sheet .vsp-foot {
+  justify-content: space-between;
+}
+
+.vsp.is-sheet .vsp-legend {
+  display: none;
+}
+
+.m-style-sheet {
+  position: fixed;
+  inset: 0;
+  /* 盖过悬浮球（125）：抽屉是模态的，球在上面会挡住风格行。 */
+  z-index: 140;
+  display: flex;
+  align-items: flex-end;
+}
+
+.m-style-sheet-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.32);
+  animation: m-style-fade 220ms ease both;
+}
+
+.m-style-sheet.is-closing .m-style-sheet-scrim {
+  animation: m-style-fade-out 200ms ease both;
+}
+
+.m-style-sheet-panel {
+  position: relative;
+  width: 100%;
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-radius: 24px 24px 0 0;
+  background: var(--surface-elev);
+  box-shadow: var(--shadow-float);
+  animation: m-style-up 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.m-style-sheet.is-closing .m-style-sheet-panel {
+  animation: m-style-down 200ms ease both;
+}
+
+.m-style-sheet-grabber {
+  display: block;
+  width: 38px;
+  height: 5px;
+  margin: 0 auto 10px;
+  border-radius: 99px;
+  background: var(--border-strong);
+}
+
+.m-style-sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.m-style-sheet-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.m-style-sheet-sub {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+
+.m-style-sheet-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--fill-tertiary);
+  color: var(--text-secondary);
+}
+
+.m-style-sheet-done {
+  height: 48px;
+  margin-top: 6px;
+  border-radius: 14px;
+  background: var(--accent-strong);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+@keyframes m-style-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes m-style-down {
+  to {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@keyframes m-style-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes m-style-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-style-sheet-panel,
+  .m-style-sheet.is-closing .m-style-sheet-panel {
+    animation: m-style-fade 1ms both;
+  }
+
+}

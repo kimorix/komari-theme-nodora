@@ -1,0 +1,10 @@
+[Unit]
+Description=Every 15 minutes, restore yesterday-top snapshot from archive if missing/stale
+
+[Timer]
+OnCalendar=*:0/15
+Persistent=false
+Unit=yesterday-ensure.service
+
+[Install]
+WantedBy=timers.target

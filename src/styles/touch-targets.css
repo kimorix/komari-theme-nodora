@@ -1,0 +1,83 @@
+/* 触控命中区（v1.8.1）：手机上一批 22~30px 的图标按钮/胶囊视觉尺寸保持不变，
+   用透明 ::after 把可点范围扩到约 44px，避免误触与“点不中”。只在粗指针设备上生效。 */
+@media (pointer: coarse) {
+  .node-traffic-trigger,
+  .home-search-clear,
+  .route-icon-trigger,
+  .instance-stepper-button,
+  .instance-switcher-trigger,
+  .instance-share-link,
+  .instance-info-refresh,
+  .instance-page-back,
+  .instance-back-button,
+  .instance-chip.ip-profile-trigger,
+  .traffic-detail-toggle,
+  .overview-card-action,
+  .home-alerts-trigger,
+  .ip-profile-icon-btn,
+  /* F026/F136：C 段刷新按钮（.ip-seg-retry 与画像页另一个 .ip-profile-text-btn）、
+     图例项、浮层关闭；F135：C 段格子。只扩命中区，视觉大小不动。 */
+  .ip-seg-retry,
+  .ip-profile-text-btn,
+  .ip-seg-legend-item,
+  .ip-seg-sheet-close,
+  .ip-seg-cell,
+  .uptime-badge {
+    position: relative;
+  }
+
+  /* 审查 #7：可用率角标高 22px，纵向扩到约 44px，横向只扩 2px，避免盖住旁边的图表/系统图标。 */
+  .uptime-badge::after {
+    content: "";
+    position: absolute;
+    inset: -11px -2px;
+  }
+
+  .node-traffic-trigger::after,
+  .instance-stepper-button::after,
+  .instance-share-link::after,
+  .ip-profile-icon-btn::after,
+  .overview-card-action::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+  }
+
+  .instance-switcher-trigger::after,
+  .instance-info-refresh::after,
+  .home-alerts-trigger::after,
+  .home-search-clear::after,
+  .route-icon-trigger::after {
+    content: "";
+    position: absolute;
+    inset: -11px;
+  }
+
+  .instance-page-back::after,
+  .instance-back-button::after,
+  .instance-chip.ip-profile-trigger::after,
+  .traffic-detail-toggle::after {
+    content: "";
+    position: absolute;
+    inset: -9px -2px;
+  }
+
+  /* F026/F136：刷新按钮 12×16px、图例项约 18px 高、浮层关闭 26px——各向外扩 4–6px，
+     命中区到 24×24 以上（刷新按钮 24×24、图例项约 26px 高、关闭 34×34）。 */
+  .ip-seg-retry::after,
+  .ip-profile-text-btn::after,
+  .ip-seg-legend-item::after,
+  .ip-seg-sheet-close::after {
+    content: "";
+    position: absolute;
+    inset: -4px -6px;
+  }
+
+  /* F135：390px 下格子本身约 20px（16 列塞不下 24px，改 padding/gap 也到不了），
+     用 ::before 向外扩 2px 到 24×24。不用 ::after：本机格的 ::after 已是右下角小圆点。 */
+  .ip-seg-cell::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+  }
+}

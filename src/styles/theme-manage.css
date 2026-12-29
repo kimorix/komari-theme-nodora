@@ -1,0 +1,113 @@
+/* 主题管理页局部样式（只随 ThemeManage 加载）。 */
+
+/* 琥珀色警示说明：会误导访客的设置项（模拟延迟等）。开关打开时整行加琥珀描边强调。 */
+.theme-manage-toggle-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 6px 9px;
+  border: 1px solid color-mix(in srgb, var(--status-warning) 34%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--status-warning) 10%, transparent);
+  color: color-mix(in srgb, var(--status-warning) 62%, var(--text-primary));
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.theme-manage-toggle-warning svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--status-warning);
+}
+
+[data-appearance="dark"] .theme-manage-toggle-warning {
+  color: color-mix(in srgb, var(--status-warning) 82%, white);
+}
+
+label[data-warning="active"] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-warning) 45%, transparent);
+}
+
+/* 窄屏：分段选项换行显示，不再横向滚动把“列表 / 分栏”藏到视线外。 */
+@media (max-width: 720px) {
+  .theme-manage .instance-segmented.is-scrollable {
+    display: flex;
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .theme-manage .instance-segmented.is-scrollable button {
+    flex: 1 1 auto;
+    min-height: 36px;
+  }
+}
+
+/* 默认卡片风格（1.8.957）：总默认单选 + 按视图覆盖表。 */
+.theme-card-style-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.theme-card-style-option.is-active {
+  border-color: var(--accent-500);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-500) 22%, transparent);
+}
+
+.theme-card-style-option:focus-visible,
+.theme-card-style-select:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.theme-card-style-radio {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+}
+
+.theme-card-style-option.is-active .theme-card-style-radio {
+  border: 5px solid var(--accent-500);
+}
+
+.theme-card-style-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 2px;
+}
+
+.theme-card-style-row-label {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.theme-card-style-select {
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.theme-card-style-row-note {
+  grid-column: 2;
+  color: var(--ink-warn);
+  font-size: 11px;
+}

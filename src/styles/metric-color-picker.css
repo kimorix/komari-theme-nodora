@@ -1,0 +1,258 @@
+/* 悬浮控制卡里的"卡片配色"取色面板 */
+.metric-color-picker {
+  align-self: flex-end;
+  width: 244px;
+  max-width: calc(100vw - 2rem);
+  /* 项目较多时面板可滚动，不超出视口 */
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-elev);
+  pointer-events: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.metric-color-picker[hidden] {
+  display: none;
+}
+
+.metric-color-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+/* 分组标题:eyebrow 小标 + 两侧发丝线,与主题其余分区排版一致。 */
+.metric-color-group-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.metric-color-group-title::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: color-mix(in srgb, var(--hairline) 120%, transparent);
+}
+
+.metric-color-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--hairline) 110%, transparent);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.metric-color-error {
+  font-size: 11px;
+  color: var(--status-offline);
+}
+
+.dark-depth-control {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border: 1px solid var(--hairline);
+  border-radius: 11px;
+  background: var(--surface-sunken);
+  padding: 9px;
+}
+
+.dark-depth-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.dark-depth-preset {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--text-tertiary);
+  padding: 6px 4px;
+  font-size: 10.5px;
+  font-weight: 620;
+  line-height: 1;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.dark-depth-preset:hover {
+  background: var(--hover-bg);
+  color: var(--text-secondary);
+}
+
+.dark-depth-preset[data-active="true"] {
+  border-color: color-mix(in srgb, var(--accent-500) 42%, var(--border));
+  background: color-mix(in srgb, var(--accent-500) 9%, var(--surface-elev));
+  color: var(--text-primary);
+}
+
+.dark-depth-preset-swatch {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22);
+}
+
+.dark-depth-preset[data-depth="0"] .dark-depth-preset-swatch { background: #212830; }
+.dark-depth-preset[data-depth="60"] .dark-depth-preset-swatch { background: #0d1117; }
+.dark-depth-preset[data-depth="100"] .dark-depth-preset-swatch { background: #000000; }
+
+.dark-depth-range {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dark-depth-range-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 580;
+}
+
+.dark-depth-range output {
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.dark-depth-range input[type="range"] {
+  width: 100%;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--accent-500);
+}
+
+.dark-depth-hint {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.metric-color-reset-all {
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0;
+  color: var(--accent-500);
+  transition: color 160ms ease, opacity 160ms ease;
+}
+.metric-color-reset-all:hover:not(:disabled) {
+  opacity: 0.72;
+}
+.metric-color-reset-all:disabled {
+  opacity: 0.32;
+  color: var(--text-tertiary);
+  cursor: default;
+}
+
+.metric-color-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metric-color-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 9px;
+  padding: 5px 6px;
+  transition: background 140ms ease;
+}
+
+.metric-color-row:hover {
+  background: var(--hover-bg);
+}
+
+.metric-color-icon {
+  flex: none;
+  color: var(--text-tertiary);
+}
+
+.metric-color-name {
+  flex: 1 1 auto;
+  font-size: 12.5px;
+  font-weight: 560;
+  color: var(--text-secondary);
+}
+
+.metric-color-swatch {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 24px;
+  border-radius: 8px;
+  /* 双圈:内层白/黑发丝 + 外层描边,让浅色块在浅背景上也有边界。 */
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, white 40%, transparent),
+    inset 0 0 0 2px color-mix(in srgb, var(--text-primary) 12%, transparent);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 140ms ease;
+}
+
+.metric-color-swatch:hover {
+  transform: scale(1.06);
+}
+
+/* 原生取色器铺满色块并透明，色块本身的 background 显示当前色 */
+.metric-color-swatch input[type="color"] {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.metric-color-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  cursor: pointer;
+  color: var(--text-tertiary);
+  transition: color 160ms ease, background 160ms ease;
+}
+.metric-color-reset:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--hover-bg) 60%, transparent);
+}
+/* 没改过这一项就没东西可重置：隐藏按钮（仍占位避免错位），消除暗黑下看不清的幽灵图标 */
+.metric-color-reset:disabled {
+  visibility: hidden;
+}
