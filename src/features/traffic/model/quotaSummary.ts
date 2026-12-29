@@ -8,7 +8,9 @@ const BYTES_LABEL_RE = /^(\d+(?:\.\d+)?)\s*([KMGTPE]?)B$/;
 /** "221 GB" → "221G"，"512 B" → "512B"；不认识的格式（如 "∞"、"—"）原样返回。 */
 export function compactBytesLabel(label: string): string {
   const match = BYTES_LABEL_RE.exec(label.trim());
-  if (!match) return label;
+  if (!match) {
+    return label;
+  }
   const [, value, unit] = match;
   return `${value}${unit || "B"}`;
 }
@@ -19,7 +21,9 @@ export function compactBytesLabel(label: string): string {
  */
 export function compactUsageLabel(usedLabel: string, limitLabel: string | null): string {
   const used = compactBytesLabel(usedLabel);
-  if (limitLabel == null) return used;
+  if (limitLabel == null) {
+    return used;
+  }
   const limit = compactBytesLabel(limitLabel);
   const usedMatch = /^(\d+(?:\.\d+)?)([KMGTPEB])$/.exec(used);
   const limitMatch = /^(\d+(?:\.\d+)?)([KMGTPEB])$/.exec(limit);

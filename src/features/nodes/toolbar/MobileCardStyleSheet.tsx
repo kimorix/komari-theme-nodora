@@ -29,7 +29,9 @@ export function MobileCardStyleSheet({
   const pushedRef = useRef(false);
   const titleId = useId();
 
-  if (open && !rendered) setRendered(true);
+  if (open && !rendered) {
+    setRendered(true);
+  }
 
   const requestClose = useCallback(() => {
     if (pushedRef.current) {
@@ -40,7 +42,9 @@ export function MobileCardStyleSheet({
   }, [onClose]);
 
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open) {
+      return undefined;
+    }
     if (!pushedRef.current) {
       const base = (window.history.state ?? {}) as Record<string, unknown>;
       window.history.pushState({ ...base, [HISTORY_FLAG]: true }, "");
@@ -70,26 +74,34 @@ export function MobileCardStyleSheet({
   );
 
   useEffect(() => {
-    if (open || !rendered) return undefined;
+    if (open || !rendered) {
+      return undefined;
+    }
     const timer = window.setTimeout(() => setRendered(false), CLOSE_ANIMATION_MS);
     return () => window.clearTimeout(timer);
   }, [open, rendered]);
 
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open) {
+      return undefined;
+    }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
         requestClose();
         return;
       }
-      if (event.key !== "Tab" || !panelRef.current) return;
+      if (event.key !== "Tab" || !panelRef.current) {
+        return;
+      }
       const focusables = [
         ...panelRef.current.querySelectorAll<HTMLElement>(
           'button:not([disabled]):not([tabindex="-1"]), a[href], [tabindex="0"]',
         ),
       ];
-      if (focusables.length === 0) return;
+      if (focusables.length === 0) {
+        return;
+      }
       const first = focusables[0]!;
       const last = focusables[focusables.length - 1]!;
       if (event.shiftKey && document.activeElement === first) {
@@ -110,7 +122,9 @@ export function MobileCardStyleSheet({
     };
   }, [open, requestClose]);
 
-  if (!rendered || typeof document === "undefined") return null;
+  if (!rendered || typeof document === "undefined") {
+    return null;
+  }
   return createPortal(
     <div className={clsx("m-style-sheet", open ? "is-open" : "is-closing")}>
       <div className="m-style-sheet-scrim" aria-hidden onClick={requestClose} />

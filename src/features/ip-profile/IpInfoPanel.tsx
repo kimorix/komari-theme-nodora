@@ -12,7 +12,9 @@ function joinText(values: Array<string | null | undefined>) {
 
 function formatUpdatedAt(value: string) {
   const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return "";
+  if (!Number.isFinite(date.getTime())) {
+    return "";
+  }
   return new Intl.DateTimeFormat("zh-CN", {
     month: "2-digit",
     day: "2-digit",
@@ -22,9 +24,15 @@ function formatUpdatedAt(value: string) {
 }
 
 function latencyTone(value: number | null | undefined) {
-  if (value == null) return "is-unavailable";
-  if (value <= 80) return "is-good";
-  if (value <= 180) return "is-medium";
+  if (value == null) {
+    return "is-unavailable";
+  }
+  if (value <= 80) {
+    return "is-good";
+  }
+  if (value <= 180) {
+    return "is-medium";
+  }
   return "is-slow";
 }
 
@@ -73,7 +81,9 @@ export function IpInfoPanel({ lookups }: { lookups: IpInfoLookup[] }) {
       ]);
     },
   });
-  if (!selected) return null;
+  if (!selected) {
+    return null;
+  }
   const { data, meta } = selected;
   const profile = networkProfile.data;
   const classification = selectIpClassification(data.classification, profile?.data.classification);

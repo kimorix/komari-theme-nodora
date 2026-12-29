@@ -47,7 +47,9 @@ export function yesterdaySamePeriodWindow(nowMs: number): { startMs: number; end
 export function yesterdaySamePeriodProgress(nowMs: number): number {
   const { startMs, endMs, dayEndMs } = yesterdaySamePeriodWindow(nowMs);
   const dayMs = dayEndMs - startMs;
-  if (dayMs <= 0) return 0;
+  if (dayMs <= 0) {
+    return 0;
+  }
   return Math.min(1, Math.max(0, (endMs - startMs) / dayMs));
 }
 
@@ -64,11 +66,17 @@ export function resolveCompareBaseline(input: {
   nowMs: number;
 }): CompareBaseline {
   const { full, fullIncomplete, samePeriod, nowMs } = input;
-  if (!full?.hasSamples) return { status: "none", reason: "missing" };
-  if (fullIncomplete) return { status: "none", reason: "incomplete" };
+  if (!full?.hasSamples) {
+    return { status: "none", reason: "missing" };
+  }
+  if (fullIncomplete) {
+    return { status: "none", reason: "incomplete" };
+  }
   const todayStart = new Date(nowMs);
   todayStart.setHours(0, 0, 0, 0);
-  if (nowMs - todayStart.getTime() < MIN_COMPARE_ELAPSED_MS) return { status: "none", reason: "too-early" };
+  if (nowMs - todayStart.getTime() < MIN_COMPARE_ELAPSED_MS) {
+    return { status: "none", reason: "too-early" };
+  }
   if (samePeriod && !samePeriod.incomplete && samePeriod.stat.hasSamples) {
     return {
       status: "ok",
@@ -92,7 +100,9 @@ const CLOCK = new Intl.DateTimeFormat("zh-CN", { hour: "2-digit", minute: "2-dig
 export function describeCompareBasis(basis: CompareBasis | "mixed", nowMs: number): string {
   const clock = CLOCK.format(nowMs);
   const head = `今日 00:00–${clock} 对比 昨日 00:00–${clock}`;
-  if (basis === "same-period") return `${head}（昨日同时段实测）`;
+  if (basis === "same-period") {
+    return `${head}（昨日同时段实测）`;
+  }
   if (basis === "prorated") {
     return `${head}（昨日同时段数据已过期，按昨日全天 × 时间进度折算，假设流量均匀分布，仅供参考）`;
   }

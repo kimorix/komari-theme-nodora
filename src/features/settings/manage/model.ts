@@ -67,8 +67,12 @@ export function localDateInputMax() {
 
 export function sortTasks(tasks: PingTask[]) {
   return [...tasks].sort((left, right) => {
-    if (left.weight !== right.weight) return left.weight - right.weight;
-    if (left.id !== right.id) return left.id - right.id;
+    if (left.weight !== right.weight) {
+      return left.weight - right.weight;
+    }
+    if (left.id !== right.id) {
+      return left.id - right.id;
+    }
     return left.name.localeCompare(right.name);
   });
 }
@@ -87,14 +91,18 @@ export function buildPremiumEntry(
 
 export function sortClients(clients: AdminClient[]) {
   return [...clients].sort((left, right) => {
-    if (left.weight !== right.weight) return left.weight - right.weight;
+    if (left.weight !== right.weight) {
+      return left.weight - right.weight;
+    }
     return left.name.localeCompare(right.name);
   });
 }
 
 export function filterClients(clients: AdminClient[], rawKeyword: string) {
   const keyword = rawKeyword.trim().toLowerCase();
-  if (!keyword) return clients;
+  if (!keyword) {
+    return clients;
+  }
   return clients.filter((client) => {
     const group = String(client.group || "").toLowerCase();
     const region = String(client.region || "").toLowerCase();
@@ -123,7 +131,9 @@ export function summarizeNodes(
   uuids: string[],
   clientsById: Map<string, AdminClient>,
 ) {
-  if (uuids.length === 0) return "未绑定节点";
+  if (uuids.length === 0) {
+    return "未绑定节点";
+  }
   const names = uuids.map((uuid) => clientsById.get(uuid)?.name || uuid);
   const summary = names.join("、");
   return summary.length > 92 ? `${summary.slice(0, 92)}...` : summary;
@@ -195,7 +205,9 @@ export function applyAvailableClientAssignments(
 
   for (const clientUuid of clientUuids) {
     const assignedTaskId = assignedTaskByClient.get(clientUuid);
-    if (assignedTaskId && assignedTaskId !== taskKey) continue;
+    if (assignedTaskId && assignedTaskId !== taskKey) {
+      continue;
+    }
     selected.add(clientUuid);
   }
 

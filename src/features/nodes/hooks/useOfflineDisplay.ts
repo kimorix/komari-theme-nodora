@@ -14,7 +14,9 @@ export function useOfflineDisplay(
   const lastSeenAt = resolveLastSeenAt(updatedAt);
   const now = useMinuteClock(isOffline && lastSeenAt != null);
   return useMemo(() => {
-    if (!isOffline) return null;
+    if (!isOffline) {
+      return null;
+    }
     // 分钟时钟的快照可能略早于真实时间;取二者较大值,避免刚离线时出现负时长。
     return buildOfflineDisplay(lastSeenAt, Math.max(now, lastSeenAt ?? 0));
   }, [isOffline, lastSeenAt, now]);

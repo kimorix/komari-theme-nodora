@@ -90,7 +90,9 @@ function MiniChips({
   ipv4?: string | null;
   ipv6?: string | null;
 }) {
-  if (!renewalPrice && tags.length === 0 && !ipv4 && !ipv6) return null;
+  if (!renewalPrice && tags.length === 0 && !ipv4 && !ipv6) {
+    return null;
+  }
   const tagTitle = joinTagTitle(tags);
   return (
     <div className="mini-node-chip-row">
@@ -311,7 +313,9 @@ function MiniHealthBars({
             return;
           }
           const rect = event.currentTarget.getBoundingClientRect();
-          if (rect.width <= 0 || buckets.length === 0) return;
+          if (rect.width <= 0 || buckets.length === 0) {
+            return;
+          }
           const ratio = (event.clientX - rect.left) / rect.width;
           setHoveredIndex(clamp(Math.floor(ratio * buckets.length), 0, buckets.length - 1));
         }}

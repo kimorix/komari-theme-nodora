@@ -18,7 +18,9 @@ let current: boolean = typeof window === "undefined" ? false : readStored();
 const listeners = new Set<() => void>();
 
 function emit() {
-  for (const listener of listeners) listener();
+  for (const listener of listeners) {
+    listener();
+  }
 }
 
 export function getShowHiddenNodes(): boolean {
@@ -26,11 +28,17 @@ export function getShowHiddenNodes(): boolean {
 }
 
 export function setShowHiddenNodes(value: boolean) {
-  if (current === value) return;
+  if (current === value) {
+    return;
+  }
   current = value;
   try {
-    if (value) window.sessionStorage.setItem(STORAGE_KEY, "1");
-    else window.sessionStorage.removeItem(STORAGE_KEY);
+    if (value) {
+      window.sessionStorage.setItem(STORAGE_KEY, "1");
+    }
+    else {
+      window.sessionStorage.removeItem(STORAGE_KEY);
+    }
   } catch {
     // 隐私模式等写不进时仅本次会话内生效,不打断切换。
   }

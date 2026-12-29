@@ -54,7 +54,9 @@ export function AppShell() {
   // 等站点配置与节点列表的这段时间里，把当前视图和手机布局抽屉的分包一并下载，
   // 数据到了就能直接渲染，不用再等一轮网络。
   useEffect(() => {
-    if (!isHomeDashboard) return;
+    if (!isHomeDashboard) {
+      return;
+    }
     preloadHomeView(homeViewMode, activeHomeCardStyle);
     if (isMobileViewport) {
       MobileCardStyleSheet.preload();

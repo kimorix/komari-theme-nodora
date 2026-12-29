@@ -15,7 +15,11 @@ export function clampTipOffset({
   boundaryRight: number;
 }): number {
   let left = anchorLeft;
-  if (left + width > boundaryRight) left = boundaryRight - width;
-  if (left < boundaryLeft) left = boundaryLeft;
+  if (left + width > boundaryRight) {
+    left = boundaryRight - width;
+  }
+  if (left < boundaryLeft) {
+    left = boundaryLeft;
+  }
   return left - anchorLeft;
 }

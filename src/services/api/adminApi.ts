@@ -38,7 +38,9 @@ export async function getAdminEntryPath(options?: ApiCallOptions): Promise<strin
     options,
   );
   const value = configuration.data.adminPath;
-  if (typeof value !== "string") return "/admin";
+  if (typeof value !== "string") {
+    return "/admin";
+  }
   const path = value.trim().replace(/\/+$/, "");
   return path.length <= 128 &&
     /^\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/.test(path)
@@ -50,7 +52,9 @@ export async function getAdminEntryPath(options?: ApiCallOptions): Promise<strin
 const ADMIN_THEME_SETTINGS_PATH = "/api/admin/theme/settings";
 
 async function assertThemeSettingsSaved(resp: Response): Promise<void> {
-  if (resp.ok) return;
+  if (resp.ok) {
+    return;
+  }
   let message = `Request ${ADMIN_THEME_SETTINGS_PATH} failed: ${resp.status}`;
   try {
     const json = (await resp.json()) as { message?: string };

@@ -7,7 +7,9 @@
 export function NumUnit({ text, stale, className }: { text: string; stale?: boolean; className?: string }) {
   const cut = text.lastIndexOf(" ");
   const cls = ["sc-num", stale ? "is-stale" : null, className].filter(Boolean).join(" ");
-  if (cut <= 0) return <b className={cls}>{text}</b>;
+  if (cut <= 0) {
+    return <b className={cls}>{text}</b>;
+  }
   return (
     <b className={cls}>
       {text.slice(0, cut)}

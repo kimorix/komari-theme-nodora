@@ -39,7 +39,9 @@ export async function fetchBatchedLoadRecords(
     );
     settled.forEach((result, offset) => {
       const uuid = batch[offset];
-      if (uuid) out.push({ uuid, result });
+      if (uuid) {
+        out.push({ uuid, result });
+      }
     });
     options.onBatchSettled?.();
   }

@@ -30,8 +30,12 @@ export function InstanceSwitcher({
   const setOpen = useCallback(
     (next: boolean | ((prev: boolean) => boolean)) => {
       const value = typeof next === "function" ? next(open) : next;
-      if (controlled) onOpenChange?.(value);
-      else setUncontrolledOpen(value);
+      if (controlled) {
+        onOpenChange?.(value);
+      }
+      else {
+        setUncontrolledOpen(value);
+      }
     },
     [controlled, onOpenChange, open],
   );
@@ -44,9 +48,13 @@ export function InstanceSwitcher({
   const { search } = useLocation();
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     const onPointerDown = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      if (!rootRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
     };
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -55,11 +63,15 @@ export function InstanceSwitcher({
         return;
       }
       // Tab 循环：listbox 打开时 Tab 不走到背后页面。
-      if (event.key !== "Tab" || !listRef.current) return;
+      if (event.key !== "Tab" || !listRef.current) {
+        return;
+      }
       const options = Array.from(
         listRef.current.querySelectorAll<HTMLButtonElement>("[role='option']"),
       );
-      if (options.length === 0) return;
+      if (options.length === 0) {
+        return;
+      }
       const first = options[0];
       const last = options[options.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -82,7 +94,9 @@ export function InstanceSwitcher({
   }, [open, setOpen]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     const target =
       listRef.current?.querySelector<HTMLButtonElement>("[data-active='true']") ??
       listRef.current?.querySelector<HTMLButtonElement>("[role='option']");
@@ -91,7 +105,9 @@ export function InstanceSwitcher({
   }, [open]);
 
   // 只有一个（或没有）节点时没必要显示切换器。
-  if (nodes.length <= 1) return null;
+  if (nodes.length <= 1) {
+    return null;
+  }
 
   const select = (uuid: string) => {
     triggerRef.current?.focus();
@@ -107,11 +123,15 @@ export function InstanceSwitcher({
   };
 
   const handleListKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+      return;
+    }
     const options = Array.from(
       listRef.current?.querySelectorAll<HTMLButtonElement>("[role='option']") ?? [],
     );
-    if (options.length === 0) return;
+    if (options.length === 0) {
+      return;
+    }
     event.preventDefault();
     const currentIndex = options.indexOf(document.activeElement as HTMLButtonElement);
     const nextIndex =

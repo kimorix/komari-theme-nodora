@@ -97,21 +97,29 @@ function parseEntry(raw: string): StreamServiceResult {
 function parseFamily(
   raw: Record<string, string> | undefined,
 ): Partial<Record<StreamServiceId, StreamServiceResult>> | undefined {
-  if (!raw) return undefined;
+  if (!raw) {
+    return undefined;
+  }
   const out: Partial<Record<StreamServiceId, StreamServiceResult>> = {};
   for (const [id, value] of Object.entries(raw)) {
     // 认不出的服务（脚本比主题新）直接忽略，不让整块失效。
-    if (SERVICE_IDS.has(id)) out[id as StreamServiceId] = parseEntry(value);
+    if (SERVICE_IDS.has(id)) {
+      out[id as StreamServiceId] = parseEntry(value);
+    }
   }
   return out;
 }
 
 /** 从 public_remark 里取最后一个标记块并解析；没有块、JSON 坏了或版本不认识时返回 null。 */
 export function parseStreamCheck(remark: string | null | undefined): StreamCheck | null {
-  if (!remark) return null;
+  if (!remark) {
+    return null;
+  }
   const blocks = [...remark.matchAll(STREAM_BLOCK_PATTERN)];
   const body = blocks.at(-1)?.[1];
-  if (!body) return null;
+  if (!body) {
+    return null;
+  }
   let json: unknown;
   try {
     json = JSON.parse(body);
@@ -119,24 +127,34 @@ export function parseStreamCheck(remark: string | null | undefined): StreamCheck
     return null;
   }
   const parsed = BlockSchema.safeParse(json);
-  if (!parsed.success) return null;
+  if (!parsed.success) {
+    return null;
+  }
   const families: StreamCheck["families"] = {};
   const v4 = parseFamily(parsed.data["4"]);
   const v6 = parseFamily(parsed.data["6"]);
-  if (v4) families[4] = v4;
-  if (v6) families[6] = v6;
+  if (v4) {
+    families[4] = v4;
+  }
+  if (v6) {
+    families[6] = v6;
+  }
   return { checkedAt: parsed.data.t * 1000, families };
 }
 
 /** 去掉标记块后的备注原文：卡片副标题、实例头部、线路关键词识别、身份匹配都用它。 */
 export function stripStreamCheck(remark: string | null | undefined): string {
-  if (!remark) return "";
+  if (!remark) {
+    return "";
+  }
   return remark.replace(STREAM_BLOCK_PATTERN, "").trimEnd();
 }
 
 /** 有结果的地址族（按 4、6 顺序）。 */
 export function streamFamilies(check: StreamCheck | null): StreamFamily[] {
-  if (!check) return [];
+  if (!check) {
+    return [];
+  }
   return ([4, 6] as const).filter((family) => check.families[family] != null);
 }
 
@@ -158,10 +176,16 @@ export function streamRows(check: StreamCheck | null, family: StreamFamily): Str
 export function formatCheckedAgo(checkedAt: number, now: number): string {
   const diff = Math.max(0, now - checkedAt);
   const minutes = Math.floor(diff / 60_000);
-  if (minutes < 1) return "刚刚";
-  if (minutes < 60) return `${minutes} 分钟前`;
+  if (minutes < 1) {
+    return "刚刚";
+  }
+  if (minutes < 60) {
+    return `${minutes} 分钟前`;
+  }
   const hours = Math.floor(diff / HOUR_MS);
-  if (hours < 48) return `${hours} 小时前`;
+  if (hours < 48) {
+    return `${hours} 小时前`;
+  }
   return `${Math.floor(hours / 24)} 天前`;
 }
 

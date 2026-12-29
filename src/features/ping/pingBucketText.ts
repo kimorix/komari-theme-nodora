@@ -20,8 +20,12 @@ function formatPingBucketWindow(bucket: PingOverviewBucket | null) {
 }
 
 function formatLatencyBucketSummary(bucket: PingOverviewBucket | null) {
-  if (!bucket) return "—";
-  if (bucket.value != null) return `${trimFixed(bucket.value, 1)} ms`;
+  if (!bucket) {
+    return "—";
+  }
+  if (bucket.value != null) {
+    return `${trimFixed(bucket.value, 1)} ms`;
+  }
   return bucket.total > 0 ? "失败" : "无样本";
 }
 
@@ -29,8 +33,12 @@ function formatLossBucketSummary(
   bucket: PingOverviewBucket | null,
   separator = " ",
 ) {
-  if (!bucket) return "—";
-  if (bucket.total <= 0 || bucket.loss == null) return "无样本";
+  if (!bucket) {
+    return "—";
+  }
+  if (bucket.total <= 0 || bucket.loss == null) {
+    return "无样本";
+  }
   return `${trimFixed(bucket.loss, 1)}%${separator}${bucket.lost}/${bucket.total}`;
 }
 

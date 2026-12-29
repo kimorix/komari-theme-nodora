@@ -4,7 +4,9 @@ import { useLayoutEffect, type RefObject } from "react";
 export function useToolbarPlacement(root: RefObject<HTMLElement | null>, open: boolean) {
   useLayoutEffect(() => {
     const element = root.current;
-    if (!element || !open) return;
+    if (!element || !open) {
+      return;
+    }
     const place = () => {
       const bounds = element.getBoundingClientRect();
       const below = window.innerHeight - bounds.bottom;

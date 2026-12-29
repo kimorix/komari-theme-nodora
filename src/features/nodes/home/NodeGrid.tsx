@@ -108,12 +108,18 @@ function ViewCommitEffect({
   viewHostRef: RefObject<HTMLDivElement | null>;
 }) {
   useLayoutEffect(() => {
-    if (lastViewKeyRef.current === viewKey) return;
+    if (lastViewKeyRef.current === viewKey) {
+      return;
+    }
     lastViewKeyRef.current = viewKey;
     restoreScrollAnchor();
     const host = viewHostRef.current;
-    if (!host || typeof host.animate !== "function") return;
-    if (window.matchMedia?.(REDUCED_MOTION_QUERY).matches) return;
+    if (!host || typeof host.animate !== "function") {
+      return;
+    }
+    if (window.matchMedia?.(REDUCED_MOTION_QUERY).matches) {
+      return;
+    }
     host.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 120, easing: "ease-out" });
   }, [lastViewKeyRef, viewHostRef, viewKey]);
   return null;
@@ -165,7 +171,9 @@ export function NodeGrid() {
   const viewKey = `${mode}:${activeCardStyle}`;
   const lastViewKeyRef = useRef(viewKey);
   useEffect(() => {
-    if (!storeHydrated) return undefined;
+    if (!storeHydrated) {
+      return undefined;
+    }
     return runWhenIdle(preloadAllHomeViews);
   }, [storeHydrated]);
   const sort = useHomeSort();
@@ -262,7 +270,9 @@ export function NodeGrid() {
   // 「名称」排序需要展示名(摘要无 name),从 meta 注入。
   const nameByUuid = useMemo(() => {
     const map = new Map<string, string>();
-    for (const node of visibleMeta) map.set(node.uuid, node.name?.trim() || node.uuid);
+    for (const node of visibleMeta) {
+      map.set(node.uuid, node.name?.trim() || node.uuid);
+    }
     return map;
   }, [visibleMeta]);
   // “昨日用量最多”只在可见节点里排（与总览同一可见性规则），名称与地区只依赖静态 meta，不随 2 秒实时流量跳动重算。
@@ -313,7 +323,9 @@ export function NodeGrid() {
   const showCostDetailButton = costsVisible && hasNodes && themeSettings.showCostSummary;
 
   useEffect(() => {
-    if (!showCostDetailButton) return undefined;
+    if (!showCostDetailButton) {
+      return undefined;
+    }
     return runWhenIdle(preloadAssetsPage);
   }, [showCostDetailButton]);
 
@@ -424,7 +436,9 @@ export function NodeGrid() {
   // 搜索索引:名称/标签/分组/地区均来自静态 meta;仅在节点列表或 meta 变更时构建一次。
   const searchSources = useMemo(() => {
     const map = new Map<string, HomeSearchSource>();
-    for (const node of visibleMeta) map.set(node.uuid, { name: node.name, tags: node.tags });
+    for (const node of visibleMeta) {
+      map.set(node.uuid, { name: node.name, tags: node.tags });
+    }
     return map;
   }, [visibleMeta]);
   const searchIndex = useMemo(
@@ -475,7 +489,9 @@ export function NodeGrid() {
 
   // 以下纠正逻辑都要等配置与节点 store 就绪:否则首屏数据为空,会把 URL 里恢复的筛选误清掉。
   useEffect(() => {
-    if (!filtersReady) return;
+    if (!filtersReady) {
+      return;
+    }
     if (selectedGroup !== HOME_ALL_GROUP && !groupOptions.includes(selectedGroup)) {
       setSelectedGroup(HOME_ALL_GROUP);
     }
@@ -483,7 +499,9 @@ export function NodeGrid() {
 
   // 选中的地区在当前分组里不存在了(切换分组/节点变化)就回到全部。
   useEffect(() => {
-    if (!filtersReady || selectedGroup !== HOME_ALL_GROUP && !groupOptions.includes(selectedGroup)) return;
+    if (!filtersReady || selectedGroup !== HOME_ALL_GROUP && !groupOptions.includes(selectedGroup)) {
+      return;
+    }
     if (
       selectedRegion !== HOME_ALL_REGION &&
       !regionOptions.some((option) => option.code === selectedRegion)
@@ -494,14 +512,18 @@ export function NodeGrid() {
 
   // 地区栏被配置关闭(热更新)时,清掉可能残留的地区筛选,否则会留下一个不可见的过滤条件。
   useEffect(() => {
-    if (!filtersReady) return;
+    if (!filtersReady) {
+      return;
+    }
     if (!themeSettings.showRegionBar && selectedRegion !== HOME_ALL_REGION) {
       setSelectedRegion(HOME_ALL_REGION);
     }
   }, [filtersReady, themeSettings.showRegionBar, selectedRegion, setSelectedRegion]);
 
   useEffect(() => {
-    if (!filtersReady) return;
+    if (!filtersReady) {
+      return;
+    }
     if (!themeSettings.showGroupTabs && selectedGroup !== HOME_ALL_GROUP) {
       setSelectedGroup(HOME_ALL_GROUP);
     }

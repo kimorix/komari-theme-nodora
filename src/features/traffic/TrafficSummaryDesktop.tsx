@@ -11,7 +11,9 @@ import type { NodeInfo } from "@/types/komari";
 const INCOMPLETE_NAME_LIMIT = 4;
 
 function formatNameList(names: readonly string[]): string {
-  if (names.length <= INCOMPLETE_NAME_LIMIT) return names.join("、");
+  if (names.length <= INCOMPLETE_NAME_LIMIT) {
+    return names.join("、");
+  }
   return `${names.slice(0, INCOMPLETE_NAME_LIMIT).join("、")} 等 ${names.length} 台`;
 }
 

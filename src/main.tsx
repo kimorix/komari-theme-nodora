@@ -22,7 +22,9 @@ declare global {
 }
 
 const rootEl = document.getElementById("root");
-if (!rootEl) throw new Error("#root not found");
+if (!rootEl) {
+  throw new Error("#root not found");
+}
 const root = rootEl;
 
 /** 清扫过期画像缓存、检查 Service Worker：都不影响首屏，等空闲再做。 */

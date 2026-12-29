@@ -29,10 +29,16 @@ const TRAFFIC_QUOTA_GRADIENT = `linear-gradient(to right, ${TRAFFIC_QUOTA_SEGMEN
 export function trafficQuotaLitCount(fraction: number) {
   let count = 0;
   for (let i = 0; i < TRAFFIC_QUOTA_SEGMENTS; i++) {
-    if ((i + 0.5) / TRAFFIC_QUOTA_SEGMENTS <= fraction) count += 1;
-    else break;
+    if ((i + 0.5) / TRAFFIC_QUOTA_SEGMENTS <= fraction) {
+      count += 1;
+    }
+    else {
+      break;
+    }
   }
-  if (count === 0 && fraction > 0) return -1;
+  if (count === 0 && fraction > 0) {
+    return -1;
+  }
   return count;
 }
 

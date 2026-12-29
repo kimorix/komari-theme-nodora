@@ -78,8 +78,12 @@ export function NodeSplitView({ uuids, device, cardStyle, showCosts, showTodayTr
       setSearchParams(
         (prev) => {
           const params = new URLSearchParams(prev);
-          if (next) params.set(SPLIT_SELECTED_PARAM, next);
-          else params.delete(SPLIT_SELECTED_PARAM);
+          if (next) {
+            params.set(SPLIT_SELECTED_PARAM, next);
+          }
+          else {
+            params.delete(SPLIT_SELECTED_PARAM);
+          }
           return params;
         },
         { replace: true, preventScrollReset: true, state: location.state },
@@ -90,7 +94,9 @@ export function NodeSplitView({ uuids, device, cardStyle, showCosts, showTodayTr
 
   // 选中被筛掉：落到结果第一台并改写 URL（replace，不多出历史）。
   useEffect(() => {
-    if (rewrite !== undefined) writeSel(rewrite);
+    if (rewrite !== undefined) {
+      writeSel(rewrite);
+    }
   }, [rewrite, writeSel]);
 
   const index = selected ? uuids.indexOf(selected) : -1;
@@ -99,32 +105,50 @@ export function NodeSplitView({ uuids, device, cardStyle, showCosts, showTodayTr
 
   // 桌面：选中行滚进列表可见区（只在列表内部滚，不带动整页）。
   useEffect(() => {
-    if (device !== "desktop" || !selected) return;
+    if (device !== "desktop" || !selected) {
+      return;
+    }
     const row = listRef.current?.querySelector<HTMLElement>(`[data-split-uuid="${CSS.escape(selected)}"]`);
     row?.scrollIntoView({ block: "nearest" });
   }, [device, selected]);
 
   const onListKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const action = splitKeyAction(event.key, { ctrl: event.ctrlKey, meta: event.metaKey, alt: event.altKey });
-    if (!action || action.kind === "search") return;
+    if (!action || action.kind === "search") {
+      return;
+    }
     event.preventDefault();
     if (action.kind === "enter") {
       summaryRef.current?.focus();
       return;
     }
     const target = splitMoveTarget(uuids, selected, action.to);
-    if (target) writeSel(target);
+    if (target) {
+      writeSel(target);
+    }
   };
 
   // 桌面：焦点不在输入框、也不在列表本身时，J / K 仍可直接切换（列表自己的按键由 onListKeyDown 处理）。
   useEffect(() => {
-    if (device !== "desktop") return undefined;
+    if (device !== "desktop") {
+      return undefined;
+    }
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.defaultPrevented || isTypingTarget(event.target)) return;
-      if (listRef.current?.contains(event.target as Node)) return;
-      if (event.key !== "j" && event.key !== "k" && event.key !== "J" && event.key !== "K") return;
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if ((event.target as HTMLElement | null)?.closest?.("[role='dialog']")) return;
+      if (event.defaultPrevented || isTypingTarget(event.target)) {
+        return;
+      }
+      if (listRef.current?.contains(event.target as Node)) {
+        return;
+      }
+      if (event.key !== "j" && event.key !== "k" && event.key !== "J" && event.key !== "K") {
+        return;
+      }
+      if (event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+      if ((event.target as HTMLElement | null)?.closest?.("[role='dialog']")) {
+        return;
+      }
       const target = splitNeighbor(uuids, selected, event.key.toLowerCase() === "j" ? 1 : -1);
       if (target) {
         event.preventDefault();
@@ -155,11 +179,15 @@ export function NodeSplitView({ uuids, device, cardStyle, showCosts, showTodayTr
   const wasDetailRef = useRef(false);
   const mobileDetailRef = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
-    if (device !== "mobile") return;
+    if (device !== "mobile") {
+      return;
+    }
     // 推入摘要页：把摘要顶到视口顶部（粘性条贴顶），像进入了新的一页。
     if (mobileDetail && !wasDetailRef.current) {
       const top = mobileDetailRef.current?.getBoundingClientRect().top;
-      if (top != null) window.scrollBy({ top, behavior: "instant" as ScrollBehavior });
+      if (top != null) {
+        window.scrollBy({ top, behavior: "instant" as ScrollBehavior });
+      }
     }
     if (!mobileDetail && wasDetailRef.current) {
       window.scrollTo({ top: listScrollRef.current, behavior: "instant" as ScrollBehavior });

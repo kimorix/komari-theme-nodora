@@ -6,8 +6,12 @@ import { formatUptimePercent } from "./uptime";
 
 /** 重置提示 label（“今日重置”“5天后重置”）→ 剩余天数；认不出返回 null。 */
 export function resetDaysOf(label: string | null | undefined): number | null {
-  if (!label) return null;
-  if (label.startsWith("今日")) return 0;
+  if (!label) {
+    return null;
+  }
+  if (label.startsWith("今日")) {
+    return 0;
+  }
   const days = Number.parseInt(label, 10);
   return Number.isFinite(days) ? days : null;
 }
@@ -25,13 +29,17 @@ export function rateCell(rate: ByteRateDisplay, offline: boolean): ByteRateDispl
 
 /** 延迟格：离线或无值显示 “—”；只有真有数字时才挂 ms，避免 “— ms”。 */
 export function latencyCell(latency: number | null | undefined, offline: boolean): { text: string; unit: string } {
-  if (offline || latency == null || !Number.isFinite(latency)) return { text: "—", unit: "" };
+  if (offline || latency == null || !Number.isFinite(latency)) {
+    return { text: "—", unit: "" };
+  }
   return { text: String(Math.round(latency)), unit: "ms" };
 }
 
 /** 24h 可用率读数：没有数据显示 “—”；离线节点仍显示（是过去 24 小时的事实）。 */
 export function uptimeCell(pct: number | null | undefined): { text: string; unit: string } {
-  if (pct == null || !Number.isFinite(pct)) return { text: "—", unit: "" };
+  if (pct == null || !Number.isFinite(pct)) {
+    return { text: "—", unit: "" };
+  }
   // 与 formatUptimePercent 同一取整（向下截两位，满 100 写 100），只把 % 拆出来做小单位。
   return { text: formatUptimePercent(pct).replace(/%$/, ""), unit: "%" };
 }
@@ -65,9 +73,13 @@ export interface QuotaDailyView {
 }
 
 function peakOf(rate: number | null, at: number | null): PeakView {
-  if (rate == null) return { value: "—", unit: "", at: null, pos: null };
+  if (rate == null) {
+    return { value: "—", unit: "", at: null, pos: null };
+  }
   const { value, unit } = formatByteRate(rate);
-  if (!(rate > 0) || at == null) return { value, unit, at: null, pos: null };
+  if (!(rate > 0) || at == null) {
+    return { value, unit, at: null, pos: null };
+  }
   const date = new Date(at);
   const minutes = date.getHours() * 60 + date.getMinutes();
   return { value, unit, at: formatClockTime(at), pos: Math.min(1, Math.max(0, minutes / 1440)) };

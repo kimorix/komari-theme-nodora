@@ -13,11 +13,15 @@ export function AdminRecovery() {
   useEffect(() => {
     let active = true;
     const timeout = window.setTimeout(() => {
-      if (active) setState("manual");
+      if (active) {
+        setState("manual");
+      }
     }, 4_000);
     void updateKomariServiceWorker()
       .then((result) => {
-        if (active) setState(result === "requested" ? "waiting" : "manual");
+        if (active) {
+          setState(result === "requested" ? "waiting" : "manual");
+        }
       })
       .finally(() => window.clearTimeout(timeout));
     return () => {

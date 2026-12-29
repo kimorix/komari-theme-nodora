@@ -80,11 +80,15 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
  * （保存时也按这个写回）。以后新增视图会自动跟随总默认，不用补键。
  */
 export function normalizeCardStyleByView(raw: unknown, defaultStyle: CardStyle): CardStyleMap {
-  if (!isPlainObject(raw)) return {};
+  if (!isPlainObject(raw)) {
+    return {};
+  }
   const out: CardStyleMap = {};
   for (const view of CARD_STYLE_VIEWS) {
     const value = raw[view];
-    if (isCardStyle(value) && value !== defaultStyle) out[view] = value;
+    if (isCardStyle(value) && value !== defaultStyle) {
+      out[view] = value;
+    }
   }
   return out;
 }
@@ -106,20 +110,30 @@ export function siteCardStyleFor(view: CardStyleView, settings: Pick<CardStyleSi
  * 保险起见，读到裸字符串（v1 设想过的格式）时当作“所有视图都是它”。
  */
 export function parseVisitorCardStyleMap(raw: string | null | undefined): CardStyleMap {
-  if (raw == null || raw === "") return {};
-  if (isCardStyle(raw)) return Object.fromEntries(CARD_STYLE_VIEWS.map((view) => [view, raw]));
+  if (raw == null || raw === "") {
+    return {};
+  }
+  if (isCardStyle(raw)) {
+    return Object.fromEntries(CARD_STYLE_VIEWS.map((view) => [view, raw]));
+  }
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
     return {};
   }
-  if (isCardStyle(parsed)) return Object.fromEntries(CARD_STYLE_VIEWS.map((view) => [view, parsed]));
-  if (!isPlainObject(parsed)) return {};
+  if (isCardStyle(parsed)) {
+    return Object.fromEntries(CARD_STYLE_VIEWS.map((view) => [view, parsed]));
+  }
+  if (!isPlainObject(parsed)) {
+    return {};
+  }
   const out: CardStyleMap = {};
   for (const view of CARD_STYLE_VIEWS) {
     const value = parsed[view];
-    if (isCardStyle(value)) out[view] = value;
+    if (isCardStyle(value)) {
+      out[view] = value;
+    }
   }
   return out;
 }
@@ -135,12 +149,18 @@ export function serializeVisitorCardStyleMap(map: CardStyleMap): string | null {
  */
 export function parseCardStyleParam(param: string | null | undefined): CardStyleMap | null {
   const value = param?.trim();
-  if (!value) return null;
-  if (isCardStyle(value)) return Object.fromEntries(CARD_STYLE_VIEWS.map((view) => [view, value]));
+  if (!value) {
+    return null;
+  }
+  if (isCardStyle(value)) {
+    return Object.fromEntries(CARD_STYLE_VIEWS.map((view) => [view, value]));
+  }
   const out: CardStyleMap = {};
   for (const part of value.split(",")) {
     const [view, style] = part.split(":").map((s) => s.trim());
-    if (isCardStyleView(view) && isCardStyle(style)) out[view] = style;
+    if (isCardStyleView(view) && isCardStyle(style)) {
+      out[view] = style;
+    }
   }
   return Object.keys(out).length > 0 ? out : null;
 }
@@ -188,7 +208,9 @@ export function resolveCardStyle({
   ];
   let skipped: CardStyle | null = null;
   for (const [style, source] of candidates) {
-    if (style == null) continue;
+    if (style == null) {
+      continue;
+    }
     if (isCardStyleAvailable(view, style, availability)) {
       return { style, source, siteDefault, visitorOverride: visitorStyle != null, skipped };
     }
@@ -211,8 +233,12 @@ export function setVisitorCardStyle(
   siteDefault: CardStyle,
 ): CardStyleMap {
   const next: CardStyleMap = { ...map };
-  if (style === siteDefault) delete next[view];
-  else next[view] = style;
+  if (style === siteDefault) {
+    delete next[view];
+  }
+  else {
+    next[view] = style;
+  }
   return next;
 }
 

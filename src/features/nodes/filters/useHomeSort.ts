@@ -21,7 +21,9 @@ interface SortPref {
 function readOverride(): SortPref | null {
   try {
     const raw = sessionStorage.getItem(OVERRIDE_KEY);
-    if (!raw) return null;
+    if (!raw) {
+      return null;
+    }
     const parsed = JSON.parse(raw) as Partial<SortPref> | null;
     if (isHomeSortField(parsed?.field) && isHomeSortDirection(parsed?.dir)) {
       return { field: parsed.field, dir: parsed.dir };
@@ -58,7 +60,9 @@ function samePref(left: SortPref | null, right: SortPref | null) {
 
 function refreshSnapshot() {
   const next = readOverride();
-  if (!samePref(overrideSnapshot, next)) overrideSnapshot = next;
+  if (!samePref(overrideSnapshot, next)) {
+    overrideSnapshot = next;
+  }
   return overrideSnapshot;
 }
 

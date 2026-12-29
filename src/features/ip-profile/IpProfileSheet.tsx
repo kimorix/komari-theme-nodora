@@ -38,7 +38,9 @@ const regionNames = (() => {
 })();
 
 function countryName(code: string | null, fallback?: string | null) {
-  if (!code) return fallback ?? "未知";
+  if (!code) {
+    return fallback ?? "未知";
+  }
   try {
     return regionNames?.of(code) ?? fallback ?? code;
   } catch {
@@ -51,7 +53,9 @@ function placeLine(code: string | null, country: string | null, region: string |
   const seen = new Set([country, code].filter(Boolean).map((value) => value!.toLowerCase()));
   const parts = [countryName(code, country)];
   for (const part of [region, city]) {
-    if (!part || seen.has(part.toLowerCase())) continue;
+    if (!part || seen.has(part.toLowerCase())) {
+      continue;
+    }
     seen.add(part.toLowerCase());
     parts.push(part);
   }
@@ -81,8 +85,12 @@ export function profileAddresses(ipv4?: string | null, ipv6?: string | null): Ip
 }
 
 function parseFamilyParam(value: string | null): IpFamily | null {
-  if (value === "v4" || value === "4") return 4;
-  if (value === "v6" || value === "6") return 6;
+  if (value === "v4" || value === "4") {
+    return 4;
+  }
+  if (value === "v6" || value === "6") {
+    return 6;
+  }
   return null;
 }
 
@@ -112,15 +120,21 @@ export function IpProfileEntry({
     requested && available.includes(requested) ? requested : requested ? available[0] ?? null : null;
   const open = family != null;
 
-  if (available.length === 0) return null;
+  if (available.length === 0) {
+    return null;
+  }
 
   const pushed = Boolean((location.state as Record<string, unknown> | null)?.[PUSHED_FLAG]);
   const setFamily = (next: IpFamily | null, mode: "push" | "replace") => {
     setSearchParams(
       (prev) => {
         const params = new URLSearchParams(prev);
-        if (next == null) params.delete(IP_PROFILE_PARAM);
-        else params.set(IP_PROFILE_PARAM, `v${next}`);
+        if (next == null) {
+          params.delete(IP_PROFILE_PARAM);
+        }
+        else {
+          params.set(IP_PROFILE_PARAM, `v${next}`);
+        }
         return params;
       },
       {
@@ -133,8 +147,12 @@ export function IpProfileEntry({
 
   const openSheet = () => setFamily(available[0], "push");
   const closeSheet = () => {
-    if (pushed) navigate(-1);
-    else setFamily(null, "replace");
+    if (pushed) {
+      navigate(-1);
+    }
+    else {
+      setFamily(null, "replace");
+    }
   };
 
   return (
@@ -173,7 +191,9 @@ export function HomeIpProfile() {
   const [searchParams, setSearchParams] = useSearchParams();
   const node = searchParams.get(IP_PROFILE_NODE_PARAM) ?? "";
   const requested = parseFamilyParam(searchParams.get(IP_PROFILE_PARAM));
-  if (!node || requested == null) return null;
+  if (!node || requested == null) {
+    return null;
+  }
   return <HomeIpProfileHost uuid={node} requested={requested} setSearchParams={setSearchParams} />;
 }
 
@@ -194,7 +214,9 @@ function HomeIpProfileHost({
   const available: IpFamily[] = [addresses.v4 ? 4 : null, addresses.v6 ? 6 : null].filter(
     (family): family is IpFamily => family != null,
   );
-  if (!meta || available.length === 0) return null;
+  if (!meta || available.length === 0) {
+    return null;
+  }
   const family = available.includes(requested) ? requested : available[0];
 
   const update = (next: IpFamily | null) =>
@@ -220,8 +242,12 @@ function HomeIpProfileHost({
       streamRemark={meta.public_remark}
       onFamily={(next) => update(next)}
       onClose={() => {
-        if (pushed) navigate(-1);
-        else update(null);
+        if (pushed) {
+          navigate(-1);
+        }
+        else {
+          update(null);
+        }
       }}
     />
   );
@@ -259,17 +285,23 @@ function IpProfileSheet({
       if (event.key === "Escape") {
         // 底部详情浮层开着时 Esc 先关浮层：抽屉的监听比浮层先注册，浮层 stopPropagation
         // 拦不住先触发的抽屉监听，必须在这里先判断浮层是否打开。
-        if (isSegmentCellSheetOpen()) return;
+        if (isSegmentCellSheetOpen()) {
+          return;
+        }
         onCloseRef.current();
         return;
       }
       // 焦点陷阱：aria-modal="true" 承诺 Tab 走不出抽屉。Tab 在面板内循环，
       // 焦点在面板外时先拉回第一个可聚焦元素。
-      if (event.key !== "Tab" || !panelRef.current) return;
+      if (event.key !== "Tab" || !panelRef.current) {
+        return;
+      }
       const focusables = [...panelRef.current.querySelectorAll<HTMLElement>(
         'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
       )].filter((el) => el.offsetParent !== null || el === document.activeElement);
-      if (focusables.length === 0) return;
+      if (focusables.length === 0) {
+        return;
+      }
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -325,7 +357,9 @@ function IpProfileSheet({
 function CopyIp({ ip }: { ip: string }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
-    if (!copied) return;
+    if (!copied) {
+      return;
+    }
     const timer = window.setTimeout(() => setCopied(false), 1400);
     return () => window.clearTimeout(timer);
   }, [copied]);
@@ -408,7 +442,9 @@ function IpProfileContent({
             const next = event.target.checked;
             thirdParty.setEnabled(next);
             // 重新打开且当前无数据时才补查一次；有本机缓存就不重复发请求。
-            if (next && !profile.data) void profile.refetch();
+            if (next && !profile.data) {
+              void profile.refetch();
+            }
           }}
         />
         <span>
@@ -498,9 +534,13 @@ function Row({ label, children, mono }: { label: string; children: React.ReactNo
 }
 
 function splitHolder(holder: string | null) {
-  if (!holder) return { handle: null, name: null };
+  if (!holder) {
+    return { handle: null, name: null };
+  }
   const index = holder.indexOf(" - ");
-  if (index < 0) return { handle: null, name: holder };
+  if (index < 0) {
+    return { handle: null, name: holder };
+  }
   return { handle: holder.slice(0, index).trim(), name: holder.slice(index + 3).trim() };
 }
 
@@ -649,7 +689,9 @@ function SegmentCard({ profile }: { profile: IpProfile }) {
   // 否则 RIPE 宣告数请求没有触发路径，"AS 宣告"行永不出现（onExpand 只剩按钮与 retryAll 两处调用点）。
   const hasGridCache = readSegmentGrid(profile.ip) != null;
   useEffect(() => {
-    if (isV4 && hasGridCache && thirdParty.enabled) setRequested(true);
+    if (isV4 && hasGridCache && thirdParty.enabled) {
+      setRequested(true);
+    }
   }, [isV4, hasGridCache, thirdParty.enabled]);
   // 开关关掉时不发任何第三方请求（RIPE 前缀数、DoH 网格、风险表都不查），只显示本机缓存。
   const segment = useIpSegment(profile.ip, profile.asn, requested && thirdParty.enabled);

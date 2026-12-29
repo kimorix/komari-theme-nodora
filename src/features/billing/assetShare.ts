@@ -22,7 +22,9 @@ export const OTHER_SLICE_KEY = "__other__";
 export function buildShareSlices(items: ShareInput[], maxSlices = 6, minShare = 0.04): ShareSlice[] {
   const positive = items.filter((item) => Number.isFinite(item.value) && item.value > 0);
   const total = positive.reduce((sum, item) => sum + item.value, 0);
-  if (total <= 0) return [];
+  if (total <= 0) {
+    return [];
+  }
   const sorted = [...positive].sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, "zh-CN"));
   const kept: ShareSlice[] = [];
   const rest: ShareInput[] = [];

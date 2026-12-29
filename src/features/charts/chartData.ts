@@ -40,7 +40,9 @@ function findPointNearTime(times: number[], target: number, tolerance: number) {
 }
 
 function median(values: number[]) {
-  if (values.length === 0) return 0;
+  if (values.length === 0) {
+    return 0;
+  }
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
   if (sorted.length % 2 === 0) {
@@ -61,7 +63,9 @@ function normalizePoints(points: TimedMetricPoint[], spanMissing = false) {
   const keys = Array.from(
     points.reduce((set, point) => {
       Object.keys(point).forEach((key) => {
-        if (key !== "time") set.add(key);
+        if (key !== "time") {
+          set.add(key);
+        }
       });
       return set;
     }, new Set<string>()),
@@ -88,12 +92,16 @@ export function detectTypicalIntervalSeconds(
   times: number[],
   fallbackSeconds = 60,
 ) {
-  if (times.length < 2) return fallbackSeconds;
+  if (times.length < 2) {
+    return fallbackSeconds;
+  }
   const unique = Array.from(new Set(times)).sort((a, b) => a - b);
   const gaps: number[] = [];
   for (let index = 1; index < unique.length; index += 1) {
     const gap = unique[index] - unique[index - 1];
-    if (gap > 0) gaps.push(gap);
+    if (gap > 0) {
+      gaps.push(gap);
+    }
   }
   return gaps.length > 0 ? median(gaps) : fallbackSeconds;
 }
@@ -106,7 +114,9 @@ export function fillMissingMetricPoints(
   },
 ) {
   const normalized = normalizePoints(points);
-  if (normalized.points.length < 2) return normalized.points;
+  if (normalized.points.length < 2) {
+    return normalized.points;
+  }
 
   const { points: sortedPoints, keys } = normalized;
   const intervalSeconds =
@@ -192,14 +202,18 @@ export function insertMetricGapSentinels(
     const validTimes = sortedPoints
       .filter((point) => typeof point[key] === "number" && Number.isFinite(point[key]))
       .map((point) => point.time);
-    if (validTimes.length < 2) continue;
+    if (validTimes.length < 2) {
+      continue;
+    }
 
     const configuredInterval = intervals.get(key);
     const interval =
       typeof configuredInterval === "number" && configuredInterval > 0
         ? configuredInterval
         : detectTypicalIntervalSeconds(validTimes, defaultInterval);
-    if (!Number.isFinite(interval) || interval <= 0) continue;
+    if (!Number.isFinite(interval) || interval <= 0) {
+      continue;
+    }
 
     const tolerance = Math.max(1, interval * toleranceRatio);
     const breakThreshold = Math.min(
@@ -209,7 +223,9 @@ export function insertMetricGapSentinels(
     for (let index = 1; index < validTimes.length; index += 1) {
       const previous = validTimes[index - 1];
       const current = validTimes[index];
-      if (current - previous <= breakThreshold) continue;
+      if (current - previous <= breakThreshold) {
+        continue;
+      }
 
       // 一个 null 就足以断线。把当前 task 在 gap 内标为断开：若此处已有别的 task 的 anchor，
       // 就把 null 设到它上面 (不新建近重复列)；否则加一个本 task 的哨兵——合并而非覆盖，这样多个
@@ -250,7 +266,9 @@ export function interpolateMetricGaps(
     maxCapSeconds?: number;
   },
 ) {
-  if (points.length < 3 || keys.length === 0) return points;
+  if (points.length < 3 || keys.length === 0) {
+    return points;
+  }
 
   const out = points.map((point) => ({ ...point }));
   const times = out.map((point) => point.time);
@@ -266,23 +284,31 @@ export function interpolateMetricGaps(
         validIndices.push(index);
       }
     }
-    if (validIndices.length < 2) continue;
+    if (validIndices.length < 2) {
+      continue;
+    }
 
     let maxGapSeconds = options?.maxGapSeconds;
     if (maxGapSeconds == null) {
       const gaps: number[] = [];
       for (let index = 1; index < validIndices.length; index += 1) {
         const gap = times[validIndices[index]] - times[validIndices[index - 1]];
-        if (gap > 0) gaps.push(gap);
+        if (gap > 0) {
+          gaps.push(gap);
+        }
       }
-      if (gaps.length === 0) continue;
+      if (gaps.length === 0) {
+        continue;
+      }
       maxGapSeconds = clamp(median(gaps) * multiplier, minCapSeconds, maxCapSeconds);
     }
 
     for (let index = 0; index < validIndices.length - 1; index += 1) {
       const startIndex = validIndices[index];
       const endIndex = validIndices[index + 1];
-      if (endIndex - startIndex <= 1) continue;
+      if (endIndex - startIndex <= 1) {
+        continue;
+      }
 
       const startTime = times[startIndex];
       const endTime = times[endIndex];
@@ -310,7 +336,9 @@ export function cutPeakValues<T extends { [key: string]: number | null | undefin
   windowSize = 15,
   spikeThreshold = 0.3,
 ) {
-  if (!data || data.length === 0 || keys.length === 0) return data;
+  if (!data || data.length === 0 || keys.length === 0) {
+    return data;
+  }
 
   const result = data.map((point) => ({ ...point }));
   const halfWindow = Math.floor(windowSize / 2);
@@ -328,7 +356,9 @@ export function cutPeakValues<T extends { [key: string]: number | null | undefin
 
     for (let index = 0; index < result.length; index += 1) {
       const currentValue = result[index][key];
-      if (currentValue == null || typeof currentValue !== "number") continue;
+      if (currentValue == null || typeof currentValue !== "number") {
+        continue;
+      }
 
       const neighbors: number[] = [];
       for (
@@ -336,14 +366,18 @@ export function cutPeakValues<T extends { [key: string]: number | null | undefin
         pointer <= Math.min(result.length - 1, index + halfWindow);
         pointer += 1
       ) {
-        if (pointer === index) continue;
+        if (pointer === index) {
+          continue;
+        }
         const neighbor = result[pointer][key];
         if (neighbor != null && typeof neighbor === "number" && Number.isFinite(neighbor)) {
           neighbors.push(neighbor);
         }
       }
 
-      if (neighbors.length < 2) continue;
+      if (neighbors.length < 2) {
+        continue;
+      }
 
       const mean = neighbors.reduce((sum, value) => sum + value, 0) / neighbors.length;
       if (mean > 0) {
@@ -400,12 +434,16 @@ function downsampleAlignedWith(
   createReducer: (seriesCount: number, bucketCount: number) => AlignedBucketReducer,
 ): { times: number[]; perTask: Array<Array<number | null | undefined>> } {
   const length = times.length;
-  if (length <= maxPoints || maxPoints <= 0) return { times, perTask };
+  if (length <= maxPoints || maxPoints <= 0) {
+    return { times, perTask };
+  }
 
   const min = times[0];
   const max = times[length - 1];
   const span = max - min;
-  if (!(span > 0)) return { times, perTask };
+  if (!(span > 0)) {
+    return { times, perTask };
+  }
   const bucketDuration = span / maxPoints;
 
   const seriesCount = perTask.length;
@@ -416,8 +454,12 @@ function downsampleAlignedWith(
 
   for (let pointIndex = 0; pointIndex < length; pointIndex += 1) {
     let bucket = Math.floor((times[pointIndex] - min) / bucketDuration);
-    if (bucket < 0) bucket = 0;
-    else if (bucket >= maxPoints) bucket = maxPoints - 1;
+    if (bucket < 0) {
+      bucket = 0;
+    }
+    else if (bucket >= maxPoints) {
+      bucket = maxPoints - 1;
+    }
     timeSum[bucket] += times[pointIndex];
     timeCount[bucket] += 1;
 
@@ -434,7 +476,9 @@ function downsampleAlignedWith(
   const outTimes: number[] = [];
   const outPerTask: Array<Array<number | null | undefined>> = perTask.map(() => []);
   for (let bucket = 0; bucket < maxPoints; bucket += 1) {
-    if (timeCount[bucket] === 0) continue;
+    if (timeCount[bucket] === 0) {
+      continue;
+    }
     outTimes.push(timeSum[bucket] / timeCount[bucket]);
     for (let seriesIndex = 0; seriesIndex < seriesCount; seriesIndex += 1) {
       outPerTask[seriesIndex].push(
@@ -491,9 +535,13 @@ export function downsampleAligned(
       },
       getValue(seriesIndex, bucket) {
         const count = valueCount[seriesIndex][bucket];
-        if (count === 0) return undefined; // 全 off-phase：跨过、不当断点
+        if (count === 0) {
+          return undefined; // 全 off-phase：跨过、不当断点
+        }
         const mean = valueSum[seriesIndex][bucket] / count;
-        if (!preservePeaks || !valueMax || !valueMin) return mean;
+        if (!preservePeaks || !valueMax || !valueMin) {
+          return mean;
+        }
 
         // 保峰：取偏离均值更大的一侧极值；只有偏离超过阈值才用极值，否则保持均值基线干净。
         const upDev = valueMax[seriesIndex][bucket] - mean;
@@ -527,7 +575,9 @@ export function downsampleWeightedAligned(
     return {
       addValue(seriesIndex, bucket, pointIndex, value) {
         const weight = perTaskWeights[seriesIndex]?.[pointIndex];
-        if (typeof weight !== "number" || !Number.isFinite(weight) || weight <= 0) return;
+        if (typeof weight !== "number" || !Number.isFinite(weight) || weight <= 0) {
+          return;
+        }
         weightedValueSum[seriesIndex][bucket] += value * weight;
         weightSum[seriesIndex][bucket] += weight;
       },
@@ -546,14 +596,18 @@ export function smoothByCount(
   perTask: Array<Array<number | null | undefined>>,
   windowPoints: number,
 ): Array<Array<number | null | undefined>> {
-  if (windowPoints <= 1) return perTask;
+  if (windowPoints <= 1) {
+    return perTask;
+  }
   const half = Math.floor(windowPoints / 2);
   return perTask.map((series) => {
     const out = series.slice();
     const n = series.length;
     for (let i = 0; i < n; i += 1) {
       const value = series[i];
-      if (typeof value !== "number" || !Number.isFinite(value)) continue;
+      if (typeof value !== "number" || !Number.isFinite(value)) {
+        continue;
+      }
       const start = Math.max(0, i - half);
       const end = Math.min(n - 1, i + half);
       let sum = 0;
@@ -565,7 +619,9 @@ export function smoothByCount(
           count += 1;
         }
       }
-      if (count > 0) out[i] = sum / count;
+      if (count > 0) {
+        out[i] = sum / count;
+      }
     }
     return out;
   });

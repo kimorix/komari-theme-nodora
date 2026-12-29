@@ -23,7 +23,9 @@ let themeFlipTimer: number | null = null;
 let systemAppearanceMediaQuery: MediaQueryList | null = null;
 
 function getSystemAppearanceMediaQuery() {
-  if (typeof window === "undefined" || !window.matchMedia) return null;
+  if (typeof window === "undefined" || !window.matchMedia) {
+    return null;
+  }
   systemAppearanceMediaQuery ??= window.matchMedia(SYSTEM_DARK_QUERY);
   return systemAppearanceMediaQuery;
 }
@@ -44,7 +46,9 @@ const listeners = new Set<() => void>();
 let snapshot: PrefsState = { ...DEFAULTS };
 
 function emit() {
-  for (const l of listeners) l();
+  for (const l of listeners) {
+    l();
+  }
 }
 
 function markThemeFlip() {
@@ -95,14 +99,18 @@ function refreshSystemAppearance() {
 }
 
 function handleVisibilityChange() {
-  if (!document.hidden) refreshSystemAppearance();
+  if (!document.hidden) {
+    refreshSystemAppearance();
+  }
 }
 
 let systemListenersAttached = false;
 let mediaUnsubscribe: (() => void) | null = null;
 
 function ensureSystemListeners() {
-  if (systemListenersAttached || typeof window === "undefined") return;
+  if (systemListenersAttached || typeof window === "undefined") {
+    return;
+  }
   systemListenersAttached = true;
   const mediaQuery = getSystemAppearanceMediaQuery();
   if (mediaQuery) {
@@ -113,7 +121,9 @@ function ensureSystemListeners() {
 }
 
 function clearSystemListeners() {
-  if (!systemListenersAttached || typeof window === "undefined") return;
+  if (!systemListenersAttached || typeof window === "undefined") {
+    return;
+  }
   systemListenersAttached = false;
   mediaUnsubscribe?.();
   mediaUnsubscribe = null;
@@ -140,10 +150,14 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
 function subscribe(l: () => void) {
   const wasEmpty = listeners.size === 0;
   listeners.add(l);
-  if (wasEmpty) ensureSystemListeners();
+  if (wasEmpty) {
+    ensureSystemListeners();
+  }
   return () => {
     listeners.delete(l);
-    if (listeners.size === 0) clearSystemListeners();
+    if (listeners.size === 0) {
+      clearSystemListeners();
+    }
   };
 }
 

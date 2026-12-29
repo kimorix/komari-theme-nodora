@@ -165,7 +165,9 @@ export function useNodeCardModel(
   ]);
 
   const metaModel = useMemo(() => {
-    if (!meta) return null;
+    if (!meta) {
+      return null;
+    }
     const tags = parseTags(meta.tags);
     // 备注末尾可能带流媒体检测标记块（见 utils/streamCheck），显示与关键词识别前先剥掉。
     const remark = stripStreamCheck(meta.public_remark);

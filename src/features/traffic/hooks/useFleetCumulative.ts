@@ -44,7 +44,9 @@ export function useFleetCumulative(): {
         signal,
       );
       const parsed = parseFleetCumulative(payload);
-      if (!parsed) throw new Error("fleet cumulative response invalid");
+      if (!parsed) {
+        throw new Error("fleet cumulative response invalid");
+      }
       return parsed;
     },
     staleTime: FLEET_CUMULATIVE_INTERVAL_MS,

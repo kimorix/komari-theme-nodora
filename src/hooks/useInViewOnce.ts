@@ -11,9 +11,13 @@ function getObserver() {
   sharedObserver ??= new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
+        if (!entry.isIntersecting) {
+          continue;
+        }
         const callback = callbacks.get(entry.target);
-        if (!callback) continue;
+        if (!callback) {
+          continue;
+        }
         callbacks.delete(entry.target);
         sharedObserver?.unobserve(entry.target);
         callback();
@@ -33,7 +37,9 @@ export function useInViewOnce<T extends Element>(enabled = true) {
   }, []);
 
   useEffect(() => {
-    if (!enabled || seen || !element || typeof IntersectionObserver === "undefined") return;
+    if (!enabled || seen || !element || typeof IntersectionObserver === "undefined") {
+      return;
+    }
     const observer = getObserver();
     callbacks.set(element, () => setSeen(true));
     observer.observe(element);

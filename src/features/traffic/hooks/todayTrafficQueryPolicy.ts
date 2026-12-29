@@ -11,6 +11,8 @@ export function getTodayTrafficRefreshInterval(
   source: "metrics" | "records" | undefined,
   hasError: boolean,
 ) {
-  if (hasError) return TRAFFIC_STATS_ERROR_RETRY_MS;
+  if (hasError) {
+    return TRAFFIC_STATS_ERROR_RETRY_MS;
+  }
   return source == null ? false : TRAFFIC_STATS_REFRESH_MS;
 }

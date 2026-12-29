@@ -187,8 +187,12 @@ function getMetricPayloadRange(
 }
 
 function extractRpcRecords(payload: RpcRecordsPayload, key?: string): unknown[] {
-  if (Array.isArray(payload.records)) return payload.records;
-  if (!payload.records || typeof payload.records !== "object") return [];
+  if (Array.isArray(payload.records)) {
+    return payload.records;
+  }
+  if (!payload.records || typeof payload.records !== "object") {
+    return [];
+  }
 
   const recordsByKey = payload.records as Record<string, unknown>;
   if (key && Array.isArray(recordsByKey[key])) {
@@ -303,7 +307,9 @@ function normalizePingMetricStats(
   const out: PingTaskStats[] = [];
   for (const item of payload.stats) {
     const taskId = Number.parseInt(String(item.task_id), 10);
-    if (!Number.isFinite(taskId) || taskId <= 0 || !item.entity_id) continue;
+    if (!Number.isFinite(taskId) || taskId <= 0 || !item.entity_id) {
+      continue;
+    }
     out.push({
       client: item.entity_id,
       taskId,
@@ -329,8 +335,12 @@ function normalizePingMetricStats(
 type MetricPayloadSeries = z.output<typeof MetricSeriesSchema>;
 
 function resolveRawPointCount(point: MetricPayloadSeries["points"][number]): number {
-  if (point.count > 0) return point.count;
-  if (point.value == null) return 0;
+  if (point.count > 0) {
+    return point.count;
+  }
+  if (point.value == null) {
+    return 0;
+  }
   return 1;
 }
 
@@ -439,8 +449,12 @@ function resolvePingTasks(
   statsTasks: PingTask[],
   records: PingRecordsResponse["records"],
 ): PingTask[] {
-  if (tasks && tasks.length > 0) return tasks;
-  if (statsTasks.length > 0) return statsTasks;
+  if (tasks && tasks.length > 0) {
+    return tasks;
+  }
+  if (statsTasks.length > 0) {
+    return statsTasks;
+  }
   return derivePingTasks(records);
 }
 
@@ -483,7 +497,9 @@ async function getPingMetricData({
   // 三个并行请求共享一个 AbortController：任一失败时取消其余两个，
   // 不让失败路径多发 1–2 个无用请求；上游取消也联动到三个子请求。
   const linked = new AbortController();
-  if (signal?.aborted) linked.abort(signal.reason);
+  if (signal?.aborted) {
+    linked.abort(signal.reason);
+  }
   const onUpstreamAbort = () => linked.abort(signal?.reason);
   signal?.addEventListener("abort", onUpstreamAbort, { once: true });
   let metricPayload: z.output<typeof MetricQueryResponseSchema>;
@@ -851,7 +867,9 @@ export async function getPingOverviewStats(
   const normalizedTaskIds = Array.from(
     new Set(taskIds.filter((taskId) => Number.isInteger(taskId) && taskId > 0)),
   ).sort((left, right) => left - right);
-  if (normalizedTaskIds.length === 0) return [];
+  if (normalizedTaskIds.length === 0) {
+    return [];
+  }
 
   const payload = await queryPingMetricStatsPayload(
     {
@@ -916,7 +934,9 @@ export async function getPingOverview(
     // taskId 为空的是聚合视图（概览页无单个任务）：HTTP /api/records/ping 不依赖
     // 单个 task_id，同样可以回落；只有 HTTP 回落也失败时才抛错。
     const params = new URLSearchParams({ hours: String(hours) });
-    if (taskId != null) params.set("task_id", String(taskId));
+    if (taskId != null) {
+      params.set("task_id", String(taskId));
+    }
     const data = await apiGet(
       `/api/records/ping?${params}`,
       z.object({

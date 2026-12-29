@@ -86,7 +86,9 @@ export function getDetailChartTheme(isDark: boolean): DetailChartTheme {
 /** 第 index 条线路 / 序列的颜色：靛蓝打头，超出色板后用 OKLCH 均分色相兜底。 */
 export function detailSeriesColor(index: number, isDark: boolean): string {
   const palette = isDark ? DETAIL_SERIES_DARK : DETAIL_SERIES_LIGHT;
-  if (index < palette.length) return palette[index];
+  if (index < palette.length) {
+    return palette[index];
+  }
   return colorForSeries(index, index + 1);
 }
 
@@ -97,13 +99,23 @@ let colorProbe: CanvasRenderingContext2D | null | undefined;
  * 面积渐变也只认 hex）。变量缺失或解析不了时用 fallback。
  */
 export function readCssColorHex(cssVar: string, fallback: string): string {
-  if (typeof document === "undefined") return fallback;
+  if (typeof document === "undefined") {
+    return fallback;
+  }
   const raw = getComputedStyle(document.documentElement).getPropertyValue(cssVar).trim();
-  if (!raw) return fallback;
-  if (/^#[0-9a-f]{6}$/i.test(raw)) return raw.toLowerCase();
+  if (!raw) {
+    return fallback;
+  }
+  if (/^#[0-9a-f]{6}$/i.test(raw)) {
+    return raw.toLowerCase();
+  }
   try {
-    if (colorProbe === undefined) colorProbe = document.createElement("canvas").getContext("2d");
-    if (!colorProbe) return fallback;
+    if (colorProbe === undefined) {
+      colorProbe = document.createElement("canvas").getContext("2d");
+    }
+    if (!colorProbe) {
+      return fallback;
+    }
     colorProbe.fillStyle = "#000000";
     colorProbe.fillStyle = raw;
     const normalized = String(colorProbe.fillStyle);
@@ -115,7 +127,9 @@ export function readCssColorHex(cssVar: string, fallback: string): string {
 
 function withAlpha(hex: string, alpha: number) {
   const match = /^#([0-9a-f]{6})$/i.exec(hex);
-  if (!match) return hex;
+  if (!match) {
+    return hex;
+  }
   const value = parseInt(match[1], 16);
   return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${alpha})`;
 }
@@ -228,7 +242,9 @@ const CHART_WIDTH_STEP = 8;
 
 export function toChartSeconds(value: string | number): number {
   if (typeof value === "number") {
-    if (!Number.isFinite(value)) return 0;
+    if (!Number.isFinite(value)) {
+      return 0;
+    }
     return value > 1_000_000_000_000 ? value / 1000 : value;
   }
   const parsed = Date.parse(value);
@@ -250,7 +266,9 @@ function getDateParts(timestampSeconds: number) {
 
 function formatAxisTime(timestampSeconds: number, rangeHours: number) {
   const parts = getDateParts(timestampSeconds);
-  if (rangeHours >= 72) return `${parts.month}/${parts.day}`;
+  if (rangeHours >= 72) {
+    return `${parts.month}/${parts.day}`;
+  }
   return `${parts.hour}:${parts.minute}`;
 }
 
@@ -301,7 +319,9 @@ function getChartTooltipPosition({
   left = clamp(left, margin, maxLeft);
 
   let top = anchorY - estimatedHeight - offsetY;
-  if (top < margin) top = anchorY + offsetY;
+  if (top < margin) {
+    top = anchorY + offsetY;
+  }
   top = clamp(top, margin, maxTop);
 
   return { left, top };
@@ -327,7 +347,9 @@ export function buildChartTooltipHooks({
   let frame: number | null = null;
   let view: Window | null = null;
   const cancelScheduled = () => {
-    if (frame != null) view?.cancelAnimationFrame(frame);
+    if (frame != null) {
+      view?.cancelAnimationFrame(frame);
+    }
     frame = null;
   };
   const hide = () => {
@@ -379,10 +401,16 @@ export function buildChartTooltipHooks({
       view = null;
     },
     onSetCursor: (u) => {
-      if (!view) view = u.root.ownerDocument.defaultView;
-      if (frame != null) return;
+      if (!view) {
+        view = u.root.ownerDocument.defaultView;
+      }
+      if (frame != null) {
+        return;
+      }
       frame = view?.requestAnimationFrame(() => update(u)) ?? null;
-      if (frame == null) update(u);
+      if (frame == null) {
+        update(u);
+      }
     },
   };
 }
@@ -436,7 +464,9 @@ export function useResponsiveChartSize(mode: "grid" | "wide") {
   }, [mode]);
 
   const scheduleApply = useCallback(() => {
-    if (frameRef.current != null) return;
+    if (frameRef.current != null) {
+      return;
+    }
     frameRef.current = window.requestAnimationFrame(() => {
       frameRef.current = null;
       apply();

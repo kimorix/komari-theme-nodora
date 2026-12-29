@@ -231,7 +231,9 @@ export const OsLogo = memo(function OsLogo({
   // 未知/空系统不渲染图标（不用通用 Linux 图标占位）；图标加载失败同样隐藏，不回落通用图标。
   const config = findOsConfig(value);
   const [failedImage, setFailedImage] = useState<string | null>(null);
-  if (!config || failedImage === config.image) return null;
+  if (!config || failedImage === config.image) {
+    return null;
+  }
 
   return (
     <img

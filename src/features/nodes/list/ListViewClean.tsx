@@ -86,7 +86,9 @@ const ListRowClean = memo(function ListRowClean({
   // 列表视图首页 Ping 按单任务拉取（resolveHomepagePingRequestMode 只给 大卡 / 小卡 / 分栏 拉三网），
   // 这里也只读单任务；否则三网行永远停在 pending，显示成一列“任 —”（截图审查发现）。
   const { model, offline, uptime, cardRef } = useStyledCard(uuid, { includeMultiPing: false, todayTraffic: false });
-  if (!model.node) return <div className="lt-row is-loading" aria-busy />;
+  if (!model.node) {
+    return <div className="lt-row is-loading" aria-busy />;
+  }
   const { node, traffic, trafficReset, expire, expireColor, uptime: onlineFor, renewalPrice, loadFraction, upRate, downRate, isOffline, osName, footerTags } = model;
   const stale = isOffline;
   const rows = pingRowsOf(model);

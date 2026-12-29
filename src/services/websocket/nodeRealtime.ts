@@ -33,7 +33,9 @@ export function emptyMetrics(info: NodeInfo, online: boolean | null): NodeMetric
 }
 
 export function alignEmptyMetricsTotals(metrics: NodeMetrics, info: NodeInfo): NodeMetrics {
-  if (metrics.updatedAt > 0) return metrics;
+  if (metrics.updatedAt > 0) {
+    return metrics;
+  }
   if (
     metrics.ramTotal === info.mem_total &&
     metrics.swapTotal === info.swap_total &&
@@ -137,10 +139,14 @@ export function shallowEqualMetrics(a: NodeMetrics, b: NodeMetrics) {
 }
 
 function asNumber(value: unknown, fallback = 0): number {
-  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
   if (typeof value === "string") {
     const parsed = Number(value);
-    if (Number.isFinite(parsed)) return parsed;
+    if (Number.isFinite(parsed)) {
+      return parsed;
+    }
   }
   return fallback;
 }
@@ -152,19 +158,31 @@ function asRecord(value: unknown): RealtimePayload {
 }
 
 function asBoolean(value: unknown, fallback: boolean): boolean {
-  if (typeof value === "boolean") return value;
-  if (typeof value === "number") return value !== 0;
+  if (typeof value === "boolean") {
+    return value;
+  }
+  if (typeof value === "number") {
+    return value !== 0;
+  }
   if (typeof value === "string") {
     const normalized = value.trim().toLowerCase();
-    if (normalized === "" || normalized === "0" || normalized === "false") return false;
-    if (normalized === "1" || normalized === "true") return true;
+    if (normalized === "" || normalized === "0" || normalized === "false") {
+      return false;
+    }
+    if (normalized === "1" || normalized === "true") {
+      return true;
+    }
   }
   return fallback;
 }
 
 export function resolveOnline(rawRecord: unknown): boolean {
-  if (rawRecord == null) return false;
-  if (typeof rawRecord === "boolean") return rawRecord;
+  if (rawRecord == null) {
+    return false;
+  }
+  if (typeof rawRecord === "boolean") {
+    return rawRecord;
+  }
   const record = asRecord(rawRecord);
   return asBoolean(record.online, Object.keys(record).length > 0);
 }
@@ -173,7 +191,9 @@ function toTimestamp(value: string | number | undefined): number {
   if (typeof value === "number") {
     return value > EPOCH_MS_THRESHOLD ? value : value * 1000;
   }
-  if (!value) return 0;
+  if (!value) {
+    return 0;
+  }
   const numeric = Number(value);
   if (Number.isFinite(numeric) && numeric > 0) {
     return numeric > EPOCH_MS_THRESHOLD ? numeric : numeric * 1000;
@@ -184,7 +204,9 @@ function toTimestamp(value: string | number | undefined): number {
 
 // 旧扁平协议的 connections 是 TCP+UDP 合计。
 export function resolveFlatConnectionsTcp(payload: RealtimePayload): number {
-  if (payload.connections_tcp != null) return asNumber(payload.connections_tcp);
+  if (payload.connections_tcp != null) {
+    return asNumber(payload.connections_tcp);
+  }
   return Math.max(0, asNumber(payload.connections) - asNumber(payload.connections_udp));
 }
 
@@ -194,7 +216,9 @@ export function normalizeRealtime(
   metrics: NodeMetrics,
 ): NodeRealtime | null {
   const payload = asRecord(raw);
-  if (Object.keys(payload).length === 0) return null;
+  if (Object.keys(payload).length === 0) {
+    return null;
+  }
 
   const cpu = asRecord(payload.cpu);
   const ram = asRecord(payload.ram);

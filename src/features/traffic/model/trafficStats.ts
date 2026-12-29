@@ -87,11 +87,17 @@ export function summarizeTodayTrafficMetrics(
 
   for (const item of series) {
     const stat = stats.get(item.client);
-    if (!stat) continue;
+    if (!stat) {
+      continue;
+    }
     for (const point of item.points) {
-      if (!isUsableMetricPoint(point)) continue;
+      if (!isUsableMetricPoint(point)) {
+        continue;
+      }
       const timeMs = pointTimeMs(point);
-      if (!Number.isFinite(timeMs)) continue;
+      if (!Number.isFinite(timeMs)) {
+        continue;
+      }
       const value = Math.max(0, point.value ?? 0);
       sampleTimes.get(item.client)?.add(timeMs);
       stat.hasSamples = true;
@@ -126,7 +132,9 @@ export function summarizeTodayTrafficMetrics(
   // 范围内第一个点没有前一点，贡献 0（午夜到首个采样之间不足一个桶，可忽略）。
   for (const uuid of uuids) {
     const stat = stats.get(uuid);
-    if (!stat) continue;
+    if (!stat) {
+      continue;
+    }
     for (const [metricKey, field] of [
       [NET_TOTAL_UP_METRIC, "trafficUp"],
       [NET_TOTAL_DOWN_METRIC, "trafficDown"],
@@ -162,12 +170,20 @@ export function buildTodayTrafficMetricSamples(
       continue;
     }
     for (const point of item.points) {
-      if (!isUsableMetricPoint(point)) continue;
+      if (!isUsableMetricPoint(point)) {
+        continue;
+      }
       const timeMs = pointTimeMs(point);
-      if (!Number.isFinite(timeMs)) continue;
+      if (!Number.isFinite(timeMs)) {
+        continue;
+      }
       const sample = samples.get(timeMs) ?? { timeMs, up: 0, down: 0 };
-      if (item.metricKey === RATE_UP_METRIC) sample.up = Math.max(0, point.value ?? 0);
-      else sample.down = Math.max(0, point.value ?? 0);
+      if (item.metricKey === RATE_UP_METRIC) {
+        sample.up = Math.max(0, point.value ?? 0);
+      }
+      else {
+        sample.down = Math.max(0, point.value ?? 0);
+      }
       samples.set(timeMs, sample);
     }
   }
@@ -189,8 +205,12 @@ function recordsWithTimeMs(
 }
 
 function counterDelta(current: number, previous: number) {
-  if (!Number.isFinite(current) || current < 0) return 0;
-  if (!Number.isFinite(previous) || previous < 0) return 0;
+  if (!Number.isFinite(current) || current < 0) {
+    return 0;
+  }
+  if (!Number.isFinite(previous) || previous < 0) {
+    return 0;
+  }
   return current >= previous ? current - previous : current;
 }
 

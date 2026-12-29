@@ -25,7 +25,9 @@ export function useUptimeSummary(
   // 格子按分钟前移即可;数据本身 5 分钟才可能更新。
   const now = useMinuteClock(enabled && data != null);
   const next = useMemo(() => {
-    if (!data || data.records.length === 0) return null;
+    if (!data || data.records.length === 0) {
+      return null;
+    }
     return computeUptimeSummary(data.records, {
       now,
       intervalSeconds: data.intervalSeconds,

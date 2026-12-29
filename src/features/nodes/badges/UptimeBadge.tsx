@@ -75,7 +75,9 @@ export const UptimeBadge = memo(function UptimeBadge({
   }, [clearTimer]);
   const scheduleClose = useCallback(() => {
     clearTimer();
-    if (pinned) return;
+    if (pinned) {
+      return;
+    }
     timerRef.current = window.setTimeout(() => setOpen(false), HOVER_CLOSE_DELAY_MS);
   }, [clearTimer, pinned]);
   const keepOpen = useCallback(() => clearTimer(), [clearTimer]);
@@ -104,7 +106,9 @@ export const UptimeBadge = memo(function UptimeBadge({
       return;
     }
     const trigger = triggerRef.current;
-    if (!trigger) return;
+    if (!trigger) {
+      return;
+    }
     const update = () => {
       const rect = trigger.getBoundingClientRect();
       const width = popoverRef.current?.offsetWidth || POPOVER_WIDTH;
@@ -134,7 +138,9 @@ export const UptimeBadge = memo(function UptimeBadge({
   }, [open]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     // 键盘打开（焦点在触发按钮上）时把焦点移入弹窗的滑块，不用 Tab 穿越整页；
     // 鼠标悬停打开时焦点不在触发按钮上，不动焦点（不抢鼠标用户的焦点）。
     if (document.activeElement === triggerRef.current) {
@@ -154,12 +160,16 @@ export const UptimeBadge = memo(function UptimeBadge({
         // Esc 关闭时焦点回触发按钮（参照 NodeTodayTrafficPopover 的恢复逻辑）。
         const restore = popoverRef.current?.contains(document.activeElement);
         close();
-        if (restore) triggerRef.current?.focus({ preventScroll: true });
+        if (restore) {
+          triggerRef.current?.focus({ preventScroll: true });
+        }
       }
     };
     const handleScroll = (event: Event) => {
       const target = event.target as Node | null;
-      if (target && popoverRef.current?.contains(target)) return;
+      if (target && popoverRef.current?.contains(target)) {
+        return;
+      }
       close();
     };
     window.addEventListener("scroll", handleScroll, { capture: true, passive: true });
@@ -276,7 +286,9 @@ const UptimeCell = memo(function UptimeCell({
 
 function indexFromPointer(element: HTMLElement, clientX: number, count: number): number {
   const rect = element.getBoundingClientRect();
-  if (rect.width <= 0) return count - 1;
+  if (rect.width <= 0) {
+    return count - 1;
+  }
   const ratio = (clientX - rect.left) / rect.width;
   return Math.min(count - 1, Math.max(0, Math.floor(ratio * count)));
 }
@@ -292,7 +304,9 @@ function UptimePopoverBody({ uuid, summary }: { uuid: string; summary: UptimeSum
   const now = buckets[count - 1]!.end;
   const highlight = useMemo(() => pickHighlight(buckets), [buckets]);
   const selectedIndex = useMemo(() => {
-    if (selectedStart == null) return null;
+    if (selectedStart == null) {
+      return null;
+    }
     const index = buckets.findIndex((bucket) => bucket.start === selectedStart);
     return index >= 0 ? index : null;
   }, [buckets, selectedStart]);
@@ -311,7 +325,9 @@ function UptimePopoverBody({ uuid, summary }: { uuid: string; summary: UptimeSum
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     touchSelectedRef.current = false;
-    if (event.pointerType === "mouse") return;
+    if (event.pointerType === "mouse") {
+      return;
+    }
     // 触屏按下即开始“擦读”:手指在格条上左右滑动逐格预览,松手选中。
     event.preventDefault();
     const index = indexFromPointer(event.currentTarget, event.clientX, count);
@@ -319,13 +335,19 @@ function UptimePopoverBody({ uuid, summary }: { uuid: string; summary: UptimeSum
     setHovered(index);
   };
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse" && scrubRef.current == null) return;
+    if (event.pointerType !== "mouse" && scrubRef.current == null) {
+      return;
+    }
     const index = indexFromPointer(event.currentTarget, event.clientX, count);
-    if (event.pointerType !== "mouse") scrubRef.current = index;
+    if (event.pointerType !== "mouse") {
+      scrubRef.current = index;
+    }
     setHovered((current) => (current === index ? current : index));
   };
   const handlePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === "mouse" || scrubRef.current == null) return;
+    if (event.pointerType === "mouse" || scrubRef.current == null) {
+      return;
+    }
     event.preventDefault();
     const start = buckets[scrubRef.current]!.start;
     scrubRef.current = null;
@@ -334,7 +356,9 @@ function UptimePopoverBody({ uuid, summary }: { uuid: string; summary: UptimeSum
     setSelectedStart(start);
   };
   const handlePointerLeave = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse") return;
+    if (event.pointerType !== "mouse") {
+      return;
+    }
     setHovered(null);
   };
   const handlePointerCancel = () => {
@@ -354,11 +378,21 @@ function UptimePopoverBody({ uuid, summary }: { uuid: string; summary: UptimeSum
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const current = selectedIndex ?? activeIndex ?? count - 1;
     let next: number | null = null;
-    if (event.key === "ArrowLeft") next = Math.max(0, current - 1);
-    else if (event.key === "ArrowRight") next = Math.min(count - 1, current + 1);
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = count - 1;
-    if (next == null) return;
+    if (event.key === "ArrowLeft") {
+      next = Math.max(0, current - 1);
+    }
+    else if (event.key === "ArrowRight") {
+      next = Math.min(count - 1, current + 1);
+    }
+    else if (event.key === "Home") {
+      next = 0;
+    }
+    else if (event.key === "End") {
+      next = count - 1;
+    }
+    if (next == null) {
+      return;
+    }
     event.preventDefault();
     setHovered(null);
     setSelectedStart(buckets[next]!.start);

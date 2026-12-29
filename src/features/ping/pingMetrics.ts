@@ -78,17 +78,25 @@ export function resolvePingChartInterval(
 export function mergePingMetricSeries(series: PingMetricSeries[]): PingRecord[] {
   const lossSeries = new Map<string, PingMetricSeries>();
   for (const item of series) {
-    if (item.metricKey !== PING_LOSS_METRIC) continue;
+    if (item.metricKey !== PING_LOSS_METRIC) {
+      continue;
+    }
     const taskId = parseTaskId(item.tags);
-    if (taskId == null || !item.client) continue;
+    if (taskId == null || !item.client) {
+      continue;
+    }
     lossSeries.set(seriesKey(item.client, taskId), item);
   }
 
   const records: PingRecord[] = [];
   for (const latency of series) {
-    if (latency.metricKey !== PING_LATENCY_METRIC) continue;
+    if (latency.metricKey !== PING_LATENCY_METRIC) {
+      continue;
+    }
     const taskId = parseTaskId(latency.tags);
-    if (taskId == null || !latency.client) continue;
+    if (taskId == null || !latency.client) {
+      continue;
+    }
 
     const matchingLoss = lossSeries.get(seriesKey(latency.client, taskId));
     const lossByTime = new Map(
@@ -98,7 +106,9 @@ export function mergePingMetricSeries(series: PingMetricSeries[]): PingRecord[] 
     for (const point of latency.points) {
       const lossPoint = lossByTime.get(pointTimeKey(point.time));
       const total = Math.max(point.count, lossPoint?.count ?? 0);
-      if (total <= 0) continue; // fill_empty 产生的空格，不伪造成丢包。
+      if (total <= 0) {
+        continue; // fill_empty 产生的空格，不伪造成丢包。
+      }
 
       const fallbackLossRatio = point.value != null && point.value < 0 ? 1 : 0;
       const lossRatio = Math.max(
@@ -138,7 +148,9 @@ export function mergePingMetricSeries(series: PingMetricSeries[]): PingRecord[] 
     return { record, timeMs: Number.isFinite(timeMs) ? timeMs : Number.POSITIVE_INFINITY };
   });
   decorated.sort((left, right) => {
-    if (left.timeMs !== right.timeMs) return left.timeMs - right.timeMs;
+    if (left.timeMs !== right.timeMs) {
+      return left.timeMs - right.timeMs;
+    }
     if (left.record.client !== right.record.client) {
       return left.record.client.localeCompare(right.record.client);
     }
@@ -157,7 +169,9 @@ export function reconcilePingMetricStats(
   >();
 
   for (const record of records) {
-    if (!record.client || !Number.isFinite(record.task_id)) continue;
+    if (!record.client || !Number.isFinite(record.task_id)) {
+      continue;
+    }
     const { total: count, lost, valid } = resolvePingSampleCounts(record);
     const key = seriesKey(record.client, record.task_id);
     const current = totals.get(key) ?? {
@@ -177,7 +191,9 @@ export function reconcilePingMetricStats(
 
   return stats.map((stat) => {
     const total = totals.get(seriesKey(stat.client, stat.taskId));
-    if (!total || total.total <= 0) return stat;
+    if (!total || total.total <= 0) {
+      return stat;
+    }
     return {
       ...stat,
       total: total.total,

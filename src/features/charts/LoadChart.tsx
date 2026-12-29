@@ -104,7 +104,9 @@ function metricData(points: ChartPoint[], keys: string[]): uPlot.AlignedData {
 }
 
 function getHistoryRenderLimit(hours: number) {
-  if (hours <= 4) return LOAD_HISTORY_SAMPLE_LIMIT;
+  if (hours <= 4) {
+    return LOAD_HISTORY_SAMPLE_LIMIT;
+  }
   return LOAD_HISTORY_RENDER_LIMIT;
 }
 
@@ -123,7 +125,9 @@ const DOWNSAMPLE_KEYS = [
 // 走与 Ping 图同一套时间分桶保峰降采样:抽点式降采样会随机丢掉桶内尖峰,
 // 而负载/网速的瞬时突刺正是最需要保留的信息。
 function downsamplePoints(points: ChartPoint[], limit: number) {
-  if (points.length <= limit || limit < 2) return points;
+  if (points.length <= limit || limit < 2) {
+    return points;
+  }
 
   const times = points.map((point) => point.time);
   const perKey = DOWNSAMPLE_KEYS.map((key) => points.map((point) => point[key]));
@@ -158,28 +162,44 @@ function pointFromNode(node: NodeMetrics): ChartPoint {
 }
 
 function formatTooltipValue(key: string, value: number | null | undefined, unit: string) {
-  if (value == null || !Number.isFinite(value)) return "—";
-  if (key === "netIn" || key === "netOut") return formatTrafficRateLabel(value);
-  if (unit === "%") return `${value.toFixed(2)}%`;
-  if (key === "process" || key === "connections" || key === "udp") return `${Math.round(value)}`;
+  if (value == null || !Number.isFinite(value)) {
+    return "—";
+  }
+  if (key === "netIn" || key === "netOut") {
+    return formatTrafficRateLabel(value);
+  }
+  if (unit === "%") {
+    return `${value.toFixed(2)}%`;
+  }
+  if (key === "process" || key === "connections" || key === "udp") {
+    return `${Math.round(value)}`;
+  }
   return value.toFixed(2);
 }
 
 function formatPercentAxisValue(value: number, min: number, max: number) {
   const span = Math.abs(max - min);
-  if (span < 0.5) return `${value.toFixed(2)}%`;
-  if (span < 5) return `${value.toFixed(1)}%`;
+  if (span < 0.5) {
+    return `${value.toFixed(2)}%`;
+  }
+  if (span < 5) {
+    return `${value.toFixed(1)}%`;
+  }
   return `${Math.round(value)}%`;
 }
 
 function formatNetworkAxisValue(value: number) {
-  if (!Number.isFinite(value) || value <= 0) return "";
+  if (!Number.isFinite(value) || value <= 0) {
+    return "";
+  }
   return formatTrafficRateLabel(value);
 }
 
 function formatCountAxisValue(value: number, min: number, max: number) {
   const span = Math.abs(max - min);
-  if (span < 10) return value.toFixed(1);
+  if (span < 10) {
+    return value.toFixed(1);
+  }
   return `${Math.round(value)}`;
 }
 
@@ -242,9 +262,15 @@ function buildBaseOptions({
           const min = Number(self.scales.y.min ?? 0);
           const max = Number(self.scales.y.max ?? 0);
           return splits.map((value) => {
-            if (value === 0 && axisKind !== "percent") return "";
-            if (axisKind === "network") return formatNetworkAxisValue(value);
-            if (axisKind === "percent") return formatPercentAxisValue(value, min, max);
+            if (value === 0 && axisKind !== "percent") {
+              return "";
+            }
+            if (axisKind === "network") {
+              return formatNetworkAxisValue(value);
+            }
+            if (axisKind === "percent") {
+              return formatPercentAxisValue(value, min, max);
+            }
             return formatCountAxisValue(value, min, max);
           });
         },
@@ -447,11 +473,15 @@ export function LoadChart({
   );
 
   useEffect(() => {
-    if (!active || !isRealtime || !node) return;
+    if (!active || !isRealtime || !node) {
+      return;
+    }
     const point = pointFromNode(node);
     setRealtimePoints((prev) => {
       const last = prev[prev.length - 1];
-      if (last && Math.abs(last.time - point.time) < 1) return prev;
+      if (last && Math.abs(last.time - point.time) < 1) {
+        return prev;
+      }
       return [...prev, point].slice(-REALTIME_SAMPLE_LIMIT);
     });
   }, [active, isRealtime, node]);

@@ -43,11 +43,15 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** 格式关之外再验真实日期：2026-13-45、2026-02-30 这类不存在的日期也判非法。 */
 function validDateString(value: string): boolean {
-  if (!DATE_RE.test(value)) return false;
+  if (!DATE_RE.test(value)) {
+    return false;
+  }
   const year = Number(value.slice(0, 4));
   const month = Number(value.slice(5, 7));
   const day = Number(value.slice(8, 10));
-  if (month < 1 || month > 12 || day < 1) return false;
+  if (month < 1 || month > 12 || day < 1) {
+    return false;
+  }
   // 当月最后一天：下月 0 号即本月末日，闰年 2 月自动算对。
   return day <= new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
@@ -85,7 +89,9 @@ const TIMEZONE_DATE_FORMATTER_CACHE = new Map<string, Intl.DateTimeFormat>();
 
 function timezoneDateFormatter(timeZone: string): Intl.DateTimeFormat {
   const cached = TIMEZONE_DATE_FORMATTER_CACHE.get(timeZone);
-  if (cached) return cached;
+  if (cached) {
+    return cached;
+  }
   const formatter = new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
@@ -100,7 +106,9 @@ function timezoneDateFormatter(timeZone: string): Intl.DateTimeFormat {
 export function yesterdayDateStringInTimezone(nowMs: number, timeZone: string): string {
   const parts = timezoneDateFormatter(timeZone).formatToParts(new Date(nowMs));
   const values: Record<string, string> = {};
-  for (const part of parts) values[part.type] = part.value;
+  for (const part of parts) {
+    values[part.type] = part.value;
+  }
   const todayUtc = Date.UTC(
     Number(values.year),
     Number(values.month) - 1,
@@ -130,17 +138,31 @@ export function snapshotMatchesYesterday(snapshot: YesterdayTopSnapshot, endMs: 
  * coverage 非法（>1、<0、非数、缺失）时该节点直接跳过，不用其流量数——
  * 脏 coverage 不再静默置 0 标不完整继续用。 */
 export function parseYesterdayTopSnapshot(value: unknown): YesterdayTopSnapshot | null {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return null;
+  }
   const record = value as Record<string, unknown>;
-  if (typeof record.date !== "string" || !validDateString(record.date)) return null;
-  if (!Array.isArray(record.nodes)) return null;
+  if (typeof record.date !== "string" || !validDateString(record.date)) {
+    return null;
+  }
+  if (!Array.isArray(record.nodes)) {
+    return null;
+  }
   const nodes: YesterdayTopSnapshotNode[] = [];
   for (const item of record.nodes) {
-    if (typeof item !== "object" || item === null || Array.isArray(item)) continue;
+    if (typeof item !== "object" || item === null || Array.isArray(item)) {
+      continue;
+    }
     const node = item as Record<string, unknown>;
-    if (typeof node.uuid !== "string" || node.uuid.length === 0) continue;
-    if (!validBytes(node.trafficUp) || !validBytes(node.trafficDown)) continue;
-    if (!validCoverage(node.coverage)) continue;
+    if (typeof node.uuid !== "string" || node.uuid.length === 0) {
+      continue;
+    }
+    if (!validBytes(node.trafficUp) || !validBytes(node.trafficDown)) {
+      continue;
+    }
+    if (!validCoverage(node.coverage)) {
+      continue;
+    }
     const hasSamples =
       typeof node.hasSamples === "boolean"
         ? node.hasSamples
@@ -153,7 +175,9 @@ export function parseYesterdayTopSnapshot(value: unknown): YesterdayTopSnapshot 
       hasSamples,
     });
   }
-  if (nodes.length === 0) return null;
+  if (nodes.length === 0) {
+    return null;
+  }
   // 时区/生成时刻是可选字段：老格式的快照没有也不算坏，匹配时按服务端时区算。
   const snapshot: YesterdayTopSnapshot = { date: record.date, nodes };
   if (typeof record.timezone === "string" && record.timezone.trim()) {

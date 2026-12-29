@@ -14,19 +14,25 @@ function createClockStore(intervalMs: number): ClockStore {
   const refresh = () => {
     const now = Date.now();
     const nextBucket = Math.floor(now / intervalMs);
-    if (nextBucket === bucket) return false;
+    if (nextBucket === bucket) {
+      return false;
+    }
     bucket = nextBucket;
     snapshot = now;
     return true;
   };
 
   const schedule = () => {
-    if (timer != null || listeners.size === 0) return;
+    if (timer != null || listeners.size === 0) {
+      return;
+    }
     const delay = intervalMs - (Date.now() % intervalMs) + 25;
     timer = globalThis.setTimeout(() => {
       timer = null;
       if (refresh()) {
-        for (const listener of listeners) listener();
+        for (const listener of listeners) {
+          listener();
+        }
       }
       schedule();
     }, delay);
@@ -38,7 +44,9 @@ function createClockStore(intervalMs: number): ClockStore {
       listeners.add(listener);
       if (changed) {
         queueMicrotask(() => {
-          for (const current of listeners) current();
+          for (const current of listeners) {
+            current();
+          }
         });
       }
       schedule();

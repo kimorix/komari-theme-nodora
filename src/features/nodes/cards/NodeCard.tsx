@@ -286,7 +286,9 @@ function CardSection({
   aside?: string;
   children: ReactNode;
 }) {
-  if (!enabled) return <>{children}</>;
+  if (!enabled) {
+    return <>{children}</>;
+  }
   return (
     <section className="sheet-section" aria-label={title}>
       <h3 className="sheet-section-title">
@@ -537,11 +539,15 @@ const NodeHealthSection = memo(function NodeHealthSection({
   const [hoveredLossIndex, setHoveredLossIndex] = useState<number | null>(null);
   const onLatencyHover = useCallback((index: number | null) => {
     setHoveredLatencyIndex(index);
-    if (index != null) setHoveredLossIndex(null);
+    if (index != null) {
+      setHoveredLossIndex(null);
+    }
   }, []);
   const onLossHover = useCallback((index: number | null) => {
     setHoveredLossIndex(index);
-    if (index != null) setHoveredLatencyIndex(null);
+    if (index != null) {
+      setHoveredLatencyIndex(null);
+    }
   }, []);
   const { title: emptyTitle, text: emptyText } = pingEmptyLabels(
     hasRealHomepagePingBinding,
@@ -749,7 +755,9 @@ function TrafficDotStrip({
   // 这样 canvas 只在趋势真的变动时才重绘。
   const draw = useCallback(
     (ctx: CanvasRenderingContext2D, width: number, height: number) => {
-      if (samples.length === 0) return;
+      if (samples.length === 0) {
+        return;
+      }
       const slotWidth = width / samples.length;
       // 一次性归一化:safeCanvasColor 解析 var() 并把 hsl() 转成 rgb(),所以
       // baseColor/inactiveColor 对 canvas 安全,mixSrgbTowardWhite 的 hex 输出也是 ——

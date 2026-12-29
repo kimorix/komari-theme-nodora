@@ -70,7 +70,9 @@ export function PrefixStrip({ prefix, ip }: { prefix: string | null; ip: string 
   const position = segmentPositionInPrefix(prefix, ip);
   const prefixMatch = /^(\d{1,3}(?:\.\d{1,3}){3})\/(\d{1,2})$/.exec(String(prefix ?? "").trim());
   const prefixLength = prefixMatch ? Number(prefixMatch[2]) : null;
-  if (prefixLength == null || prefixLength === 24 || prefixLength < 0 || prefixLength > 32) return null;
+  if (prefixLength == null || prefixLength === 24 || prefixLength < 0 || prefixLength > 32) {
+    return null;
+  }
   if (prefixLength > 24) {
     // /25 及更细：segmentPositionInPrefix 不画条带，只剩提示。网格 256 格里只有
     // 2^(24-长度) 个地址落在宣告前缀内（/25 是 128 个），其余都在宣告范围之外。
@@ -169,11 +171,15 @@ function SegmentCellSheet({
       }
       // Tab 在浮层内循环（只有一个可聚焦的关闭按钮，循环即不走到背后页面）；
       // 焦点在浮层外时先拉回关闭按钮。浮层根节点由父组件传 sheetRef（与浮层滚进视野共用）。
-      if (event.key !== "Tab" || !sheetRef.current) return;
+      if (event.key !== "Tab" || !sheetRef.current) {
+        return;
+      }
       const focusables = [...sheetRef.current.querySelectorAll<HTMLElement>(
         'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
       )].filter((el) => el.offsetParent !== null || el === document.activeElement);
-      if (focusables.length === 0) return;
+      if (focusables.length === 0) {
+        return;
+      }
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -204,8 +210,12 @@ function SegmentCellSheet({
   const allRiskReady = (Object.keys(riskReady) as RiskKind[]).every((riskKind) => riskReady[riskKind]);
   const anyRiskHit = Boolean(risks && (risks.tor || risks.malicious || risks.attacker || risks.reported));
   const riskText = (riskKind: RiskKind): string => {
-    if (!riskReady[riskKind]) return "加载中…";
-    if (!available[riskKind]) return "未知（名单未加载）";
+    if (!riskReady[riskKind]) {
+      return "加载中…";
+    }
+    if (!available[riskKind]) {
+      return "未知（名单未加载）";
+    }
     return risks?.[riskKind] ? "是" : "否";
   };
 
@@ -331,7 +341,9 @@ export function SegmentGrid({
   const [toast, setToast] = useState<{ changed: number } | null>(null);
   const lastUpdate = grid.lastUpdate;
   useEffect(() => {
-    if (!lastUpdate) return undefined;
+    if (!lastUpdate) {
+      return undefined;
+    }
     setToast({ changed: lastUpdate.changed });
     announce(
       lastUpdate.changed > 0 ? `C 段已更新，${lastUpdate.changed} 格有变化` : "C 段已更新，无变化",
@@ -365,25 +377,33 @@ export function SegmentGrid({
   const pendingActiveRef = useRef<number | null>(null);
   const pickActiveThrottled = (host: number) => {
     pendingActiveRef.current = host;
-    if (activeRafRef.current) return;
+    if (activeRafRef.current) {
+      return;
+    }
     activeRafRef.current = window.requestAnimationFrame(() => {
       activeRafRef.current = 0;
       const next = pendingActiveRef.current;
       pendingActiveRef.current = null;
-      if (next != null) setActive(next);
+      if (next != null) {
+        setActive(next);
+      }
     });
   };
   // 取消已排期未提交的划过选中：方向键移动、点按提交、指针移出后，
   // 旧 hover 值不得再经 rAF 回调覆盖新的 active。只在回调里校验输入源不够——
   // 移出网格时 lastInputRef 仍是 "pointer"，校验会放行旧值。
   const cancelPendingPick = () => {
-    if (activeRafRef.current) window.cancelAnimationFrame(activeRafRef.current);
+    if (activeRafRef.current) {
+      window.cancelAnimationFrame(activeRafRef.current);
+    }
     activeRafRef.current = 0;
     pendingActiveRef.current = null;
   };
   useEffect(
     () => () => {
-      if (activeRafRef.current) window.cancelAnimationFrame(activeRafRef.current);
+      if (activeRafRef.current) {
+        window.cancelAnimationFrame(activeRafRef.current);
+      }
     },
     [],
   );
@@ -406,10 +426,16 @@ export function SegmentGrid({
     }
     const host = lastSheetHostRef.current;
     lastSheetHostRef.current = null;
-    if (host == null) return;
+    if (host == null) {
+      return;
+    }
     const cell = gridRef.current?.querySelector<HTMLElement>(`[data-host="${host}"]`);
-    if (cell) cell.focus();
-    else gridRef.current?.focus();
+    if (cell) {
+      cell.focus();
+    }
+    else {
+      gridRef.current?.focus();
+    }
   }, [sheetHost]);
 
   // 有缓存时网格直接可见、不渲染“查看”按钮，onExpand 无调用点：
@@ -420,23 +446,31 @@ export function SegmentGrid({
     onExpandRef.current = onExpand;
   });
   useEffect(() => {
-    if (visible && thirdPartyEnabled) onExpandRef.current?.();
+    if (visible && thirdPartyEnabled) {
+      onExpandRef.current?.();
+    }
   }, [visible, thirdPartyEnabled]);
 
   // 风险表和 PTR 反查并行：四张表各自独立加载、每完成一张就更新一次，不等最慢的表全到才渲染。
   // 卸载/换段时 abort，在途的下载与解析取消，不写入共享缓存。
   // 开关关掉时风险表也不拉（raw.githubusercontent.com 同样是第三方）。
   useEffect(() => {
-    if (!visible || !thirdPartyEnabled) return undefined;
+    if (!visible || !thirdPartyEnabled) {
+      return undefined;
+    }
     let alive = true;
     const controller = new AbortController();
     setRiskReady({ tor: false, malicious: false, attacker: false, reported: false });
     void loadRiskLists(controller.signal, (kind, data) => {
-      if (!alive) return;
+      if (!alive) {
+        return;
+      }
       setRiskReady((prev) => ({ ...prev, [kind]: true }));
       setRiskLists((prev) => ({ tor: null, malicious: null, attacker: null, reported: null, ...prev, [kind]: data }));
     }).then((lists) => {
-      if (alive) setRiskLists(lists);
+      if (alive) {
+        setRiskLists(lists);
+      }
     });
     return () => {
       alive = false;
@@ -454,7 +488,9 @@ export function SegmentGrid({
   // 顶栏“重新查询”联动重扫时关掉详情浮层：浮层里的 PTR/风险是旧扫描的数据。
   useEffect(() => {
     const onRefresh = (event: Event) => {
-      if ((event as CustomEvent<{ ip?: string }>).detail?.ip !== ip) return;
+      if ((event as CustomEvent<{ ip?: string }>).detail?.ip !== ip) {
+        return;
+      }
       setSheetHost(null);
     };
     window.addEventListener(SEGMENT_GRID_REFRESH_EVENT, onRefresh);
@@ -462,7 +498,9 @@ export function SegmentGrid({
   }, [ip]);
 
   const riskFlags = useMemo<SegmentRiskFlags[] | null>(() => {
-    if (!riskLists) return null;
+    if (!riskLists) {
+      return null;
+    }
     // 字母用的风险表就是 state 里这份 riskLists，和图例/浮层的 riskAvailable 同源。
     return lookupSegmentRisks(
       hosts.map(({ ip: address }) => address),
@@ -508,7 +546,9 @@ export function SegmentGrid({
   const doneAnnouncement = grid.done ? buildSegmentDoneAnnouncement(counts.unknown) : "";
   const prevDoneRef = useRef(grid.done);
   useEffect(() => {
-    if (grid.done && !prevDoneRef.current) announce(doneAnnouncement);
+    if (grid.done && !prevDoneRef.current) {
+      announce(doneAnnouncement);
+    }
     prevDoneRef.current = grid.done;
   }, [grid.done, doneAnnouncement, announce]);
   // 当前格变化时跟随播报；挂载时不报（只记下初始文案）。
@@ -522,7 +562,9 @@ export function SegmentGrid({
 
   // 用户点开时把本机那一格滚到视口中间；命中缓存直接显示时不打扰面板滚动位置。
   useEffect(() => {
-    if (!visible || !scrollOnShowRef.current) return;
+    if (!visible || !scrollOnShowRef.current) {
+      return;
+    }
     scrollOnShowRef.current = false;
     const cell = gridRef.current?.querySelector<HTMLElement>('[data-self="true"]');
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -532,12 +574,16 @@ export function SegmentGrid({
   // 浮层打开时把它滚进视野：浮层是文档流内元素、锚在容器底部，图例行在视口下沿之外时
   // 浮层会半藏在折叠线下。只滚浮层本身（block: "nearest"，不滚页面/图表）。
   useEffect(() => {
-    if (sheetHost == null) return;
+    if (sheetHost == null) {
+      return;
+    }
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     sheetRef.current?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
   }, [sheetHost]);
 
-  if (hosts.length === 0) return null;
+  if (hosts.length === 0) {
+    return null;
+  }
 
   if (!visible) {
     if (!thirdPartyEnabled) {
@@ -571,7 +617,9 @@ export function SegmentGrid({
   // 网格刷新：PTR 重扫 + 失败的风险维度重拉（成功的维度走内存缓存不重拉）。
   // 开关关时不触发重拉：effect 有守卫，bump 本就拉不到，但按钮行为须一致，不 bump 也不重扫。
   const retryAll = () => {
-    if (!thirdPartyEnabled) return;
+    if (!thirdPartyEnabled) {
+      return;
+    }
     setSheetHost(null);
     // 有缓存时 requested 仍是 false，effect 的 enabled 门控会直接返回、
     // retry 只清缓存不扫描；先把 requested 置 true 扫描才能跑起来。
@@ -586,9 +634,13 @@ export function SegmentGrid({
     lastInputRef.current = "pointer";
     // 触屏手指在网格上滑动滚动时 pointerover 会连续触发：不改选中格，描边不乱跳；
     // 触屏点选仍走 onPointerDown，鼠标/笔的悬停仍走 pointerover。
-    if (event.type === "pointerover" && event.pointerType === "touch") return;
+    if (event.type === "pointerover" && event.pointerType === "touch") {
+      return;
+    }
     const host = (event.target as HTMLElement).dataset?.host;
-    if (host != null) pickActiveThrottled(Number(host));
+    if (host != null) {
+      pickActiveThrottled(Number(host));
+    }
   };
   // 点按是离散手势，立即提交 active；划过才走 rAF 节流。先取消已排期的划过选中，
   // 免得上一格的 hover 值随后经 rAF 回调把点按的位置覆盖掉。
@@ -597,11 +649,15 @@ export function SegmentGrid({
     cancelPendingPick();
 
     const host = (event.target as HTMLElement).dataset?.host;
-    if (host != null) setActive(Number(host));
+    if (host != null) {
+      setActive(Number(host));
+    }
   };
   const onClick = (event: MouseEvent<HTMLDivElement>) => {
     const host = (event.target as HTMLElement).dataset?.host;
-    if (host == null) return;
+    if (host == null) {
+      return;
+    }
     openSheet(Number(host));
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -649,10 +705,14 @@ export function SegmentGrid({
         return;
     }
     event.preventDefault();
-    if (next === active) return;
+    if (next === active) {
+      return;
+    }
     setActive(next);
     // 浮层开着时方向键逐格移动，浮层跟着换到新格子。
-    if (sheetHost != null) setSheetHost(next);
+    if (sheetHost != null) {
+      setSheetHost(next);
+    }
   };
 
   return (
@@ -695,7 +755,9 @@ export function SegmentGrid({
                 disabled={!thirdPartyEnabled}
                 onClick={() => {
                 // 开关关时不 bump：effect 有守卫，bump 本就拉不到，按钮也不应产生无效重试。
-                if (!thirdPartyEnabled) return;
+                if (!thirdPartyEnabled) {
+                  return;
+                }
                 setRiskAttempt((value) => value + 1);
               }}
               >
@@ -744,7 +806,9 @@ export function SegmentGrid({
           cancelPendingPick();
           // 鼠标移出网格回到本机；触屏点选的格子保持住，方便看清。
           // 键盘导航后不重置：方向键移过的位置不能被鼠标移出事件拉回。
-          if (event.pointerType === "mouse" && lastInputRef.current === "pointer") setActive(selfHost);
+          if (event.pointerType === "mouse" && lastInputRef.current === "pointer") {
+            setActive(selfHost);
+          }
         }}
         onKeyDown={onKeyDown}
       >
@@ -777,9 +841,13 @@ export function SegmentGrid({
 
       <div className="ip-seg-legend">
         {LEGEND_LETTERS.filter((letter) => {
-          if (letter === "!") return letterCounts["!"] > 0;
+          if (letter === "!") {
+            return letterCounts["!"] > 0;
+          }
           const riskKind = LETTER_RISK_KIND[letter];
-          if (riskKind) return riskAvailable[riskKind];
+          if (riskKind) {
+            return riskAvailable[riskKind];
+          }
           return true;
         }).map((letter) => (
           <button

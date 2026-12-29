@@ -123,11 +123,15 @@ const SinglePingQuality = React.memo(function SinglePingQuality({
   const [hoveredLoss, setHoveredLoss] = React.useState<number | null>(null);
   const onLatencyHover = React.useCallback((index: number | null) => {
     setHoveredLatency(index);
-    if (index != null) setHoveredLoss(null);
+    if (index != null) {
+      setHoveredLoss(null);
+    }
   }, []);
   const onLossHover = React.useCallback((index: number | null) => {
     setHoveredLoss(index);
-    if (index != null) setHoveredLatency(null);
+    if (index != null) {
+      setHoveredLatency(null);
+    }
   }, []);
   const { title: emptyTitle, text: emptyText } = pingEmptyLabels(
     hasRealHomepagePingBinding,

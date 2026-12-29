@@ -75,7 +75,9 @@ export function useBusiestLocations(
     queryFn: async ({ signal }): Promise<BusiestPayload> => {
       const requestSeq = (seqRef.current += 1);
       const params = new URLSearchParams();
-      for (const uuid of uuids) params.append("uuid", uuid);
+      for (const uuid of uuids) {
+        params.append("uuid", uuid);
+      }
       // 超时接到 React Query 的 signal 上：组件卸载/RQ 取消同样取消在途请求，
       // 不再自建一个忽略 RQ signal 的 AbortController。
       const payload = await fetchWithTimeout(
@@ -83,13 +85,17 @@ export function useBusiestLocations(
         undefined,
         BUSIEST_TIMEOUT_MS,
         async (response): Promise<unknown> => {
-          if (!response.ok) throw new Error(`busiest service HTTP ${response.status}`);
+          if (!response.ok) {
+            throw new Error(`busiest service HTTP ${response.status}`);
+          }
           return response.json();
         },
         signal,
       );
       const parsed = parseBusiestPayload(payload);
-      if (!parsed) throw new Error("busiest response invalid");
+      if (!parsed) {
+        throw new Error("busiest response invalid");
+      }
       const fetchedAt = Date.now();
       // 旧轮次的响应乱序到达时丢弃：不写缓存；返回缓存快照（新一轮已写进来的
       // 就是新地点，还没写进来时与合并层的缓存兜底一致），不让旧地点顶掉新地点。
@@ -98,7 +104,9 @@ export function useBusiestLocations(
         const snapshot: Record<string, string[]> = {};
         for (const uuid of uuids) {
           const cached = cacheRef.current.get(uuid);
-          if (cached) snapshot[uuid] = cached.labels;
+          if (cached) {
+            snapshot[uuid] = cached.labels;
+          }
         }
         return { nodes: snapshot, failed: [] };
       }
@@ -123,7 +131,9 @@ export function useBusiestLocations(
   const merged = useMemo(() => {
     const entries = mergeBusiestLocationsWithMeta(data?.nodes ?? {}, cacheRef.current, uuids, now);
     const locations: Record<string, string[]> = {};
-    for (const [uuid, entry] of Object.entries(entries)) locations[uuid] = entry.labels;
+    for (const [uuid, entry] of Object.entries(entries)) {
+      locations[uuid] = entry.labels;
+    }
     if (
       sameBusiestLocationMap(locations, prevRef.current) &&
       sameBusiestLocationEntryMap(entries, prevEntriesRef.current)
@@ -141,7 +151,9 @@ export function useBusiestLocations(
   const ageLabel = useMemo(() => {
     return (uuid: string): string | null => {
       const entry = merged.entries[uuid];
-      if (!entry || entry.fresh) return null;
+      if (!entry || entry.fresh) {
+        return null;
+      }
       return formatBusiestLocationAge(entry.fetchedAt, now);
     };
   }, [merged.entries, now]);

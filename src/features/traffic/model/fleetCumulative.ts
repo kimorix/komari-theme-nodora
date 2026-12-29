@@ -39,7 +39,9 @@ export interface FleetCumulativeData {
 /** 解析汇总 json；形状不对返回 null（调用方回退，不抛错）。 */
 export function parseFleetCumulative(data: unknown): FleetCumulativeData | null {
   const parsed = FleetCumulativeSchema.safeParse(data);
-  if (!parsed.success) return null;
+  if (!parsed.success) {
+    return null;
+  }
   const nodes: Record<string, FleetCumulativeTotals> = {};
   for (const [uuid, node] of Object.entries(parsed.data.nodes)) {
     nodes[uuid] = { up: node.up, down: node.down, total: node.total };
@@ -62,7 +64,9 @@ export function resolveNodeCumulative(
   fallbackDown: number,
 ): { up: number; down: number } {
   const entry = data?.nodes[uuid];
-  if (entry) return { up: entry.up, down: entry.down };
+  if (entry) {
+    return { up: entry.up, down: entry.down };
+  }
   return { up: fallbackUp, down: fallbackDown };
 }
 
@@ -77,11 +81,15 @@ export function resolveOverviewCumulative(
   visibleUuids: ReadonlySet<string>,
   rawNodes: ReadonlyArray<{ uuid: string; trafficUp: number; trafficDown: number }>,
 ): { up: number; down: number } {
-  if (fleet) return { up: fleet.up, down: fleet.down };
+  if (fleet) {
+    return { up: fleet.up, down: fleet.down };
+  }
   let up = 0;
   let down = 0;
   for (const node of rawNodes) {
-    if (!visibleUuids.has(node.uuid)) continue;
+    if (!visibleUuids.has(node.uuid)) {
+      continue;
+    }
     up += node.trafficUp;
     down += node.trafficDown;
   }

@@ -15,7 +15,9 @@ export interface TrafficResetDisplay {
 }
 
 export function normalizeTrafficResetDays(value: unknown): Record<string, number> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return {};
+  }
   // 固定键序，避免同一份配置因编辑顺序不同被误判为未保存。
   return Object.fromEntries(
     Object.entries(value)
@@ -30,21 +32,27 @@ export function getTrafficResetDisplay(
   now: number,
   customDay?: number,
 ): TrafficResetDisplay | null {
-  if (!Number.isFinite(now)) return null;
+  if (!Number.isFinite(now)) {
+    return null;
+  }
   const custom = isResetDay(customDay);
   let day: number;
   if (custom) {
     day = customDay;
   } else {
     const timestamp = resolveExpireTimestamp(expiredAt);
-    if (timestamp == null || (timestamp - now) / DAY_MS > LONG_TERM_EXPIRE_DAYS) return null;
+    if (timestamp == null || (timestamp - now) / DAY_MS > LONG_TERM_EXPIRE_DAYS) {
+      return null;
+    }
     day = shanghaiDateParts(timestamp).day;
   }
 
   const today = shanghaiDateParts(now);
   let next = resetDateInMonth(today, 0, day);
   // 当天整天显示“今日重置”，次日再滚动至下一月。
-  if (next.day < today.day) next = resetDateInMonth(today, 1, day);
+  if (next.day < today.day) {
+    next = resetDateInMonth(today, 1, day);
+  }
   const days = calendarDaysBetween(today, next);
   const dateLabel = formatDateParts(next);
   return {

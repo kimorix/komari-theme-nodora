@@ -24,7 +24,9 @@ function subscribePageTitle(listener: () => void) {
 const getPageTitle = () => pageTitle;
 
 function setPageTitle(next: string | null) {
-  if (pageTitle === next) return;
+  if (pageTitle === next) {
+    return;
+  }
   pageTitle = next;
   titleListeners.forEach((listener) => listener());
 }

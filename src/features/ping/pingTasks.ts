@@ -11,13 +11,17 @@ export const HOMEPAGE_MULTI_PING_TASK_COUNT = 3;
 const invertedBindingsCache = new WeakMap<HomepagePingTaskBindings, Map<string, number>>();
 
 function parseTaskId(taskId: string) {
-  if (!/^\d+$/.test(taskId)) return null;
+  if (!/^\d+$/.test(taskId)) {
+    return null;
+  }
   const parsed = Number(taskId);
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
 }
 
 export function normalizeHomepageMultiPingTaskIds(value: unknown): number[] {
-  if (!Array.isArray(value)) return [];
+  if (!Array.isArray(value)) {
+    return [];
+  }
 
   const normalized: number[] = [];
   for (const raw of value) {
@@ -27,9 +31,13 @@ export function normalizeHomepageMultiPingTaskIds(value: unknown): number[] {
         : typeof raw === "string"
           ? parseTaskId(raw)
           : null;
-    if (taskId == null || normalized.includes(taskId)) continue;
+    if (taskId == null || normalized.includes(taskId)) {
+      continue;
+    }
     normalized.push(taskId);
-    if (normalized.length === HOMEPAGE_MULTI_PING_TASK_COUNT) break;
+    if (normalized.length === HOMEPAGE_MULTI_PING_TASK_COUNT) {
+      break;
+    }
   }
   return normalized;
 }
@@ -39,7 +47,9 @@ export function normalizeHomepageMultiPingTaskIds(value: unknown): number[] {
  * 保证归一化结果的键顺序稳定。归一化三处（本文件两处 + carrierRoutes 一处）共用。
  */
 export function sortedRecordEntries(value: unknown): Array<[string, unknown]> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return [];
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return [];
+  }
   return Object.entries(value).sort(([left], [right]) =>
     left.trim().localeCompare(right.trim()),
   );
@@ -57,7 +67,9 @@ export function normalizeHomepageMultiPingNodeTaskIds(
     // 混着全局任务补位反而会让卡片上三条延迟的运营商归属错乱,所以整条丢弃、回落
     // 全局任务;被丢弃的 uuid 可用 findIncompleteHomepageMultiPingNodeTaskIds 查到,
     // 管理页与调用方不要把它当成“已配置逐台任务”。
-    if (!uuid || taskIds.length !== HOMEPAGE_MULTI_PING_TASK_COUNT) continue;
+    if (!uuid || taskIds.length !== HOMEPAGE_MULTI_PING_TASK_COUNT) {
+      continue;
+    }
     normalized[uuid] = taskIds;
   }
   return normalized;
@@ -78,7 +90,9 @@ export function findIncompleteHomepageMultiPingNodeTaskIds(
   const incomplete: string[] = [];
   for (const [rawUuid, rawTaskIds] of Object.entries(value)) {
     const uuid = rawUuid.trim();
-    if (!uuid || !Array.isArray(rawTaskIds) || rawTaskIds.length === 0) continue;
+    if (!uuid || !Array.isArray(rawTaskIds) || rawTaskIds.length === 0) {
+      continue;
+    }
     if (
       normalizeHomepageMultiPingTaskIds(rawTaskIds).length !==
       HOMEPAGE_MULTI_PING_TASK_COUNT
@@ -96,7 +110,9 @@ export function normalizeHomepageMultiPingNodeLabels(
   const entries = sortedRecordEntries(value);
   for (const [rawUuid, rawLabels] of entries) {
     const uuid = rawUuid.trim();
-    if (!uuid || !Array.isArray(rawLabels)) continue;
+    if (!uuid || !Array.isArray(rawLabels)) {
+      continue;
+    }
     const labels = Array.from(
       { length: HOMEPAGE_MULTI_PING_TASK_COUNT },
       (_, slot) => {
@@ -104,7 +120,9 @@ export function normalizeHomepageMultiPingNodeLabels(
         return typeof raw === "string" ? raw.trim() : "";
       },
     );
-    if (labels.every((label) => label === "")) continue;
+    if (labels.every((label) => label === "")) {
+      continue;
+    }
     normalized[uuid] = labels;
   }
   return normalized;
@@ -197,10 +215,14 @@ export function detectPingTaskCarrier(task: {
   const name = (task.name ?? "").toLowerCase();
   const target = (task.target ?? "").toLowerCase();
   for (const { carrier, pattern } of CARRIER_NAME_PATTERNS) {
-    if (pattern.test(name) || pattern.test(target)) return carrier;
+    if (pattern.test(name) || pattern.test(target)) {
+      return carrier;
+    }
   }
   for (const { carrier, pattern } of CARRIER_LINE_PATTERNS) {
-    if (pattern.test(name)) return carrier;
+    if (pattern.test(name)) {
+      return carrier;
+    }
   }
   return null;
 }
@@ -216,9 +238,13 @@ export function matchCarrierPingTasks(
   const matched: Partial<Record<MultiPingCarrier, number>> = {};
   for (const task of tasks) {
     const carrier = detectPingTaskCarrier(task);
-    if (carrier == null || matched[carrier] != null) continue;
+    if (carrier == null || matched[carrier] != null) {
+      continue;
+    }
     matched[carrier] = task.id;
-    if (matched.ct != null && matched.cu != null && matched.cm != null) break;
+    if (matched.ct != null && matched.cu != null && matched.cm != null) {
+      break;
+    }
   }
   return matched.ct != null && matched.cu != null && matched.cm != null
     ? [matched.ct, matched.cu, matched.cm]
@@ -230,7 +256,9 @@ export function createHomepageMultiPingTaskOverride(
   globalTaskIds: number[],
   availableTaskIds: number[],
 ): number[] | null {
-  if (currentTaskIds) return null;
+  if (currentTaskIds) {
+    return null;
+  }
 
   const available = new Set(
     availableTaskIds.filter(
@@ -256,7 +284,9 @@ export function normalizeHomepagePingTaskBindings(
   const normalized: HomepagePingTaskBindings = {};
   for (const [taskId, clients] of Object.entries(value)) {
     const numericTaskId = parseTaskId(taskId);
-    if (numericTaskId == null || !Array.isArray(clients)) continue;
+    if (numericTaskId == null || !Array.isArray(clients)) {
+      continue;
+    }
 
     const uniqueClients = Array.from(
       new Set(
@@ -282,7 +312,9 @@ export function invertHomepagePingTaskBindings(
   bindings: HomepagePingTaskBindings,
 ): Map<string, number> {
   const cached = invertedBindingsCache.get(bindings);
-  if (cached) return cached;
+  if (cached) {
+    return cached;
+  }
 
   const selectedTaskByClient = new Map<string, number>();
   const entries = Object.entries(normalizeHomepagePingTaskBindings(bindings)).sort(
@@ -291,7 +323,9 @@ export function invertHomepagePingTaskBindings(
 
   for (const [taskId, clients] of entries) {
     const numericTaskId = parseTaskId(taskId);
-    if (numericTaskId == null) continue;
+    if (numericTaskId == null) {
+      continue;
+    }
     for (const client of clients) {
       if (!selectedTaskByClient.has(client)) {
         selectedTaskByClient.set(client, numericTaskId);
@@ -321,7 +355,9 @@ export function resolveHomepagePingSelections(
   const multiTaskIdsByClient = new Map<string, number[]>();
 
   for (const uuid of clientUuids) {
-    if (!uuid) continue;
+    if (!uuid) {
+      continue;
+    }
     const selectedTaskIds = resolveHomepageMultiPingTaskIds(
       uuid,
       multiTaskIds,
@@ -332,7 +368,9 @@ export function resolveHomepagePingSelections(
       continue;
     }
     const singleTaskId = singleTaskByClient.get(uuid);
-    if (singleTaskId != null) singleTaskIdsByClient.set(uuid, [singleTaskId]);
+    if (singleTaskId != null) {
+      singleTaskIdsByClient.set(uuid, [singleTaskId]);
+    }
   }
 
   const requestedTaskIdsByClient = new Map([

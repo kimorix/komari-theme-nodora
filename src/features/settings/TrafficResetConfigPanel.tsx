@@ -43,8 +43,12 @@ export function TrafficResetConfigPanel({
     const keyword = search.trim().toLowerCase();
     return clients.filter((client) => {
       const custom = days[client.uuid] != null;
-      if (filter === "custom" && !custom) return false;
-      if (filter === "default" && custom) return false;
+      if (filter === "custom" && !custom) {
+        return false;
+      }
+      if (filter === "default" && custom) {
+        return false;
+      }
       return [client.name, client.uuid, client.group, client.region].some((value) =>
         value.toLowerCase().includes(keyword),
       );
@@ -66,8 +70,12 @@ export function TrafficResetConfigPanel({
   const applyDay = (uuids: string[], value: string) => {
     const next = { ...days };
     for (const uuid of uuids) {
-      if (value === "") delete next[uuid];
-      else next[uuid] = Number(value);
+      if (value === "") {
+        delete next[uuid];
+      }
+      else {
+        next[uuid] = Number(value);
+      }
     }
     onChange(next);
   };
@@ -80,7 +88,9 @@ export function TrafficResetConfigPanel({
       aria-describedby="traffic-reset-description"
       onCancel={onClose}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
       }}
     >
       <header className="multi-ping-config-header">
@@ -168,8 +178,12 @@ export function TrafficResetConfigPanel({
                     aria-label={`选择 ${name}`}
                     onChange={(event) => {
                       const next = new Set(selected);
-                      if (event.target.checked) next.add(client.uuid);
-                      else next.delete(client.uuid);
+                      if (event.target.checked) {
+                        next.add(client.uuid);
+                      }
+                      else {
+                        next.delete(client.uuid);
+                      }
                       setSelected(next);
                     }}
                   />

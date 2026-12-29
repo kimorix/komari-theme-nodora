@@ -40,7 +40,9 @@ export function useDisclosure() {
       return;
     }
     const dismiss = (event: Event) => {
-      if (event.target instanceof Element && event.target.closest(".node-mini-popover")) return;
+      if (event.target instanceof Element && event.target.closest(".node-mini-popover")) {
+        return;
+      }
       if (el.open && !el.contains(event.target as Node)) {
         el.open = false;
       }

@@ -13,7 +13,9 @@ import { NodePopover } from "@/components/ui/NodePopover";
  * 配了去程时标题改为「三网线路」。没有任何方向路线时不渲染;只配了去程的节点也渲染。
  */
 export function RouteIconPopover({ routes }: { routes: CarrierRoute[] }) {
-  if (cardCarrierRoutes(routes).length === 0) return null;
+  if (cardCarrierRoutes(routes).length === 0) {
+    return null;
+  }
   const heading = routes.some((route) => route.out) ? "三网线路" : "回程路线";
   return (
     <NodePopover

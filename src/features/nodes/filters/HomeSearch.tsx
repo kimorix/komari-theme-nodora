@@ -6,7 +6,9 @@ import { HOME_SEARCH_MAX_LENGTH } from "./homeFilters";
 import { isImeKeyEvent } from "@/utils/ime";
 
 function isMacLike(): boolean {
-  if (typeof navigator === "undefined") return false;
+  if (typeof navigator === "undefined") {
+    return false;
+  }
   const platform =
     (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ??
     navigator.platform ??
@@ -15,8 +17,12 @@ function isMacLike(): boolean {
 }
 
 function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target.isContentEditable) return true;
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  if (target.isContentEditable) {
+    return true;
+  }
   const tag = target.tagName;
   return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
 }
@@ -56,7 +62,9 @@ export const HomeSearch = memo(function HomeSearch({
     setDraft(value);
   }, [value]);
   useEffect(() => {
-    if (composing || draft === value) return undefined;
+    if (composing || draft === value) {
+      return undefined;
+    }
     const timer = window.setTimeout(() => onChangeRef.current(draft), 180);
     return () => window.clearTimeout(timer);
   }, [composing, draft, value]);
@@ -65,13 +73,17 @@ export const HomeSearch = memo(function HomeSearch({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing) return;
+      if (event.defaultPrevented || event.isComposing) {
+        return;
+      }
       const isPaletteKey =
         (event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "k";
       const isSlash =
         event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey &&
         !isEditableTarget(event.target);
-      if (!isPaletteKey && !isSlash) return;
+      if (!isPaletteKey && !isSlash) {
+        return;
+      }
       event.preventDefault();
       flushSync(() => setOpened(true));
       inputRef.current?.focus();
@@ -148,7 +160,9 @@ export const HomeSearch = memo(function HomeSearch({
           setOpened(false);
         }}
         onKeyDown={(event) => {
-          if (isImeKeyEvent(event.nativeEvent)) return;
+          if (isImeKeyEvent(event.nativeEvent)) {
+            return;
+          }
           if (event.key === "Escape") {
             event.preventDefault();
             setDraft("");
@@ -187,7 +201,9 @@ export const HomeSearch = memo(function HomeSearch({
     </div>
   );
 
-  if (!collapsible) return field;
+  if (!collapsible) {
+    return field;
+  }
 
   return (
     <div className="home-search-sheet">

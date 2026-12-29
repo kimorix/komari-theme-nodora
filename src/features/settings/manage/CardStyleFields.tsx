@@ -30,8 +30,12 @@ export function CardStyleFields({ draft, patch }: { draft: ThemeDraft; patch: Pa
   };
   const setOverride = (view: CardStyleView, value: string) => {
     const next = { ...byView };
-    if (value === FOLLOW || !isCardStyle(value)) delete next[view];
-    else next[view] = value;
+    if (value === FOLLOW || !isCardStyle(value)) {
+      delete next[view];
+    }
+    else {
+      next[view] = value;
+    }
     patch("cardStyleByView", normalizeCardStyleByView(next, defaultStyle));
   };
 

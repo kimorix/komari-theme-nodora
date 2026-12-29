@@ -30,7 +30,9 @@ export function summarizeOverviewNodes(nodes: readonly OverviewNodeInput[]): Ove
       summary.offlineNodes += 1;
       continue;
     }
-    if (node.online === true) summary.onlineNodes += 1;
+    if (node.online === true) {
+      summary.onlineNodes += 1;
+    }
     summary.netUp += node.netUp;
     summary.netDown += node.netDown;
   }

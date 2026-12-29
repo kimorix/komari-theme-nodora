@@ -17,10 +17,14 @@ const listeners = new Set<() => void>();
 let current: DetailOrigin | null = readStored();
 
 function parseStored(raw: string | null): DetailOrigin | null {
-  if (!raw) return null;
+  if (!raw) {
+    return null;
+  }
   try {
     const parsed = JSON.parse(raw) as Partial<DetailOrigin>;
-    if (typeof parsed.search !== "string") return null;
+    if (typeof parsed.search !== "string") {
+      return null;
+    }
     return {
       search: parsed.search,
       idx: typeof parsed.idx === "number" ? parsed.idx : null,
@@ -31,16 +35,24 @@ function parseStored(raw: string | null): DetailOrigin | null {
 }
 
 function readStored(): DetailOrigin | null {
-  if (typeof window === "undefined") return null;
+  if (typeof window === "undefined") {
+    return null;
+  }
   return parseStored(window.sessionStorage.getItem(STORAGE_KEY));
 }
 
 function setOrigin(next: DetailOrigin | null) {
-  if (current === next) return;
+  if (current === next) {
+    return;
+  }
   current = next;
   try {
-    if (next) window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    else window.sessionStorage.removeItem(STORAGE_KEY);
+    if (next) {
+      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    }
+    else {
+      window.sessionStorage.removeItem(STORAGE_KEY);
+    }
   } catch {
     // 隐私模式等写不进去时只保留内存态
   }

@@ -65,10 +65,18 @@ export interface HomeSortContext {
 
 // 0=参与排序，1=无有效排序值，2=离线；后两段按 weight 排列。
 function segmentOf(node: HomeNodeSummary, field: HomeSortField, ctx: HomeSortContext): 0 | 1 | 2 {
-  if (node.online === false) return 2;
-  if (field === "speed") return ctx.speedActive.has(node.uuid) ? 0 : 1;
-  if (field === "price") return ctx.priceByUuid.get(node.uuid) != null ? 0 : 1;
-  if (field === "todayTraffic") return ctx.todayTrafficByUuid.get(node.uuid) != null ? 0 : 1;
+  if (node.online === false) {
+    return 2;
+  }
+  if (field === "speed") {
+    return ctx.speedActive.has(node.uuid) ? 0 : 1;
+  }
+  if (field === "price") {
+    return ctx.priceByUuid.get(node.uuid) != null ? 0 : 1;
+  }
+  if (field === "todayTraffic") {
+    return ctx.todayTrafficByUuid.get(node.uuid) != null ? 0 : 1;
+  }
   return 0;
 }
 
@@ -112,18 +120,24 @@ export function sortHomeNodes(
       uuid: node.uuid,
     }))
     .sort((a, b) => {
-      if (a.segment !== b.segment) return a.segment - b.segment;
+      if (a.segment !== b.segment) {
+        return a.segment - b.segment;
+      }
 
       if (a.segment === 0) {
         const cmp =
           typeof a.primary === "string" || typeof b.primary === "string"
             ? String(a.primary).localeCompare(String(b.primary), "zh-CN")
             : a.primary - b.primary;
-        if (cmp !== 0) return cmp * factor;
+        if (cmp !== 0) {
+          return cmp * factor;
+        }
       }
 
       // 兜底键不受方向影响，保持顺序稳定。
-      if (a.weight !== b.weight) return a.weight - b.weight;
+      if (a.weight !== b.weight) {
+        return a.weight - b.weight;
+      }
       return a.uuid.localeCompare(b.uuid);
     })
     .map((entry) => entry.node);
@@ -144,10 +158,14 @@ export function reconcileSpeedOrder(
   };
   for (const uuid of frozenUuids) {
     const node = byUuid.get(uuid);
-    if (node) place(node);
+    if (node) {
+      place(node);
+    }
   }
   for (const node of nodes) {
-    if (!used.has(node.uuid)) place(node);
+    if (!used.has(node.uuid)) {
+      place(node);
+    }
   }
   return [...online, ...offline];
 }

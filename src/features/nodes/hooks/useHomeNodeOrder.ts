@@ -42,7 +42,9 @@ export function useHomeNodeOrder({
   const nodesRef = useRef(nodes);
   useEffect(() => {
     if (field !== SORT_FIELD_SPEED) {
-      if (ringRef.current.size) ringRef.current.clear();
+      if (ringRef.current.size) {
+        ringRef.current.clear();
+      }
       return;
     }
     nodesRef.current = nodes;
@@ -54,18 +56,24 @@ export function useHomeNodeOrder({
       const arr = ring.get(node.uuid);
       if (arr) {
         arr.push(total);
-        if (arr.length > HOME_SPEED_SAMPLE_WINDOW) arr.shift();
+        if (arr.length > HOME_SPEED_SAMPLE_WINDOW) {
+          arr.shift();
+        }
       } else {
         ring.set(node.uuid, [total]);
       }
     }
     for (const uuid of ring.keys()) {
-      if (!seen.has(uuid)) ring.delete(uuid);
+      if (!seen.has(uuid)) {
+        ring.delete(uuid);
+      }
     }
   }, [nodes, field]);
 
   const stableOrder = useMemo(() => {
-    if (field === SORT_FIELD_SPEED) return null;
+    if (field === SORT_FIELD_SPEED) {
+      return null;
+    }
     return sortHomeNodes(nodes, field, direction, {
       nameByUuid,
       speedAvgByUuid: EMPTY_NUMBER_MAP,
@@ -91,10 +99,14 @@ export function useHomeNodeOrder({
       }
       const next = new Set<string>();
       for (const node of current) {
-        if (node.online === false) continue;
+        if (node.online === false) {
+          continue;
+        }
         const value = avg.get(node.uuid) ?? 0;
         const threshold = activeRef.current.has(node.uuid) ? HOME_SPEED_EXIT_BPS : HOME_SPEED_ENTER_BPS;
-        if (value >= threshold) next.add(node.uuid);
+        if (value >= threshold) {
+          next.add(node.uuid);
+        }
       }
       activeRef.current = next;
       const ordered = sortHomeNodes(current, SORT_FIELD_SPEED, direction, {

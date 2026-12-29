@@ -9,8 +9,12 @@ import { latencyHeatColor } from "@/features/nodes/model/metricTone";
 type Tone = "ok" | "warn" | "bad";
 
 function usageTone(pct: number): Tone {
-  if (pct >= 90) return "bad";
-  if (pct >= 75) return "warn";
+  if (pct >= 90) {
+    return "bad";
+  }
+  if (pct >= 75) {
+    return "warn";
+  }
   return "ok";
 }
 
@@ -82,11 +86,17 @@ function Kpi({
 
 function usePingKpi(uuid: string, enabled: boolean) {
   const { data, isPending } = usePingRecords(uuid, 1, enabled);
-  if (!enabled) return { state: "off" as const };
-  if (isPending) return { state: "loading" as const };
+  if (!enabled) {
+    return { state: "off" as const };
+  }
+  if (isPending) {
+    return { state: "loading" as const };
+  }
   const stats = (data?.stats ?? []).filter((stat) => !stat.client || stat.client === uuid);
   const lines = data?.tasks.length ?? 0;
-  if (!lines) return { state: "empty" as const };
+  if (!lines) {
+    return { state: "empty" as const };
+  }
   const avgs = stats.map((stat) => stat.avg).filter((v): v is number => v != null && v >= 0);
   const total = stats.reduce((sum, stat) => sum + stat.total, 0);
   const valid = stats.reduce((sum, stat) => sum + stat.valid, 0);
@@ -107,7 +117,9 @@ export function InstanceKpis({ uuid, pingEnabled }: { uuid: string; pingEnabled:
   const meta = useNodeMeta(uuid);
   const metrics = useNodeMetrics(uuid);
   const ping = usePingKpi(uuid, pingEnabled);
-  if (!meta || !metrics) return null;
+  if (!meta || !metrics) {
+    return null;
+  }
 
   const cores = meta.cpu_cores > 0 ? meta.cpu_cores : 1;
   const loadPct = (metrics.load1 / cores) * 100;

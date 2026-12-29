@@ -120,7 +120,9 @@ export interface CostPremiumEntry {
 
 function parseLocalDateKey(value: string) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) return null;
+  if (!match) {
+    return null;
+  }
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
@@ -134,7 +136,9 @@ function parseLocalDateKey(value: string) {
 
 function parseAcquiredTimestamp(value: string) {
   const localDate = parseLocalDateKey(value);
-  if (localDate != null) return localDate;
+  if (localDate != null) {
+    return localDate;
+  }
   const parsed = Date.parse(value);
   return Number.isFinite(parsed) ? parsed : null;
 }
@@ -147,12 +151,16 @@ function normalizeAcquiredAt(value: unknown) {
 // 以节点 uuid 为 key。旧版纯数字自动升格为 { amount };非法日期/收购价只丢字段不丢条目;
 // 溢价 0 且无收购价的条目整条丢弃(带收购价的 0 溢价是合法记录)。
 export function normalizeCostPremiums(value: unknown): Record<string, CostPremiumEntry> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return {};
+  }
 
   const result: Record<string, CostPremiumEntry> = {};
   for (const [uuid, raw] of Object.entries(value as Record<string, unknown>)) {
     const key = uuid.trim();
-    if (!key) continue;
+    if (!key) {
+      continue;
+    }
 
     let amount: number;
     let paidCny: number | undefined;
@@ -161,14 +169,20 @@ export function normalizeCostPremiums(value: unknown): Record<string, CostPremiu
       const entry = raw as Record<string, unknown>;
       amount = Number(entry.amount);
       const rawPaid = Number(entry.paidCny);
-      if (entry.paidCny != null && Number.isFinite(rawPaid) && rawPaid >= 0) paidCny = rawPaid;
+      if (entry.paidCny != null && Number.isFinite(rawPaid) && rawPaid >= 0) {
+        paidCny = rawPaid;
+      }
       acquiredAt = normalizeAcquiredAt(entry.acquiredAt);
     } else {
       amount = Number(raw);
     }
 
-    if (!Number.isFinite(amount)) amount = 0;
-    if (amount === 0 && paidCny == null) continue;
+    if (!Number.isFinite(amount)) {
+      amount = 0;
+    }
+    if (amount === 0 && paidCny == null) {
+      continue;
+    }
     result[key] = {
       amount,
       ...(paidCny != null ? { paidCny } : {}),
@@ -206,9 +220,13 @@ function premiumAmortMonths(
   expiredAt: string | number | null | undefined,
   now: number,
 ): number | null {
-  if (!acquiredAt) return null;
+  if (!acquiredAt) {
+    return null;
+  }
   const acquiredMs = parseAcquiredTimestamp(acquiredAt);
-  if (acquiredMs == null || acquiredMs > now) return null;
+  if (acquiredMs == null || acquiredMs > now) {
+    return null;
+  }
 
   const expiresMs = resolveExpireTimestamp(expiredAt);
   const span =
@@ -224,11 +242,17 @@ function premiumRemainingValue(
   expiredAt: string | number | null | undefined,
   now: number,
 ) {
-  if (premium === 0) return 0;
+  if (premium === 0) {
+    return 0;
+  }
   const expiresMs = resolveExpireTimestamp(expiredAt);
   // 无到期或长期资产没有可靠的终点，保留全部溢价，不伪造摊销进度。
-  if (expiresMs == null || expiresMs - now >= AMORT_LONG_TERM_MS) return premium;
-  if (expiresMs <= now) return 0;
+  if (expiresMs == null || expiresMs - now >= AMORT_LONG_TERM_MS) {
+    return premium;
+  }
+  if (expiresMs <= now) {
+    return 0;
+  }
 
   const acquiredMs = acquiredAt ? parseAcquiredTimestamp(acquiredAt) : null;
   if (
@@ -267,7 +291,9 @@ function currencyCode(value: unknown) {
   const raw = String(value ?? "").trim();
   // 未设置的货币默认按运营者的目标货币(CNY)算,而不是 USD——默认成 USD 会让没填货币、按 CNY 定价的
   // 节点在总额和剩余价值里被悄悄乘上 USD 汇率(约 7 倍)。
-  if (!raw) return COST_TARGET_CURRENCY;
+  if (!raw) {
+    return COST_TARGET_CURRENCY;
+  }
 
   const key = raw.toUpperCase().replace(/\s+/g, "").replace("＄", "$");
   return CURRENCY_ALIASES[key] || (/^[A-Z]{3}$/.test(key) ? key : "");
@@ -279,11 +305,19 @@ function billingCycleDays(value: unknown): number {
 }
 
 function cycleMonths(days: number) {
-  if (days === BILLING_CYCLE_DAYS.YEAR || days === BILLING_CYCLE_DAYS.COMMERCIAL_YEAR) return MONTHS_PER_YEAR;
-  if (days === BILLING_CYCLE_DAYS.MONTH) return 1;
+  if (days === BILLING_CYCLE_DAYS.YEAR || days === BILLING_CYCLE_DAYS.COMMERCIAL_YEAR) {
+    return MONTHS_PER_YEAR;
+  }
+  if (days === BILLING_CYCLE_DAYS.MONTH) {
+    return 1;
+  }
   // 整年倍数(2 年 =730、3 年 =1095…)用 /365 精确年化,而不是用 /30 兜底(那样多年周期会偏低约 1.4%)。
-  if (days > 0 && days % BILLING_CYCLE_DAYS.YEAR === 0) return (days / BILLING_CYCLE_DAYS.YEAR) * MONTHS_PER_YEAR;
-  if (days > 0) return days / BILLING_CYCLE_DAYS.MONTH;
+  if (days > 0 && days % BILLING_CYCLE_DAYS.YEAR === 0) {
+    return (days / BILLING_CYCLE_DAYS.YEAR) * MONTHS_PER_YEAR;
+  }
+  if (days > 0) {
+    return days / BILLING_CYCLE_DAYS.MONTH;
+  }
   return 0;
 }
 
@@ -296,15 +330,21 @@ function remainingCycleValue(
   const expiresMs = resolveExpireTimestamp(expiredAt);
   // 没有真实到期(未设置 / 永久 / Go 零时哨兵):当成下面 >100 年的情况——永久 / 一次性购买仍算作
   // 一个周期的预付价值,而不是从剩余总额里悄悄消失。
-  if (expiresMs == null) return price;
+  if (expiresMs == null) {
+    return price;
+  }
 
   const diffMs = expiresMs - atMs;
-  if (diffMs <= 0) return 0;
+  if (diffMs <= 0) {
+    return 0;
+  }
 
   // 到期超过 100 年的节点属于长期 / 一次性购买(后端自动续费也是这么处理的)——报一个周期的价值,
   // 而不是天文数字的倍数。
   const diffYears = diffMs / (DAY_MS * BILLING_CYCLE_DAYS.YEAR);
-  if (diffYears > 100) return price;
+  if (diffYears > 100) {
+    return price;
+  }
 
   if (cycleDays > 0) {
     // `price` 是单个账单周期的费用(后端每续一个周期就把到期时间往后推一期),所以仍剩的预付价值就是
@@ -340,13 +380,17 @@ function rateCacheKey(rateApiUrl: string): string {
 function readRateCache(cacheKey: string, allowExpired = false): ExchangeRateData | null {
   try {
     const cached = JSON.parse(localStorage.getItem(cacheKey) || "null") as unknown;
-    if (!cached || typeof cached !== "object" || Array.isArray(cached)) return null;
+    if (!cached || typeof cached !== "object" || Array.isArray(cached)) {
+      return null;
+    }
     const record = cached as Record<string, unknown>;
     const time = typeof record.time === "number" ? record.time : Number.NaN;
     const age = Date.now() - time;
     if (!Number.isFinite(time) || age < 0 || (!allowExpired && age >= RATE_CACHE_TTL_MS)) {
       // 过期/无效条目不再静默残留：立即删掉（allowExpired 的兜底读不删，调用方还指望它救急）。
-      if (!allowExpired) removeRateCacheEntry(cacheKey);
+      if (!allowExpired) {
+        removeRateCacheEntry(cacheKey);
+      }
       return null;
     }
     return { ...parseRatePayload(record), time };
@@ -368,9 +412,13 @@ function removeRateCacheEntry(cacheKey: string) {
 function isExpiredRateCacheEntry(raw: string | null, now = Date.now()): boolean {
   try {
     const cached = JSON.parse(raw || "null") as unknown;
-    if (!cached || typeof cached !== "object" || Array.isArray(cached)) return true;
+    if (!cached || typeof cached !== "object" || Array.isArray(cached)) {
+      return true;
+    }
     const time = (cached as Record<string, unknown>).time;
-    if (typeof time !== "number" || !Number.isFinite(time)) return true;
+    if (typeof time !== "number" || !Number.isFinite(time)) {
+      return true;
+    }
     const age = now - time;
     return age < 0 || age >= RATE_CACHE_TTL_MS;
   } catch {
@@ -441,7 +489,9 @@ export async function getExchangeRates(
 ): Promise<ExchangeRateData> {
   const cacheKey = rateCacheKey(rateApiUrl);
   const cached = options.ignoreCache ? null : readRateCache(cacheKey);
-  if (cached) return cached;
+  if (cached) {
+    return cached;
+  }
 
   try {
     const payload = await fetchWithTimeout(
@@ -464,7 +514,9 @@ export async function getExchangeRates(
     writeRateCache(cacheKey, data);
     return data;
   } catch (error) {
-    if (options.signal?.aborted) throw error;
+    if (options.signal?.aborted) {
+      throw error;
+    }
     const old = readRateCache(cacheKey, true);
     if (old) {
       return old;
@@ -479,9 +531,15 @@ function convertToCny(
   rates: Record<string, number>,
 ) {
   const code = currencyCode(currency);
-  if (!code) return null;
-  if (code === COST_TARGET_CURRENCY) return amount;
-  if (!rates[code] || !rates[COST_TARGET_CURRENCY]) return null;
+  if (!code) {
+    return null;
+  }
+  if (code === COST_TARGET_CURRENCY) {
+    return amount;
+  }
+  if (!rates[code] || !rates[COST_TARGET_CURRENCY]) {
+    return null;
+  }
   return (amount / rates[code]) * rates[COST_TARGET_CURRENCY];
 }
 
@@ -551,7 +609,9 @@ function nodeCostDetail(
   }
 
   const price = Number(node.price) || 0;
-  if (price <= 0) return { ...baseDetail, counted: false, note: "免费" };
+  if (price <= 0) {
+    return { ...baseDetail, counted: false, note: "免费" };
+  }
 
   const converted = convertToCny(price, node.currency, rates);
   if (converted == null || !Number.isFinite(converted)) {
@@ -588,7 +648,9 @@ export function calculateCostSummary(
     const isIgnored = nodeMatchesIdentitySet(node, ignored);
     const detail = nodeCostDetail(node, isIgnored, rates, premiums, now);
     details.push(detail);
-    if (isIgnored) continue;
+    if (isIgnored) {
+      continue;
+    }
     if (detail.counted) {
       // `totalCny` 是年化支出(月度 ×12),这样不同账单周期的节点能在同一口径上相加;永久/一次性节点
       // (monthly === 0)对这个周期性总额不贡献。
@@ -630,10 +692,14 @@ export function calculateCostPremiumBasisAt(
   now = Date.now(),
 ) {
   const atMs = acquiredAt ? parseAcquiredTimestamp(acquiredAt) : now;
-  if (atMs == null || atMs > now) return null;
+  if (atMs == null || atMs > now) {
+    return null;
+  }
 
   const node = nodes.find((item) => item.uuid === uuid);
-  if (!node) return null;
+  if (!node) {
+    return null;
+  }
   const detail = calculateCostSummary(
     [node],
     ignoredNodes,
@@ -641,8 +707,12 @@ export function calculateCostPremiumBasisAt(
     {},
     atMs,
   ).details[0];
-  if (!detail) return null;
-  if (detail.note === "免费") return 0;
+  if (!detail) {
+    return null;
+  }
+  if (detail.note === "免费") {
+    return 0;
+  }
   return detail.counted ? detail.remainingCny : null;
 }
 

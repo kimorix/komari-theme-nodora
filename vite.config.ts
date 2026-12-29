@@ -11,11 +11,11 @@ function preloadCriticalFontPlugin(): Plugin {
     transformIndexHtml: {
       order: "post",
       handler(_html, ctx) {
-        if (!ctx.bundle) return [];
+        if (!ctx.bundle) {return [];}
         const fontFile = Object.keys(ctx.bundle).find((fileName) =>
           /(^|\/)inter-latin-wght-normal-[^/]+\.woff2$/.test(fileName),
         );
-        if (!fontFile) return [];
+        if (!fontFile) {return [];}
         return [
           {
             tag: "link",
@@ -46,7 +46,7 @@ function asyncEntryCssPlugin(): Plugin {
     transformIndexHtml: {
       order: "post",
       handler(html, ctx) {
-        if (!ctx.bundle) return html;
+        if (!ctx.bundle) {return html;}
         let count = 0;
         const next = html.replace(
           /<link rel="stylesheet" crossorigin href="([^"]+)">/g,
@@ -60,7 +60,7 @@ function asyncEntryCssPlugin(): Plugin {
           },
         );
         // Vite 换了输出格式时要让构建失败，否则会悄悄退回白屏。
-        if (count === 0) throw new Error("async-entry-css: 没找到入口样式标签");
+        if (count === 0) {throw new Error("async-entry-css: 没找到入口样式标签");}
         return next;
       },
     },

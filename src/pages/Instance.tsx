@@ -65,7 +65,9 @@ function RangeSelector({
 function CopyViewLink() {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
-    if (!copied) return;
+    if (!copied) {
+      return;
+    }
     const timer = window.setTimeout(() => setCopied(false), 1600);
     return () => window.clearTimeout(timer);
   }, [copied]);
@@ -184,8 +186,12 @@ export function Instance() {
         (prev) => {
           const next = new URLSearchParams(prev);
           next.set("tab", tab);
-          if (hours == null) next.delete("range");
-          else next.set("range", formatRangeParam(hours));
+          if (hours == null) {
+            next.delete("range");
+          }
+          else {
+            next.set("range", formatRangeParam(hours));
+          }
           return next;
         },
         { replace: true, preventScrollReset: true },
@@ -222,12 +228,18 @@ export function Instance() {
         requestedTab === "ip" ||
         parseRangeParam(rangeParam) == null ||
         (configReady && pickRange(rangeParam, rangeOptions) == null));
-    if (!dropTab && !dropRange) return;
+    if (!dropTab && !dropRange) {
+      return;
+    }
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
-        if (dropTab) next.delete("tab");
-        if (dropRange) next.delete("range");
+        if (dropTab) {
+          next.delete("tab");
+        }
+        if (dropRange) {
+          next.delete("range");
+        }
         return next;
       },
       { replace: true, preventScrollReset: true },
@@ -246,7 +258,9 @@ export function Instance() {
     themeSettings.showPingChart,
   ]);
 
-  if (!uuid) return null;
+  if (!uuid) {
+    return null;
+  }
 
   if (!meta) {
     const message = storeStatus.hydrated

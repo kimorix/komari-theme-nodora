@@ -52,7 +52,9 @@ export function InfoTip({
     const root = rootRef.current;
     const bubble = bubbleRef.current;
     const button = buttonRef.current;
-    if (!root || !bubble || !button) return;
+    if (!root || !bubble || !button) {
+      return;
+    }
     const rootRect = root.getBoundingClientRect();
     const buttonRect = button.getBoundingClientRect();
     const boundaryEl = root.closest("[data-tip-boundary]");
@@ -70,17 +72,25 @@ export function InfoTip({
 
   const close = useCallback((restoreFocus: boolean) => {
     setOpen(false);
-    if (restoreFocus) buttonRef.current?.focus();
+    if (restoreFocus) {
+      buttonRef.current?.focus();
+    }
   }, []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     const onPointerDown = (event: PointerEvent) => {
-      if (rootRef.current?.contains(event.target as Node)) return;
+      if (rootRef.current?.contains(event.target as Node)) {
+        return;
+      }
       close(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close(true);
+      if (event.key === "Escape") {
+        close(true);
+      }
     };
     document.addEventListener("pointerdown", onPointerDown, true);
     document.addEventListener("keydown", onKeyDown);

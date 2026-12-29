@@ -46,8 +46,12 @@ export const CompactCardData = memo(function CompactCardData({
   const up = rateCell(upRate, stale);
   const down = rateCell(downRate, stale);
   const footerItems: { key: string; node: ReactNode }[] = [];
-  if (showBilling) footerItems.push({ key: "price", node: <b>{renewalPrice ?? "—"}</b> });
-  if (showOnline) footerItems.push({ key: "online", node: <span>在线 <b>{onlineFor.value}</b> {onlineFor.unit}</span> });
+  if (showBilling) {
+    footerItems.push({ key: "price", node: <b>{renewalPrice ?? "—"}</b> });
+  }
+  if (showOnline) {
+    footerItems.push({ key: "online", node: <span>在线 <b>{onlineFor.value}</b> {onlineFor.unit}</span> });
+  }
   if (showBilling) {
     footerItems.push({
       key: "expire",

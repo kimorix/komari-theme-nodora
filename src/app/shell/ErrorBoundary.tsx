@@ -11,15 +11,21 @@ interface ErrorBoundaryState {
 }
 
 function getErrorMessage(error: unknown) {
-  if (error instanceof Error && error.message) return error.message;
-  if (typeof error === "string" && error.trim()) return error;
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  if (typeof error === "string" && error.trim()) {
+    return error;
+  }
   return "页面渲染时发生异常";
 }
 
 // 只取 path 和 view 标记,不带完整 query/hash:以后这些里可能夹带 token,
 // 会通过用户截图泄露出去。
 function safeLocation(): string {
-  if (typeof location === "undefined") return "(n/a)";
+  if (typeof location === "undefined") {
+    return "(n/a)";
+  }
   const view = /[?&]view=([^&]+)/.exec(location.search || "");
   return `${location.origin}${location.pathname}${view ? `?view=${view[1]}` : ""}`;
 }

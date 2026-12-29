@@ -12,15 +12,23 @@ import type { PublicConfig } from "@/types/komari";
 
 // 排序保存状态文案：保存中 > 已保存 > 无状态。
 function resolveFilterOrderStatus(isPending: boolean, isSuccess: boolean): string {
-  if (isPending) return "正在保存排序";
-  if (isSuccess) return "排序已保存";
+  if (isPending) {
+    return "正在保存排序";
+  }
+  if (isSuccess) {
+    return "排序已保存";
+  }
   return "";
 }
 
 // 排序保存失败文案：未失败返回 null；登录过期与一般失败分开提示。
 function resolveFilterOrderErrorMessage(isError: boolean, accessExpired: boolean): string | null {
-  if (!isError) return null;
-  if (accessExpired) return "登录状态已失效，请重新登录后调整排序。";
+  if (!isError) {
+    return null;
+  }
+  if (accessExpired) {
+    return "登录状态已失效，请重新登录后调整排序。";
+  }
   return "排序保存失败，已恢复原顺序，请重试。";
 }
 
@@ -61,10 +69,16 @@ export function useHomeFilterOrder() {
     },
     onError: (saveError, { theme, change }, context) => {
       queryClient.setQueryData<PublicConfig>(PUBLIC_CONFIG_QUERY_KEY, (current) => {
-        if (!current || current.theme !== theme) return current;
+        if (!current || current.theme !== theme) {
+          return current;
+        }
         const settings = { ...current.theme_settings };
-        if (context?.previousOrder === undefined) delete settings[change.field];
-        else settings[change.field] = context.previousOrder;
+        if (context?.previousOrder === undefined) {
+          delete settings[change.field];
+        }
+        else {
+          settings[change.field] = context.previousOrder;
+        }
         return { ...current, theme_settings: settings };
       });
       if (saveError instanceof ApiRequestError && isAuthExpiredStatus(saveError.status)) {
@@ -78,13 +92,17 @@ export function useHomeFilterOrder() {
   });
 
   useEffect(() => {
-    if (!isError) return;
+    if (!isError) {
+      return;
+    }
     const timer = window.setTimeout(reset, SAVE_ERROR_RESET_MS);
     return () => window.clearTimeout(timer);
   }, [isError, reset]);
 
   const reorder = useCallback((change: HomeFilterOrderChange) => {
-    if (!authorized || !config?.theme || savingRef.current) return;
+    if (!authorized || !config?.theme || savingRef.current) {
+      return;
+    }
     savingRef.current = true;
     mutate({ theme: config.theme, change });
   }, [authorized, config?.theme, mutate]);

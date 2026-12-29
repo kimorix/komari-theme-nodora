@@ -23,7 +23,9 @@ import {
 // 去程-only 的运营商也显示(主线取去程),与详情页一致。
 export function CarrierRouteBadge({ routes }: { routes: ReadonlyArray<CarrierRoute> }) {
   const visible = cardCarrierRoutes(routes);
-  if (visible.length === 0) return null;
+  if (visible.length === 0) {
+    return null;
+  }
   // 提示里列全部运营商(含只配去程的),卡片上只有回程。
   const title = formatCarrierRoutesTitle(routes);
   return (
@@ -72,7 +74,9 @@ function BackLegText({ route }: { route: CarrierRoute }) {
 export function HeroRouteStrip({ routes }: { routes: ReadonlyArray<CarrierRoute> }) {
   const segments = heroRouteSegments(routes);
   const mobile = useMediaQuery(MOBILE_VIEWPORT_QUERY);
-  if (segments.length === 0) return null;
+  if (segments.length === 0) {
+    return null;
+  }
   const title = formatCarrierRoutesTitle(routes);
   const label = title.replace(/\n/g, "，");
   if (mobile) {

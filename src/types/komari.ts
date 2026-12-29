@@ -13,8 +13,12 @@ const looseNumber = z
 const looseBool = z
   .union([z.boolean(), z.number(), z.string()])
   .transform((v) => {
-    if (typeof v === "boolean") return v;
-    if (typeof v === "number") return v !== 0;
+    if (typeof v === "boolean") {
+      return v;
+    }
+    if (typeof v === "number") {
+      return v !== 0;
+    }
 
     const normalized = v.trim().toLowerCase();
     if (

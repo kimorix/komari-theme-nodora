@@ -42,21 +42,29 @@ function valueAtWeightedIndex(sorted: WeightedLatency[], index: number) {
   let offset = 0;
   for (const sample of sorted) {
     offset += sample.weight;
-    if (index < offset) return sample.value;
+    if (index < offset) {
+      return sample.value;
+    }
   }
   return sorted[sorted.length - 1]?.value ?? null;
 }
 
 function percentileFromWeighted(sorted: WeightedLatency[], ratio: number) {
   const total = sorted.reduce((sum, sample) => sum + sample.weight, 0);
-  if (total <= 0) return null;
+  if (total <= 0) {
+    return null;
+  }
   const index = (total - 1) * ratio;
   const lower = Math.floor(index);
   const upper = Math.ceil(index);
   const lowerValue = valueAtWeightedIndex(sorted, lower);
   const upperValue = valueAtWeightedIndex(sorted, upper);
-  if (lowerValue == null || upperValue == null) return null;
-  if (lower === upper) return lowerValue;
+  if (lowerValue == null || upperValue == null) {
+    return null;
+  }
+  if (lower === upper) {
+    return lowerValue;
+  }
   const weight = index - lower;
   return lowerValue + (upperValue - lowerValue) * weight;
 }
@@ -199,7 +207,9 @@ export function PingChart({
   );
 
   const chartPoints = useMemo(() => {
-    if (!data?.records.length || !tasks.length) return null;
+    if (!data?.records.length || !tasks.length) {
+      return null;
+    }
     const taskIntervals = tasks
       .map((task) => task.interval)
       .filter((value): value is number => typeof value === "number" && value > 0);
@@ -233,7 +243,9 @@ export function PingChart({
 
   // 对齐结果独立缓存；仅对当前指标执行断点处理和降采样，削峰不影响丢包率。
   const latencyChart = useMemo(() => {
-    if (!chartPoints || chartMetric !== "latency") return null;
+    if (!chartPoints || chartMetric !== "latency") {
+      return null;
+    }
     let points = chartPoints.latencyPoints;
     if (cutPeak && taskKeys.length > 0) {
       points = cutPeakValues(points, taskKeys);
@@ -255,7 +267,9 @@ export function PingChart({
   }, [chartMetric, chartPoints, cutPeak, taskKeys]);
 
   const lossChart = useMemo(() => {
-    if (!chartPoints || chartMetric !== "loss") return null;
+    if (!chartPoints || chartMetric !== "loss") {
+      return null;
+    }
     const lossPoints = insertMetricGapSentinels(
       chartPoints.lossPoints,
       chartPoints.gapOptions,
@@ -279,12 +293,16 @@ export function PingChart({
   const chart = chartMetric === "loss" ? lossChart : latencyChart;
 
   useEffect(() => {
-    if (chart) chartRef.current = chart;
+    if (chart) {
+      chartRef.current = chart;
+    }
   }, [chart]);
 
   const requestedXRange = useMemo(() => historyChartRangeSeconds(data), [data]);
   const coverageMeta = useMemo(() => {
-    if (!data) return null;
+    if (!data) {
+      return null;
+    }
     const taskIntervals = tasks
       .map((task) => task.interval)
       .filter((value) => Number.isFinite(value) && value > 0);
@@ -298,33 +316,55 @@ export function PingChart({
   }, [data, tasks]);
   const coverageLabel = useMemo(() => {
     const times = chart?.[0];
-    if (!times?.length) return null;
+    if (!times?.length) {
+      return null;
+    }
     return historyCoverageLabel(coverageMeta, times[0], times[times.length - 1]);
   }, [chart, coverageMeta]);
 
   const yRange = useMemo<[number | null, number | null]>(() => {
-    if (!chart) return [null, null];
+    if (!chart) {
+      return [null, null];
+    }
     let min = Number.POSITIVE_INFINITY;
     let max = Number.NEGATIVE_INFINITY;
     for (let index = 0; index < tasks.length; index += 1) {
-      if (!visibleTaskIds.has(tasks[index].id)) continue;
+      if (!visibleTaskIds.has(tasks[index].id)) {
+        continue;
+      }
       const series = chart[index + 1] as Array<number | null | undefined> | undefined;
-      if (!series) continue;
+      if (!series) {
+        continue;
+      }
       for (const value of series) {
         if (validBytes(value)) {
-          if (value < min) min = value;
-          if (value > max) max = value;
+          if (value < min) {
+            min = value;
+          }
+          if (value > max) {
+            max = value;
+          }
         }
       }
     }
     if (chartMetric === "loss") {
-      if (max === Number.NEGATIVE_INFINITY || max <= 5) return [0, 5];
-      if (max <= 10) return [0, 10];
-      if (max <= 25) return [0, 25];
-      if (max <= 50) return [0, 50];
+      if (max === Number.NEGATIVE_INFINITY || max <= 5) {
+        return [0, 5];
+      }
+      if (max <= 10) {
+        return [0, 10];
+      }
+      if (max <= 25) {
+        return [0, 25];
+      }
+      if (max <= 50) {
+        return [0, 50];
+      }
       return [0, 100];
     }
-    if (min === Number.POSITIVE_INFINITY) return [0, 100];
+    if (min === Number.POSITIVE_INFINITY) {
+      return [0, 100];
+    }
     if (min === max) {
       const pad = Math.max(5, min * 0.1);
       return [Math.max(0, min - pad), max + pad];
@@ -334,7 +374,9 @@ export function PingChart({
   }, [chart, chartMetric, tasks, visibleTaskIds]);
 
   const baseOptions = useMemo<Omit<uPlot.Options, "width" | "height"> | null>(() => {
-    if (!chart) return null;
+    if (!chart) {
+      return null;
+    }
     const { grid, text, font } = getDetailChartTheme(isDark);
     const tooltipHooks = buildChartTooltipHooks({
       dataRef: chartRef,
@@ -353,8 +395,12 @@ export function PingChart({
             };
           })
           .sort((a, b) => {
-            if (a.raw == null) return b.raw == null ? 0 : 1;
-            if (b.raw == null) return -1;
+            if (a.raw == null) {
+              return b.raw == null ? 0 : 1;
+            }
+            if (b.raw == null) {
+              return -1;
+            }
             return b.raw - a.raw;
           })
           .map(({ label, raw, color }) => ({
@@ -446,8 +492,12 @@ export function PingChart({
     // 复用已按时间升序的 sortedRecords,分组后桶内天然有序,免去逐桶重排序和重复 Date.parse。
     for (const { record } of sortedRecords) {
       const bucket = grouped.get(record.task_id);
-      if (bucket) bucket.push(record);
-      else grouped.set(record.task_id, [record]);
+      if (bucket) {
+        bucket.push(record);
+      }
+      else {
+        grouped.set(record.task_id, [record]);
+      }
     }
 
     const serverStats = new Map(
@@ -507,8 +557,12 @@ export function PingChart({
   const toggleTask = (taskId: number) => {
     setHiddenTasks((prev) => {
       const next = new Set(prev);
-      if (next.has(taskId)) next.delete(taskId);
-      else next.add(taskId);
+      if (next.has(taskId)) {
+        next.delete(taskId);
+      }
+      else {
+        next.add(taskId);
+      }
       return next;
     });
   };

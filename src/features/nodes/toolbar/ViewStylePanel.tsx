@@ -29,7 +29,9 @@ function useRadioKeys<T extends string>(
 ) {
   return (event: KeyboardEvent<HTMLElement>) => {
     const enabled = items.filter((item) => !isDisabled(item));
-    if (enabled.length === 0) return;
+    if (enabled.length === 0) {
+      return;
+    }
     const index = current == null ? -1 : enabled.indexOf(current);
     let next: T | undefined;
     switch (event.key) {
@@ -51,7 +53,9 @@ function useRadioKeys<T extends string>(
         return;
     }
     event.preventDefault();
-    if (next == null) return;
+    if (next == null) {
+      return;
+    }
     onSelect(next);
     const group = event.currentTarget;
     window.requestAnimationFrame(() => {
@@ -130,12 +134,18 @@ export function ViewStylePanel({
   }, []);
 
   const pickView = (next: NodeViewMode) => {
-    if (variant === "sheet") haptic("light");
+    if (variant === "sheet") {
+      haptic("light");
+    }
     ctl.selectView(next);
   };
   const pickStyle = (style: CardStyle) => {
-    if (!styleView) return;
-    if (variant === "sheet") haptic("light");
+    if (!styleView) {
+      return;
+    }
+    if (variant === "sheet") {
+      haptic("light");
+    }
     ctl.selectStyle(styleView, style);
   };
   const onViewKeys = useRadioKeys(views, mode, pickView);
@@ -148,7 +158,9 @@ export function ViewStylePanel({
 
   const badgeFor = (view: NodeViewMode) => {
     const sv = cardStyleViewOf(view);
-    if (!showStyles || !sv) return null;
+    if (!showStyles || !sv) {
+      return null;
+    }
     const r = cardStyle.resolve(sv);
     return (
       <span

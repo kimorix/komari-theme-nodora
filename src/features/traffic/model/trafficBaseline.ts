@@ -38,7 +38,9 @@ function isNonNegativeBytes(value: unknown): value is number {
 }
 
 function isBaseline(value: unknown): value is TrafficBaseline {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return false;
+  }
   const entry = value as Record<string, unknown>;
   return (
     isResetDay(entry.resetDay) &&
@@ -51,7 +53,9 @@ function isBaseline(value: unknown): value is TrafficBaseline {
 }
 
 export function normalizeTrafficBaselines(value: unknown): Record<string, TrafficBaseline> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return {};
+  }
   // 固定键序，避免同一份配置因编辑顺序不同被误判为未保存。
   return Object.fromEntries(
     Object.entries(value)
@@ -65,7 +69,9 @@ export function normalizeTrafficBaselines(value: unknown): Record<string, Traffi
  * 与 trafficForecast.getTrafficCycleProgress 用同一套起止口径。
  */
 export function getTrafficPeriodStart(resetDay: number, now: number): string | null {
-  if (!isResetDay(resetDay) || !Number.isFinite(now)) return null;
+  if (!isResetDay(resetDay) || !Number.isFinite(now)) {
+    return null;
+  }
   return formatDateParts(resolveCycleStart(shanghaiDateParts(now), resetDay));
 }
 

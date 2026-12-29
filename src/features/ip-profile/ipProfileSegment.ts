@@ -52,7 +52,9 @@ export function sha256Hex(input: string): string {
   const h = [...SHA256_H0];
   const w = new Array<number>(64);
   for (let block = 0; block < paddedLen; block += 64) {
-    for (let t = 0; t < 16; t += 1) w[t] = view.getUint32(block + t * 4);
+    for (let t = 0; t < 16; t += 1) {
+      w[t] = view.getUint32(block + t * 4);
+    }
     for (let t = 16; t < 64; t += 1) {
       const s0 = rotr32(w[t - 15], 7) ^ rotr32(w[t - 15], 18) ^ (w[t - 15] >>> 3);
       const s1 = rotr32(w[t - 2], 17) ^ rotr32(w[t - 2], 19) ^ (w[t - 2] >>> 10);
@@ -114,7 +116,9 @@ export type SegmentCellKind = "custom" | "generic" | "none" | "reserved" | "unkn
 /** a.b.c.0 ~ a.b.c.255 的 256 个地址；非 IPv4 返回空数组。 */
 export function segmentHosts(value: string): Array<{ ip: string; host: number }> {
   const address = cleanIp(value);
-  if (ipFamily(address) !== 4) return [];
+  if (ipFamily(address) !== 4) {
+    return [];
+  }
   const base = address.split(".").slice(0, 3).join(".");
   return Array.from({ length: 256 }, (_, host) => ({ ip: `${base}.${host}`, host }));
 }
@@ -146,9 +150,13 @@ const CLASSIFY_CACHE_LIMIT = 4096;
 export function classifyPtr(ptr: string, ip: string): "custom" | "generic" {
   const key = `${ip}\n${ptr}`;
   const hit = CLASSIFY_CACHE.get(key);
-  if (hit) return hit;
+  if (hit) {
+    return hit;
+  }
   const kind = classifyPtrUncached(ptr, ip);
-  if (CLASSIFY_CACHE.size >= CLASSIFY_CACHE_LIMIT) CLASSIFY_CACHE.clear();
+  if (CLASSIFY_CACHE.size >= CLASSIFY_CACHE_LIMIT) {
+    CLASSIFY_CACHE.clear();
+  }
   CLASSIFY_CACHE.set(key, kind);
   return kind;
 }
@@ -156,13 +164,19 @@ export function classifyPtr(ptr: string, ip: string): "custom" | "generic" {
 function classifyPtrUncached(ptr: string, ip: string): "custom" | "generic" {
   const name = ptr.toLowerCase().replace(/\.$/, "");
   const octets = cleanIp(ip).split(".");
-  if (octets.length !== 4) return "custom";
+  if (octets.length !== 4) {
+    return "custom";
+  }
   const host = octets[3];
   const runs: string[] = name.match(/\d+/g) ?? [];
   const hits = octets.filter((octet) => runs.includes(octet));
-  if (runs.includes(host) && hits.length >= 2) return "generic";
+  if (runs.includes(host) && hits.length >= 2) {
+    return "generic";
+  }
   const hex = octets.map((octet) => Number(octet).toString(16).padStart(2, "0")).join("");
-  if (name.includes(hex)) return "generic";
+  if (name.includes(hex)) {
+    return "generic";
+  }
   const labels = name.split(".");
   const first = labels[0] ?? "";
   const firstDigits: string[] = first.match(/\d+/g) ?? [];
@@ -175,12 +189,18 @@ function classifyPtrUncached(ptr: string, ip: string): "custom" | "generic" {
     /^[a-z]{0,6}[-_]?\d+$/.test(first) &&
     !BUSINESS_PTR_PREFIXES.has(firstAlpha)
   )
+    {
     return "generic";
-  if (name.includes("your-server")) return "generic";
+  }
+  if (name.includes("your-server")) {
+    return "generic";
+  }
   for (const label of labels.slice(0, Math.max(1, labels.length - 2))) {
     for (const word of label.split(/[-_]/)) {
       const bare = word.replace(/\d+/g, "");
-      if (bare && GENERIC_PTR_WORDS.has(bare)) return "generic";
+      if (bare && GENERIC_PTR_WORDS.has(bare)) {
+        return "generic";
+      }
     }
   }
   return "custom";
@@ -192,16 +212,26 @@ export function segmentCellKind(
   ip: string,
   result: { ok: boolean; ptr: string | null } | undefined,
 ): SegmentCellKind {
-  if (isReservedHost(host)) return "reserved";
-  if (!result) return "pending";
-  if (!result.ok) return "unknown";
-  if (!result.ptr) return "none";
+  if (isReservedHost(host)) {
+    return "reserved";
+  }
+  if (!result) {
+    return "pending";
+  }
+  if (!result.ok) {
+    return "unknown";
+  }
+  if (!result.ptr) {
+    return "none";
+  }
   return classifyPtr(result.ptr, ip);
 }
 
 export function countSegmentKinds(kinds: SegmentCellKind[]): Record<SegmentCellKind, number> {
   const counts: Record<SegmentCellKind, number> = { custom: 0, generic: 0, none: 0, reserved: 0, unknown: 0, pending: 0 };
-  for (const kind of kinds) counts[kind] += 1;
+  for (const kind of kinds) {
+    counts[kind] += 1;
+  }
   return counts;
 }
 
@@ -236,14 +266,30 @@ export function segmentCellLetter(
   kind: SegmentCellKind,
   risks: SegmentRiskFlags | null,
 ): SegmentCellLetter | null {
-  if (kind === "reserved") return "×";
-  if (kind === "pending") return null;
-  if (kind === "unknown") return "!";
-  if (risks?.malicious) return "B";
-  if (risks?.attacker) return "A";
-  if (risks?.tor) return "T";
-  if (risks?.reported) return "R";
-  if (kind === "custom" || kind === "generic") return "p";
+  if (kind === "reserved") {
+    return "×";
+  }
+  if (kind === "pending") {
+    return null;
+  }
+  if (kind === "unknown") {
+    return "!";
+  }
+  if (risks?.malicious) {
+    return "B";
+  }
+  if (risks?.attacker) {
+    return "A";
+  }
+  if (risks?.tor) {
+    return "T";
+  }
+  if (risks?.reported) {
+    return "R";
+  }
+  if (kind === "custom" || kind === "generic") {
+    return "p";
+  }
   return null;
 }
 
@@ -273,13 +319,19 @@ function ipv4ToInt(value: string): number {
 export function segmentPositionInPrefix(prefix: string | null | undefined, ip: string): { index: number; total: number } | null {
   const match = /^(\d{1,3}(?:\.\d{1,3}){3})\/(\d{1,2})$/.exec(String(prefix ?? "").trim());
   const address = cleanIp(ip);
-  if (!match || ipFamily(address) !== 4 || ipFamily(match[1]) !== 4) return null;
+  if (!match || ipFamily(address) !== 4 || ipFamily(match[1]) !== 4) {
+    return null;
+  }
   const length = Number(match[2]);
-  if (length > 24 || length < 8) return null;
+  if (length > 24 || length < 8) {
+    return null;
+  }
   const size = 2 ** (32 - length);
   const start = Math.floor(ipv4ToInt(match[1]) / size) * size;
   const target = ipv4ToInt(address);
-  if (target < start || target >= start + size) return null;
+  if (target < start || target >= start + size) {
+    return null;
+  }
   return { index: Math.floor((target - start) / 256), total: size / 256 };
 }
 
@@ -316,13 +368,17 @@ export function encodeSegmentGrid(results: Array<{ ok: boolean; ptr: string | nu
 }
 
 function decodeGridCells(cells: unknown, failed: ReadonlySet<number>): Array<{ ok: boolean; ptr: string | null } | undefined> | null {
-  if (!Array.isArray(cells) || cells.length !== 256) return null;
+  if (!Array.isArray(cells) || cells.length !== 256) {
+    return null;
+  }
   const out: Array<{ ok: boolean; ptr: string | null } | undefined> = [];
   for (let host = 0; host < 256; host += 1) {
     const item: unknown = cells[host];
     // 元素只允许字符串（PTR）或 null（无记录）：数字、布尔、对象等非法类型说明缓存已损坏，
     // 整个缓存判无效（返回 null 触发重扫），不要静默当成“无 PTR”。
-    if (item !== null && typeof item !== "string") return null;
+    if (item !== null && typeof item !== "string") {
+      return null;
+    }
     // 失败格解码成 undefined（未查询），调用方补扫，不冻结成“!”。保留格的 cells 是 null
     // 且不在 failed 里，解成 { ok: true, ptr: null }，segmentCellKind 仍按 host 判保留。
     out.push(failed.has(host) ? undefined : { ok: true, ptr: item });
@@ -334,7 +390,9 @@ export function decodeSegmentGrid(cache: unknown): Array<{ ok: boolean; ptr: str
   if (Array.isArray(cache)) {
     // 旧格式数组（v1：PTR 字符串 / null / 0 查询失败）：逐项校验类型，非法元素整个缓存判无效；
     // 0 是失败格，解码成 undefined 待补扫。
-    if (cache.length !== 256) return null;
+    if (cache.length !== 256) {
+      return null;
+    }
     const failed = new Set<number>();
     const cells: Array<string | null> = [];
     for (let host = 0; host < 256; host += 1) {
@@ -344,16 +402,22 @@ export function decodeSegmentGrid(cache: unknown): Array<{ ok: boolean; ptr: str
         cells.push(null);
         continue;
       }
-      if (item !== null && typeof item !== "string") return null;
+      if (item !== null && typeof item !== "string") {
+        return null;
+      }
       cells.push(item);
     }
     return decodeGridCells(cells, failed);
   }
   const record = cache && typeof cache === "object" ? (cache as Record<string, unknown>) : null;
-  if (!record || !Array.isArray(record.cells) || !Array.isArray(record.failed)) return null;
+  if (!record || !Array.isArray(record.cells) || !Array.isArray(record.failed)) {
+    return null;
+  }
   const failed = new Set<number>();
   for (const host of record.failed as unknown[]) {
-    if (typeof host !== "number" || !Number.isInteger(host) || host < 0 || host > 255) return null;
+    if (typeof host !== "number" || !Number.isInteger(host) || host < 0 || host > 255) {
+      return null;
+    }
     failed.add(host);
   }
   return decodeGridCells(record.cells, failed);
@@ -366,13 +430,19 @@ export function countSegmentChanges(
   before: ReadonlyArray<{ ok: boolean; ptr: string | null } | undefined> | null,
   after: ReadonlyArray<{ ok: boolean; ptr: string | null } | undefined>,
 ): number {
-  if (!before) return 0;
+  if (!before) {
+    return 0;
+  }
   let changed = 0;
   for (let host = 0; host < 256; host += 1) {
     const prev = before[host];
     const next = after[host];
-    if (!prev || !next) continue;
-    if (prev.ok !== next.ok || (prev.ptr ?? null) !== (next.ptr ?? null)) changed += 1;
+    if (!prev || !next) {
+      continue;
+    }
+    if (prev.ok !== next.ok || (prev.ptr ?? null) !== (next.ptr ?? null)) {
+      changed += 1;
+    }
   }
   return changed;
 }
@@ -392,12 +462,20 @@ export function segmentCellStatus(
   kind: SegmentCellKind,
   letter: SegmentCellLetter | null,
 ): { label: string; tone: SegmentCellStatusTone } {
-  if (kind === "reserved") return { label: "保留地址", tone: "muted" };
-  if (kind === "pending") return { label: "反查中", tone: "muted" };
-  if (kind === "unknown") return { label: "反查失败", tone: "muted" };
+  if (kind === "reserved") {
+    return { label: "保留地址", tone: "muted" };
+  }
+  if (kind === "pending") {
+    return { label: "反查中", tone: "muted" };
+  }
+  if (kind === "unknown") {
+    return { label: "反查失败", tone: "muted" };
+  }
   if (letter && letter !== "p" && letter !== "□") {
     return { label: SEGMENT_LETTER_LABELS[letter], tone: "risk" };
   }
-  if (kind === "none") return { label: "干净 · 无 PTR", tone: "clean" };
+  if (kind === "none") {
+    return { label: "干净 · 无 PTR", tone: "clean" };
+  }
   return { label: "有 PTR", tone: "ptr" };
 }

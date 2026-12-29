@@ -27,12 +27,20 @@ export function pickScrollAnchor(
 ): ScrollAnchor | null {
   let best: AnchorCandidate | null = null;
   for (const c of candidates) {
-    if (c.bottom <= topInset || c.top >= viewportHeight) continue;
-    if (best == null || c.top < best.top) best = c;
+    if (c.bottom <= topInset || c.top >= viewportHeight) {
+      continue;
+    }
+    if (best == null || c.top < best.top) {
+      best = c;
+    }
   }
-  if (!best) return null;
+  if (!best) {
+    return null;
+  }
   // 第一张卡还完整地在视口里、且上方还有总览等内容时，切换后内容高度不变，不必纠正。
-  if (best.top >= topInset && candidates.every((c) => c.top >= best.top)) return null;
+  if (best.top >= topInset && candidates.every((c) => c.top >= best.top)) {
+    return null;
+  }
   return { uuid: best.uuid, offset: best.top };
 }
 
@@ -45,14 +53,20 @@ let pending: ScrollAnchor | null = null;
 
 /** 在用户切换视图 / 风格之前调用（手势里）。 */
 export function captureScrollAnchor() {
-  if (typeof document === "undefined") return;
+  if (typeof document === "undefined") {
+    return;
+  }
   const nodes = document.querySelectorAll<HTMLElement>(`[${SCROLL_ANCHOR_ATTR}]`);
   const candidates: AnchorCandidate[] = [];
   nodes.forEach((el) => {
     const uuid = el.getAttribute(SCROLL_ANCHOR_ATTR);
-    if (!uuid) return;
+    if (!uuid) {
+      return;
+    }
     const rect = el.getBoundingClientRect();
-    if (rect.height === 0 && rect.width === 0) return;
+    if (rect.height === 0 && rect.width === 0) {
+      return;
+    }
     candidates.push({ uuid, top: rect.top, bottom: rect.bottom });
   });
   pending = pickScrollAnchor(candidates, window.innerHeight);
@@ -62,11 +76,17 @@ export function captureScrollAnchor() {
 export function restoreScrollAnchor() {
   const anchor = pending;
   pending = null;
-  if (!anchor || typeof document === "undefined") return;
+  if (!anchor || typeof document === "undefined") {
+    return;
+  }
   const el = document.querySelector<HTMLElement>(
     `[${SCROLL_ANCHOR_ATTR}="${CSS.escape(anchor.uuid)}"]`,
   );
-  if (!el) return;
+  if (!el) {
+    return;
+  }
   const delta = scrollAnchorDelta(anchor, el.getBoundingClientRect().top);
-  if (delta !== 0) window.scrollBy({ top: delta, behavior: "instant" as ScrollBehavior });
+  if (delta !== 0) {
+    window.scrollBy({ top: delta, behavior: "instant" as ScrollBehavior });
+  }
 }

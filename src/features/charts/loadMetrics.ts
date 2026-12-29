@@ -89,11 +89,17 @@ export function mergeLoadMetricSeries(series: LoadMetricSeries[]): LoadRecord[] 
   const records = new Map<string, { record: LoadRecord; timeMs: number }>();
   for (const item of series) {
     const field = LOAD_METRIC_FIELD[item.metricKey as keyof typeof LOAD_METRIC_FIELD];
-    if (!field || !item.client) continue;
+    if (!field || !item.client) {
+      continue;
+    }
     for (const point of item.points) {
-      if (!isUsableMetricPoint(point)) continue;
+      if (!isUsableMetricPoint(point)) {
+        continue;
+      }
       const timeMs = pointTimeMs(point);
-      if (!Number.isFinite(timeMs)) continue;
+      if (!Number.isFinite(timeMs)) {
+        continue;
+      }
       const key = `${item.client}\u0000${timeMs}`;
       const entry = records.get(key) ?? {
         record: emptyLoadRecord(item.client, point.time),

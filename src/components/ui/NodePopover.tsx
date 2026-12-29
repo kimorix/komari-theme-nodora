@@ -73,10 +73,14 @@ export function NodePopover({
   }, [open, onOpenChange]);
 
   useLayoutEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     const triggerEl = triggerRef.current;
     const popoverEl = popoverRef.current;
-    if (!triggerEl || !popoverEl) return;
+    if (!triggerEl || !popoverEl) {
+      return;
+    }
     const rect = triggerEl.getBoundingClientRect();
     const height = popoverEl.offsetHeight;
     const popoverWidth = Math.min(width, window.innerWidth - VIEWPORT_PADDING * 2);
@@ -94,13 +98,19 @@ export function NodePopover({
   }, [open, width]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     // 打开时把焦点移入弹窗：读屏用户立刻知道弹窗已开，键盘用户不用 Tab 穿越整页。
     popoverRef.current?.focus({ preventScroll: true });
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node | null;
-      if (triggerRef.current?.contains(target)) return;
-      if (popoverRef.current?.contains(target)) return;
+      if (triggerRef.current?.contains(target)) {
+        return;
+      }
+      if (popoverRef.current?.contains(target)) {
+        return;
+      }
       close();
     };
     const onKeyDown = (event: KeyboardEvent) => {
@@ -119,7 +129,9 @@ export function NodePopover({
       if (
         event.type === "scroll" &&
         popoverRef.current?.contains(event.target as Node | null)
-      ) return;
+      ) {
+        return;
+      }
       close();
     };
     document.addEventListener("pointerdown", onPointerDown, true);

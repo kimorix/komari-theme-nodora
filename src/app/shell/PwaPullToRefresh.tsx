@@ -32,7 +32,9 @@ export function PwaPullToRefresh({ active = true }: { active?: boolean }) {
   const enabled = active && isIosStandalone();
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      return;
+    }
 
     const update = (nextState: PullState, nextDistance: number) => {
       stateRef.current = nextState;
@@ -45,16 +47,22 @@ export function PwaPullToRefresh({ active = true }: { active?: boolean }) {
       update("idle", 0);
     };
     const onTouchStart = (event: TouchEvent) => {
-      if (stateRef.current !== "idle" || event.touches.length !== 1 || window.scrollY > 0) return;
+      if (stateRef.current !== "idle" || event.touches.length !== 1 || window.scrollY > 0) {
+        return;
+      }
       const target = event.target instanceof Element ? event.target : null;
-      if (target?.closest(IGNORED_TARGETS)) return;
+      if (target?.closest(IGNORED_TARGETS)) {
+        return;
+      }
       const touch = event.touches[0]!;
       startRef.current = { x: touch.clientX, y: touch.clientY };
       trackingRef.current = true;
       distanceRef.current = 0;
     };
     const onTouchMove = (event: TouchEvent) => {
-      if (!trackingRef.current || event.touches.length !== 1) return;
+      if (!trackingRef.current || event.touches.length !== 1) {
+        return;
+      }
       const touch = event.touches[0]!;
       const dx = Math.abs(touch.clientX - startRef.current.x);
       const dy = touch.clientY - startRef.current.y;
@@ -62,13 +70,19 @@ export function PwaPullToRefresh({ active = true }: { active?: boolean }) {
         reset();
         return;
       }
-      if (dy < 6) return;
-      if (event.cancelable) event.preventDefault();
+      if (dy < 6) {
+        return;
+      }
+      if (event.cancelable) {
+        event.preventDefault();
+      }
       const nextDistance = Math.min(MAX_PULL, dy * 0.65);
       update(nextDistance >= REFRESH_THRESHOLD ? "ready" : "pulling", nextDistance);
     };
     const onTouchEnd = () => {
-      if (!trackingRef.current) return;
+      if (!trackingRef.current) {
+        return;
+      }
       trackingRef.current = false;
       if (distanceRef.current < REFRESH_THRESHOLD) {
         reset();
@@ -92,11 +106,15 @@ export function PwaPullToRefresh({ active = true }: { active?: boolean }) {
       document.removeEventListener("touchmove", onTouchMove);
       document.removeEventListener("touchend", onTouchEnd);
       document.removeEventListener("touchcancel", reset);
-      if (reloadTimerRef.current != null) window.clearTimeout(reloadTimerRef.current);
+      if (reloadTimerRef.current != null) {
+        window.clearTimeout(reloadTimerRef.current);
+      }
     };
   }, [enabled]);
 
-  if (!enabled) return null;
+  if (!enabled) {
+    return null;
+  }
   const label =
     state === "ready" ? "松开刷新" : state === "refreshing" ? "正在刷新" : state === "offline" ? "网络不可用" : "下拉刷新";
   const progress = Math.min(1, distance / REFRESH_THRESHOLD);

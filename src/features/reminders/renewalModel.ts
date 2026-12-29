@@ -61,17 +61,25 @@ export function getRenewalReminders(
 
   for (const node of nodes) {
     const expiresAt = resolveExpireTimestamp(node.expired_at);
-    if (expiresAt == null) continue;
+    if (expiresAt == null) {
+      continue;
+    }
 
     // 与节点卡、列表和资产页共用同一套向下取整口径，避免同屏出现 2 天/3 天。
     const daysRemaining = getExpireDaysRemaining(expiresAt, now);
-    if (daysRemaining == null) continue;
-    if (daysRemaining > RENEWAL_WARNING_DAYS) continue;
+    if (daysRemaining == null) {
+      continue;
+    }
+    if (daysRemaining > RENEWAL_WARNING_DAYS) {
+      continue;
+    }
 
     const expired = daysRemaining < 0;
     // 首页可要求过期节点必须明确在线：状态尚未返回（null/undefined）时先不展示，
     // 避免刷新时红点短暂出现；资产风险视图不启用此门槛，继续展示真实到期数据。
-    if (expired && options.requireOnlineForExpired && node.online !== true) continue;
+    if (expired && options.requireOnlineForExpired && node.online !== true) {
+      continue;
+    }
     const critical = daysRemaining <= 3;
     reminders.push({
       uuid: node.uuid,
@@ -102,15 +110,21 @@ export function getRenewalReminders(
 }
 
 export function formatRenewalReminderExpiry(daysRemaining: number) {
-  if (daysRemaining < 0) return `已过期 ${Math.abs(daysRemaining)} 天`;
-  if (daysRemaining === 0) return "今日到期";
+  if (daysRemaining < 0) {
+    return `已过期 ${Math.abs(daysRemaining)} 天`;
+  }
+  if (daysRemaining === 0) {
+    return "今日到期";
+  }
   return `${daysRemaining} 天后到期`;
 }
 
 /** 周期键 `${uuid}:${expiresAt}` 里带的到期时间戳；解析不出时返回 null（不误删未知格式）。 */
 function cycleExpiresAt(cycleKey: string): number | null {
   const separator = cycleKey.lastIndexOf(":");
-  if (separator <= 0) return null;
+  if (separator <= 0) {
+    return null;
+  }
   const value = Number(cycleKey.slice(separator + 1));
   return Number.isFinite(value) ? value : null;
 }
@@ -158,7 +172,9 @@ export const RENEWAL_REMINDER_STORAGE_KEY = "komaritheme:renewal-reminders:v1";
 export const RENEWAL_REMINDER_CHANGE_EVENT = "komaritheme:renewal-reminders-change";
 
 export function readRenewalReminderPreferences(): RenewalReminderPreferences {
-  if (typeof window === "undefined") return EMPTY_RENEWAL_REMINDER_PREFERENCES;
+  if (typeof window === "undefined") {
+    return EMPTY_RENEWAL_REMINDER_PREFERENCES;
+  }
   try {
     const raw = window.localStorage.getItem(RENEWAL_REMINDER_STORAGE_KEY);
     const parsed = JSON.parse(raw || "null") as Partial<RenewalReminderPreferences> | null;

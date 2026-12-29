@@ -24,8 +24,12 @@ export function cleanIp(value: string | null | undefined): string {
   let start = 0;
   let end = raw.length;
   const trim = () => {
-    while (start < end && TRIM_CHAR_RE.test(raw[start])) start++;
-    while (end > start && TRIM_CHAR_RE.test(raw[end - 1])) end--;
+    while (start < end && TRIM_CHAR_RE.test(raw[start])) {
+      start++;
+    }
+    while (end > start && TRIM_CHAR_RE.test(raw[end - 1])) {
+      end--;
+    }
   };
   trim();
   const zone = raw.indexOf("%", start);
@@ -42,32 +46,44 @@ export function cleanIp(value: string | null | undefined): string {
       trim();
       changed = true;
     }
-    if (!changed) return raw.slice(start, end);
+    if (!changed) {
+      return raw.slice(start, end);
+    }
   }
 }
 
 /** 把 IPv6 展开成 8 组 4 位十六进制；非法返回 null。 */
 export function expandIpv6(value: string): string[] | null {
   const address = cleanIp(value).toLowerCase();
-  if (!address.includes(":") || !/^[0-9a-f:.]+$/.test(address)) return null;
+  if (!address.includes(":") || !/^[0-9a-f:.]+$/.test(address)) {
+    return null;
+  }
   let head = address;
   let tailV4: number[] = [];
   const lastColon = address.lastIndexOf(":");
   const maybeV4 = address.slice(lastColon + 1);
   if (maybeV4.includes(".")) {
-    if (!IPV4_RE.test(maybeV4)) return null;
+    if (!IPV4_RE.test(maybeV4)) {
+      return null;
+    }
     const parts = maybeV4.split(".").map(Number);
     tailV4 = [(parts[0] << 8) | parts[1], (parts[2] << 8) | parts[3]];
     head = address.slice(0, lastColon + 1) + "0:0";
   }
   const pieces = head.split("::");
-  if (pieces.length > 2) return null;
+  if (pieces.length > 2) {
+    return null;
+  }
   const left = pieces[0] ? pieces[0].split(":") : [];
   const right = pieces.length === 2 && pieces[1] ? pieces[1].split(":") : [];
   const missing = 8 - left.length - right.length;
-  if (pieces.length === 1 ? missing !== 0 : missing < 1) return null;
+  if (pieces.length === 1 ? missing !== 0 : missing < 1) {
+    return null;
+  }
   const groups = [...left, ...Array(pieces.length === 2 ? missing : 0).fill("0"), ...right];
-  if (groups.length !== 8 || groups.some((group) => !/^[0-9a-f]{1,4}$/.test(group))) return null;
+  if (groups.length !== 8 || groups.some((group) => !/^[0-9a-f]{1,4}$/.test(group))) {
+    return null;
+  }
   const out = groups.map((group) => group.padStart(4, "0"));
   if (tailV4.length) {
     out[6] = tailV4[0].toString(16).padStart(4, "0");
@@ -122,12 +138,22 @@ function isPrivateIp(value: string): boolean {
   if (family === 6) {
     const groups = expandIpv6(address)!;
     const first = Number.parseInt(groups[0], 16);
-    if (groups.every((group) => group === "0000")) return true;
-    if (groups.slice(0, 7).every((group) => group === "0000") && groups[7] === "0001") return true;
+    if (groups.every((group) => group === "0000")) {
+      return true;
+    }
+    if (groups.slice(0, 7).every((group) => group === "0000") && groups[7] === "0001") {
+      return true;
+    }
     // ::ffff:a.b.c.d 映射地址交给 IPv4 那边处理
-    if ((first & 0xfe00) === 0xfc00) return true; // fc00::/7
-    if ((first & 0xffc0) === 0xfe80) return true; // fe80::/10
-    if ((first & 0xff00) === 0xff00) return true; // ff00::/8
+    if ((first & 0xfe00) === 0xfc00) {
+      return true; // fc00::/7
+    }
+    if ((first & 0xffc0) === 0xfe80) {
+      return true; // fe80::/10
+    }
+    if ((first & 0xff00) === 0xff00) {
+      return true; // ff00::/8
+    }
     return false;
   }
   return true;
@@ -141,7 +167,9 @@ export function isProfileableIp(value: string | null | undefined): boolean {
 
 export function ptrQueryName(value: string): string | null {
   const { address, family } = cleanedIpFamily(value);
-  if (family === 4) return `${address.split(".").reverse().join(".")}.in-addr.arpa`;
+  if (family === 4) {
+    return `${address.split(".").reverse().join(".")}.in-addr.arpa`;
+  }
   if (family === 6) {
     const nibbles = expandIpv6(address)!.join("").split("");
     return `${nibbles.reverse().join(".")}.ip6.arpa`;
@@ -152,7 +180,9 @@ export function ptrQueryName(value: string): string | null {
 /** IPv4 → a.b.c.0/24；IPv6 → 前 48 位。 */
 export function segmentOf(value: string): string | null {
   const { address, family } = cleanedIpFamily(value);
-  if (family === 4) return `${address.split(".").slice(0, 3).join(".")}.0/24`;
+  if (family === 4) {
+    return `${address.split(".").slice(0, 3).join(".")}.0/24`;
+  }
   if (family === 6) {
     const groups = expandIpv6(address)!.slice(0, 3).map((group) => group.replace(/^0+(?=.)/, ""));
     return `${groups.join(":")}::/48`;
@@ -165,11 +195,15 @@ const SUPERSCRIPT = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 /** 前缀规模：/24 → “256 个地址”，IPv6 用 2 的幂。 */
 export function prefixSizeLabel(prefix: string | null | undefined): string | null {
   const match = /\/(\d{1,3})$/.exec(String(prefix ?? ""));
-  if (!match) return null;
+  if (!match) {
+    return null;
+  }
   const length = Number(match[1]);
   const isV6 = String(prefix).includes(":");
   const bits = (isV6 ? 128 : 32) - length;
-  if (bits < 0) return null;
+  if (bits < 0) {
+    return null;
+  }
   if (!isV6 || bits <= 16) {
     return `${(2 ** bits).toLocaleString("en-US")} 个地址`;
   }

@@ -89,7 +89,9 @@ function subscribeToWidth(element: HTMLElement, listener: WidthListener) {
 }
 
 function notifyFallbackResizeListeners() {
-  for (const listener of fallbackResizeListeners) listener();
+  for (const listener of fallbackResizeListeners) {
+    listener();
+  }
 }
 
 function subscribeToVisibility(element: HTMLElement, listener: VisibilityListener) {
@@ -130,7 +132,9 @@ function extractCssVarName(color: string): string | null {
 }
 
 function fallbackCanvasColor(varName: string | null): string {
-  if (!varName) return "#000000";
+  if (!varName) {
+    return "#000000";
+  }
   const appearance = document.documentElement.dataset.appearance === "dark" ? "dark" : "light";
   return CANVAS_COLOR_FALLBACKS[appearance][
     varName as keyof (typeof CANVAS_COLOR_FALLBACKS)["light"]
@@ -146,7 +150,9 @@ export function clearCssColorCache() {
 
 function resolveCssColor(color: string): string {
   const varName = extractCssVarName(color);
-  if (!varName) return color;
+  if (!varName) {
+    return color;
+  }
 
   const appearance = document.documentElement.dataset.appearance ?? "";
   if (appearance !== cssColorCacheKey) {
@@ -156,11 +162,15 @@ function resolveCssColor(color: string): string {
   }
 
   const cached = cssColorCache.get(varName);
-  if (cached !== undefined) return cached || color;
+  if (cached !== undefined) {
+    return cached || color;
+  }
 
   const resolved = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
   // 首帧空值不缓存，样式就绪后可重新解析。
-  if (resolved) cssColorCache.set(varName, resolved);
+  if (resolved) {
+    cssColorCache.set(varName, resolved);
+  }
   return resolved || color;
 }
 
@@ -170,9 +180,13 @@ let cssEngineProbe: HTMLElement | null = null;
 const cssEngineColorCache = new Map<string, string | null>();
 
 function resolveWithCssEngine(value: string): string | null {
-  if (typeof document === "undefined") return null;
+  if (typeof document === "undefined") {
+    return null;
+  }
   const cached = cssEngineColorCache.get(value);
-  if (cached !== undefined) return cached;
+  if (cached !== undefined) {
+    return cached;
+  }
   if (!cssEngineProbe) {
     cssEngineProbe = document.createElement("span");
     cssEngineProbe.style.display = "none";
@@ -188,17 +202,23 @@ function resolveWithCssEngine(value: string): string | null {
 }
 
 function canUseCanvasColor(color: string): boolean {
-  if (typeof document === "undefined") return true;
+  if (typeof document === "undefined") {
+    return true;
+  }
   try {
     if (colorValidationContext === undefined) {
       colorValidationContext = document.createElement("canvas").getContext("2d");
     }
     const ctx = colorValidationContext;
-    if (!ctx) return true;
+    if (!ctx) {
+      return true;
+    }
 
     ctx.fillStyle = "#000001";
     ctx.fillStyle = color;
-    if (ctx.fillStyle !== "#000001") return true;
+    if (ctx.fillStyle !== "#000001") {
+      return true;
+    }
 
     ctx.fillStyle = "#000002";
     ctx.fillStyle = color;
@@ -232,7 +252,9 @@ function parseHexColor(color: string): { r: number; g: number; b: number } | nul
 // Canvas 兼容旧 WebKit：用通道插值代替 color-mix()。
 export function mixSrgbTowardWhite(baseColor: string, baseWeight: number): string {
   const rgb = parseHexColor(baseColor);
-  if (!rgb) return baseColor;
+  if (!rgb) {
+    return baseColor;
+  }
   const w = clamp01(baseWeight);
   const channel = (value: number) => Math.round(value * w + 255 * (1 - w));
   return `rgb(${channel(rgb.r)}, ${channel(rgb.g)}, ${channel(rgb.b)})`;
@@ -248,12 +270,24 @@ function hslToRgb(h: number, s: number, l: number): { r: number; g: number; b: n
   let r = 0;
   let g = 0;
   let b = 0;
-  if (hp < 1) [r, g, b] = [c, x, 0];
-  else if (hp < 2) [r, g, b] = [x, c, 0];
-  else if (hp < 3) [r, g, b] = [0, c, x];
-  else if (hp < 4) [r, g, b] = [0, x, c];
-  else if (hp < 5) [r, g, b] = [x, 0, c];
-  else [r, g, b] = [c, 0, x];
+  if (hp < 1) {
+    [r, g, b] = [c, x, 0];
+  }
+  else if (hp < 2) {
+    [r, g, b] = [x, c, 0];
+  }
+  else if (hp < 3) {
+    [r, g, b] = [0, c, x];
+  }
+  else if (hp < 4) {
+    [r, g, b] = [0, x, c];
+  }
+  else if (hp < 5) {
+    [r, g, b] = [x, 0, c];
+  }
+  else {
+    [r, g, b] = [c, 0, x];
+  }
   return {
     r: Math.round((r + m) * 255),
     g: Math.round((g + m) * 255),
@@ -271,7 +305,9 @@ export function safeCanvasColor(color: string): string {
     resolvedCanvasColorCache.clear();
   }
   const hit = resolvedCanvasColorCache.get(color);
-  if (hit !== undefined) return hit;
+  if (hit !== undefined) {
+    return hit;
+  }
 
   const varName = extractCssVarName(color);
   const raw = varName ? resolveCssColor(color) : color;
@@ -286,7 +322,9 @@ export function safeCanvasColor(color: string): string {
       const resolved = resolveWithCssEngine(value);
       if (!resolved) {
         finalColor = fallbackCanvasColor(varName);
-        if (canMemoize) resolvedCanvasColorCache.set(color, finalColor);
+        if (canMemoize) {
+          resolvedCanvasColorCache.set(color, finalColor);
+        }
         return finalColor;
       }
       value = resolved;
@@ -302,14 +340,18 @@ export function safeCanvasColor(color: string): string {
       if (parts.length >= 3 && parts.slice(0, 3).every((n) => Number.isFinite(n))) {
         const { r, g, b } = hslToRgb(parts[0], parts[1], parts[2]);
         finalColor = `rgb(${r}, ${g}, ${b})`;
-        if (canMemoize) resolvedCanvasColorCache.set(color, finalColor);
+        if (canMemoize) {
+          resolvedCanvasColorCache.set(color, finalColor);
+        }
         return finalColor;
       }
     }
     finalColor = canUseCanvasColor(value) ? value : fallbackCanvasColor(varName);
   }
 
-  if (canMemoize) resolvedCanvasColorCache.set(color, finalColor);
+  if (canMemoize) {
+    resolvedCanvasColorCache.set(color, finalColor);
+  }
   return finalColor;
 }
 
@@ -343,7 +385,9 @@ const dprListeners = new Set<() => void>();
 let dprQuery: MediaQueryList | null = null;
 
 function currentDpr() {
-  if (typeof window === "undefined") return 1;
+  if (typeof window === "undefined") {
+    return 1;
+  }
   const value = window.devicePixelRatio;
   return Number.isFinite(value) && value > 0 ? value : 1;
 }
@@ -351,7 +395,9 @@ function currentDpr() {
 function handleDprChange() {
   dprQuery?.removeEventListener("change", handleDprChange);
   bindDprQuery();
-  for (const listener of dprListeners) listener();
+  for (const listener of dprListeners) {
+    listener();
+  }
 }
 
 function bindDprQuery() {
@@ -361,7 +407,9 @@ function bindDprQuery() {
 
 function subscribeToDpr(listener: () => void) {
   dprListeners.add(listener);
-  if (dprListeners.size === 1) bindDprQuery();
+  if (dprListeners.size === 1) {
+    bindDprQuery();
+  }
   return () => {
     dprListeners.delete(listener);
     if (dprListeners.size === 0) {
@@ -426,30 +474,42 @@ export function CanvasStrip({
   };
 
   const handleFocus = () => {
-    if (!keyboardEnabled || keyboardIndex != null) return;
+    if (!keyboardEnabled || keyboardIndex != null) {
+      return;
+    }
     // 与 CompactNodeCard 的 HealthBars 一致：细指针设备聚焦时默认选中最新一格；
     // 触屏没有悬停，不自动选中，留给方向键/点按。
-    if (!supportsFineHover()) return;
+    if (!supportsFineHover()) {
+      return;
+    }
     selectKeyboardIndex((itemCount ?? 1) - 1);
   };
 
   const handleBlur = () => {
-    if (!keyboardEnabled) return;
+    if (!keyboardEnabled) {
+      return;
+    }
     setKeyboardIndex(null);
     // 指针仍悬停/钉住时不抢提示；否则清掉键盘选中的提示。
-    if (lastHoverIndexRef.current !== null || pinnedIndexRef.current !== null) return;
+    if (lastHoverIndexRef.current !== null || pinnedIndexRef.current !== null) {
+      return;
+    }
     commitInteraction({ hoverIndex: null, hoverProgress: 0 });
     onHoverIndex?.(null);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLCanvasElement>) => {
-    if (!keyboardEnabled || itemCount == null) return;
+    if (!keyboardEnabled || itemCount == null) {
+      return;
+    }
     const next = moveCanvasStripIndex(
       keyboardIndex ?? interaction.hoverIndex,
       event.key,
       itemCount,
     );
-    if (next == null) return;
+    if (next == null) {
+      return;
+    }
     event.preventDefault();
     selectKeyboardIndex(next);
   };
@@ -498,7 +558,9 @@ export function CanvasStrip({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) {
+      return;
+    }
 
     const updateWidth = (nextWidth: number) => {
       setWidth((current) => (current === nextWidth ? current : nextWidth));
@@ -518,17 +580,25 @@ export function CanvasStrip({
 
   useLayoutEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !visible || width <= 0) return;
+    if (!canvas || !visible || width <= 0) {
+      return;
+    }
 
     const pixelWidth = Math.max(1, Math.round(width * dpr));
     const pixelHeight = Math.max(1, Math.round(height * dpr));
 
     // 重设 canvas 尺寸会清空状态并重新分配位图；数据重绘时尺寸通常没有变化。
-    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
-    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+    if (canvas.width !== pixelWidth) {
+      canvas.width = pixelWidth;
+    }
+    if (canvas.height !== pixelHeight) {
+      canvas.height = pixelHeight;
+    }
 
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) {
+      return;
+    }
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1;
@@ -537,8 +607,12 @@ export function CanvasStrip({
   }, [dpr, draw, height, interaction, redrawKey, visible, width]);
 
   const handlePointerLeave = () => {
-    if (pinnedIndexRef.current !== null) return;
-    if (lastHoverIndexRef.current === null) return;
+    if (pinnedIndexRef.current !== null) {
+      return;
+    }
+    if (lastHoverIndexRef.current === null) {
+      return;
+    }
     const previous = lastHoverIndexRef.current;
     lastHoverIndexRef.current = null;
     // 键盘选中过格子时回到键盘选中的格子（与 Compact 的悬停优先、选中兜底一致），
@@ -553,9 +627,13 @@ export function CanvasStrip({
   };
 
   const handlePointerDown = (event: PointerEvent<HTMLCanvasElement>) => {
-    if (!getHoverIndex || width <= 0) return;
+    if (!getHoverIndex || width <= 0) {
+      return;
+    }
     const index = getHoverIndex(event.nativeEvent.offsetX, width);
-    if (index == null) return;
+    if (index == null) {
+      return;
+    }
     if (pinnedIndexRef.current === index) {
       pinnedIndexRef.current = null;
       lastHoverIndexRef.current = null;
@@ -570,14 +648,22 @@ export function CanvasStrip({
   };
 
   const handlePointerMove = (event: PointerEvent<HTMLCanvasElement>) => {
-    if (pinnedIndexRef.current !== null) return;
-    if (!supportsFineHover(event.pointerType)) {
-      if (lastHoverIndexRef.current !== null) handlePointerLeave();
+    if (pinnedIndexRef.current !== null) {
       return;
     }
-    if (!getHoverIndex || width <= 0) return;
+    if (!supportsFineHover(event.pointerType)) {
+      if (lastHoverIndexRef.current !== null) {
+        handlePointerLeave();
+      }
+      return;
+    }
+    if (!getHoverIndex || width <= 0) {
+      return;
+    }
     const next = getHoverIndex(event.nativeEvent.offsetX, width);
-    if (next === lastHoverIndexRef.current) return;
+    if (next === lastHoverIndexRef.current) {
+      return;
+    }
     lastHoverIndexRef.current = next;
     animateHover(next, next == null ? 0 : 1);
     onHoverIndex?.(next);

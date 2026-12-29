@@ -45,7 +45,9 @@ function retryAfterMs(response: Response): number {
 }
 
 function sleep(ms: number, signal?: AbortSignal): Promise<void> {
-  if (ms <= 0) return Promise.resolve();
+  if (ms <= 0) {
+    return Promise.resolve();
+  }
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
       reject(signal.reason ?? new DOMException("aborted", "AbortError"));
@@ -95,7 +97,9 @@ async function getJson(
     await sleep(retryAfterMs(result.response), signal);
     result = await fetchOnce();
   }
-  if (!result.response.ok) throw new Error(`${result.response.status}`);
+  if (!result.response.ok) {
+    throw new Error(`${result.response.status}`);
+  }
   return result.payload;
 }
 
@@ -118,7 +122,9 @@ export async function lookupPtr(
   fresh = false,
 ): Promise<{ ok: boolean; ptr: string | null }> {
   const name = ptrQueryName(ip);
-  if (!name) return { ok: false, ptr: null };
+  if (!name) {
+    return { ok: false, ptr: null };
+  }
   try {
     const payload = await getJson(
       `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=PTR`,
@@ -136,7 +142,9 @@ export async function lookupPtr(
 
 export async function fetchIpProfile(rawIp: string, signal?: AbortSignal): Promise<IpProfile> {
   const ip = cleanIp(rawIp);
-  if (!ipFamily(ip)) throw new Error("无效的 IP 地址");
+  if (!ipFamily(ip)) {
+    throw new Error("无效的 IP 地址");
+  }
   const encoded = encodeURIComponent(ip);
   const [ripe, rirCountry, maxmind, ipinfo, ipwhois, ipapi, ptr] = await Promise.all([
     settle(getJson(`${RIPE}/prefix-overview/data.json?resource=${encoded}&${RIPE_APP}`, signal), parseRipePrefixOverview),
@@ -149,7 +157,9 @@ export async function fetchIpProfile(rawIp: string, signal?: AbortSignal): Promi
     settle(getJson(`https://ipapi.co/${encoded}/json/`, signal), parseIpapi),
     lookupPtr(ip, signal),
   ]);
-  if (signal?.aborted) throw new DOMException("aborted", "AbortError");
+  if (signal?.aborted) {
+    throw new DOMException("aborted", "AbortError");
+  }
   return assembleProfile({
     ip,
     fetchedAt: Date.now(),
@@ -185,7 +195,9 @@ export async function fetchSegmentProfile(
         parseAnnouncedPrefixCount,
       )
     : null;
-  if (signal?.aborted) throw new DOMException("aborted", "AbortError");
+  if (signal?.aborted) {
+    throw new DOMException("aborted", "AbortError");
+  }
   return {
     segment: segmentOf(ip) ?? ip,
     fetchedAt: Date.now(),
@@ -232,7 +244,9 @@ export async function scanSegmentGrid(
     .sort((a, b) => Math.abs(a.host - self) - Math.abs(b.host - self) || a.host - b.host);
   options?.onStart?.(targets.length);
   const controller = new AbortController();
-  if (signal?.aborted) controller.abort();
+  if (signal?.aborted) {
+    controller.abort();
+  }
   const onUpstreamAbort = () => controller.abort();
   signal?.addEventListener("abort", onUpstreamAbort, { once: true });
   const timeoutMs = options?.totalTimeoutMs ?? SEGMENT_GRID_TOTAL_TIMEOUT_MS;
@@ -251,15 +265,21 @@ export async function scanSegmentGrid(
       targets,
       SEGMENT_GRID_CONCURRENCY,
       async ({ ip: target, host }) => {
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted) {
+          return;
+        }
         const result = await lookupPtr(target, controller.signal, options?.fresh === true);
-        if (!controller.signal.aborted) onResult(host, result);
+        if (!controller.signal.aborted) {
+          onResult(host, result);
+        }
       },
       controller.signal,
     );
     return { timedOut };
   } finally {
-    if (timer !== undefined) clearTimeout(timer);
+    if (timer !== undefined) {
+      clearTimeout(timer);
+    }
     signal?.removeEventListener("abort", onUpstreamAbort);
   }
 }

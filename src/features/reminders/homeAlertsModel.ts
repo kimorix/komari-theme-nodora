@@ -87,7 +87,9 @@ export function buildHomeAlerts(input: HomeAlertInput): HomeAlertItem[] {
   );
   for (const reminder of reminders) {
     // 已开自动续费、且离到期还有 3 天以上的不打扰（3 天内或已过期仍提醒）。
-    if (reminder.tone === "success") continue;
+    if (reminder.tone === "success") {
+      continue;
+    }
     items.push({
       key: `expiry:${reminder.cycleKey}`,
       kind: "expiry",

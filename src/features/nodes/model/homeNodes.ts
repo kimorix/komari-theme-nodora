@@ -13,8 +13,12 @@ export interface HomeRegionOption {
 // 默认地区排序：美国（US）最前，其余按节点数量降序、代码升序。
 // 数量多的地区排前面，数量相同时按代码字母顺序。
 function compareDefaultRegionOptions(a: HomeRegionOption, b: HomeRegionOption): number {
-  if (a.code === "US" && b.code !== "US") return -1;
-  if (b.code === "US" && a.code !== "US") return 1;
+  if (a.code === "US" && b.code !== "US") {
+    return -1;
+  }
+  if (b.code === "US" && a.code !== "US") {
+    return 1;
+  }
   return b.count - a.count || a.code.localeCompare(b.code);
 }
 
@@ -41,9 +45,13 @@ export function getHomeRegionOptions(
 
 /** 只保存有效地区代码，未知地区 UN 也可排序；忽略无效值并保留首次出现的顺序。 */
 export function normalizeHomeRegionOrder(value: unknown): string[] {
-  if (!Array.isArray(value)) return [];
+  if (!Array.isArray(value)) {
+    return [];
+  }
   const codes = value.flatMap((item) => {
-    if (typeof item !== "string") return [];
+    if (typeof item !== "string") {
+      return [];
+    }
     const normalized = normalizeRegionCode(item);
     return normalized ? [normalized] : [];
   });
@@ -61,7 +69,9 @@ function dedupeGroupLabels(groups: Iterable<string | null | undefined>): string[
 
   for (const raw of groups) {
     const label = getHomeGroupLabel(String(raw ?? ""));
-    if (!label || seen.has(label)) continue;
+    if (!label || seen.has(label)) {
+      continue;
+    }
     seen.add(label);
     result.push(label);
   }
@@ -97,7 +107,9 @@ export function mergeHomeOptionOrder(
  * 保持原本首次出现的顺序。没设排序时原样返回 `groups`。
  */
 export function sortHomeGroupOptions(groups: string[], order: string[]): string[] {
-  if (order.length === 0) return groups;
+  if (order.length === 0) {
+    return groups;
+  }
 
   const available = new Set(groups);
   const seen = new Set<string>();

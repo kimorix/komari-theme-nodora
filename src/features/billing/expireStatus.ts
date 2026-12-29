@@ -8,9 +8,17 @@ const EXPIRE_WARN_DAYS = 30;
 
 export function getExpireTextColor(iso: string | null | undefined, now = Date.now()): string {
   const daysRemaining = getExpireDaysRemaining(iso, now);
-  if (daysRemaining == null) return "var(--text-tertiary)";
-  if (daysRemaining > LONG_TERM_EXPIRE_DAYS) return "var(--ink-ok)";
-  if (daysRemaining <= EXPIRE_CRIT_DAYS) return "var(--ink-crit)";
-  if (daysRemaining <= EXPIRE_WARN_DAYS) return "var(--ink-warn)";
+  if (daysRemaining == null) {
+    return "var(--text-tertiary)";
+  }
+  if (daysRemaining > LONG_TERM_EXPIRE_DAYS) {
+    return "var(--ink-ok)";
+  }
+  if (daysRemaining <= EXPIRE_CRIT_DAYS) {
+    return "var(--ink-crit)";
+  }
+  if (daysRemaining <= EXPIRE_WARN_DAYS) {
+    return "var(--ink-warn)";
+  }
   return "var(--text-secondary)";
 }

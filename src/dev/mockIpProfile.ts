@@ -142,8 +142,12 @@ function scenarioFor(ip: string): Scenario {
 }
 
 function ipFromArpa(name: string): string | null {
-  if (name.endsWith(".in-addr.arpa")) return name.replace(".in-addr.arpa", "").split(".").reverse().join(".");
-  if (name.endsWith(".ip6.arpa")) return "2001:db8::11";
+  if (name.endsWith(".in-addr.arpa")) {
+    return name.replace(".in-addr.arpa", "").split(".").reverse().join(".");
+  }
+  if (name.endsWith(".ip6.arpa")) {
+    return "2001:db8::11";
+  }
   return null;
 }
 
@@ -157,7 +161,9 @@ function respond(data: unknown, status = 200) {
 const delay = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
 export async function mockIpProfileFetch(url: URL): Promise<Response | null> {
-  if (!MOCK_HOSTS.has(url.hostname)) return null;
+  if (!MOCK_HOSTS.has(url.hostname)) {
+    return null;
+  }
   // DoH 单次很快（C 段要查 254 次），其它接口模拟真实的数百毫秒。
   await delay(
     url.hostname === "cloudflare-dns.com" ? 40 + Math.round(Math.random() * 120) : 350 + Math.round(Math.random() * 500),
@@ -172,7 +178,9 @@ export async function mockIpProfileFetch(url: URL): Promise<Response | null> {
     const scenario = owner ? SCENARIOS[owner] : scenarioFor(window.__mockIpProfileFocus ?? "");
     const n = Number(host);
     // 整段示例：机房模板 PTR 为主，夹杂一些业务自定义域名、未配反解的地址和个别查询失败。
-    if (!ip?.includes(":") && n % 61 === 17) return respond({ Status: 2 }, 502);
+    if (!ip?.includes(":") && n % 61 === 17) {
+      return respond({ Status: 2 }, 502);
+    }
     const custom = ["mail", "www", "api", "mx1", "git", "shop", "cdn-edge", "db-primary", "status", "proxy-tokyo"];
     const ptr = ip?.includes(":")
       ? null
@@ -220,7 +228,9 @@ export async function mockIpProfileFetch(url: URL): Promise<Response | null> {
       return respond({ data: { located_resources: [{ resource: isV6 ? scenario.prefix6 : scenario.prefix4, location: scenario.registered }] } });
     }
     if (call === "maxmind-geo-lite") {
-      if (!scenario.geo.maxmind || scenario.fail?.includes("maxmind")) return respond({ data: { located_resources: [] } });
+      if (!scenario.geo.maxmind || scenario.fail?.includes("maxmind")) {
+        return respond({ data: { located_resources: [] } });
+      }
       const [country, city] = scenario.geo.maxmind;
       return respond({
         data: {
@@ -235,7 +245,9 @@ export async function mockIpProfileFetch(url: URL): Promise<Response | null> {
   const scenario = scenarioFor(ip);
 
   if (url.hostname === "ipinfo.io") {
-    if (!scenario.geo.ipinfo || scenario.fail?.includes("ipinfo")) return respond({ error: { title: "Rate limit" } }, 429);
+    if (!scenario.geo.ipinfo || scenario.fail?.includes("ipinfo")) {
+      return respond({ error: { title: "Rate limit" } }, 429);
+    }
     const [country, region, city] = scenario.geo.ipinfo;
     const ptr = scenario.ptr(ip.split(".").pop() ?? "");
     return respond({
@@ -250,7 +262,9 @@ export async function mockIpProfileFetch(url: URL): Promise<Response | null> {
   }
 
   if (url.hostname === "ipwho.is") {
-    if (!scenario.geo.ipwhois || scenario.fail?.includes("ipwhois")) return respond({ success: false, message: "rate limit" });
+    if (!scenario.geo.ipwhois || scenario.fail?.includes("ipwhois")) {
+      return respond({ success: false, message: "rate limit" });
+    }
     const [code, country, region, city] = scenario.geo.ipwhois;
     return respond({
       ip,
@@ -264,7 +278,9 @@ export async function mockIpProfileFetch(url: URL): Promise<Response | null> {
   }
 
   if (url.hostname === "ipapi.co") {
-    if (!scenario.geo.ipapi || scenario.fail?.includes("ipapi")) return respond({ error: true, reason: "RateLimited" }, 429);
+    if (!scenario.geo.ipapi || scenario.fail?.includes("ipapi")) {
+      return respond({ error: true, reason: "RateLimited" }, 429);
+    }
     const [code, country, region, city] = scenario.geo.ipapi;
     return respond({
       ip,

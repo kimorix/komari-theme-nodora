@@ -22,23 +22,33 @@ export function compareTraffic(
   today: number | null | undefined,
   yesterday: number | null | undefined,
 ): TrafficCompareResult {
-  if (!validBytes(today) || !validBytes(yesterday)) return NONE;
+  if (!validBytes(today) || !validBytes(yesterday)) {
+    return NONE;
+  }
   if (yesterday === 0) {
     // 昨日为 0：两边都是 0 算持平；否则无基数，不给百分比。
     return today === 0 ? { pct: 0, direction: "flat" } : NONE;
   }
   const pct = ((today - yesterday) / yesterday) * 100;
-  if (Math.abs(pct) < TRAFFIC_COMPARE_FLAT_PCT) return { pct, direction: "flat" };
+  if (Math.abs(pct) < TRAFFIC_COMPARE_FLAT_PCT) {
+    return { pct, direction: "flat" };
+  }
   return { pct, direction: pct > 0 ? "up" : "down" };
 }
 
 /** 展示文本：+12% / -8.4% / 持平 / —。10% 以内保留 1 位小数，超过 999% 封顶显示。 */
 export function formatTrafficCompare(result: TrafficCompareResult): string {
-  if (result.direction === "none" || result.pct == null) return "—";
-  if (result.direction === "flat") return "持平";
+  if (result.direction === "none" || result.pct == null) {
+    return "—";
+  }
+  if (result.direction === "flat") {
+    return "持平";
+  }
   const abs = Math.abs(result.pct);
   const sign = result.pct > 0 ? "+" : "-";
-  if (abs > 999) return `${sign}999%+`;
+  if (abs > 999) {
+    return `${sign}999%+`;
+  }
   const text = abs < 10 ? abs.toFixed(1).replace(/\.0$/, "") : Math.round(abs).toString();
   return `${sign}${text}%`;
 }
@@ -50,11 +60,15 @@ export function describeTrafficCompare(
 ): string {
   // 默认口径“今日截至目前 对比 昨日全天”（弹层、详情页等仍用）；流量详情页传同时段口径（samePeriodCompare）。
   const base = options.base ?? "今日截至目前 对比 昨日全天";
-  if (options.incomplete) return `${base}：昨日数据不完整，不作对比`;
+  if (options.incomplete) {
+    return `${base}：昨日数据不完整，不作对比`;
+  }
   if (result.direction === "none") {
     return options.yesterdayZero ? `${base}：昨日为 0，无法计算百分比` : `${base}：暂无可比数据`;
   }
-  if (result.direction === "flat") return `${base}：基本持平`;
+  if (result.direction === "flat") {
+    return `${base}：基本持平`;
+  }
   return `${base}：较昨日 ${formatTrafficCompare(result)}`;
 }
 
@@ -76,10 +90,16 @@ export function pickTopTrafficNode(entries: Iterable<DayTrafficEntry>): TopTraff
   let top: TopTrafficPick | null = null;
   let anyIncomplete = false;
   for (const entry of entries) {
-    if (!entry.hasSamples) continue;
+    if (!entry.hasSamples) {
+      continue;
+    }
     const total = entry.trafficUp + entry.trafficDown;
-    if (!Number.isFinite(total) || total <= 0) continue;
-    if (entry.incomplete) anyIncomplete = true;
+    if (!Number.isFinite(total) || total <= 0) {
+      continue;
+    }
+    if (entry.incomplete) {
+      anyIncomplete = true;
+    }
     if (!top || total > top.total) {
       top = {
         uuid: entry.uuid,
@@ -91,6 +111,8 @@ export function pickTopTrafficNode(entries: Iterable<DayTrafficEntry>): TopTraff
       };
     }
   }
-  if (top) top.othersIncomplete = anyIncomplete && !top.incomplete;
+  if (top) {
+    top.othersIncomplete = anyIncomplete && !top.incomplete;
+  }
   return top;
 }

@@ -18,7 +18,9 @@ let seq = 0;
 const listeners = new Set<() => void>();
 
 function emit() {
-  for (const l of listeners) l();
+  for (const l of listeners) {
+    l();
+  }
 }
 
 export function showUndoToast(payload: UndoToastPayload) {
@@ -28,7 +30,9 @@ export function showUndoToast(payload: UndoToastPayload) {
 }
 
 function dismissUndoToast() {
-  if (!current) return;
+  if (!current) {
+    return;
+  }
   current = null;
   emit();
 }
@@ -52,7 +56,9 @@ export function UndoToastHost() {
   }
 
   useEffect(() => {
-    if (!toast || paused) return undefined;
+    if (!toast || paused) {
+      return undefined;
+    }
     const started = Date.now();
     const timer = window.setTimeout(dismissUndoToast, remainingRef.current);
     return () => {
@@ -61,7 +67,9 @@ export function UndoToastHost() {
     };
   }, [toast, paused]);
 
-  if (typeof document === "undefined") return null;
+  if (typeof document === "undefined") {
+    return null;
+  }
   return createPortal(
     <div className="undo-toast-region" role="status" aria-live="polite">
       {toast && (

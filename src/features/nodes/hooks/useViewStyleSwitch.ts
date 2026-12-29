@@ -32,8 +32,12 @@ let burst: { snapshot: Snapshot; at: number } | null = null;
 
 function takeBurstSnapshot(current: Snapshot): Snapshot {
   const now = Date.now();
-  if (!burst || now - burst.at > BURST_WINDOW_MS) burst = { snapshot: current, at: now };
-  else burst.at = now;
+  if (!burst || now - burst.at > BURST_WINDOW_MS) {
+    burst = { snapshot: current, at: now };
+  }
+  else {
+    burst.at = now;
+  }
   return burst.snapshot;
 }
 
@@ -89,7 +93,9 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
 
   const selectView = useCallback(
     (next: NodeViewMode) => {
-      if (next === mode) return;
+      if (next === mode) {
+        return;
+      }
       const snapshot = takeBurstSnapshot(current());
       captureScrollAnchor();
       setMode(next);
@@ -103,7 +109,9 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
 
   const selectStyle = useCallback(
     (view: CardStyleView, style: CardStyle) => {
-      if (!cardStyle.isAvailable(view, style) || cardStyle.styleFor(view) === style) return;
+      if (!cardStyle.isAvailable(view, style) || cardStyle.styleFor(view) === style) {
+        return;
+      }
       const snapshot = takeBurstSnapshot(current());
       captureScrollAnchor();
       cardStyle.set(view, style);
@@ -128,7 +136,9 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
 
   const resetView = useCallback(
     (view: CardStyleView) => {
-      if (cardStyle.visitorMap[view] == null) return;
+      if (cardStyle.visitorMap[view] == null) {
+        return;
+      }
       const snapshot = takeBurstSnapshot(current());
       captureScrollAnchor();
       cardStyle.resetView(view);

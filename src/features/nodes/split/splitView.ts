@@ -22,7 +22,9 @@ export function resolveSplitSelection(
   sel: string | null,
   device: "desktop" | "mobile",
 ): SplitSelection {
-  if (sel && uuids.includes(sel)) return { selected: sel, rewrite: undefined };
+  if (sel && uuids.includes(sel)) {
+    return { selected: sel, rewrite: undefined };
+  }
   if (sel) {
     const first = uuids[0] ?? null;
     return { selected: first, rewrite: first };
@@ -32,9 +34,13 @@ export function resolveSplitSelection(
 
 /** 上一台 / 下一台：只在当前结果里走，到头停住（不循环，与列表的视觉顺序一致）。 */
 export function splitNeighbor(uuids: readonly string[], current: string | null, delta: -1 | 1): string | null {
-  if (uuids.length === 0) return null;
+  if (uuids.length === 0) {
+    return null;
+  }
   const index = current == null ? -1 : uuids.indexOf(current);
-  if (index === -1) return uuids[0] ?? null;
+  if (index === -1) {
+    return uuids[0] ?? null;
+  }
   const next = Math.min(uuids.length - 1, Math.max(0, index + delta));
   return next === index ? null : (uuids[next] ?? null);
 }
@@ -47,7 +53,9 @@ export type SplitKeyAction =
 
 /** 列表键位：↑↓ / J K / Home End 切换，Enter 进摘要，/ 聚焦搜索。带修饰键的不处理。 */
 export function splitKeyAction(key: string, mods: { ctrl?: boolean; meta?: boolean; alt?: boolean } = {}): SplitKeyAction {
-  if (mods.ctrl || mods.meta || mods.alt) return null;
+  if (mods.ctrl || mods.meta || mods.alt) {
+    return null;
+  }
   switch (key) {
     case "ArrowUp":
     case "k":
@@ -75,15 +83,23 @@ export function splitMoveTarget(
   current: string | null,
   to: "prev" | "next" | "first" | "last",
 ): string | null {
-  if (uuids.length === 0) return null;
-  if (to === "first") return uuids[0] ?? null;
-  if (to === "last") return uuids[uuids.length - 1] ?? null;
+  if (uuids.length === 0) {
+    return null;
+  }
+  if (to === "first") {
+    return uuids[0] ?? null;
+  }
+  if (to === "last") {
+    return uuids[uuids.length - 1] ?? null;
+  }
   return splitNeighbor(uuids, current, to === "prev" ? -1 : 1);
 }
 
 /** 焦点在输入框 / 可编辑区域时不响应列表快捷键。 */
 export function isTypingTarget(target: EventTarget | null): boolean {
-  if (!target || typeof (target as Element).closest !== "function") return false;
+  if (!target || typeof (target as Element).closest !== "function") {
+    return false;
+  }
   const el = target as HTMLElement;
   return Boolean(el.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']"));
 }

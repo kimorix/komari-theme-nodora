@@ -37,24 +37,32 @@ function readRaw(): string | null {
 
 function refresh() {
   const raw = readRaw();
-  if (initialized && raw === rawSnapshot) return;
+  if (initialized && raw === rawSnapshot) {
+    return;
+  }
   initialized = true;
   rawSnapshot = raw;
   mapSnapshot = parseVisitorCardStyleMap(raw);
 }
 
 function getSnapshot(): CardStyleMap {
-  if (!initialized) refresh();
+  if (!initialized) {
+    refresh();
+  }
   return mapSnapshot;
 }
 
 function emit() {
-  for (const listener of listeners) listener();
+  for (const listener of listeners) {
+    listener();
+  }
 }
 
 // 跨标签同步：别的标签页改了风格，这里跟着变；读时从不回写，避免两个标签互相覆盖。
 const onStorage = (event: StorageEvent) => {
-  if (event.key !== null && event.key !== CARD_STYLE_STORAGE_KEY) return;
+  if (event.key !== null && event.key !== CARD_STYLE_STORAGE_KEY) {
+    return;
+  }
   refresh();
   emit();
 };
@@ -76,8 +84,12 @@ function subscribe(listener: () => void) {
 export function writeVisitorCardStyleMap(map: CardStyleMap) {
   const serialized = serializeVisitorCardStyleMap(map);
   try {
-    if (serialized == null) window.localStorage.removeItem(CARD_STYLE_STORAGE_KEY);
-    else window.localStorage.setItem(CARD_STYLE_STORAGE_KEY, serialized);
+    if (serialized == null) {
+      window.localStorage.removeItem(CARD_STYLE_STORAGE_KEY);
+    }
+    else {
+      window.localStorage.setItem(CARD_STYLE_STORAGE_KEY, serialized);
+    }
   } catch {
     // 隐私模式写不进去时，本页内存里仍生效。
   }
@@ -138,7 +150,9 @@ export function useCardStyle(): CardStyleController {
   );
   const set = useCallback(
     (view: CardStyleView, style: CardStyle) => {
-      if (!CARD_STYLE_AVAILABILITY[view].includes(style)) return;
+      if (!CARD_STYLE_AVAILABILITY[view].includes(style)) {
+        return;
+      }
       writeVisitorCardStyleMap(setVisitorCardStyle(getSnapshot(), view, style, siteDefaultFor(view)));
     },
     [siteDefaultFor],

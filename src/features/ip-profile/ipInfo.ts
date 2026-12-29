@@ -189,7 +189,9 @@ export function getIpRefreshWarning(payload: unknown): string | null {
     }).optional() }).optional(),
   }).parse(payload);
   const warnings: string[] = [];
-  if (result.meta.stale || result.meta.warning) warnings.push("基础信息未能更新，保留缓存");
+  if (result.meta.stale || result.meta.warning) {
+    warnings.push("基础信息未能更新，保留缓存");
+  }
   if (!result.data.excluded && (result.meta.latency_warning || !result.related?.latency ||
       result.related.latency.meta.stale || result.related.latency.meta.warning ||
       result.related.latency.data.latency.available_count === 0)) {
@@ -212,7 +214,9 @@ async function fetchAndParse<T>(
     },
     IP_INFO_REQUEST_TIMEOUT_MS,
     async (response): Promise<unknown> => {
-      if (!response.ok) throw new Error(`Request ${path} failed: ${response.status}`);
+      if (!response.ok) {
+        throw new Error(`Request ${path} failed: ${response.status}`);
+      }
       return response.json();
     },
     signal,
@@ -269,7 +273,9 @@ export async function forceRefreshIpInfo(uuid: string, ip: string, signal?: Abor
       response: raw,
       payload: (await raw.json().catch((error: unknown) => {
         // 只容忍“不是 JSON”，读取超时/取消照常抛出。
-        if (error instanceof SyntaxError) return null;
+        if (error instanceof SyntaxError) {
+          return null;
+        }
         throw error;
       })) as { error?: { message?: string } } | null,
     }),

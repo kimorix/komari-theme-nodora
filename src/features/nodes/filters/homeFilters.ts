@@ -43,8 +43,12 @@ export function applyHomeFilterParams(
 ): URLSearchParams {
   const next = new URLSearchParams(params);
   const set = (key: string, value: string | null) => {
-    if (value) next.set(key, value);
-    else next.delete(key);
+    if (value) {
+      next.set(key, value);
+    }
+    else {
+      next.delete(key);
+    }
   };
   set(HOME_FILTER_PARAM_KEYS.group, state.group === HOME_ALL_GROUP ? null : state.group);
   set(HOME_FILTER_PARAM_KEYS.region, state.region === HOME_ALL_REGION ? null : state.region);
@@ -88,7 +92,9 @@ const regionNameCache = new Map<string, string[]>();
 let displayNames: DisplayNames[] | null = null;
 
 function getRegionDisplayNames(): DisplayNames[] {
-  if (displayNames) return displayNames;
+  if (displayNames) {
+    return displayNames;
+  }
   displayNames = [];
   try {
     for (const locale of ["zh-CN", "zh-TW", "en"]) {
@@ -103,19 +109,25 @@ function getRegionDisplayNames(): DisplayNames[] {
 /** 地区代码的中英文名称(JP → 日本 / Japan),让 "日本"、"japan" 都能搜到。 */
 function getRegionSearchNames(code: string): string[] {
   const cached = regionNameCache.get(code);
-  if (cached) return cached;
+  if (cached) {
+    return cached;
+  }
   const names = new Set<string>();
   if (code !== "UN" && code !== "EU") {
     for (const formatter of getRegionDisplayNames()) {
       try {
         const name = formatter.of(code);
-        if (name && name !== code) names.add(normalizeSearchText(name));
+        if (name && name !== code) {
+          names.add(normalizeSearchText(name));
+        }
       } catch {
         // 非 ISO 代码直接跳过。
       }
     }
   }
-  if (code === "EU") names.add("欧洲").add("europe");
+  if (code === "EU") {
+    names.add("欧洲").add("europe");
+  }
   const result = [...names];
   regionNameCache.set(code, result);
   return result;
@@ -132,8 +144,12 @@ export function buildHomeSearchEntry(source: HomeSearchSource): HomeSearchIndexE
   const code = getDisplayRegionCode(source.region);
   const region = new Set<string>([normalizeSearchText(code)]);
   const rawRegion = normalizeSearchText(String(source.region ?? ""));
-  if (rawRegion) region.add(rawRegion);
-  for (const name of getRegionSearchNames(code)) region.add(name);
+  if (rawRegion) {
+    region.add(rawRegion);
+  }
+  for (const name of getRegionSearchNames(code)) {
+    region.add(name);
+  }
   return {
     name: normalizeSearchText(String(source.name ?? "")),
     tags: parseTags(source.tags ?? "").map((tag) => normalizeSearchText(tag.label)),
@@ -169,7 +185,9 @@ export function matchHomeSearch(
       fields.add("region");
       hit = true;
     }
-    if (!hit) return null;
+    if (!hit) {
+      return null;
+    }
   }
   return fields;
 }
@@ -205,10 +223,18 @@ export function filterHomeNodes<T extends HomeFilterNode>(
 ): T[] {
   const tokens = tokenizeHomeSearch(state.query);
   return nodes.filter((node) => {
-    if (state.group !== HOME_ALL_GROUP && getHomeGroupLabel(node.group) !== state.group) return false;
-    if (state.region !== HOME_ALL_REGION && getDisplayRegionCode(node.region) !== state.region) return false;
-    if (state.offlineOnly && node.online !== false) return false;
-    if (tokens.length === 0) return true;
+    if (state.group !== HOME_ALL_GROUP && getHomeGroupLabel(node.group) !== state.group) {
+      return false;
+    }
+    if (state.region !== HOME_ALL_REGION && getDisplayRegionCode(node.region) !== state.region) {
+      return false;
+    }
+    if (state.offlineOnly && node.online !== false) {
+      return false;
+    }
+    if (tokens.length === 0) {
+      return true;
+    }
     const entry =
       searchIndex?.get(node.uuid) ?? buildHomeSearchEntry({ group: node.group, region: node.region });
     return matchHomeSearch(entry, tokens) !== null;
@@ -217,6 +243,10 @@ export function filterHomeNodes<T extends HomeFilterNode>(
 
 export function countOfflineNodes(nodes: ReadonlyArray<Pick<HomeFilterNode, "online">>): number {
   let count = 0;
-  for (const node of nodes) if (node.online === false) count += 1;
+  for (const node of nodes) {
+    if (node.online === false) {
+      count += 1;
+    }
+  }
   return count;
 }

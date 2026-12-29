@@ -84,9 +84,13 @@ export function useNodeTodayTraffic(
 }
 
 export function throwIfSignalAborted(signal: AbortSignal): void {
-  if (!signal.aborted) return;
+  if (!signal.aborted) {
+    return;
+  }
   const reason = "reason" in signal ? signal.reason : undefined;
-  if (reason !== undefined) throw reason;
+  if (reason !== undefined) {
+    throw reason;
+  }
   throw new DOMException("Aborted", "AbortError");
 }
 
@@ -114,7 +118,9 @@ export async function loadRecordFallback(
       failureCount += 1;
       firstFailure ??= result.reason;
       rows.push(summarizeTodayTrafficRecords(uuid, [], startMs, endMs));
-      if (mode === TODAY_TRAFFIC_QUERY_MODE_FULL) samplesByUuid[uuid] = [];
+      if (mode === TODAY_TRAFFIC_QUERY_MODE_FULL) {
+        samplesByUuid[uuid] = [];
+      }
       continue;
     }
     rows.push(summarizeTodayTrafficRecords(uuid, result.value.records, startMs, endMs));
@@ -166,7 +172,9 @@ export function getTodayTrafficQueryOptions(
           source: "metrics",
         };
       } catch (error) {
-        if (signal.aborted) throw error;
+        if (signal.aborted) {
+          throw error;
+        }
         warnDegradedOnce(
           "today-traffic",
           error instanceof MetricApiUnavailableError
@@ -213,7 +221,9 @@ export function preloadTodayTrafficStats(
   uuids: string[],
   now = Date.now(),
 ) {
-  if (uuids.length === 0) return Promise.resolve();
+  if (uuids.length === 0) {
+    return Promise.resolve();
+  }
   return queryClient.prefetchQuery(
     getTodayTrafficQueryOptions(uuids, now, TODAY_TRAFFIC_QUERY_MODE_FULL),
   );

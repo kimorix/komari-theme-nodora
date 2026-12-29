@@ -73,7 +73,9 @@ export function useRateHistory(ids: string[], enabled: boolean) {
         },
         signal,
       ).catch((error: unknown) => {
-        if (error instanceof MetricApiUnavailableError) return null;
+        if (error instanceof MetricApiUnavailableError) {
+          return null;
+        }
         throw error;
       });
       if (!response) {

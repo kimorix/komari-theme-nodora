@@ -93,7 +93,9 @@ export const PremiumList = memo(function PremiumList({
                 value={entry?.paidCny ?? ""}
                 onChange={(event) => {
                   // 键入 `-`/`e` 等非法中间态时 value 为空串,不能误当"留空即清除"删掉记录。
-                  if (event.target.validity.badInput) return;
+                  if (event.target.validity.badInput) {
+                    return;
+                  }
                   onPatchPaid(client.uuid, event.target.value);
                 }}
                 placeholder="收购价"

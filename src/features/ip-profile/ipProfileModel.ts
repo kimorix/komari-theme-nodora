@@ -106,8 +106,12 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 }
 
 function str(value: unknown): string | null {
-  if (typeof value === "number" && Number.isFinite(value)) return String(value);
-  if (typeof value !== "string") return null;
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return String(value);
+  }
+  if (typeof value !== "string") {
+    return null;
+  }
   const trimmed = value.trim();
   return trimmed ? trimmed : null;
 }
@@ -119,14 +123,18 @@ function countryCode(value: unknown): string | null {
 
 function asnNumber(value: unknown): number | null {
   const match = /(\d{1,10})/.exec(String(value ?? ""));
-  if (!match) return null;
+  if (!match) {
+    return null;
+  }
   const number = Number(match[1]);
   return Number.isFinite(number) && number > 0 ? number : null;
 }
 
 /** “AS13335 Cloudflare, Inc.” → “Cloudflare, Inc.” */
 function stripAsPrefix(value: string | null): string | null {
-  if (!value) return null;
+  if (!value) {
+    return null;
+  }
   return value.replace(/^AS\d+\s+/i, "").trim() || null;
 }
 
@@ -134,7 +142,9 @@ const RIR_RE = /\b(APNIC|ARIN|RIPE(?:\s*NCC)?|LACNIC|AFRINIC)\b/i;
 
 export function parseRir(text: string | null | undefined): string | null {
   const match = RIR_RE.exec(String(text ?? ""));
-  if (!match) return null;
+  if (!match) {
+    return null;
+  }
   const rir = match[1].toUpperCase().replace(/\s+/g, " ");
   return rir.startsWith("RIPE") ? "RIPE NCC" : rir;
 }
@@ -151,7 +161,9 @@ function ripeData(payload: unknown): Record<string, unknown> | null {
 
 export function parseRipePrefixOverview(payload: unknown): RipePrefixOverview | null {
   const data = ripeData(payload);
-  if (!data) return null;
+  if (!data) {
+    return null;
+  }
   const asns = Array.isArray(data.asns) ? data.asns.map(asRecord).filter(Boolean) : [];
   const first = asns[0] ?? null;
   const block = asRecord(data.block);
@@ -173,7 +185,9 @@ function ripeLocatedResources(payload: unknown): unknown[] {
 export function parseRipeRirCountry(payload: unknown): string | null {
   for (const entry of ripeLocatedResources(payload)) {
     const code = countryCode(asRecord(entry)?.location);
-    if (code) return code;
+    if (code) {
+      return code;
+    }
   }
   return null;
 }
@@ -181,15 +195,21 @@ export function parseRipeRirCountry(payload: unknown): string | null {
 export function parseRipeMaxmind(payload: unknown): GeoReading | null {
   for (const entry of ripeLocatedResources(payload)) {
     const locations = asRecord(entry)?.locations;
-    if (!Array.isArray(locations)) continue;
+    if (!Array.isArray(locations)) {
+      continue;
+    }
     // 取覆盖比例最大的那条
     const best = locations
       .map(asRecord)
       .filter((item): item is Record<string, unknown> => Boolean(item))
       .sort((a, b) => Number(b.covered_percentage ?? 0) - Number(a.covered_percentage ?? 0))[0];
-    if (!best) continue;
+    if (!best) {
+      continue;
+    }
     const code = countryCode(best.country);
-    if (!code) return { source: "maxmind", countryCode: null, country: null, region: null, city: null };
+    if (!code) {
+      return { source: "maxmind", countryCode: null, country: null, region: null, city: null };
+    }
     return { source: "maxmind", countryCode: code, country: null, region: null, city: str(best.city) };
   }
   return null;
@@ -209,7 +229,9 @@ interface IpinfoParsed extends ParsedIpGeo {
 
 export function parseIpinfo(payload: unknown): IpinfoParsed | null {
   const data = asRecord(payload);
-  if (!data || data.bogon === true || data.error) return null;
+  if (!data || data.bogon === true || data.error) {
+    return null;
+  }
   const org = str(data.org);
   return {
     geo: {
@@ -233,7 +255,9 @@ interface IpwhoisParsed extends ParsedIpGeo {
 
 export function parseIpwhois(payload: unknown): IpwhoisParsed | null {
   const data = asRecord(payload);
-  if (!data || data.success === false) return null;
+  if (!data || data.success === false) {
+    return null;
+  }
   const connection = asRecord(data.connection);
   return {
     geo: {
@@ -256,7 +280,9 @@ interface IpapiParsed extends ParsedIpGeo {
 
 export function parseIpapi(payload: unknown): IpapiParsed | null {
   const data = asRecord(payload);
-  if (!data || data.error === true || data.reserved === true) return null;
+  if (!data || data.error === true || data.reserved === true) {
+    return null;
+  }
   return {
     geo: {
       source: "ipapi",
@@ -285,33 +311,49 @@ interface DohPtrResult {
 
 export function parseDohPtrResult(payload: unknown): DohPtrResult {
   const data = asRecord(payload);
-  if (!data) return { ok: false, ptr: null };
+  if (!data) {
+    return { ok: false, ptr: null };
+  }
   const status = data.Status;
   if (status === 0) {
-    if (!Array.isArray(data.Answer)) return { ok: true, ptr: null };
+    if (!Array.isArray(data.Answer)) {
+      return { ok: true, ptr: null };
+    }
     for (const answer of data.Answer) {
       const record = asRecord(answer);
       if (record?.type === 12) {
         const value = str(record.data);
-        if (value) return { ok: true, ptr: value.replace(/\.$/, "") };
+        if (value) {
+          return { ok: true, ptr: value.replace(/\.$/, "") };
+        }
       }
     }
     return { ok: true, ptr: null };
   }
-  if (status === 3) return { ok: true, ptr: null };
+  if (status === 3) {
+    return { ok: true, ptr: null };
+  }
   return { ok: false, ptr: null };
 }
 
 export function parseAnnouncedPrefixCount(payload: unknown): { v4: number; v6: number } | null {
   const data = ripeData(payload);
-  if (!data || !Array.isArray(data.prefixes)) return null;
+  if (!data || !Array.isArray(data.prefixes)) {
+    return null;
+  }
   let v4 = 0;
   let v6 = 0;
   for (const entry of data.prefixes) {
     const prefix = str(asRecord(entry)?.prefix);
-    if (!prefix) continue;
-    if (prefix.includes(":")) v6 += 1;
-    else v4 += 1;
+    if (!prefix) {
+      continue;
+    }
+    if (prefix.includes(":")) {
+      v6 += 1;
+    }
+    else {
+      v4 += 1;
+    }
   }
   return { v4, v6 };
 }
@@ -332,7 +374,9 @@ interface IpOrigin {
 function majorityCountry(geo: GeoReading[]): string | null {
   const votes = new Map<string, number>();
   for (const reading of geo) {
-    if (!reading.countryCode) continue;
+    if (!reading.countryCode) {
+      continue;
+    }
     votes.set(reading.countryCode, (votes.get(reading.countryCode) ?? 0) + 1);
   }
   let best: string | null = null;
@@ -415,12 +459,16 @@ export function inferNetworkKind(input: {
   const names = [input.asnHolder, input.org, input.domain].filter(Boolean).join(" | ");
   for (const rule of KIND_RULES) {
     const match = rule.words.exec(names);
-    if (match) return { kind: rule.kind, label: NETWORK_KIND_LABELS[rule.kind], reason: match[0] };
+    if (match) {
+      return { kind: rule.kind, label: NETWORK_KIND_LABELS[rule.kind], reason: match[0] };
+    }
   }
   const ptr = input.ptr ?? "";
   for (const rule of PTR_HINTS) {
     const match = rule.words.exec(ptr);
-    if (match) return { kind: rule.kind, label: NETWORK_KIND_LABELS[rule.kind], reason: `PTR ${match[1]}` };
+    if (match) {
+      return { kind: rule.kind, label: NETWORK_KIND_LABELS[rule.kind], reason: `PTR ${match[1]}` };
+    }
   }
   return { kind: "unknown", label: NETWORK_KIND_LABELS.unknown, reason: null };
 }
@@ -463,7 +511,9 @@ export function mergeGeo(geo: GeoReading[]): MergedGeo[] {
   }
   for (const reading of withoutCity) {
     const group = groups.find((item) => item.countryCode === reading.countryCode);
-    if (group) group.sources.push(reading.source);
+    if (group) {
+      group.sources.push(reading.source);
+    }
     else {
       groups.push(newGroup(reading, null));
     }
@@ -559,10 +609,14 @@ export function readCached<T>(
   store = storage(),
   ttlMs: number = IP_PROFILE_TTL_MS,
 ): T | null {
-  if (!store) return null;
+  if (!store) {
+    return null;
+  }
   try {
     const raw = store.getItem(key);
-    if (!raw) return null;
+    if (!raw) {
+      return null;
+    }
     const parsed = JSON.parse(raw) as CacheEnvelope<T>;
     const ttl = parsed?.ttlMs ?? ttlMs;
     if (
@@ -597,7 +651,9 @@ export function readFailureCached<T>(key: string, now = Date.now(), store = stor
 }
 
 function isQuotaExceededError(error: unknown): boolean {
-  if (typeof error !== "object" || error === null) return false;
+  if (typeof error !== "object" || error === null) {
+    return false;
+  }
   const { name, code } = error as { name?: unknown; code?: unknown };
   return name === "QuotaExceededError" || code === 22;
 }
@@ -610,7 +666,9 @@ export function removeExpiredCacheEntries(
 ) {
   for (let index = store.length - 1; index >= 0; index -= 1) {
     const existing = store.key(index);
-    if (!existing || !existing.startsWith(prefix)) continue;
+    if (!existing || !existing.startsWith(prefix)) {
+      continue;
+    }
     try {
       const parsed = JSON.parse(store.getItem(existing) ?? "null") as CacheEnvelope<unknown> | null;
       // 配额重试清理按条目信封的 ttlMs 判过期：5 分钟失败标记、1 小时部分画像到期即清，
@@ -627,7 +685,9 @@ export function removeExpiredCacheEntries(
 
 /** 缓存条目的写入时间（毫秒）；没有、过期或损坏时返回 null。C 段“上次检测 HH:MM”用。 */
 export function readCachedSavedAt(key: string, now = Date.now(), store = storage()): number | null {
-  if (readCached<unknown>(key, now, store) == null || !store) return null;
+  if (readCached<unknown>(key, now, store) == null || !store) {
+    return null;
+  }
   try {
     const parsed = JSON.parse(store.getItem(key) ?? "null") as { savedAt?: unknown } | null;
     return typeof parsed?.savedAt === "number" ? parsed.savedAt : null;
@@ -646,7 +706,9 @@ export function writeCached<T>(
   store = storage(),
   ttlMs: number = IP_PROFILE_TTL_MS,
 ) {
-  if (!store) return;
+  if (!store) {
+    return;
+  }
   const envelope = JSON.stringify({ savedAt: now, ttlMs, data } satisfies CacheEnvelope<T>);
   const prefix = key.startsWith(IP_SEGMENT_GRID_CACHE_PREFIX)
     ? IP_SEGMENT_GRID_CACHE_PREFIX
@@ -686,11 +748,15 @@ export function profileFailureCacheKey(ip: string) {
 
 /** 清掉该 /24 的全部前缀段缓存（各 ASN 后缀的键一起清，供画像刷新用）。 */
 export function removeSegmentCache(ip: string, store = storage()) {
-  if (!store) return;
+  if (!store) {
+    return;
+  }
   const prefix = `${IP_SEGMENT_CACHE_PREFIX}${hashForCacheKey(segmentOf(ip) ?? cleanIp(ip))}`;
   for (let index = store.length - 1; index >= 0; index -= 1) {
     const existing = store.key(index);
-    if (existing?.startsWith(prefix)) store.removeItem(existing);
+    if (existing?.startsWith(prefix)) {
+      store.removeItem(existing);
+    }
   }
 }
 
@@ -715,10 +781,14 @@ export const IP_PROFILE_THIRD_PARTY_KEY = "komaritheme:ip-profile:third-party";
 
 /** 是否允许把节点 IP 发给第三方画像源（默认开；关掉后只读本机缓存、不发任何第三方请求）。 */
 export function readIpProfileThirdPartyEnabled(store = storage()): boolean {
-  if (!store) return true;
+  if (!store) {
+    return true;
+  }
   try {
     const raw = store.getItem(IP_PROFILE_THIRD_PARTY_KEY);
-    if (raw == null) return true;
+    if (raw == null) {
+      return true;
+    }
     return raw !== "0" && raw !== "false";
   } catch {
     return true;
@@ -726,7 +796,9 @@ export function readIpProfileThirdPartyEnabled(store = storage()): boolean {
 }
 
 export function writeIpProfileThirdPartyEnabled(enabled: boolean, store = storage()): void {
-  if (!store) return;
+  if (!store) {
+    return;
+  }
   try {
     store.setItem(IP_PROFILE_THIRD_PARTY_KEY, enabled ? "1" : "0");
   } catch {
@@ -747,11 +819,21 @@ export function buildSegmentActiveAnnouncement(
   isSelf: boolean,
 ): string {
   let status: string;
-  if (kind === "reserved") status = "保留地址";
-  else if (kind === "pending") status = "反查中";
-  else if (kind === "unknown") status = "查询失败";
-  else if (letter) status = SEGMENT_LETTER_LABELS[letter];
-  else status = "干净";
+  if (kind === "reserved") {
+    status = "保留地址";
+  }
+  else if (kind === "pending") {
+    status = "反查中";
+  }
+  else if (kind === "unknown") {
+    status = "查询失败";
+  }
+  else if (letter) {
+    status = SEGMENT_LETTER_LABELS[letter];
+  }
+  else {
+    status = "干净";
+  }
   return `${address}，${status}${isSelf ? "，本机" : ""}`;
 }
 
@@ -766,7 +848,9 @@ export function shouldCacheSegmentGrid(
   let failed = 0;
   for (let host = 1; host < 255; host += 1) {
     const result = results[host];
-    if (!result || !result.ok) failed += 1;
+    if (!result || !result.ok) {
+      failed += 1;
+    }
   }
   return failed < SEGMENT_GRID_CACHE_MAX_FAILED;
 }
@@ -784,12 +868,16 @@ const IP_PROFILE_CACHE_PREFIXES = [
  * 返回删掉的条目数（测试与排障用）。
  */
 export function pruneExpiredIpProfileCache(now = Date.now(), store = storage()): number {
-  if (!store) return 0;
+  if (!store) {
+    return 0;
+  }
   let removed = 0;
   try {
     for (let index = store.length - 1; index >= 0; index -= 1) {
       const key = store.key(index);
-      if (!key || !IP_PROFILE_CACHE_PREFIXES.some((prefix) => key.startsWith(prefix))) continue;
+      if (!key || !IP_PROFILE_CACHE_PREFIXES.some((prefix) => key.startsWith(prefix))) {
+        continue;
+      }
       try {
         const parsed = JSON.parse(store.getItem(key) ?? "null") as CacheEnvelope<unknown> | null;
         if (

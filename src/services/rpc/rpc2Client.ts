@@ -118,8 +118,12 @@ export class RPC2Client {
         return await this.callViaWebSocket<TParams, TResult>(method, params, options);
       } catch (error) {
         // 服务端已拒绝的 RPC 不能再用 HTTP 重试。
-        if (error instanceof RpcResponseError) throw error;
-        if (options.signal?.aborted) throw error;
+        if (error instanceof RpcResponseError) {
+          throw error;
+        }
+        if (options.signal?.aborted) {
+          throw error;
+        }
         return await this.callViaHttp<TParams, TResult>(method, params, options);
       }
     }
@@ -128,7 +132,9 @@ export class RPC2Client {
   }
 
   private autoConnect() {
-    if (this.closed) return;
+    if (this.closed) {
+      return;
+    }
     void this.connect().catch(() => {
       // socket 不可用时仍可走 HTTP 兜底。
     });
@@ -190,8 +196,12 @@ export class RPC2Client {
   }
 
   private async connect(): Promise<void> {
-    if (this.state === RPC_STATE_CONNECTED) return;
-    if (this.connectPromise) return this.connectPromise;
+    if (this.state === RPC_STATE_CONNECTED) {
+      return;
+    }
+    if (this.connectPromise) {
+      return this.connectPromise;
+    }
 
     this.state =
       this.state === RPC_STATE_RECONNECTING
@@ -268,7 +278,9 @@ export class RPC2Client {
 
   private attachSocketHandlers(ws: WebSocket) {
     ws.onmessage = (event) => {
-      if (this.ws !== ws) return;
+      if (this.ws !== ws) {
+        return;
+      }
       try {
         const payload = JSON.parse(String(event.data)) as JsonRpcResponse;
         this.handleMessage(payload);
@@ -278,7 +290,9 @@ export class RPC2Client {
     };
 
     ws.onclose = () => {
-      if (this.ws !== ws) return;
+      if (this.ws !== ws) {
+        return;
+      }
       this.stopHeartbeat();
       this.ws = null;
       this.state = RPC_STATE_DISCONNECTED;
@@ -290,10 +304,14 @@ export class RPC2Client {
   }
 
   private handleMessage(payload: JsonRpcResponse) {
-    if (payload.id == null) return;
+    if (payload.id == null) {
+      return;
+    }
 
     const pending = this.pending.get(payload.id);
-    if (!pending) return;
+    if (!pending) {
+      return;
+    }
 
     this.pending.delete(payload.id);
     window.clearTimeout(pending.timeout);
@@ -428,7 +446,9 @@ export class RPC2Client {
   private startHeartbeat() {
     this.stopHeartbeat();
     this.heartbeatTimer = window.setInterval(() => {
-      if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+      if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
+        return;
+      }
       try {
         this.ws.send(
           JSON.stringify({
@@ -452,8 +472,12 @@ export class RPC2Client {
 
   // 页面从不可见切回可见时继续重连:计时已跑完、但切回前一直没建连的,在这里补上。
   private handleVisibilityForReconnect = () => {
-    if (!this.reconnectPendingWhileHidden || this.closed) return;
-    if (document.hidden) return;
+    if (!this.reconnectPendingWhileHidden || this.closed) {
+      return;
+    }
+    if (document.hidden) {
+      return;
+    }
     this.reconnectPendingWhileHidden = false;
     this.scheduleReconnect();
   };
@@ -469,7 +493,9 @@ export class RPC2Client {
 
   // 耗尽后不必等用户刷新页面：切回前台或网络恢复就再试一轮（同样受次数上限约束）。
   private handleExhaustedRecovery = () => {
-    if (document.hidden) return;
+    if (document.hidden) {
+      return;
+    }
     this.reconnect();
   };
 
@@ -479,7 +505,9 @@ export class RPC2Client {
   }
 
   private scheduleReconnect() {
-    if (this.closed) return;
+    if (this.closed) {
+      return;
+    }
     if (this.reconnectTimer || this.reconnectPendingWhileHidden) {
       // 握手失败会先后触发 error 与 close：重连已排上时状态必须停在 reconnecting，
       // 留在 disconnected 会让每次 call() 都立即重新建连，绕过指数退避。

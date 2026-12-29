@@ -4,8 +4,12 @@ import { getCountryCodeFromRegion } from "@/utils/geo";
 
 function cleanAddress(value: string | null | undefined) {
   const address = String(value ?? "").trim();
-  if (!address) return "";
-  if (address.startsWith("[") && address.endsWith("]")) return address.slice(1, -1);
+  if (!address) {
+    return "";
+  }
+  if (address.startsWith("[") && address.endsWith("]")) {
+    return address.slice(1, -1);
+  }
   return address;
 }
 

@@ -90,16 +90,28 @@ function sortValue(detail: AssetDetail, field: AssetsSortField): number {
 
 function formatCostExpiry(expiredAt: string) {
   const days = getExpireDaysRemaining(expiredAt);
-  if (days == null) return "到期未知";
-  if (days > LONG_TERM_EXPIRE_DAYS) return "长期";
-  if (days < 0) return "已过期";
-  if (days === 0) return "今日到期";
+  if (days == null) {
+    return "到期未知";
+  }
+  if (days > LONG_TERM_EXPIRE_DAYS) {
+    return "长期";
+  }
+  if (days < 0) {
+    return "已过期";
+  }
+  if (days === 0) {
+    return "今日到期";
+  }
   return `${days} 天后到期`;
 }
 
 function premiumTone(value: number) {
-  if (value > 0) return "var(--status-error)";
-  if (value < 0) return "var(--status-success)";
+  if (value > 0) {
+    return "var(--status-error)";
+  }
+  if (value < 0) {
+    return "var(--status-success)";
+  }
   return "var(--text-tertiary)";
 }
 
@@ -177,7 +189,9 @@ export function Assets() {
       key: sortValue(detail, sortField),
     }));
     rows.sort((a, b) => {
-      if (a.detail.counted !== b.detail.counted) return a.detail.counted ? -1 : 1;
+      if (a.detail.counted !== b.detail.counted) {
+        return a.detail.counted ? -1 : 1;
+      }
       return (
         (a.key - b.key) * direction || a.detail.name.localeCompare(b.detail.name, "zh-CN")
       );
@@ -197,11 +211,17 @@ export function Assets() {
   const [activeSlice, setActiveSlice] = useState<string | null>(null);
   const sliceByUuid = useMemo(() => {
     const map = new Map<string, string>();
-    for (const slice of shareSlices) for (const uuid of slice.uuids) map.set(uuid, slice.key);
+    for (const slice of shareSlices) {
+      for (const uuid of slice.uuids) {
+        map.set(uuid, slice.key);
+      }
+    }
     return map;
   }, [shareSlices]);
   const exchangeRateRows = useMemo(() => {
-    if (!rateQuery.data?.rates.CNY) return [];
+    if (!rateQuery.data?.rates.CNY) {
+      return [];
+    }
     const rates = rateQuery.data.rates;
     return ["USD", "HKD", "EUR", "GBP", "JPY"]
       .map((code) => (rates[code] ? { code, value: rates.CNY / rates[code] } : null))
@@ -418,10 +438,14 @@ export function Assets() {
                             activeSlice != null && sliceByUuid.get(detail.uuid) === activeSlice ? "true" : undefined
                           }
                           onPointerEnter={(event) => {
-                            if (event.pointerType === "mouse") setActiveSlice(sliceByUuid.get(detail.uuid) ?? null);
+                            if (event.pointerType === "mouse") {
+                              setActiveSlice(sliceByUuid.get(detail.uuid) ?? null);
+                            }
                           }}
                           onPointerLeave={(event) => {
-                            if (event.pointerType === "mouse") setActiveSlice(null);
+                            if (event.pointerType === "mouse") {
+                              setActiveSlice(null);
+                            }
                           }}
                         >
                         <td>

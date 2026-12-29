@@ -90,7 +90,9 @@ function ipv4ToInt(value: string): number | null {
 /** 在 [start, end) 区间内解析 IPv4，不建子串、不复制，行首尾空白直接跳过下标。 */
 function ipv4ToIntRange(text: string, start: number, end: number): number | null {
   let index = start;
-  while (index < end && IS_WS(text.charCodeAt(index))) index += 1;
+  while (index < end && IS_WS(text.charCodeAt(index))) {
+    index += 1;
+  }
   let result = 0;
   let octet = 0;
   let digits = 0;
@@ -100,12 +102,16 @@ function ipv4ToIntRange(text: string, start: number, end: number): number | null
     if (code >= 48 && code <= 57) {
       octet = octet * 10 + (code - 48);
       digits += 1;
-      if (digits > 3 || octet > 255) return null;
+      if (digits > 3 || octet > 255) {
+        return null;
+      }
       index += 1;
       continue;
     }
     if (code === 46) {
-      if (digits === 0) return null;
+      if (digits === 0) {
+        return null;
+      }
       result = result * 256 + octet;
       parts += 1;
       octet = 0;
@@ -115,9 +121,15 @@ function ipv4ToIntRange(text: string, start: number, end: number): number | null
     }
     break;
   }
-  if (parts !== 3 || digits === 0) return null;
-  while (index < end && IS_WS(text.charCodeAt(index))) index += 1;
-  if (index !== end) return null;
+  if (parts !== 3 || digits === 0) {
+    return null;
+  }
+  while (index < end && IS_WS(text.charCodeAt(index))) {
+    index += 1;
+  }
+  if (index !== end) {
+    return null;
+  }
   return result * 256 + octet;
 }
 
@@ -129,23 +141,35 @@ function ipv4ToIntRange(text: string, start: number, end: number): number | null
  */
 function parsePrefixRange(text: string, start: number, end: number): number | null {
   let index = start;
-  while (index < end && IS_WS(text.charCodeAt(index))) index += 1;
+  while (index < end && IS_WS(text.charCodeAt(index))) {
+    index += 1;
+  }
   let tail = end;
-  while (tail > index && IS_WS(text.charCodeAt(tail - 1))) tail -= 1;
-  if (index === tail) return null;
+  while (tail > index && IS_WS(text.charCodeAt(tail - 1))) {
+    tail -= 1;
+  }
+  if (index === tail) {
+    return null;
+  }
   let sign = 1;
   const first = text.charCodeAt(index);
   if (first === 43 || first === 45) {
     sign = first === 45 ? -1 : 1;
     index += 1;
   }
-  if (index === tail) return null;
+  if (index === tail) {
+    return null;
+  }
   let value = 0;
   while (index < tail) {
     const code = text.charCodeAt(index);
-    if (code < 48 || code > 57) return null;
+    if (code < 48 || code > 57) {
+      return null;
+    }
     value = value * 10 + (code - 48);
-    if (value > 32) return null;
+    if (value > 32) {
+      return null;
+    }
     index += 1;
   }
   const prefix = sign * value;
@@ -165,17 +189,25 @@ export function parseRiskList(text: string): RiskListData {
   let pos = 0;
   while (pos < length) {
     let lineEnd = text.indexOf("\n", pos);
-    if (lineEnd === -1) lineEnd = length;
+    if (lineEnd === -1) {
+      lineEnd = length;
+    }
     let lineStart = pos;
-    while (lineStart < lineEnd && IS_WS(text.charCodeAt(lineStart))) lineStart += 1;
+    while (lineStart < lineEnd && IS_WS(text.charCodeAt(lineStart))) {
+      lineStart += 1;
+    }
     if (lineStart < lineEnd && text.charCodeAt(lineStart) !== 35) {
       // 行尾空白不参与解析：先收尾，再找 /。
       let lineTail = lineEnd;
-      while (lineTail > lineStart && IS_WS(text.charCodeAt(lineTail - 1))) lineTail -= 1;
+      while (lineTail > lineStart && IS_WS(text.charCodeAt(lineTail - 1))) {
+        lineTail -= 1;
+      }
       const slash = text.indexOf("/", lineStart);
       if (slash === -1 || slash >= lineTail) {
         const ip = ipv4ToIntRange(text, lineStart, lineTail);
-        if (ip != null) ips.add(ip);
+        if (ip != null) {
+          ips.add(ip);
+        }
       } else {
         const network = ipv4ToIntRange(text, lineStart, slash);
         const prefix = parsePrefixRange(text, slash + 1, lineTail);
@@ -210,7 +242,9 @@ function buildRanges(
     const last = merged[merged.length - 1];
     // 相邻也合并（end+1 == 下一条 start 时中间没有空隙，并集不变）；end 最大 2^32-1，+1 不会溢出 JS 安全整数。
     if (last && interval.start <= last.end + 1) {
-      if (interval.end > last.end) last.end = interval.end;
+      if (interval.end > last.end) {
+        last.end = interval.end;
+      }
     } else {
       merged.push({ ...interval });
     }
@@ -238,7 +272,9 @@ function rangeContains(ranges: Array<{ start: number; end: number }>, value: num
 /** 已解析成整数的 IP 是否在某张表里：先查 Set，再对合并区间二分查找（O(log n)，不再线性扫 CIDR）。
  * ranges 缺失时（手写构造）按 cidrs 现场重建。 */
 export function riskListContainsValue(data: RiskListData, value: number): boolean {
-  if (data.ips.has(value)) return true;
+  if (data.ips.has(value)) {
+    return true;
+  }
   return rangeContains(data.ranges ?? buildRanges(data.cidrs), value);
 }
 
@@ -257,7 +293,9 @@ function base64ToBytes(value: string): Uint8Array | null {
   try {
     const binary = atob(value);
     const bytes = new Uint8Array(binary.length);
-    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    for (let index = 0; index < binary.length; index += 1) {
+      bytes[index] = binary.charCodeAt(index);
+    }
     return bytes;
   } catch {
     return null;
@@ -289,21 +327,31 @@ export function encodeRiskList(data: RiskListData): string {
  * ranges 用 buildRanges 从 cidrs 重建，解码出的表可直接进 riskListContainsValue。
  */
 export function decodeRiskList(value: unknown): RiskListData | null {
-  if (typeof value !== "string") return null;
+  if (typeof value !== "string") {
+    return null;
+  }
   const bytes = base64ToBytes(value);
-  if (!bytes || bytes.length < 8) return null;
+  if (!bytes || bytes.length < 8) {
+    return null;
+  }
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const ipCount = view.getUint32(0);
   const cidrCount = view.getUint32(4);
-  if (bytes.length !== 8 + ipCount * 4 + cidrCount * 8) return null;
+  if (bytes.length !== 8 + ipCount * 4 + cidrCount * 8) {
+    return null;
+  }
   const ips = new Set<number>();
-  for (let index = 0; index < ipCount; index += 1) ips.add(view.getUint32(8 + index * 4));
+  for (let index = 0; index < ipCount; index += 1) {
+    ips.add(view.getUint32(8 + index * 4));
+  }
   const cidrs: RiskListData["cidrs"] = [];
   for (let index = 0; index < cidrCount; index += 1) {
     const offset = 8 + ipCount * 4 + index * 8;
     const network = view.getUint32(offset);
     const prefix = view.getUint32(offset + 4);
-    if (prefix > 32) return null;
+    if (prefix > 32) {
+      return null;
+    }
     const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
     cidrs.push({ network: (network & mask) >>> 0, prefix, mask });
   }
@@ -322,7 +370,9 @@ async function fetchRiskListText(kind: RiskKind, signal?: AbortSignal): Promise<
       headers: { Accept: "text/plain" },
       signal,
     });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      return null;
+    }
     return await response.text();
   } catch {
     return null;
@@ -331,7 +381,9 @@ async function fetchRiskListText(kind: RiskKind, signal?: AbortSignal): Promise<
 
 function removeCached(key: string) {
   try {
-    if (typeof window !== "undefined") window.localStorage.removeItem(key);
+    if (typeof window !== "undefined") {
+      window.localStorage.removeItem(key);
+    }
   } catch {
     // ignore
   }
@@ -347,7 +399,9 @@ async function loadOneRiskList(kind: RiskKind, signal?: AbortSignal): Promise<Ri
   const compact = readCached<string>(riskListCompactCacheKey(kind));
   if (typeof compact === "string") {
     const decoded = decodeRiskList(compact);
-    if (decoded) return decoded;
+    if (decoded) {
+      return decoded;
+    }
     removeCached(riskListCompactCacheKey(kind));
   }
   // 旧版 v1 原文缓存：解析一次后升级成紧凑格式再写回。
@@ -373,10 +427,16 @@ async function loadOneRiskList(kind: RiskKind, signal?: AbortSignal): Promise<Ri
   try {
     return await withTimeoutSignal(async (totalSignal) => {
       const text = await fetchRiskListText(kind, totalSignal);
-      if (text == null) return null;
-      if (totalSignal.aborted) return null;
+      if (text == null) {
+        return null;
+      }
+      if (totalSignal.aborted) {
+        return null;
+      }
       const data = parseRiskList(text);
-      if (totalSignal.aborted) return null;
+      if (totalSignal.aborted) {
+        return null;
+      }
       try {
         writeCached(riskListCompactCacheKey(kind), encodeRiskList(data));
       } catch {
@@ -423,17 +483,23 @@ export async function loadRiskLists(signal?: AbortSignal, onProgress?: RiskListP
         });
         inflight.set(kind, task);
         const cleanup = () => {
-          if (inflight.get(kind) === task) inflight.delete(kind);
+          if (inflight.get(kind) === task) {
+            inflight.delete(kind);
+          }
         };
         void task.then(cleanup, cleanup);
       }
       const data = await task;
-      if (!signal?.aborted) onProgress?.(kind, data);
+      if (!signal?.aborted) {
+        onProgress?.(kind, data);
+      }
       return [kind, data] as const;
     }),
   );
   const lists: RiskLists = { tor: null, malicious: null, attacker: null, reported: null };
-  for (const [kind, data] of settled) lists[kind] = data;
+  for (const [kind, data] of settled) {
+    lists[kind] = data;
+  }
   return lists;
 }
 
@@ -454,7 +520,9 @@ export function riskListsAvailable(lists: RiskLists | null): Record<RiskKind, bo
 export function lookupSegmentRisks(ips: readonly string[], lists: RiskListsInput | null = memoryLists): SegmentRiskFlags[] {
   return ips.map((ip) => {
     const value = ipv4ToInt(ip);
-    if (value == null) return { tor: false, malicious: false, attacker: false, reported: false };
+    if (value == null) {
+      return { tor: false, malicious: false, attacker: false, reported: false };
+    }
     return {
       tor: lists?.tor ? riskListContainsValue(lists.tor, value) : false,
       malicious: lists?.malicious ? riskListContainsValue(lists.malicious, value) : false,

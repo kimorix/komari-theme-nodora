@@ -27,10 +27,16 @@ const UNSAFE_URL_CHARS = new RegExp("[\\x00-\\x1f\\x7f\"'`()<>\\\\\\s]", "g");
 // 面板下与页面本身同级,故与 https: 同等放行;data: 只放 image/* MIME。
 export function isAllowedBackgroundUrl(raw: string): boolean {
   const url = raw.trim();
-  if (!url) return false;
+  if (!url) {
+    return false;
+  }
   // 不带 scheme:相对路径或协议相对地址,直接放行。
-  if (!/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(url)) return true;
-  if (/^data:image\//i.test(url)) return true;
+  if (!/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(url)) {
+    return true;
+  }
+  if (/^data:image\//i.test(url)) {
+    return true;
+  }
   try {
     const { protocol } = new URL(url);
     return protocol === "http:" || protocol === "https:";
@@ -45,14 +51,18 @@ function sanitizeUrlPart(part: string): string {
 
 /** 规范化 `lightUrl|darkUrl`，清理两段 URL 并折叠相同值；不合白名单的段直接丢弃。 */
 export function normalizeBackgroundUrl(value: unknown): string {
-  if (typeof value !== "string") return "";
+  if (typeof value !== "string") {
+    return "";
+  }
   const parts = value
     .split("|")
     .map((part) => sanitizeUrlPart(part.trim()))
     .map((part) => (part && isAllowedBackgroundUrl(part) ? part : ""));
   const light = parts[0] ?? "";
   const dark = parts[1] ?? "";
-  if (dark && dark !== light) return `${light}|${dark}`;
+  if (dark && dark !== light) {
+    return `${light}|${dark}`;
+  }
   return light;
 }
 
@@ -61,7 +71,9 @@ export function resolveBackgroundUrl(
   raw: string,
   appearance: ResolvedAppearance,
 ): string {
-  if (!raw) return "";
+  if (!raw) {
+    return "";
+  }
   const parts = raw.split("|").map((part) => part.trim());
   if (parts.length >= 2) {
     return (appearance === "dark" ? parts[1] : parts[0]) ?? "";
@@ -74,7 +86,9 @@ export function parseBackgroundAlignment(value: unknown): {
   position: BackgroundPosition;
 } {
   const fallback = { size: "cover" as BackgroundSize, position: "center" as BackgroundPosition };
-  if (typeof value !== "string") return fallback;
+  if (typeof value !== "string") {
+    return fallback;
+  }
   const [rawSize, rawPosition] = value.split(",").map((part) => part.trim().toLowerCase());
   const size = (BACKGROUND_SIZE_VALUES as readonly string[]).includes(rawSize)
     ? (rawSize as BackgroundSize)
@@ -97,14 +111,18 @@ export function normalizeSurfaceOpacity(value: unknown): number {
       : typeof value === "string"
         ? Number.parseFloat(value)
         : Number.NaN;
-  if (!Number.isFinite(num)) return DEFAULT_SURFACE_OPACITY;
+  if (!Number.isFinite(num)) {
+    return DEFAULT_SURFACE_OPACITY;
+  }
   return Math.min(100, Math.max(0, Math.round(num)));
 }
 
 /** 由卡片不透明度推导 0–16% 的背景遮罩；高于阈值时不绘制。 */
 export function computeBackgroundScrim(opacity: unknown): number {
   const resolved = normalizeSurfaceOpacity(opacity);
-  if (resolved >= SURFACE_SCRIM_THRESHOLD) return 0;
+  if (resolved >= SURFACE_SCRIM_THRESHOLD) {
+    return 0;
+  }
   const t = (SURFACE_SCRIM_THRESHOLD - resolved) / SURFACE_SCRIM_THRESHOLD; // 取值 0–1
   return Math.round(t * 16);
 }
@@ -141,12 +159,16 @@ function toCssUrl(url: string): string {
 }
 
 export function buildBackgroundCache(settings: BackgroundSettingsInput): BackgroundCache | null {
-  if (!settings.enableBackgroundImage) return null;
+  if (!settings.enableBackgroundImage) {
+    return null;
+  }
   const lightDesktop = resolveBackgroundUrl(settings.backgroundImage, "light");
   const darkDesktop = resolveBackgroundUrl(settings.backgroundImage, "dark");
   const lightMobile = resolveBackgroundUrl(settings.backgroundImageMobile, "light") || lightDesktop;
   const darkMobile = resolveBackgroundUrl(settings.backgroundImageMobile, "dark") || darkDesktop;
-  if (!lightDesktop && !darkDesktop && !lightMobile && !darkMobile) return null;
+  if (!lightDesktop && !darkDesktop && !lightMobile && !darkMobile) {
+    return null;
+  }
 
   const { size, position } = parseBackgroundAlignment(settings.backgroundAlignment);
   const scrimPct = computeBackgroundScrim(settings.surfaceOpacity);
@@ -183,10 +205,14 @@ export function applyBackgroundCache(
     isMobile: boolean;
   },
 ): void {
-  if (typeof document === "undefined") return;
+  if (typeof document === "undefined") {
+    return;
+  }
   const root = document.documentElement;
   if (!cache) {
-    for (const name of BACKGROUND_VAR_NAMES) root.style.removeProperty(name);
+    for (const name of BACKGROUND_VAR_NAMES) {
+      root.style.removeProperty(name);
+    }
     return;
   }
   const dark = appearance === "dark";
@@ -200,8 +226,12 @@ export function applyBackgroundCache(
   root.style.setProperty("--bg-position", cache.position);
   if (active) {
     root.style.setProperty("--surface-alpha", cache.alpha);
-    if (cache.scrim) root.style.setProperty("--bg-scrim", cache.scrim);
-    else root.style.removeProperty("--bg-scrim");
+    if (cache.scrim) {
+      root.style.setProperty("--bg-scrim", cache.scrim);
+    }
+    else {
+      root.style.removeProperty("--bg-scrim");
+    }
   } else {
     root.style.removeProperty("--surface-alpha");
     root.style.removeProperty("--bg-scrim");
@@ -209,10 +239,16 @@ export function applyBackgroundCache(
 }
 
 export function persistBackgroundCache(cache: BackgroundCache | null): void {
-  if (typeof localStorage === "undefined") return;
+  if (typeof localStorage === "undefined") {
+    return;
+  }
   try {
-    if (cache) localStorage.setItem(BACKGROUND_CACHE_KEY, JSON.stringify(cache));
-    else localStorage.removeItem(BACKGROUND_CACHE_KEY);
+    if (cache) {
+      localStorage.setItem(BACKGROUND_CACHE_KEY, JSON.stringify(cache));
+    }
+    else {
+      localStorage.removeItem(BACKGROUND_CACHE_KEY);
+    }
   } catch {
     // 大不了下次首屏背景没缓存而已,非致命。
   }

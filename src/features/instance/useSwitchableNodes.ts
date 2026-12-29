@@ -40,7 +40,9 @@ interface SiblingFilter {
 }
 
 function matchesFilter(node: SwitchableNode, filter: SiblingFilter) {
-  if (filter.group && node.group !== filter.group) return false;
+  if (filter.group && node.group !== filter.group) {
+    return false;
+  }
   // 与首页筛选同口径：地区按展示代码（JP / US / UN）比较。
   if (filter.region && getDisplayRegionCode(node.region) !== filter.region.toUpperCase()) {
     return false;
@@ -60,7 +62,9 @@ export function resolveSiblings(
   let list = nodes;
   if (filter && (filter.group || filter.region)) {
     const filtered = nodes.filter((node) => matchesFilter(node, filter));
-    if (filtered.some((node) => node.uuid === currentUuid)) list = filtered;
+    if (filtered.some((node) => node.uuid === currentUuid)) {
+      list = filtered;
+    }
   }
   const index = list.findIndex((node) => node.uuid === currentUuid);
   if (index < 0 || list.length <= 1) {

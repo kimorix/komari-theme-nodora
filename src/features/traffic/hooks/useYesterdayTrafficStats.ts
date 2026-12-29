@@ -158,13 +158,19 @@ export function resolveYesterdayFromSnapshot(
   uuids: readonly string[],
   endMs: number,
 ): { byUuid: Record<string, WindowTrafficResult>; missing: string[] } | null {
-  if (!snapshot || !snapshotMatchesYesterday(snapshot, endMs)) return null;
+  if (!snapshot || !snapshotMatchesYesterday(snapshot, endMs)) {
+    return null;
+  }
   const byUuid: Record<string, WindowTrafficResult> = {};
   const missing: string[] = [];
   for (const uuid of uuids) {
     const node = snapshot.nodes.find((item) => item.uuid === uuid);
-    if (node) byUuid[uuid] = snapshotWindowResult(uuid, node);
-    else missing.push(uuid);
+    if (node) {
+      byUuid[uuid] = snapshotWindowResult(uuid, node);
+    }
+    else {
+      missing.push(uuid);
+    }
   }
   return { byUuid, missing };
 }
@@ -178,7 +184,9 @@ async function readSnapshot(response: Response): Promise<YesterdayTopSnapshot | 
 function requestYesterdaySnapshot(): Promise<YesterdayTopSnapshot | null> {
   snapshotInflight ??= fetchWithTimeout(SNAPSHOT_URL, undefined, SNAPSHOT_TIMEOUT_MS, readSnapshot)
     .then((snapshot) => {
-      if (snapshot) snapshotCache = { snapshot, fetchedAt: Date.now() };
+      if (snapshot) {
+        snapshotCache = { snapshot, fetchedAt: Date.now() };
+      }
       return snapshot;
     })
     .catch(() => null)
@@ -217,7 +225,9 @@ export function metricsCoverageIncomplete(
   intervalSeconds?: number,
 ): boolean {
   const windowMs = endMs - startMs;
-  if (windowMs <= 0) return true;
+  if (windowMs <= 0) {
+    return true;
+  }
   const coverages: number[] = [];
   for (const metricKey of [TRAFFIC_UP_METRIC, TRAFFIC_DOWN_METRIC]) {
     const items = series.filter(
@@ -242,11 +252,17 @@ export function metricsCoverageIncomplete(
     const buckets = new Set<number>();
     for (const item of items) {
       for (const point of item.points) {
-        if (point.count <= 0 || point.value == null || !Number.isFinite(point.value)) continue;
+        if (point.count <= 0 || point.value == null || !Number.isFinite(point.value)) {
+          continue;
+        }
         const timeMs = Date.parse(point.time);
-        if (!Number.isFinite(timeMs)) continue;
+        if (!Number.isFinite(timeMs)) {
+          continue;
+        }
         const bucket = Math.floor((timeMs - startMs) / intervalMs);
-        if (bucket >= 0 && bucket < expected) buckets.add(bucket);
+        if (bucket >= 0 && bucket < expected) {
+          buckets.add(bucket);
+        }
       }
     }
     coverages.push(buckets.size / expected);
@@ -266,18 +282,30 @@ const RECORDS_BUCKET_MS = 300 * 1000;
  * - 去重后的 5 分钟桶数 / 应有桶数低于 95%：整体覆盖不足。
  */
 export function recordsCoverageIncomplete(records: LoadRecord[], startMs: number, endMs: number): boolean {
-  if (records.length === 0) return true;
+  if (records.length === 0) {
+    return true;
+  }
   const times: number[] = [];
   for (const record of records) {
     const timeMs = recordTimeMs(record);
-    if (Number.isFinite(timeMs)) times.push(timeMs);
+    if (Number.isFinite(timeMs)) {
+      times.push(timeMs);
+    }
   }
-  if (times.length === 0) return true;
+  if (times.length === 0) {
+    return true;
+  }
   times.sort((a, b) => a - b);
-  if (times[0] > startMs + HOUR_MS) return true;
-  if (times[times.length - 1] < endMs - HOUR_MS) return true;
+  if (times[0] > startMs + HOUR_MS) {
+    return true;
+  }
+  if (times[times.length - 1] < endMs - HOUR_MS) {
+    return true;
+  }
   for (let index = 1; index < times.length; index += 1) {
-    if (times[index] - times[index - 1] > HOUR_MS) return true;
+    if (times[index] - times[index - 1] > HOUR_MS) {
+      return true;
+    }
   }
   const buckets = new Set(times.map((timeMs) => Math.floor(timeMs / RECORDS_BUCKET_MS)));
   const expected = Math.max(1, Math.round((endMs - startMs) / RECORDS_BUCKET_MS));
@@ -301,7 +329,9 @@ async function fetchWindowStat(
     endMs,
   );
   const snapshotResult = resolved?.byUuid[uuid];
-  if (snapshotResult) return snapshotResult;
+  if (snapshotResult) {
+    return snapshotResult;
+  }
   return fetchWindowStatLive(uuid, startMs, endMs, signal);
 }
 
@@ -327,7 +357,9 @@ async function fetchWindowStatLive(
       timeout: METRIC_TIMEOUT_MS,
     });
     const stat = summarizeTodayTrafficMetrics(data.series, [uuid])[0];
-    if (!stat) throw new Error("missing traffic stat");
+    if (!stat) {
+      throw new Error("missing traffic stat");
+    }
     return {
       stat,
       source: "metrics",
@@ -375,8 +407,12 @@ export async function fetchYesterdayBatch(
     uuids,
     endMs,
   );
-  if (!resolved) return fetchYesterdayBatchLive(uuids, startMs, endMs, signal);
-  if (resolved.missing.length === 0) return { byUuid: resolved.byUuid, source: "snapshot" };
+  if (!resolved) {
+    return fetchYesterdayBatchLive(uuids, startMs, endMs, signal);
+  }
+  if (resolved.missing.length === 0) {
+    return { byUuid: resolved.byUuid, source: "snapshot" };
+  }
   try {
     const live = await fetchYesterdayBatchLive(resolved.missing, startMs, endMs, signal);
     const byUuid = { ...resolved.byUuid, ...live.byUuid };
@@ -386,7 +422,9 @@ export async function fetchYesterdayBatch(
     if (Object.keys(resolved.byUuid).length > 0) {
       // live 全失败：快照部分照常返回，失败的节点留错误标记，不要静默丢弃。
       const errors: Record<string, string> = {};
-      for (const uuid of resolved.missing) errors[uuid] = errorMessage(error);
+      for (const uuid of resolved.missing) {
+        errors[uuid] = errorMessage(error);
+      }
       return { byUuid: resolved.byUuid, source: "snapshot", errors };
     }
     throw error;
@@ -398,7 +436,9 @@ function batchSource(
   byUuid: Record<string, WindowTrafficResult>,
 ): YesterdayTrafficBatchResponse["source"] {
   const sources = new Set(Object.values(byUuid).map((result) => result.source));
-  if (sources.size === 1) return [...sources][0];
+  if (sources.size === 1) {
+    return [...sources][0];
+  }
   return "mixed";
 }
 
@@ -502,7 +542,9 @@ function findCachedYesterdayTraffic(
   });
   for (const [key, data] of entries) {
     const result = data?.byUuid[uuid];
-    if (!result) continue;
+    if (!result) {
+      continue;
+    }
     return { result, updatedAt: queryClient.getQueryState(key)?.dataUpdatedAt ?? 0 };
   }
   return undefined;
@@ -572,7 +614,9 @@ export async function fetchYesterdaySamePeriodBatch(
   signal: AbortSignal,
 ): Promise<YesterdaySamePeriodResponse> {
   const empty = { byUuid: {}, startMs, endMs };
-  if (uuids.length === 0 || !isSamePeriodWindowUsable(startMs, endMs)) return empty;
+  if (uuids.length === 0 || !isSamePeriodWindowUsable(startMs, endMs)) {
+    return empty;
+  }
   try {
     const data = await getTodayTrafficMetrics(uuids, startMs, endMs, {
       signal,
@@ -582,10 +626,14 @@ export async function fetchYesterdaySamePeriodBatch(
     let anyComplete = false;
     for (const stat of summarizeTodayTrafficMetrics(data.series, uuids)) {
       const incomplete = metricsCoverageIncomplete(data.series, stat.uuid, startMs, endMs, data.intervalSeconds);
-      if (!incomplete && stat.hasSamples) anyComplete = true;
+      if (!incomplete && stat.hasSamples) {
+        anyComplete = true;
+      }
       byUuid[stat.uuid] = { stat, source: "metrics", incomplete };
     }
-    if (!anyComplete) samePeriodUnavailableDays.add(startMs);
+    if (!anyComplete) {
+      samePeriodUnavailableDays.add(startMs);
+    }
     return { byUuid, startMs, endMs };
   } catch (error) {
     rethrowIfAborted(signal, error);

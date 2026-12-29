@@ -55,7 +55,9 @@ function buildStripItem({
   withFlag: boolean;
 }): StripItem | null {
   const node = top ? nodes.find((item) => item.uuid === top.uuid) : undefined;
-  if (!top || !node) return null;
+  if (!top || !node) {
+    return null;
+  }
   const total = formatBytes(top.total);
   const dirs = formatTrafficDirs(top.trafficUp, top.trafficDown);
   const flagged = withFlag && (top.incomplete || top.othersIncomplete);
@@ -120,7 +122,9 @@ export const YesterdayTopNode = memo(function YesterdayTopNode({ nodes }: { node
         titlePrefix: "昨日用量最多：",
         withFlag: true,
       });
-      if (item) out.push(item);
+      if (item) {
+        out.push(item);
+      }
     } else if (yesterdayQuery.data?.byUuid) {
       const byUuid = yesterdayQuery.data.byUuid;
       const top = pickTopTrafficNode(
@@ -137,7 +141,9 @@ export const YesterdayTopNode = memo(function YesterdayTopNode({ nodes }: { node
         titlePrefix: "昨日用量最多：",
         withFlag: true,
       });
-      if (item) out.push(item);
+      if (item) {
+        out.push(item);
+      }
     }
     const rows = todayQuery.data?.rows ?? [];
     if (rows.length > 0) {
@@ -157,7 +163,9 @@ export const YesterdayTopNode = memo(function YesterdayTopNode({ nodes }: { node
         titlePrefix: "今日用量最多（截至目前）：",
         withFlag: false,
       });
-      if (item) out.push(item);
+      if (item) {
+        out.push(item);
+      }
     }
     return out;
   }, [yesterdayQuery.data, snapshotQuery.data, yesterdayStr, todayQuery.data, uuids, nodes]);
@@ -183,7 +191,9 @@ export const YesterdayTopNode = memo(function YesterdayTopNode({ nodes }: { node
   };
 
   useEffect(() => {
-    if (!focusAfterSwitch.current) return;
+    if (!focusAfterSwitch.current) {
+      return;
+    }
     focusAfterSwitch.current = false;
     itemRefs.current[index]?.focus();
   }, [index]);
@@ -195,7 +205,9 @@ export const YesterdayTopNode = memo(function YesterdayTopNode({ nodes }: { node
 
   // 只有多于一条时才轮播；悬停/聚焦时暂停；减动效时不自动切，留给小点按钮、←/→ 与手动滑动。
   useEffect(() => {
-    if (items.length < 2 || paused || reducedMotion) return undefined;
+    if (items.length < 2 || paused || reducedMotion) {
+      return undefined;
+    }
     const id = window.setInterval(() => {
       setSlide((current) => ({
         index: (current.index + 1) % items.length,
@@ -205,7 +217,9 @@ export const YesterdayTopNode = memo(function YesterdayTopNode({ nodes }: { node
     return () => window.clearInterval(id);
   }, [items.length, paused, reducedMotion]);
 
-  if (items.length === 0) return null;
+  if (items.length === 0) {
+    return null;
+  }
   const safeIndex = Math.min(index, items.length - 1);
   const multiple = items.length > 1;
 
@@ -214,13 +228,17 @@ export const YesterdayTopNode = memo(function YesterdayTopNode({ nodes }: { node
       className="yesterday-top top-traffic-strip"
       data-multiple={multiple ? "true" : "false"}
       onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") setPaused(true);
+        if (event.pointerType === "mouse") {
+          setPaused(true);
+        }
       }}
       onPointerLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
       onKeyDown={(event) => {
-        if (!multiple || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+        if (!multiple || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) {
+          return;
+        }
         event.preventDefault();
         const step = event.key === "ArrowRight" ? 1 : -1;
         // 焦点在链接上时跟到新的一条；焦点在小点按钮上时留在按钮上。
@@ -237,12 +255,20 @@ export const YesterdayTopNode = memo(function YesterdayTopNode({ nodes }: { node
         onTouchEnd={(event) => {
           const start = touchStartX.current;
           touchStartX.current = null;
-          if (start === null || !multiple) return;
+          if (start === null || !multiple) {
+            return;
+          }
           const end = event.changedTouches[0]?.clientX;
-          if (end === undefined) return;
+          if (end === undefined) {
+            return;
+          }
           const dx = end - start;
-          if (dx < -SWIPE_THRESHOLD_PX) goTo((safeIndex + 1) % items.length);
-          else if (dx > SWIPE_THRESHOLD_PX) goTo((safeIndex - 1 + items.length) % items.length);
+          if (dx < -SWIPE_THRESHOLD_PX) {
+            goTo((safeIndex + 1) % items.length);
+          }
+          else if (dx > SWIPE_THRESHOLD_PX) {
+            goTo((safeIndex - 1 + items.length) % items.length);
+          }
         }}
       >
         {items.map((item, position) => {

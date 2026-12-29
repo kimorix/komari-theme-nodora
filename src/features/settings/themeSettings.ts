@@ -195,7 +195,9 @@ function normalizeNodeViewMode(
   fallback: NodeViewMode,
 ): NodeViewMode {
   const value = resolveNodeViewModeAlias(rawValue);
-  if (isNodeViewMode(value)) return value;
+  if (isNodeViewMode(value)) {
+    return value;
+  }
   // 未知旧字符串统一落到小卡，避免升级后出现无选中项。
   return typeof value === "string" && value.length > 0 ? "compact" : fallback;
 }

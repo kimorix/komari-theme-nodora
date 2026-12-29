@@ -38,7 +38,9 @@ export function getTrafficCycleProgress(
   resetDay: number,
   now: number,
 ): TrafficCycleProgress | null {
-  if (!isResetDay(resetDay) || !Number.isFinite(now)) return null;
+  if (!isResetDay(resetDay) || !Number.isFinite(now)) {
+    return null;
+  }
   const today = shanghaiDateParts(now);
   const elapsedDays = calendarDaysBetween(resolveCycleStart(today, resetDay), today);
   const daysLeft = calendarDaysBetween(today, resolveNextCycleStart(today, resetDay));
@@ -61,10 +63,18 @@ export function estimateRemainingTraffic(args: {
   daysLeft: number;
 }): TrafficForecast | null {
   const { remaining, used, unlimited, elapsedDays, daysLeft } = args;
-  if (unlimited) return null;
-  if (!Number.isFinite(remaining) || !Number.isFinite(used)) return null;
-  if (remaining < 0 || used <= 0) return null;
-  if (daysLeft <= 0) return null;
+  if (unlimited) {
+    return null;
+  }
+  if (!Number.isFinite(remaining) || !Number.isFinite(used)) {
+    return null;
+  }
+  if (remaining < 0 || used <= 0) {
+    return null;
+  }
+  if (daysLeft <= 0) {
+    return null;
+  }
   const sampleDays = Math.max(1, elapsedDays);
   const dailyAvgBytes = used / sampleDays;
   return {

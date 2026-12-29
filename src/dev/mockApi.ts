@@ -10,7 +10,9 @@ function nodesFailMode() {
 
 // ?mockNoIp=1:模拟后端关闭 SendIpAddrToGuest(访客拿不到 ipv4/ipv6),复现“标签行为空”的场景。
 function publicNodes() {
-  if (!new URLSearchParams(window.location.search).has("mockNoIp")) return nodes;
+  if (!new URLSearchParams(window.location.search).has("mockNoIp")) {
+    return nodes;
+  }
   return nodes.map((node) => ({ ...node, ipv4: "", ipv6: "" }));
 }
 
@@ -60,7 +62,9 @@ function latestStatus() {
       const [cpu, load, swapPct, diskPct, , up, down, totalUp, totalDown, online] =
         statusProfiles[index];
       // 离线节点:Komari 仍返回最后一次上报(time = 最后上报时间,online=false)。
-      if (!online) return [node.uuid, offlineLastReport(node)];
+      if (!online) {
+        return [node.uuid, offlineLastReport(node)];
+      }
       const memoryPct = index === 2 ? 88 : 36 + index * 7;
       return [
         node.uuid,
@@ -146,7 +150,9 @@ function trafficMetricPayload(params: {
   const series = entityIds.flatMap((uuid) => {
     const index = nodes.findIndex((node) => node.uuid === uuid);
     // 离线节点（statusProfiles 第 10 列 false）没有实时采样。
-    if (index < 0 || statusProfiles[index]?.[9] === false) return [];
+    if (index < 0 || statusProfiles[index]?.[9] === false) {
+      return [];
+    }
     const skipPoints = pastWindow && uuid === "new-york-worker-01" ? 72 : 0;
     return metricKeys.map((metricKey) => {
       // net.total 是累计计数器：用 traffic.up/down 的每桶增量累加（加 1TiB 基数
@@ -172,8 +178,12 @@ function trafficMetricPayload(params: {
             const peak = 7 * burst(41, 1.6) + 9 * burst(45, 1.2) + 5 * burst(48, 4) + 8 * burst(54, 1.3);
             value = statusProfiles[index][up?5:6] * (0.7 + 0.28*Math.sin(minute*1.7+index)
               + peak*(up ? 1.7 : 0.8) + (up ? 0.5 : 4)*burst(14,1));
-          } else if (metricKey === "traffic.up") value = upBytes;
-          else if (metricKey === "traffic.down") value = downBytes;
+          } else if (metricKey === "traffic.up") {
+            value = upBytes;
+          }
+          else if (metricKey === "traffic.down") {
+            value = downBytes;
+          }
           else if (metricKey === "net.total.up") {
             cumulative += Math.max(0, upBytes);
             value = cumulative;
@@ -206,15 +216,25 @@ function trafficMetricPayload(params: {
  * - 其余全绿。短区间(首页 1h 延迟条)只保留 Frankfurt 的原剧本。
  */
 function mockPingLossRatio(index: number, pointIndex: number, pointCount: number, hours: number) {
-  if (index === 2) return pointIndex % 17 === 0 ? 1 : 0;
-  if (hours <= 6) return 0;
-  const fromEnd = pointCount - 1 - pointIndex;
-  if (index === 0) {
-    if (fromEnd === 140) return 1;
-    if (fromEnd === 30 || fromEnd === 300) return 1 / 3;
+  if (index === 2) {
+    return pointIndex % 17 === 0 ? 1 : 0;
+  }
+  if (hours <= 6) {
     return 0;
   }
-  if (index === 1) return pointIndex % 23 === 0 ? 1 / 3 : 0;
+  const fromEnd = pointCount - 1 - pointIndex;
+  if (index === 0) {
+    if (fromEnd === 140) {
+      return 1;
+    }
+    if (fromEnd === 30 || fromEnd === 300) {
+      return 1 / 3;
+    }
+    return 0;
+  }
+  if (index === 1) {
+    return pointIndex % 23 === 0 ? 1 / 3 : 0;
+  }
   return 0;
 }
 
@@ -242,7 +262,9 @@ function pingMetricPayload(params: {
   const metricKeys = (params.metric_keys ?? []).filter((key) => key.startsWith("ping."));
   const series = entityIds.flatMap((uuid) => {
     const index = nodes.findIndex((node) => node.uuid === uuid);
-    if (index < 0) return [];
+    if (index < 0) {
+      return [];
+    }
     return tasks.filter((task) => task.clients.includes(uuid)).flatMap((task) =>
       metricKeys.map((metricKey) => ({
         metric_key: metricKey,
@@ -253,7 +275,9 @@ function pingMetricPayload(params: {
           const pointTime = start + (pointIndex + 1) * intervalMs;
           const time = new Date(pointTime).toISOString();
           // 离线节点在最后上报之后没有 Ping 记录(探测由 agent 发起)。
-          if (statusProfiles[index]?.[9] === false && pointTime > OFFLINE_LAST_SEEN_AT) return null;
+          if (statusProfiles[index]?.[9] === false && pointTime > OFFLINE_LAST_SEEN_AT) {
+            return null;
+          }
           const lossRatio = mockPingLossRatio(index, pointIndex, pointCount, hours);
           const count = samplesPerPoint;
           if (metricKey === "ping.loss") {
@@ -452,7 +476,9 @@ export function installDevMockApi() {
     }
 
     const ipProfileMock = await mockIpProfileFetch(url);
-    if (ipProfileMock) return ipProfileMock;
+    if (ipProfileMock) {
+      return ipProfileMock;
+    }
 
     // vnstat 真累计汇总：非 /api/ 路径，不走 /api/ 分支，在此拦截。
     if (url.pathname === "/fleet-traffic-total.json") {
@@ -472,7 +498,9 @@ export function installDevMockApi() {
     }
 
     if (url.pathname === "/api/admin/client/list") {
-      if (!adminMode) return json({ message: "unauthorized" }, { status: 401 });
+      if (!adminMode) {
+        return json({ message: "unauthorized" }, { status: 401 });
+      }
       return json(
         nodes.map(({ uuid, name, group, region, weight, expired_at }) => ({
           expired_at,
@@ -486,12 +514,16 @@ export function installDevMockApi() {
     }
 
     if (url.pathname === "/api/admin/ping") {
-      if (!adminMode) return json({ message: "unauthorized" }, { status: 401 });
+      if (!adminMode) {
+        return json({ message: "unauthorized" }, { status: 401 });
+      }
       return json(pingTasks);
     }
 
     if (url.pathname === "/api/admin/theme/settings") {
-      if (!adminMode) return json({ message: "unauthorized" }, { status: 401 });
+      if (!adminMode) {
+        return json({ message: "unauthorized" }, { status: 401 });
+      }
       const theme = url.searchParams.get("theme") ?? defaultTheme;
       savedThemeSettings[theme] = (await request.json()) as Record<string, unknown>;
       return json({ status: "success" });
@@ -551,7 +583,9 @@ export function installDevMockApi() {
     }
 
     if (url.pathname === "/api/admin/ip-info/v1/refresh" && request.method === "POST") {
-      if (!adminMode) return json({ message: "unauthorized" }, { status: 401 });
+      if (!adminMode) {
+        return json({ message: "unauthorized" }, { status: 401 });
+      }
       const { uuid, ip } = await request.json() as { uuid: string; ip: string };
       const query = new URLSearchParams({ uuid, ip });
       const base = await (await window.fetch(new URL(`/api/public/ip-info/v1/lookup?${query}`, url))).json();
@@ -772,7 +806,9 @@ export function installDevMockApi() {
           return reply(pingTasks);
         case "common:getNodes":
           // 与 /api/nodes 一起失败，RPC 回退到 HTTP 时才会真正走到“读取失败”。
-          if (nodesFailMode()) return methodNotFound();
+          if (nodesFailMode()) {
+            return methodNotFound();
+          }
           return reply(Object.fromEntries(publicNodes().map((node) => [node.uuid, node])));
         case "common:getNodesLatestStatus":
           return reply(latestStatus());

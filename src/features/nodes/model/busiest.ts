@@ -84,7 +84,9 @@ export function applyBusiestHysteresis(
   ratio: number = BUSIEST_HYSTERESIS_RATIO,
 ): string[] {
   const plain = ranked.slice(0, limit);
-  if (displayed.length === 0) return plain.map((node) => node.uuid);
+  if (displayed.length === 0) {
+    return plain.map((node) => node.uuid);
+  }
   const meanByUuid = new Map(ranked.map((node) => [node.uuid, node.mean]));
   const shown = displayed.filter((uuid) => meanByUuid.has(uuid));
   const plainUuids = new Set(plain.map((node) => node.uuid));
@@ -107,7 +109,9 @@ export function applyBusiestHysteresis(
   const result = plain
     .filter((node) => !blockedEntrants.has(node.uuid))
     .map((node) => node.uuid);
-  for (const uuid of keptLeavers) result.push(uuid);
+  for (const uuid of keptLeavers) {
+    result.push(uuid);
+  }
   result.sort((a, b) => (meanByUuid.get(b) ?? 0) - (meanByUuid.get(a) ?? 0));
   return result.slice(0, limit);
 }
@@ -132,14 +136,18 @@ export function updateStableBusiest(
   }
   // 对比:和当前显示一致就不更新,挂起的候选也清掉。
   if (sameUuidOrder(liveCandidate, displayed)) {
-    if (!droppedOffline && state.pending === null) return state;
+    if (!droppedOffline && state.pending === null) {
+      return state;
+    }
     return { displayed, pending: null };
   }
   const pending = droppedOffline ? null : state.pending;
   // 防抖:同一候选连续稳定 confirmTicks 拍才换榜。
   if (pending !== null && sameUuidOrder(liveCandidate, pending.uuids)) {
     const ticks = pending.ticks + 1;
-    if (ticks >= confirmTicks) return { displayed: [...liveCandidate], pending: null };
+    if (ticks >= confirmTicks) {
+      return { displayed: [...liveCandidate], pending: null };
+    }
     return { displayed, pending: { uuids: pending.uuids, ticks } };
   }
   return { displayed, pending: { uuids: [...liveCandidate], ticks: 1 } };
@@ -182,11 +190,15 @@ export interface BusiestPayload {
 /** 校验并清洗 /busiest 响应；结构不对返回 null。 */
 export function parseBusiestPayload(payload: unknown): BusiestPayload | null {
   const parsed = BusiestPayloadSchema.safeParse(payload);
-  if (!parsed.success) return null;
+  if (!parsed.success) {
+    return null;
+  }
   const nodes: Record<string, string[]> = {};
   for (const [uuid, labels] of Object.entries(parsed.data.nodes)) {
     const cleaned = labels.map((label) => label.trim()).filter(Boolean).slice(0, 2);
-    if (cleaned.length > 0) nodes[uuid] = cleaned;
+    if (cleaned.length > 0) {
+      nodes[uuid] = cleaned;
+    }
   }
   return { nodes, failed: parsed.data.failed };
 }
@@ -194,7 +206,9 @@ export function parseBusiestPayload(payload: unknown): BusiestPayload | null {
 /** 旧数据的新鲜度文案，如“刚刚”“3 分钟前”。 */
 export function formatBusiestLocationAge(fetchedAt: number, now: number = Date.now()): string {
   const seconds = Math.max(0, Math.floor((now - fetchedAt) / 1000));
-  if (seconds < 60) return "刚刚";
+  if (seconds < 60) {
+    return "刚刚";
+  }
   return `${Math.floor(seconds / 60)} 分钟前`;
 }
 
@@ -242,7 +256,9 @@ export function sameBusiestLocationMap(
 ): boolean {
   const keysA = Object.keys(a);
   const keysB = Object.keys(b);
-  if (keysA.length !== keysB.length) return false;
+  if (keysA.length !== keysB.length) {
+    return false;
+  }
   return keysA.every(
     (uuid) =>
       uuid in b &&
@@ -257,7 +273,9 @@ export function sameBusiestLocationEntryMap(
 ): boolean {
   const keysA = Object.keys(a);
   const keysB = Object.keys(b);
-  if (keysA.length !== keysB.length) return false;
+  if (keysA.length !== keysB.length) {
+    return false;
+  }
   return keysA.every(
     (uuid) =>
       uuid in b &&
@@ -277,7 +295,9 @@ export function sameBusiestLocationEntryMap(
  * (http://[2001:db8::1]:29349/busiest),经 IPv6 打开面板时请求恒失败。
  */
 export function resolveBusiestEndpoint(protocol: string, hostname: string): string {
-  if (protocol === "https:") return "/busiest";
+  if (protocol === "https:") {
+    return "/busiest";
+  }
   const host =
     hostname.includes(":") && !hostname.startsWith("[") ? `[${hostname}]` : hostname;
   return `${protocol}//${host}:29349/busiest`;

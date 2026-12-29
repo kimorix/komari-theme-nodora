@@ -163,13 +163,19 @@ export async function buildPingOverviewMap(
 
   const addTaskUuid = (index: Map<number, string[]>, taskId: number, uuid: string) => {
     const uuids = index.get(taskId);
-    if (uuids) uuids.push(uuid);
-    else index.set(taskId, [uuid]);
+    if (uuids) {
+      uuids.push(uuid);
+    }
+    else {
+      index.set(taskId, [uuid]);
+    }
   };
 
   for (const [uuid, taskIds] of singleTaskIdsByClient) {
     const taskId = taskIds[0];
-    if (taskId == null) continue;
+    if (taskId == null) {
+      continue;
+    }
     addTaskUuid(singleUuidsByTask, taskId, uuid);
     const previousItem = hasPrevious ? previous?.singleItems.get(uuid) : undefined;
     const displayState = resolveDisplayState(taskId, previousItem);
@@ -207,7 +213,9 @@ export async function buildPingOverviewMap(
 
   const updateSingleItem = (uuid: string, taskId: number) => {
     const current = singleItems.get(uuid);
-    if (!current) return;
+    if (!current) {
+      return;
+    }
     const displayState = resolveDisplayState(taskId, current);
     const next = successfulTaskIds.has(taskId)
       ? {
@@ -224,11 +232,17 @@ export async function buildPingOverviewMap(
   const updateMultiLine = (uuid: string, taskId: number) => {
     const taskIds = multiTaskIdsByClient.get(uuid);
     const lines = multiLines.get(uuid);
-    if (!taskIds || !lines) return;
+    if (!taskIds || !lines) {
+      return;
+    }
     const index = taskIds.indexOf(taskId);
-    if (index < 0) return;
+    if (index < 0) {
+      return;
+    }
     const current = lines[index];
-    if (!current) return;
+    if (!current) {
+      return;
+    }
     const displayState = resolveDisplayState(taskId, current);
     const next = successfulTaskIds.has(taskId)
       ? {
@@ -238,7 +252,9 @@ export async function buildPingOverviewMap(
           loadState: PING_TASK_READY,
         }
       : { ...current, loadState: displayState };
-    if (equalPingLine(current, next)) return;
+    if (equalPingLine(current, next)) {
+      return;
+    }
     const nextLines = [...lines];
     nextLines[index] = next;
     multiLines.set(uuid, nextLines);
@@ -246,8 +262,12 @@ export async function buildPingOverviewMap(
   };
 
   const updateTaskOutputs = (taskId: number) => {
-    for (const uuid of singleUuidsByTask.get(taskId) ?? []) updateSingleItem(uuid, taskId);
-    for (const uuid of multiUuidsByTask.get(taskId) ?? []) updateMultiLine(uuid, taskId);
+    for (const uuid of singleUuidsByTask.get(taskId) ?? []) {
+      updateSingleItem(uuid, taskId);
+    }
+    for (const uuid of multiUuidsByTask.get(taskId) ?? []) {
+      updateMultiLine(uuid, taskId);
+    }
   };
 
   const buildResult = (changed?: readonly string[]): PingOverviewMapResult => ({
@@ -265,7 +285,9 @@ export async function buildPingOverviewMap(
   });
 
   const emitProgress = () => {
-    if (!onProgress) return;
+    if (!onProgress) {
+      return;
+    }
     const touched = [...changedUuids];
     changedUuids.clear();
     try {
@@ -301,7 +323,9 @@ export async function buildPingOverviewMap(
     const taskName =
       task?.name ||
       effectiveStats.find((stat) => stat.taskId === taskId)?.name;
-    if (taskName) taskNames.set(taskId, taskName);
+    if (taskName) {
+      taskNames.set(taskId, taskName);
+    }
     if (taskAssignmentsKnown || task?.clients.length) {
       assignedClientsByTask.set(taskId, new Set(task?.clients ?? []));
     }
@@ -318,7 +342,9 @@ export async function buildPingOverviewMap(
   };
 
   const rebuildLoadedItems = () => {
-    for (const loaded of loadedByTask.values()) applyOverview(loaded);
+    for (const loaded of loadedByTask.values()) {
+      applyOverview(loaded);
+    }
   };
 
   const batchStatsLoader =
@@ -355,7 +381,9 @@ export async function buildPingOverviewMap(
     async (taskId) => {
       try {
         // 排队期间已取消的任务不再发请求,直接按失败处理(与一次全发时被 abort 的结果一致)。
-        if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+        if (signal?.aborted) {
+          throw new DOMException("Aborted", "AbortError");
+        }
         const loaded = await withTimeoutSignal(
           async (requestSignal) => {
             const entityIds = normalizedUuids.filter(
@@ -438,7 +466,9 @@ function schedulePingRefresh(intervalMs: number) {
   pingRefreshTimeout.cancel();
   // 没有组件消费 overview 时就停止轮询。等有消费者再次挂载时，
   // 由 ensurePingOverviewStarted 重新启动整条链路。
-  if (pingPollingDisposed || activeConsumers <= 0) return;
+  if (pingPollingDisposed || activeConsumers <= 0) {
+    return;
+  }
   pingRefreshTimeout.schedule(intervalMs);
 }
 
@@ -571,13 +601,19 @@ function commitPingOverview(
 
   for (const key of touched) {
     const listeners = pingListeners.get(key);
-    if (!listeners) continue;
-    for (const listener of listeners) listener();
+    if (!listeners) {
+      continue;
+    }
+    for (const listener of listeners) {
+      listener();
+    }
   }
 }
 
 async function refreshPingOverview() {
-  if (pingPollingDisposed || pingRefreshInFlight) return;
+  if (pingPollingDisposed || pingRefreshInFlight) {
+    return;
+  }
 
   pingRefreshInFlight = true;
   const hasCachedOverview =
@@ -617,7 +653,9 @@ async function refreshPingOverview() {
       getPingOverview,
       undefined,
       (progress) => {
-        if (!isCurrent()) return;
+        if (!isCurrent()) {
+          return;
+        }
         commitPingOverview(
           progress.assignmentKey,
           progress.intervalMs,
@@ -665,7 +703,9 @@ async function refreshPingOverview() {
     }
   } finally {
     pingRefreshInFlight = false;
-    if (pingAbortController === controller) pingAbortController = null;
+    if (pingAbortController === controller) {
+      pingAbortController = null;
+    }
     // 只要消费者还想轮询但队列里没有任务，就恢复轮询。这覆盖了执行中途 assignment
     // 变化（上面那次跑会跳过 commit）以及 abort/重新挂载竞态（如 StrictMode:
     // mount→stop(abort)→mount），后者里被 abort 的那次不能负责重新调度。成功或失败
@@ -811,7 +851,9 @@ export function useHomepagePingOverview(viewMode: NodeViewMode, onlyUuid?: strin
     ).length > 0;
 
   useLayoutEffect(() => {
-    if (!themeSettings.isReady) return;
+    if (!themeSettings.isReady) {
+      return;
+    }
     // 空首页或全部节点被隐藏时不应触发 capability probe / 公开任务列表请求。
     if (hasRequestedVisiblePing) {
       prewarmPingOverviewDependencies();

@@ -31,7 +31,9 @@ const KIND_LABEL: Record<HomeAlertKind, string> = {
 
 function summarize(items: HomeAlertItem[]): string {
   const counts = new Map<HomeAlertKind, number>();
-  for (const item of items) counts.set(item.kind, (counts.get(item.kind) ?? 0) + 1);
+  for (const item of items) {
+    counts.set(item.kind, (counts.get(item.kind) ?? 0) + 1);
+  }
   return (["offline", "traffic", "expiry"] as const)
     .filter((kind) => counts.has(kind))
     .map((kind) => `${KIND_LABEL[kind]} ${counts.get(kind)}`)
@@ -68,7 +70,9 @@ export function HomeAlerts({
     const timer = window.setInterval(() => setClock(Date.now()), CLOCK_REFRESH_MS);
     const reload = () => setPreferences(readRenewalReminderPreferences());
     const onStorage = (event: StorageEvent) => {
-      if (event.key === RENEWAL_REMINDER_STORAGE_KEY) reload();
+      if (event.key === RENEWAL_REMINDER_STORAGE_KEY) {
+        reload();
+      }
     };
     window.addEventListener("storage", onStorage);
     window.addEventListener(RENEWAL_REMINDER_CHANGE_EVENT, reload);
@@ -80,14 +84,20 @@ export function HomeAlerts({
   }, []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     // dialog 打开时焦点移入面板内的关闭按钮(Esc 关闭时焦点已回触发器,见下)。
     closeRef.current?.focus();
     const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      if (!rootRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape") {
+        return;
+      }
       setOpen(false);
       triggerRef.current?.focus();
     };
@@ -100,10 +110,14 @@ export function HomeAlerts({
   }, [open]);
 
   useEffect(() => {
-    if (items.length === 0 && open) setOpen(false);
+    if (items.length === 0 && open) {
+      setOpen(false);
+    }
   }, [items.length, open]);
 
-  if (items.length === 0) return null;
+  if (items.length === 0) {
+    return null;
+  }
 
   const critical = items.some((item) => item.tone === "critical");
   const summary = summarize(items);

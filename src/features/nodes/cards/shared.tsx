@@ -155,7 +155,9 @@ export function Pct({ value, stale, unit = true }: { value: number; stale?: bool
 }
 
 export function LossText({ loss }: { loss: number | null }) {
-  if (loss == null || !Number.isFinite(loss)) return <b className="sc-num is-muted">—</b>;
+  if (loss == null || !Number.isFinite(loss)) {
+    return <b className="sc-num is-muted">—</b>;
+  }
   return (
     <b className="sc-num" style={{ color: inkVar(lossInkTone(loss)) }}>
       {loss.toFixed(loss >= 10 ? 0 : 1)}%
@@ -165,7 +167,9 @@ export function LossText({ loss }: { loss: number | null }) {
 
 /** 离线说明条（大卡 / 摘要专用）：最后上报 · 查看历史 →。 */
 export function StaleNote({ uuid, lastSeen }: { uuid: string; lastSeen: string | null }) {
-  if (!lastSeen) return null;
+  if (!lastSeen) {
+    return null;
+  }
   return (
     <div className="sc-stale-note">
       <span>
@@ -210,13 +214,17 @@ const CARRIER_SHORT: readonly (readonly [RegExp, string])[] = [
  */
 export function carrierShort(label: string): string {
   for (const [pattern, short] of CARRIER_SHORT) {
-    if (pattern.test(label)) return short;
+    if (pattern.test(label)) {
+      return short;
+    }
   }
   return Array.from(label.trim())[0] ?? "";
 }
 
 export function pingRowsOf(model: StyledCardModel): PingRow[] {
-  if (!model.node) return [];
+  if (!model.node) {
+    return [];
+  }
   if (model.homepagePingLines.length === 3) {
     return model.homepagePingLines.map((line) => ({
       key: String(line.taskId),
@@ -227,7 +235,9 @@ export function pingRowsOf(model: StyledCardModel): PingRow[] {
       buckets: line.buckets,
     }));
   }
-  if (!model.shouldRenderPingBars) return [];
+  if (!model.shouldRenderPingBars) {
+    return [];
+  }
   return [
     {
       key: "single",
@@ -244,14 +254,20 @@ export function pingRowsOf(model: StyledCardModel): PingRow[] {
 export function worstLoss(rows: readonly PingRow[]): PingRow | null {
   let worst: PingRow | null = null;
   for (const row of rows) {
-    if (row.loss == null) continue;
-    if (!worst || (worst.loss ?? 0) < row.loss) worst = row;
+    if (row.loss == null) {
+      continue;
+    }
+    if (!worst || (worst.loss ?? 0) < row.loss) {
+      worst = row;
+    }
   }
   return worst;
 }
 
 export function Ms({ value, stale }: { value: number | null; stale?: boolean }) {
-  if (value == null || stale) return <b className="sc-num is-muted">—</b>;
+  if (value == null || stale) {
+    return <b className="sc-num is-muted">—</b>;
+  }
   return (
     <b className="sc-num">
       {Math.round(value)}
@@ -265,7 +281,9 @@ export function Ms({ value, stale }: { value: number | null; stale?: boolean }) 
  *（经典靠裁剪 + tooltip，这里显式计数）。
  */
 export function TagChips({ tags, max }: { tags: readonly { label: string; color: string }[]; max: number }) {
-  if (tags.length === 0) return null;
+  if (tags.length === 0) {
+    return null;
+  }
   const shown = tags.slice(0, max);
   const rest = tags.length - shown.length;
   return (

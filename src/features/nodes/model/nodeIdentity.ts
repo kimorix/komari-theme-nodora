@@ -42,13 +42,17 @@ const IDENTITY_FIELDS = [
 
 // 节点的任一身份字段命中集合即视为匹配。
 export function nodeMatchesIdentitySet(node: NodeInfo, identitySet: Set<string>): boolean {
-  if (identitySet.size === 0) return false;
+  if (identitySet.size === 0) {
+    return false;
+  }
   const record = node as unknown as Record<string, unknown>;
   for (const field of IDENTITY_FIELDS) {
     // 公开备注末尾的流媒体检测块每天会变，按剥离后的备注匹配，隐藏/计费忽略不因检测更新而失效。
     const raw = field === "public_remark" ? stripStreamCheck(String(record[field] ?? "")) : record[field];
     const normalized = normalizeNodeIdentityValue(raw);
-    if (normalized && identitySet.has(normalized)) return true;
+    if (normalized && identitySet.has(normalized)) {
+      return true;
+    }
   }
   return false;
 }
@@ -57,9 +61,13 @@ export function nodeMatchesIdentitySet(node: NodeInfo, identitySet: Set<string>)
 export function collectMatchingNodeUuids(nodes: NodeInfo[], identityList: string[]): Set<string> {
   const identitySet = buildNodeIdentitySet(identityList);
   const uuids = new Set<string>();
-  if (identitySet.size === 0) return uuids;
+  if (identitySet.size === 0) {
+    return uuids;
+  }
   for (const node of nodes) {
-    if (nodeMatchesIdentitySet(node, identitySet)) uuids.add(node.uuid);
+    if (nodeMatchesIdentitySet(node, identitySet)) {
+      uuids.add(node.uuid);
+    }
   }
   return uuids;
 }

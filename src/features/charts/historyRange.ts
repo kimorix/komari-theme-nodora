@@ -28,9 +28,13 @@ export function inferHistoryIntervalSeconds(
   const intervals: number[] = [];
   for (let index = 1; index < times.length; index += 1) {
     const seconds = (times[index] - times[index - 1]) / SECOND_MS;
-    if (seconds > 0) intervals.push(seconds);
+    if (seconds > 0) {
+      intervals.push(seconds);
+    }
   }
-  if (intervals.length === 0) return undefined;
+  if (intervals.length === 0) {
+    return undefined;
+  }
   intervals.sort((left, right) => left - right);
   return intervals[Math.floor(intervals.length / 2)];
 }
@@ -38,7 +42,9 @@ export function inferHistoryIntervalSeconds(
 export function historyChartRangeSeconds(
   meta: MetricRangeMeta | null | undefined,
 ): [number, number] | null {
-  if (!finitePositive(meta?.rangeStartMs) || !finitePositive(meta?.rangeEndMs)) return null;
+  if (!finitePositive(meta?.rangeStartMs) || !finitePositive(meta?.rangeEndMs)) {
+    return null;
+  }
   const start = (meta?.rangeStartMs ?? 0) / SECOND_MS;
   const end = (meta?.rangeEndMs ?? 0) / SECOND_MS;
   return end > start ? [start, end] : null;
@@ -66,7 +72,9 @@ export function historyCoverageLabel(
   if (!range || !finitePositive(actualStartSeconds) || !finitePositive(actualEndSeconds)) {
     return null;
   }
-  if ((actualEndSeconds ?? 0) < (actualStartSeconds ?? 0)) return null;
+  if ((actualEndSeconds ?? 0) < (actualStartSeconds ?? 0)) {
+    return null;
+  }
 
   const requestedMs = (range[1] - range[0]) * SECOND_MS;
   const intervalMs = Math.max(0, meta?.intervalSeconds ?? 0) * SECOND_MS;

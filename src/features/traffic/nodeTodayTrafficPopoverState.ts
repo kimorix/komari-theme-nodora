@@ -48,7 +48,9 @@ export function isNodeTodayTrafficPopoverOpen(
 }
 
 export function consumeTriggerFocusSuppression(suppression: { current: boolean }) {
-  if (!suppression.current) return false;
+  if (!suppression.current) {
+    return false;
+  }
   suppression.current = false;
   return true;
 }

@@ -41,7 +41,9 @@ export function RemainingShareDonut({
   active: string | null;
   onActive: (key: string | null) => void;
 }) {
-  if (slices.length === 0) return null;
+  if (slices.length === 0) {
+    return null;
+  }
   const current = slices.find((slice) => slice.key === active) ?? null;
   let offset = 0;
   const single = slices.length === 1;

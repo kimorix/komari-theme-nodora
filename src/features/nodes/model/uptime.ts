@@ -62,7 +62,9 @@ interface UptimeOptions {
 }
 
 function toMs(value: string | number): number {
-  if (typeof value === "number") return normalizeEpochMs(value);
+  if (typeof value === "number") {
+    return normalizeEpochMs(value);
+  }
   const numeric = Number(value);
   if (Number.isFinite(numeric) && numeric > 0) {
     return normalizeEpochMs(numeric);
@@ -76,39 +78,59 @@ function inferSlotMs(times: Array<{ task: number; time: number }>): number {
   const byTask = new Map<number, number[]>();
   for (const { task, time } of times) {
     const list = byTask.get(task);
-    if (list) list.push(time);
-    else byTask.set(task, [time]);
+    if (list) {
+      list.push(time);
+    }
+    else {
+      byTask.set(task, [time]);
+    }
   }
   const diffs: number[] = [];
   for (const list of byTask.values()) {
     list.sort((a, b) => a - b);
     for (let i = 1; i < list.length; i++) {
       const diff = list[i]! - list[i - 1]!;
-      if (diff > 0) diffs.push(diff);
+      if (diff > 0) {
+        diffs.push(diff);
+      }
     }
   }
-  if (diffs.length === 0) return DEFAULT_SLOT_SECONDS * SECOND_MS;
+  if (diffs.length === 0) {
+    return DEFAULT_SLOT_SECONDS * SECOND_MS;
+  }
   diffs.sort((a, b) => a - b);
   return diffs[Math.floor(diffs.length / 2)]!;
 }
 
 export function uptimeTone(uptimePct: number, lossPct: number): UptimeTone {
-  if (uptimePct < 99) return "bad";
-  if (uptimePct < 99.9 || lossPct > 1) return "warn";
+  if (uptimePct < 99) {
+    return "bad";
+  }
+  if (uptimePct < 99.9 || lossPct > 1) {
+    return "warn";
+  }
   return "good";
 }
 
 /** 99.98% 这类两位小数;向下取整,避免 99.996% 被四舍五入成 100%。 */
 export function formatUptimePercent(pct: number): string {
-  if (!Number.isFinite(pct)) return "—";
-  if (pct >= 100) return "100%";
+  if (!Number.isFinite(pct)) {
+    return "—";
+  }
+  if (pct >= 100) {
+    return "100%";
+  }
   const floored = Math.floor(Math.max(0, pct) * 100) / 100;
   return `${floored.toFixed(2)}%`;
 }
 
 export function formatLossPercent(pct: number): string {
-  if (!Number.isFinite(pct) || pct <= 0) return "0%";
-  if (pct < 0.1) return "<0.1%";
+  if (!Number.isFinite(pct) || pct <= 0) {
+    return "0%";
+  }
+  if (pct < 0.1) {
+    return "<0.1%";
+  }
   return `${pct.toFixed(1)}%`;
 }
 
@@ -127,10 +149,14 @@ export function computeUptimeSummary(
   const parsed: Array<{ record: PingRecord; time: number }> = [];
   for (const record of records) {
     const time = toMs(record.time);
-    if (!Number.isFinite(time) || time < windowStart || time > now + MINUTE_MS) continue;
+    if (!Number.isFinite(time) || time < windowStart || time > now + MINUTE_MS) {
+      continue;
+    }
     parsed.push({ record, time });
   }
-  if (parsed.length === 0) return null;
+  if (parsed.length === 0) {
+    return null;
+  }
 
   const slotMs =
     typeof intervalSeconds === "number" && Number.isFinite(intervalSeconds) && intervalSeconds > 0
@@ -164,8 +190,12 @@ export function computeUptimeSummary(
     const counts = resolvePingSampleCounts(record);
     total += counts.total;
     lost += counts.lost;
-    if (time > lastSampleAt) lastSampleAt = time;
-    if (time < firstSampleAt) firstSampleAt = time;
+    if (time > lastSampleAt) {
+      lastSampleAt = time;
+    }
+    if (time < firstSampleAt) {
+      firstSampleAt = time;
+    }
 
     const bucketIndex = Math.min(
       bucketCount - 1,
@@ -180,15 +210,23 @@ export function computeUptimeSummary(
 
     const slotKey = Math.floor((time - windowStart) / slotMs);
     const slot = slots.get(slotKey);
-    if (slot) slot.up ||= counts.valid > 0;
-    else slots.set(slotKey, { up: counts.valid > 0, bucket: bucketIndex });
+    if (slot) {
+      slot.up ||= counts.valid > 0;
+    }
+    else {
+      slots.set(slotKey, { up: counts.valid > 0, bucket: bucketIndex });
+    }
   }
 
   let upSlots = 0;
   for (const slot of slots.values()) {
     buckets[slot.bucket]!.slots += 1;
-    if (slot.up) upSlots += 1;
-    else buckets[slot.bucket]!.downSlots += 1;
+    if (slot.up) {
+      upSlots += 1;
+    }
+    else {
+      buckets[slot.bucket]!.downSlots += 1;
+    }
   }
 
   // 离线以来缺失的采样点计为不可用。
@@ -197,13 +235,17 @@ export function computeUptimeSummary(
   if (offlineSince != null && Number.isFinite(offlineSince) && offlineSince < now) {
     gapStart = Math.max(offlineSince, lastSampleAt, windowStart);
     missingSlots = Math.max(0, Math.floor((now - gapStart) / slotMs));
-    if (missingSlots === 0) gapStart = Number.POSITIVE_INFINITY;
+    if (missingSlots === 0) {
+      gapStart = Number.POSITIVE_INFINITY;
+    }
   }
 
   for (const bucket of buckets) {
     if (missingSlots > 0) {
       const overlap = Math.min(bucket.end, now) - Math.max(bucket.start, gapStart);
-      if (overlap > 0) bucket.missingSlots = Math.floor(overlap / slotMs);
+      if (overlap > 0) {
+        bucket.missingSlots = Math.floor(overlap / slotMs);
+      }
     }
     if (bucket.total === 0) {
       // 首条记录之后无样本的格:节点此前在上报,缺数据就是停报/离线,按中断标红,
@@ -220,9 +262,15 @@ export function computeUptimeSummary(
       continue;
     }
     const lossPct = (bucket.lost / bucket.total) * 100;
-    if (bucket.lost >= bucket.total) bucket.status = "down";
-    else if (lossPct > 1 || bucket.downSlots > 0) bucket.status = "degraded";
-    else bucket.status = "ok";
+    if (bucket.lost >= bucket.total) {
+      bucket.status = "down";
+    }
+    else if (lossPct > 1 || bucket.downSlots > 0) {
+      bucket.status = "degraded";
+    }
+    else {
+      bucket.status = "ok";
+    }
   }
 
   // 分母用“期望采样点”(首条记录到现在的采样间隔数),而不是“有数据的采样点数”:
@@ -263,7 +311,9 @@ export function formatClockLabel(time: number, now: number): string {
 
 function formatApproxDuration(ms: number): string {
   const minutes = msToWholeMinutes(ms);
-  if (minutes < 60) return `${minutes} 分钟`;
+  if (minutes < 60) {
+    return `${minutes} 分钟`;
+  }
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   return rest > 0 ? `${hours} 小时 ${rest} 分` : `${hours} 小时`;
@@ -299,7 +349,9 @@ export function describeUptimeBucket(bucket: UptimeBucket, slotMs: number, now: 
 /** 单格可用率(%);格内既无记录也无离线缺口时返回 null。 */
 export function bucketUptimePct(bucket: UptimeBucket): number | null {
   const denominator = bucket.slots + bucket.missingSlots;
-  if (denominator <= 0) return bucket.offline ? 0 : null;
+  if (denominator <= 0) {
+    return bucket.offline ? 0 : null;
+  }
   return ((bucket.slots - bucket.downSlots) / denominator) * 100;
 }
 
@@ -333,8 +385,12 @@ export function describeUptimeBucketDetail(
 
 /** 两次计算结果展示上是否一致;一致时沿用旧对象,避免角标/弹层无谓重渲染。 */
 export function sameUptimeSummary(a: UptimeSummary | null, b: UptimeSummary | null): boolean {
-  if (a === b) return true;
-  if (!a || !b) return false;
+  if (a === b) {
+    return true;
+  }
+  if (!a || !b) {
+    return false;
+  }
   if (
     a.uptimePct !== b.uptimePct ||
     a.lossPct !== b.lossPct ||

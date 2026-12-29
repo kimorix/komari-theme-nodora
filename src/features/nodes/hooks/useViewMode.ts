@@ -42,7 +42,9 @@ let snapshot: ViewModeState = {
 function readOverride(key: string): NodeViewMode | null {
   try {
     const raw = sessionStorage.getItem(key);
-    if (raw == null) return null;
+    if (raw == null) {
+      return null;
+    }
     const value = resolveNodeViewModeAlias(raw);
     // 未知旧值回退到小卡，并在下次切换时被正常覆盖。
     return isNodeViewMode(value) ? value : "compact";
@@ -68,7 +70,9 @@ function clearOverride(key: string) {
 }
 
 function getMediaQuery() {
-  if (typeof window === "undefined" || !window.matchMedia) return null;
+  if (typeof window === "undefined" || !window.matchMedia) {
+    return null;
+  }
   mediaQuery ??= window.matchMedia(MOBILE_VIEWPORT_QUERY);
   return mediaQuery;
 }
@@ -111,7 +115,9 @@ function getSnapshot(): ViewModeState {
 }
 
 function emit() {
-  for (const listener of listeners) listener();
+  for (const listener of listeners) {
+    listener();
+  }
 }
 
 const handleMediaChange = () => {
@@ -123,7 +129,9 @@ let mediaUnsubscribe: (() => void) | null = null;
 
 function ensureMediaSubscription() {
   const mq = getMediaQuery();
-  if (!mq || subscribedMediaQuery === mq) return;
+  if (!mq || subscribedMediaQuery === mq) {
+    return;
+  }
   clearMediaSubscription();
   subscribedMediaQuery = mq;
   mediaUnsubscribe = subscribeMediaQuery(mq, handleMediaChange);
@@ -147,13 +155,17 @@ const handleStorage = (event: StorageEvent) => {
 let storageListenerAttached = false;
 
 function ensureStorageSubscription() {
-  if (storageListenerAttached || typeof window === "undefined") return;
+  if (storageListenerAttached || typeof window === "undefined") {
+    return;
+  }
   window.addEventListener("storage", handleStorage);
   storageListenerAttached = true;
 }
 
 function clearStorageSubscription() {
-  if (!storageListenerAttached || typeof window === "undefined") return;
+  if (!storageListenerAttached || typeof window === "undefined") {
+    return;
+  }
   window.removeEventListener("storage", handleStorage);
   storageListenerAttached = false;
 }

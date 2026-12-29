@@ -38,13 +38,19 @@ export function HomeSortControl({
 
   // 外部点击 / Esc 关闭：只在打开期间挂监听。
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     const close = () => setOpen(false);
     const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) close();
+      if (!rootRef.current?.contains(event.target as Node)) {
+        close();
+      }
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape") {
+        return;
+      }
       close();
       triggerRef.current?.focus();
     };
@@ -57,8 +63,12 @@ export function HomeSortControl({
   }, [open]);
 
   const select = (next: HomeSortField) => {
-    if (next === field) toggleDirection();
-    else setField(next);
+    if (next === field) {
+      toggleDirection();
+    }
+    else {
+      setField(next);
+    }
     setOpen(false);
     triggerRef.current?.focus();
   };
@@ -83,7 +93,9 @@ export function HomeSortControl({
         <div id={panelId} className="home-sort-panel" role="group" aria-label="排序方式">
           <div className="home-sort-group">排序方式</div>
           {HOME_SORT_FIELDS.map((option) => {
-            if (!showPrice && option === "price") return null;
+            if (!showPrice && option === "price") {
+              return null;
+            }
             const active = option === visibleField;
             return (
               <button

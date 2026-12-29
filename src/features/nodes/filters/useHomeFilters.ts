@@ -49,13 +49,17 @@ export function useHomeFilters(): HomeFiltersController {
 
   // URL 被外部改动(恢复、前进后退)时同步到输入框;自己防抖写入的值不回灌,避免打字时被旧值覆盖。
   useEffect(() => {
-    if (urlState.query === lastUrlQuery.current) return;
+    if (urlState.query === lastUrlQuery.current) {
+      return;
+    }
     lastUrlQuery.current = urlState.query;
     setQueryState(urlState.query);
   }, [urlState.query]);
 
   useEffect(() => {
-    if (query === lastUrlQuery.current) return;
+    if (query === lastUrlQuery.current) {
+      return;
+    }
     const timer = window.setTimeout(() => {
       lastUrlQuery.current = query;
       update({ query });

@@ -7,10 +7,18 @@ export function latencyHeatColor(ms: number | null | undefined): string {
     return "var(--text-tertiary)";
   }
   // 首页是状态巡检而非精密曲线：离散色阶保证 53ms 与 91ms 一眼可分，精确值由数字和 tooltip 承担。
-  if (ms <= 60) return "var(--latency-excellent)";
-  if (ms <= 100) return "var(--latency-good)";
-  if (ms <= 160) return "var(--latency-moderate)";
-  if (ms <= 200) return "var(--latency-elevated)";
+  if (ms <= 60) {
+    return "var(--latency-excellent)";
+  }
+  if (ms <= 100) {
+    return "var(--latency-good)";
+  }
+  if (ms <= 160) {
+    return "var(--latency-moderate)";
+  }
+  if (ms <= 200) {
+    return "var(--latency-elevated)";
+  }
   return "var(--latency-critical)";
 }
 
@@ -84,10 +92,18 @@ export function lossHeatColor(pct: number | null | undefined): string {
     return "var(--text-tertiary)";
   }
   // 与延迟共用一组状态色，两排柱子并排时才是同一套颜色。
-  if (pct < 1) return "var(--latency-excellent)";
-  if (pct < 3) return "var(--latency-good)";
-  if (pct < 5) return "var(--latency-moderate)";
-  if (pct < 10) return "var(--latency-elevated)";
+  if (pct < 1) {
+    return "var(--latency-excellent)";
+  }
+  if (pct < 3) {
+    return "var(--latency-good)";
+  }
+  if (pct < 5) {
+    return "var(--latency-moderate)";
+  }
+  if (pct < 10) {
+    return "var(--latency-elevated)";
+  }
   return "var(--latency-critical)";
 }
 
@@ -102,33 +118,57 @@ export function inkVar(tone: InkTone): string {
 
 /** 延迟：≤100ms 正常，≤200ms 偏高，更高为严重；无样本为中性。阈值与 latencyHeatColor 的档位对齐。 */
 export function latencyInkTone(ms: number | null | undefined): InkTone {
-  if (ms == null || !Number.isFinite(ms) || ms < 0) return "muted";
-  if (ms <= 100) return "ok";
-  if (ms <= 200) return "warn";
+  if (ms == null || !Number.isFinite(ms) || ms < 0) {
+    return "muted";
+  }
+  if (ms <= 100) {
+    return "ok";
+  }
+  if (ms <= 200) {
+    return "warn";
+  }
   return "crit";
 }
 
 /** 丢包：<1% 正常，<5% 偏高，≥5% 严重。 */
 export function lossInkTone(pct: number | null | undefined): InkTone {
-  if (pct == null || !Number.isFinite(pct) || pct < 0) return "muted";
-  if (pct < 1) return "ok";
-  if (pct < 5) return "warn";
+  if (pct == null || !Number.isFinite(pct) || pct < 0) {
+    return "muted";
+  }
+  if (pct < 1) {
+    return "ok";
+  }
+  if (pct < 5) {
+    return "warn";
+  }
   return "crit";
 }
 
 /** 24h 可用率：≥99% 正常，≥95% 偏低，更低严重。 */
 export function uptimeInkTone(pct: number | null | undefined): InkTone {
-  if (pct == null || !Number.isFinite(pct)) return "muted";
-  if (pct >= 99) return "ok";
-  if (pct >= 95) return "warn";
+  if (pct == null || !Number.isFinite(pct)) {
+    return "muted";
+  }
+  if (pct >= 99) {
+    return "ok";
+  }
+  if (pct >= 95) {
+    return "warn";
+  }
   return "crit";
 }
 
 /** 占用百分比（CPU/内存/磁盘）：≥90% 严重，≥75% 偏高，其余用正文色（返回 null）。 */
 export function usageInkTone(pct: number | null | undefined): Exclude<InkTone, "muted"> | null {
-  if (pct == null || !Number.isFinite(pct)) return null;
-  if (pct >= 90) return "crit";
-  if (pct >= 75) return "warn";
+  if (pct == null || !Number.isFinite(pct)) {
+    return null;
+  }
+  if (pct >= 90) {
+    return "crit";
+  }
+  if (pct >= 75) {
+    return "warn";
+  }
   return null;
 }
 

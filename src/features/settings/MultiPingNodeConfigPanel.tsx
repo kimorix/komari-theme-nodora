@@ -126,7 +126,9 @@ export function MultiPingNodeConfigPanel({
     clients.forEach((client) => {
       const taskIds = nodeTaskIds[client.uuid] ?? globalTaskIds;
       const invalidIds = invalidTaskIds(taskIds, client.uuid, taskClientsById);
-      if (invalidIds.length > 0) next.set(client.uuid, invalidIds);
+      if (invalidIds.length > 0) {
+        next.set(client.uuid, invalidIds);
+      }
     });
     return next;
   }, [clients, globalTaskIds, nodeTaskIds, taskClientsById]);
@@ -135,10 +137,18 @@ export function MultiPingNodeConfigPanel({
     const keyword = search.trim().toLowerCase();
     return clients.filter((client) => {
       const isCustom = Boolean(nodeTaskIds[client.uuid]);
-      if (filter === "custom" && !isCustom) return false;
-      if (filter === "default" && isCustom) return false;
-      if (group && String(client.group || "").trim() !== group) return false;
-      if (!keyword) return true;
+      if (filter === "custom" && !isCustom) {
+        return false;
+      }
+      if (filter === "default" && isCustom) {
+        return false;
+      }
+      if (group && String(client.group || "").trim() !== group) {
+        return false;
+      }
+      if (!keyword) {
+        return true;
+      }
       return [client.name, client.uuid, client.group, client.region].some((value) =>
         String(value || "").toLowerCase().includes(keyword),
       );
@@ -183,11 +193,15 @@ export function MultiPingNodeConfigPanel({
   });
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     const unlock = lockBodyScroll();
     closeButtonRef.current?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !isImeKeyEvent(event)) onCloseRef.current();
+      if (event.key === "Escape" && !isImeKeyEvent(event)) {
+        onCloseRef.current();
+      }
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => {
@@ -197,43 +211,59 @@ export function MultiPingNodeConfigPanel({
   }, [open]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     const nextUuid = selectedClient?.uuid ?? "";
-    if (nextUuid !== selectedUuid) setSelectedUuid(nextUuid);
+    if (nextUuid !== selectedUuid) {
+      setSelectedUuid(nextUuid);
+    }
   }, [open, selectedClient?.uuid, selectedUuid]);
 
   useEffect(() => {
     setFirstVisibleNodeIndex(0);
-    if (nodeListRef.current) nodeListRef.current.scrollTop = 0;
+    if (nodeListRef.current) {
+      nodeListRef.current.scrollTop = 0;
+    }
   }, [filter, group, search]);
 
-  if (!open || typeof document === "undefined") return null;
+  if (!open || typeof document === "undefined") {
+    return null;
+  }
 
   const selectClient = (uuid: string) => {
     setSelectedUuid(uuid);
     setMobileEditorOpen(true);
   };
   const enableOverride = () => {
-    if (!selectedClient || !canEnableOverride) return;
+    if (!selectedClient || !canEnableOverride) {
+      return;
+    }
     const nextTaskIds = createHomepageMultiPingTaskOverride(
       selectedTaskIds,
       globalTaskIds,
       tasks.map((task) => task.id),
     );
-    if (!nextTaskIds) return;
+    if (!nextTaskIds) {
+      return;
+    }
     onChange({
       ...nodeTaskIds,
       [selectedClient.uuid]: nextTaskIds,
     });
   };
   const clearOverride = () => {
-    if (!selectedClient || !nodeTaskIds[selectedClient.uuid]) return;
+    if (!selectedClient || !nodeTaskIds[selectedClient.uuid]) {
+      return;
+    }
     const next = { ...nodeTaskIds };
     delete next[selectedClient.uuid];
     onChange(next);
   };
   const patchTask = (slot: number, rawValue: string) => {
-    if (!selectedClient || !selectedTaskIds || rawValue === "") return;
+    if (!selectedClient || !selectedTaskIds || rawValue === "") {
+      return;
+    }
     const nextTaskIds = [...selectedTaskIds];
     const nextTaskId = Number(rawValue);
     const previousTaskId = nextTaskIds[slot];
@@ -246,14 +276,18 @@ export function MultiPingNodeConfigPanel({
   };
   // 显示名与探测点分开记:只改名、不换任务也可以;全留空时由管理页归一化丢掉该条。
   const patchLabel = (slot: number, value: string) => {
-    if (!selectedClient) return;
+    if (!selectedClient) {
+      return;
+    }
     const nextLabels = [...(selectedLabels ?? ["", "", ""])];
     nextLabels[slot] = value;
     onLabelsChange({ ...nodeLabels, [selectedClient.uuid]: nextLabels });
   };
   // 路线按运营商、按方向单独生效:留空 = 自动识别;全留空时由管理页丢掉该条。
   const patchRoute = (slot: number, value: string) => {
-    if (!selectedClient) return;
+    if (!selectedClient) {
+      return;
+    }
     // 六项:前三回程、后三去程;旧数据只有三项时补齐。
     const nextRoutes = Array.from(
       { length: OUTBOUND_SLOT_OFFSET * 2 },
@@ -595,7 +629,9 @@ export function MultiPingNodeConfigPanel({
                                 onChange={(event) => patchLabel(slot, event.target.value)}
                                 onBlur={(event) => {
                                   const trimmed = event.target.value.trim();
-                                  if (trimmed !== event.target.value) patchLabel(slot, trimmed);
+                                  if (trimmed !== event.target.value) {
+                                    patchLabel(slot, trimmed);
+                                  }
                                 }}
                                 aria-label={`${selectedClient.name} 线路 ${slot + 1} 显示名`}
                                 className="surface-inset mt-1.5 w-full px-3 py-2 text-[13px] text-[var(--text-primary)] outline-none"

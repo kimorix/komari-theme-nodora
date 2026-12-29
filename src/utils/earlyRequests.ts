@@ -23,11 +23,17 @@ export function hasEarlyRequest(key: string): boolean {
 
 /** 每个早发请求只能取一次；没有或已过期返回 null。 */
 function takeEarlyRequest(key: string): EarlyRequest | null {
-  if (typeof window === "undefined") return null;
+  if (typeof window === "undefined") {
+    return null;
+  }
   const early = window.__nodoraEarly?.[key];
-  if (!early) return null;
+  if (!early) {
+    return null;
+  }
   delete window.__nodoraEarly?.[key];
-  if (performance.now() - early.sentAt <= EARLY_REQUEST_MAX_AGE_MS) return early;
+  if (performance.now() - early.sentAt <= EARLY_REQUEST_MAX_AGE_MS) {
+    return early;
+  }
   early.abort();
   return null;
 }
@@ -41,10 +47,14 @@ export async function fetchPreferringEarly(
   const early = takeEarlyRequest(key);
   if (early) {
     const { signal } = init;
-    if (signal?.aborted) early.abort();
+    if (signal?.aborted) {
+      early.abort();
+    }
     signal?.addEventListener("abort", early.abort, { once: true });
     const response = await early.response.catch(() => null);
-    if (response?.ok) return response;
+    if (response?.ok) {
+      return response;
+    }
   }
   return fetch(input, init);
 }

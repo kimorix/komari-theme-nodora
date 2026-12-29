@@ -133,9 +133,13 @@ export function BackgroundPanel({
                 value={draft.surfaceOpacity}
                 onChange={(event) => {
                   // Number("") === 0,没有这行的话清空输入框(想重新输入)会把值跳成 0。
-                  if (event.target.value.trim() === "") return;
+                  if (event.target.value.trim() === "") {
+                    return;
+                  }
                   const next = Number(event.target.value);
-                  if (!Number.isFinite(next)) return;
+                  if (!Number.isFinite(next)) {
+                    return;
+                  }
                   patch("surfaceOpacity", Math.min(100, Math.max(0, Math.round(next))));
                 }}
                 aria-label="卡片不透明度百分比"

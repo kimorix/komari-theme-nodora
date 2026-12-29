@@ -15,7 +15,9 @@ export function alignPingChartRecords(
 
   for (const { record, time } of sortedRecords) {
     const taskKey = String(record.task_id);
-    if (!taskKeys.has(taskKey)) continue;
+    if (!taskKeys.has(taskKey)) {
+      continue;
+    }
     const anchor = time - lastAnchor <= tolerance ? lastAnchor : time;
     lastAnchor = anchor;
 

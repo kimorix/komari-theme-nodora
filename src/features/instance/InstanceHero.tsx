@@ -31,7 +31,9 @@ import { stripStreamCheck } from "@/features/ip-profile/streamCheck";
  * 桌面放在主信息卡标签下,手机放在规格行下;没有路线(或开关关闭)时不渲染。
  */
 function InstanceHeroRoutes({ routes }: { routes: CarrierRoute[] }) {
-  if (routes.length === 0) return null;
+  if (routes.length === 0) {
+    return null;
+  }
   const heading = routes.some((route) => route.out) ? "三网线路" : "回程路线";
   return (
     <div className="instance-hero-routes" aria-label={heading}>
@@ -51,7 +53,9 @@ export function InstanceHero({ uuid }: { uuid: string }) {
   // 切换器下拉状态由父级持有、跨视口不丢，画像入口状态本就在 URL 参数里、两套共用。
   const isMobile = useMediaQuery(MOBILE_VIEWPORT_QUERY);
   const [switcherOpen, setSwitcherOpen] = useState(false);
-  if (!meta) return null;
+  if (!meta) {
+    return null;
+  }
   const showIpProfile = themeSettings.isReady && themeSettings.showIpProfile;
 
   const name = meta.name?.trim() || uuid;

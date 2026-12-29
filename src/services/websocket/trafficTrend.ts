@@ -51,7 +51,9 @@ function materializeTrafficTrendSnapshot(
   start: number,
   size: number,
 ) {
-  if (size <= 0) return EMPTY_TRAFFIC_TREND_SNAPSHOT;
+  if (size <= 0) {
+    return EMPTY_TRAFFIC_TREND_SNAPSHOT;
+  }
 
   const snapshot = new Array<TrafficTrendSample>(TRAFFIC_TREND_SAMPLE_COUNT);
   const padding = TRAFFIC_TREND_SAMPLE_COUNT - size;

@@ -110,8 +110,12 @@ function equalSamples(
   a: PingOverviewItem["samples"],
   b: PingOverviewItem["samples"],
 ) {
-  if (a === b) return true;
-  if (a.length !== b.length) return false;
+  if (a === b) {
+    return true;
+  }
+  if (a.length !== b.length) {
+    return false;
+  }
   for (let i = 0; i < a.length; i++) {
     if (
       a[i]?.time !== b[i]?.time ||
@@ -126,8 +130,12 @@ function equalSamples(
 }
 
 export function equalPingItem(a: PingOverviewItem | undefined, b: PingOverviewItem | undefined) {
-  if (a === b) return true;
-  if (!a || !b) return false;
+  if (a === b) {
+    return true;
+  }
+  if (!a || !b) {
+    return false;
+  }
   return (
     a.client === b.client &&
     a.isAssigned === b.isAssigned &&
@@ -165,10 +173,16 @@ export function buildPingOverviewItems(
   const lossStatsByClient = new Map<string, { total: number; lost: number }>();
 
   for (const record of selectedRecords) {
-    if (!record.client) continue;
+    if (!record.client) {
+      continue;
+    }
     const current = grouped.get(record.client);
-    if (current) current.push(record);
-    else grouped.set(record.client, [record]);
+    if (current) {
+      current.push(record);
+    }
+    else {
+      grouped.set(record.client, [record]);
+    }
 
     const stats = lossStatsByClient.get(record.client) ?? { total: 0, lost: 0 };
     const counts = resolvePingSampleCounts(record);
@@ -258,7 +272,9 @@ export function resolvePingAssignmentKey(
   const selectedTaskIds = new Set(
     Array.from(requestedTaskIdsByClient.values()).flat(),
   );
-  if (selectedTaskIds.size === 0) return "";
+  if (selectedTaskIds.size === 0) {
+    return "";
+  }
   return [
     `single:${buildAssignmentKey(singleTaskIdsByClient)}`,
     `multi:${buildAssignmentKey(multiTaskIdsByClient)}`,
@@ -335,12 +351,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function parseCachedPingItem(value: unknown): PingOverviewItem | null {
-  if (!isRecord(value)) return null;
-  if (typeof value.client !== "string" || value.client.length === 0) return null;
-  if (typeof value.isAssigned !== "boolean") return null;
-  if (!Array.isArray(value.samples)) return null;
+  if (!isRecord(value)) {
+    return null;
+  }
+  if (typeof value.client !== "string" || value.client.length === 0) {
+    return null;
+  }
+  if (typeof value.isAssigned !== "boolean") {
+    return null;
+  }
+  if (!Array.isArray(value.samples)) {
+    return null;
+  }
   const samples = value.samples.map((sample) => {
-    if (!isRecord(sample)) return null;
+    if (!isRecord(sample)) {
+      return null;
+    }
     if (
       typeof sample.time !== "number" ||
       !Number.isFinite(sample.time) ||
@@ -360,7 +386,9 @@ function parseCachedPingItem(value: unknown): PingOverviewItem | null {
         : {}),
     };
   });
-  if (samples.some((sample) => sample == null)) return null;
+  if (samples.some((sample) => sample == null)) {
+    return null;
+  }
 
   const lastValue =
     value.lastValue == null
@@ -374,7 +402,9 @@ function parseCachedPingItem(value: unknown): PingOverviewItem | null {
       : typeof value.loss === "number" && Number.isFinite(value.loss)
         ? value.loss
         : undefined;
-  if (lastValue === undefined || loss === undefined) return null;
+  if (lastValue === undefined || loss === undefined) {
+    return null;
+  }
 
   return {
     client: value.client,
@@ -398,12 +428,18 @@ function parseCachedPingItem(value: unknown): PingOverviewItem | null {
 export function readPingOverviewCache(
   assignmentKey: string,
 ): Omit<PingOverviewCachePayload, "version" | "savedAt" | "assignmentKey"> | null {
-  if (!assignmentKey || typeof window === "undefined") return null;
+  if (!assignmentKey || typeof window === "undefined") {
+    return null;
+  }
   try {
     const raw = window.sessionStorage.getItem(PING_CACHE_STORAGE_KEY);
-    if (!raw) return null;
+    if (!raw) {
+      return null;
+    }
     const parsed = JSON.parse(raw) as unknown;
-    if (!isRecord(parsed)) return null;
+    if (!isRecord(parsed)) {
+      return null;
+    }
     if (
       parsed.version !== 1 ||
       parsed.assignmentKey !== assignmentKey ||
@@ -422,7 +458,9 @@ export function readPingOverviewCache(
         return null;
       }
       const item = parseCachedPingItem(entry[1]);
-      if (!item || item.client !== entry[0]) return null;
+      if (!item || item.client !== entry[0]) {
+        return null;
+      }
       singleItems.push([entry[0], item]);
     }
 
@@ -431,7 +469,9 @@ export function readPingOverviewCache(
       if (!Array.isArray(entry) || entry.length !== 2 || typeof entry[0] !== "string") {
         return null;
       }
-      if (!Array.isArray(entry[1])) return null;
+      if (!Array.isArray(entry[1])) {
+        return null;
+      }
       const lines: HomepagePingLine[] = [];
       for (const line of entry[1]) {
         if (
@@ -442,9 +482,13 @@ export function readPingOverviewCache(
         ) {
           return null;
         }
-        if (typeof line.taskName !== "string") return null;
+        if (typeof line.taskName !== "string") {
+          return null;
+        }
         const item = parseCachedPingItem(line);
-        if (!item || item.client !== entry[0]) return null;
+        if (!item || item.client !== entry[0]) {
+          return null;
+        }
         lines.push({ taskId: line.taskId, taskName: line.taskName, ...item });
       }
       multiLines.push([entry[0], lines]);
@@ -491,10 +535,14 @@ export function selectPersistablePingOverview(
 
 
 export function persistPingOverviewCache(result: PingOverviewMapResult) {
-  if (!result.assignmentKey || typeof window === "undefined") return;
+  if (!result.assignmentKey || typeof window === "undefined") {
+    return;
+  }
   try {
     const persistable = selectPersistablePingOverview(result);
-    if (!persistable) return;
+    if (!persistable) {
+      return;
+    }
     const payload: PingOverviewCachePayload = {
       version: 1,
       savedAt: Date.now(),
@@ -553,7 +601,9 @@ export function buildPingBuckets(
   for (const sample of ping.samples ?? []) {
     if (metricIntervalMs > bucketMs) {
       const sampleEnd = sample.time + metricIntervalMs;
-      if (sampleEnd <= windowStart || sample.time > now) continue;
+      if (sampleEnd <= windowStart || sample.time > now) {
+        continue;
+      }
 
       // 后端时间戳是聚合桶起点。以每个可视 bucket 的中点判断它属于哪个
       // 聚合区间，相当于对粗粒度数据做 sample-and-hold：不会制造规律性空洞，
@@ -570,18 +620,26 @@ export function buildPingBuckets(
     let sampleTime = sample.time;
     if (metricIntervalMs > 0) {
       const sampleEnd = sample.time + metricIntervalMs;
-      if (sampleEnd <= windowStart || sample.time > now) continue;
+      if (sampleEnd <= windowStart || sample.time > now) {
+        continue;
+      }
       const overlapStart = Math.max(sample.time, windowStart);
       const overlapEnd = Math.min(sampleEnd, now);
-      if (overlapEnd < overlapStart) continue;
+      if (overlapEnd < overlapStart) {
+        continue;
+      }
       sampleTime = overlapStart + (overlapEnd - overlapStart) / 2;
     } else if (sample.time < windowStart || sample.time > now) {
       continue;
     }
 
     let bucketIndex = Math.floor((sampleTime - windowStart) / bucketMs);
-    if (bucketIndex < 0) continue;
-    if (bucketIndex >= resolvedCount) bucketIndex = resolvedCount - 1;
+    if (bucketIndex < 0) {
+      continue;
+    }
+    if (bucketIndex >= resolvedCount) {
+      bucketIndex = resolvedCount - 1;
+    }
     addSampleToBucket(bucketIndex, sample);
   }
 

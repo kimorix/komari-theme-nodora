@@ -54,13 +54,19 @@ export function RenewalReminder({ nodes }: { nodes: RenewalReminderSource[] }) {
   );
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     closeRef.current?.focus();
     const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      if (!rootRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape") {
+        return;
+      }
       setOpen(false);
       triggerRef.current?.focus();
     };
@@ -73,12 +79,16 @@ export function RenewalReminder({ nodes }: { nodes: RenewalReminderSource[] }) {
   }, [open]);
 
   useEffect(() => {
-    if (visibleReminders.length === 0 && open) setOpen(false);
+    if (visibleReminders.length === 0 && open) {
+      setOpen(false);
+    }
   }, [open, visibleReminders.length]);
 
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
-      if (event.key === STORAGE_KEY) setPreferences(readPreferences());
+      if (event.key === STORAGE_KEY) {
+        setPreferences(readPreferences());
+      }
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
@@ -88,7 +98,9 @@ export function RenewalReminder({ nodes }: { nodes: RenewalReminderSource[] }) {
     const now = Date.now();
     let nextWakeAt = now + CLOCK_REFRESH_MS;
     for (const value of Object.values(preferences.snoozedUntil)) {
-      if (value > now && value < nextWakeAt) nextWakeAt = value;
+      if (value > now && value < nextWakeAt) {
+        nextWakeAt = value;
+      }
     }
     const timeout = window.setTimeout(
       () => setClock(Date.now()),
@@ -131,7 +143,9 @@ export function RenewalReminder({ nodes }: { nodes: RenewalReminderSource[] }) {
     closeAndRestoreFocus();
   };
 
-  if (visibleReminders.length === 0) return <AssetLink />;
+  if (visibleReminders.length === 0) {
+    return <AssetLink />;
+  }
 
   const rows = visibleReminders.slice(0, MAX_VISIBLE_ROWS);
   const hiddenCount = visibleReminders.length - rows.length;

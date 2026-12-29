@@ -42,12 +42,16 @@ export function BackgroundLayer() {
   );
 
   useEffect(() => {
-    if (!isReady) return;
+    if (!isReady) {
+      return;
+    }
     persistBackgroundCache(backgroundCache);
   }, [isReady, backgroundCache]);
 
   useEffect(() => {
-    if (!isReady) return;
+    if (!isReady) {
+      return;
+    }
     applyBackgroundCache(backgroundCache, resolvedAppearance, {
       isMobile,
     });

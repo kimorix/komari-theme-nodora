@@ -23,7 +23,9 @@ function formatPriceNumber(value: number) {
 }
 
 function isLongTermExpire(value: string | number | null | undefined) {
-  if (value == null) return false;
+  if (value == null) {
+    return false;
+  }
   const days = getExpireDaysRemaining(value);
   return days != null && days > LONG_TERM_EXPIRE_DAYS;
 }
@@ -35,11 +37,21 @@ type BillingCycleKind = "month" | "quarter" | "halfYear" | "year" | "lifetime";
  * 这里的标签格式化和 utils/cost.ts 里的天数解析共用它,让这套正则只存在一处。
  */
 function classifyBillingCycleWord(normalized: string): BillingCycleKind | null {
-  if (/^(monthly|month|mo|月|每月|月付)$/.test(normalized)) return "month";
-  if (/^(quarterly|quarter|季|季度|每季|季付)$/.test(normalized)) return "quarter";
-  if (/^(semi-?annual(ly)?|halfyear|half-year|半年|半年付)$/.test(normalized)) return "halfYear";
-  if (/^(annual(ly)?|yearly|year|yr|年|每年|年付)$/.test(normalized)) return "year";
-  if (/^(lifetime|once|one-time|永久|一次性|买断)$/.test(normalized)) return "lifetime";
+  if (/^(monthly|month|mo|月|每月|月付)$/.test(normalized)) {
+    return "month";
+  }
+  if (/^(quarterly|quarter|季|季度|每季|季付)$/.test(normalized)) {
+    return "quarter";
+  }
+  if (/^(semi-?annual(ly)?|halfyear|half-year|半年|半年付)$/.test(normalized)) {
+    return "halfYear";
+  }
+  if (/^(annual(ly)?|yearly|year|yr|年|每年|年付)$/.test(normalized)) {
+    return "year";
+  }
+  if (/^(lifetime|once|one-time|永久|一次性|买断)$/.test(normalized)) {
+    return "lifetime";
+  }
   return null;
 }
 
@@ -64,19 +76,31 @@ export function normalizeBillingCycle(
   const numeric = Number(raw);
   // 仅当源是真实的非空数字时才当成天数。`Number("")` 是 0(有限值),以前会让未设置的周期渲染成 "0天"。
   if (raw !== "" && Number.isFinite(numeric)) {
-    if (numeric === -1) return { kind: "lifetime", days: -1 };
-    if (numeric === BILLING_CYCLE_DAYS.MONTH) return { kind: "month", days: BILLING_CYCLE_DAYS.MONTH };
+    if (numeric === -1) {
+      return { kind: "lifetime", days: -1 };
+    }
+    if (numeric === BILLING_CYCLE_DAYS.MONTH) {
+      return { kind: "month", days: BILLING_CYCLE_DAYS.MONTH };
+    }
     // 90/180 是本主题旧口径,92/184 是 Komari 官方预设;两套都认,days 保留原值,摊销不变。
     if (numeric === BILLING_CYCLE_DAYS.QUARTER || numeric === BILLING_CYCLE_DAYS.KOMARI_QUARTER)
+      {
       return { kind: "quarter", days: numeric };
+    }
     if (numeric === BILLING_CYCLE_DAYS.HALF_YEAR || numeric === BILLING_CYCLE_DAYS.KOMARI_HALF_YEAR)
+      {
       return { kind: "halfYear", days: numeric };
+    }
     if (numeric === BILLING_CYCLE_DAYS.YEAR || numeric === BILLING_CYCLE_DAYS.COMMERCIAL_YEAR)
+      {
       return { kind: "year", days: numeric, years: 1 };
+    }
     if (numeric > 0 && numeric % BILLING_CYCLE_DAYS.YEAR === 0) {
       return { kind: "year", days: numeric, years: numeric / BILLING_CYCLE_DAYS.YEAR };
     }
-    if (numeric > 0) return { kind: "days", days: numeric };
+    if (numeric > 0) {
+      return { kind: "days", days: numeric };
+    }
     // numeric <= 0(如 0)落到下面的标签兜底分支。
   }
 
@@ -124,10 +148,18 @@ export function formatRenewalPrice({
   billing_cycle?: string | number | null;
   expired_at?: string | number | null;
 }) {
-  if (!Number.isFinite(price)) return null;
-  if (price === -1) return "免费";
-  if (price === 0) return isLongTermExpire(expired_at) ? "免费" : null;
-  if (price < 0) return null;
+  if (!Number.isFinite(price)) {
+    return null;
+  }
+  if (price === -1) {
+    return "免费";
+  }
+  if (price === 0) {
+    return isLongTermExpire(expired_at) ? "免费" : null;
+  }
+  if (price < 0) {
+    return null;
+  }
 
   const symbol = currency?.trim() || "¥";
   const cycle = formatBillingCycle(billing_cycle);

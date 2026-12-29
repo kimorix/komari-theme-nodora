@@ -7,28 +7,44 @@ const INSTANCE_TABS: readonly InstanceTab[] = ["load", "ping", "ip"];
 export const DEFAULT_INSTANCE_TAB: InstanceTab = "load";
 
 export function parseInstanceTab(raw: string | null | undefined): InstanceTab | null {
-  if (!raw) return null;
+  if (!raw) {
+    return null;
+  }
   const value = raw.trim().toLowerCase();
   return (INSTANCE_TABS as readonly string[]).includes(value) ? (value as InstanceTab) : null;
 }
 
 /** 0 = 实时；其余按小时数。24 小时以内写成 "Nh"，整天且超过 24 小时写成 "Nd"。 */
 export function formatRangeParam(hours: number): string {
-  if (hours <= 0) return "live";
-  if (hours > 24 && hours % 24 === 0) return `${hours / 24}d`;
+  if (hours <= 0) {
+    return "live";
+  }
+  if (hours > 24 && hours % 24 === 0) {
+    return `${hours / 24}d`;
+  }
   return `${hours}h`;
 }
 
 /** 解析 "live" / "4h" / "7d" / 纯数字（按小时）。非法返回 null。 */
 export function parseRangeParam(raw: string | null | undefined): number | null {
-  if (raw == null) return null;
+  if (raw == null) {
+    return null;
+  }
   const value = raw.trim().toLowerCase();
-  if (!value) return null;
-  if (value === "live" || value === "realtime" || value === "0") return 0;
+  if (!value) {
+    return null;
+  }
+  if (value === "live" || value === "realtime" || value === "0") {
+    return 0;
+  }
   const match = /^(\d{1,4})([hd]?)$/.exec(value);
-  if (!match) return null;
+  if (!match) {
+    return null;
+  }
   const amount = Number(match[1]);
-  if (!Number.isFinite(amount) || amount <= 0) return null;
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return null;
+  }
   return match[2] === "d" ? amount * 24 : amount;
 }
 
@@ -38,7 +54,9 @@ export function pickRange(
   options: readonly { value: number }[],
 ): number | null {
   const hours = parseRangeParam(raw);
-  if (hours == null) return null;
+  if (hours == null) {
+    return null;
+  }
   return options.some((option) => option.value === hours) ? hours : null;
 }
 

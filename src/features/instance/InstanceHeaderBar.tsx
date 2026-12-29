@@ -7,10 +7,16 @@ import { formatRegionLabel, readHomeFilters } from "./instanceUrlState";
 import { resolveSiblings, useSwitchableNodes, type SwitchableNode } from "./useSwitchableNodes";
 
 function isTypingTarget(target: EventTarget | null) {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target.isContentEditable) return true;
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  if (target.isContentEditable) {
+    return true;
+  }
   const tag = target.tagName;
-  if (tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (tag === "TEXTAREA" || tag === "SELECT") {
+    return true;
+  }
   if (tag === "INPUT") {
     const type = (target as HTMLInputElement).type;
     return !["checkbox", "radio", "button", "submit", "reset", "range"].includes(type);
@@ -42,13 +48,19 @@ export function InstanceHeaderBar({ uuid, nodeName }: { uuid: string; nodeName?:
   );
 
   const goBack = useCallback(() => {
-    if (canPopToHome) navigate(-1);
-    else navigate("/");
+    if (canPopToHome) {
+      navigate(-1);
+    }
+    else {
+      navigate("/");
+    }
   }, [canPopToHome, navigate]);
 
   const goTo = useCallback(
     (node: SwitchableNode | null) => {
-      if (!node || node.uuid === uuid) return;
+      if (!node || node.uuid === uuid) {
+        return;
+      }
       // replace：切换节点不堆叠 history，返回仍是一步回首页；保留 ?tab/range 便于横向对比。
       navigate(
         { pathname: `/instance/${encodeURIComponent(node.uuid)}`, search },
@@ -59,11 +71,19 @@ export function InstanceHeaderBar({ uuid, nodeName }: { uuid: string; nodeName?:
   );
 
   useEffect(() => {
-    if (!prev || !next) return;
+    if (!prev || !next) {
+      return;
+    }
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.repeat) return;
-      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-      if (isTypingTarget(event.target)) return;
+      if (event.defaultPrevented || event.repeat) {
+        return;
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) {
+        return;
+      }
+      if (isTypingTarget(event.target)) {
+        return;
+      }
       const key = event.key.toLowerCase();
       if (key === "j") {
         event.preventDefault();

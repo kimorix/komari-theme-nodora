@@ -66,12 +66,16 @@ const VIEW_PARTS: Record<NodeViewMode, Record<CardStyle, readonly Preloader[]>> 
 
 /** 预取当前视图 × 风格的分包，让它和首屏接口请求并行下载。 */
 export function preloadHomeView(mode: NodeViewMode, style: CardStyle): void {
-  for (const part of VIEW_PARTS[mode][style]) part.preload();
+  for (const part of VIEW_PARTS[mode][style]) {
+    part.preload();
+  }
 }
 
 /** 首屏稳定后预热其余视图与风格，切换时不用再等网络。 */
 export function preloadAllHomeViews(): void {
   for (const styles of Object.values(VIEW_PARTS)) {
-    for (const part of Object.values(styles).flat()) part.preload();
+    for (const part of Object.values(styles).flat()) {
+      part.preload();
+    }
   }
 }

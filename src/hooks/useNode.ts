@@ -29,7 +29,9 @@ const noopUnsubscribe = () => undefined;
 
 function useEnsured(enabled = true) {
   useEffect(() => {
-    if (enabled) return retainStore();
+    if (enabled) {
+      return retainStore();
+    }
   }, [enabled]);
 }
 

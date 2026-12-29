@@ -51,7 +51,9 @@ export function NodeCardFooter({
   useLayoutEffect(() => {
     const row = rowRef.current;
     const measure = measureRef.current;
-    if (!row || !measure) return;
+    if (!row || !measure) {
+      return;
+    }
 
     // chip 间距是个固定的 CSS token,每次 effect 跑读一次就够,不必每个 resize tick 都读。
     const styles = window.getComputedStyle(measure);
@@ -68,13 +70,17 @@ export function NodeCardFooter({
 
       for (const width of tagWidths) {
         const nextWidth = usedWidth + (usedWidth > 0 ? gap : 0) + width;
-        if (nextWidth > availableWidth) break;
+        if (nextWidth > availableWidth) {
+          break;
+        }
         usedWidth = nextWidth;
         nextVisibleCount += 1;
       }
 
       // 绝不塌成空行:就算第一个 tag 比价格 chip 之后剩的空间还宽,也照样显示,交给 CSS 省略号截断。
-      if (nextVisibleCount === 0 && tagWidths.length > 0) nextVisibleCount = 1;
+      if (nextVisibleCount === 0 && tagWidths.length > 0) {
+        nextVisibleCount = 1;
+      }
 
       setVisibleTagCount((current) =>
         current === nextVisibleCount ? current : nextVisibleCount,
@@ -94,13 +100,17 @@ export function NodeCardFooter({
     // 字体替换会在首次绘制后改变 tag 宽度;字体就绪后重新测量一次,
     // 但若卡片在 promise resolve 前已卸载则跳过。
     document.fonts?.ready.then(() => {
-      if (!cancelled) updateVisibleTags();
+      if (!cancelled) {
+        updateVisibleTags();
+      }
     });
 
     return () => {
       cancelled = true;
       observer?.disconnect();
-      if (!observer) window.removeEventListener("resize", updateVisibleTags);
+      if (!observer) {
+        window.removeEventListener("resize", updateVisibleTags);
+      }
     };
   }, [footerTags, renewalPrice]);
 

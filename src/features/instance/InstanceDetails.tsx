@@ -31,7 +31,9 @@ export function InstanceDetails({ uuid }: { uuid: string }) {
   // vnstat 真累计：汇总里有就用汇总的，读不到回退 agent 计数器。
   const { data: fleetCumulative } = useFleetCumulative();
 
-  if (!meta || !metrics) return null;
+  if (!meta || !metrics) {
+    return null;
+  }
 
   const cumulative = resolveNodeCumulative(
     uuid,
@@ -211,9 +213,15 @@ function YesterdayTrafficValue({
   isError: boolean;
   incomplete: boolean;
 }) {
-  if (pending && !stat) return <>—</>;
-  if (isError && !stat) return <span className="instance-info-muted">昨日流量加载失败</span>;
-  if (!stat || !stat.hasSamples) return <span className="instance-info-muted">昨日暂无采样</span>;
+  if (pending && !stat) {
+    return <>—</>;
+  }
+  if (isError && !stat) {
+    return <span className="instance-info-muted">昨日流量加载失败</span>;
+  }
+  if (!stat || !stat.hasSamples) {
+    return <span className="instance-info-muted">昨日暂无采样</span>;
+  }
   return (
     <span className={`instance-info-yesterday${incomplete ? " is-incomplete" : ""}`}>
       <span>{formatTrafficDirs(stat.trafficUp, stat.trafficDown)}</span>
@@ -234,7 +242,9 @@ function TodayPeakValue({
   stat: TodayTrafficStat | undefined;
   pending: boolean;
 }) {
-  if ((pending && !stat) || !stat || !stat.hasSamples) return <>—</>;
+  if ((pending && !stat) || !stat || !stat.hasSamples) {
+    return <>—</>;
+  }
   return (
     <span className="instance-peak">
       <PeakItem arrow="↑" rate={stat.peakUp} at={stat.peakUpAt} />

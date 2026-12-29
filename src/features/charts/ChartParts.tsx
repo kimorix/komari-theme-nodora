@@ -2,7 +2,9 @@ import type { ChartTooltipState } from "./chartShared";
 import "@/features/charts/styles/chart-tooltip.css";
 
 export function ChartTooltip({ tooltip }: { tooltip: ChartTooltipState }) {
-  if (!tooltip.show) return null;
+  if (!tooltip.show) {
+    return null;
+  }
   return (
     <div
       aria-hidden="true"

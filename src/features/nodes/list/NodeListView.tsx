@@ -33,7 +33,9 @@ const GAUGE_SEGMENTS = 14;
 const LIST_PING_BUCKETS = 12;
 
 function pctText(value: number) {
-  if (!Number.isFinite(value) || value <= 0) return "0";
+  if (!Number.isFinite(value) || value <= 0) {
+    return "0";
+  }
   return value >= 10 ? Math.round(value).toString() : value.toFixed(1);
 }
 
@@ -44,7 +46,9 @@ export function resolveListPingState(
   hasRealHomepagePingBinding: boolean,
   pingIsAssigned: boolean,
 ): ListPingState {
-  if (!hasRealHomepagePingBinding && !pingIsAssigned) return "unconfigured";
+  if (!hasRealHomepagePingBinding && !pingIsAssigned) {
+    return "unconfigured";
+  }
   return loadState ?? (pingIsAssigned ? "ready" : "pending");
 }
 

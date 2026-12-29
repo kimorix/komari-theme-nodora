@@ -138,7 +138,9 @@ interface CommitTouches {
 }
 
 function emitListeners(listeners: Iterable<Listener>) {
-  for (const listener of listeners) listener();
+  for (const listener of listeners) {
+    listener();
+  }
 }
 
 function emitMappedListeners(
@@ -147,12 +149,16 @@ function emitMappedListeners(
 ) {
   for (const key of keys) {
     const listeners = listenersByKey.get(key);
-    if (listeners) emitListeners(listeners);
+    if (listeners) {
+      emitListeners(listeners);
+    }
   }
 }
 
 function hasAny(items: Iterable<string> | undefined): boolean {
-  if (!items) return false;
+  if (!items) {
+    return false;
+  }
   return !items[Symbol.iterator]().next().done;
 }
 
@@ -161,7 +167,9 @@ function hasHomeSummaryMetricsDiff(
   next: State,
   touchedMetrics: Iterable<string> | undefined,
 ): boolean {
-  if (!touchedMetrics) return false;
+  if (!touchedMetrics) {
+    return false;
+  }
   for (const uuid of touchedMetrics) {
     const prev = previous.metricsByUuid[uuid];
     const curr = next.metricsByUuid[uuid];
@@ -199,21 +207,31 @@ function commit(next: State, touches: CommitTouches = {}) {
   // 派生快照以 storeVersion 作缓存键。
   storeVersion += 1;
 
-  if (touches.nodeList) emitListeners(visibleNodeListeners);
-  if (touches.allNodes) emitListeners(allNodesListeners);
-  if (homeTouched) emitListeners(homeNodeSummaryListeners);
+  if (touches.nodeList) {
+    emitListeners(visibleNodeListeners);
+  }
+  if (touches.allNodes) {
+    emitListeners(allNodesListeners);
+  }
+  if (homeTouched) {
+    emitListeners(homeNodeSummaryListeners);
+  }
   if (onlineTouched) {
     nodeOnlineSummariesVersion += 1;
     emitListeners(nodeOnlineSummaryListeners);
   }
-  if (touches.storeStatus) emitListeners(storeStatusListeners);
+  if (touches.storeStatus) {
+    emitListeners(storeStatusListeners);
+  }
   if (touches.meta) {
     emitMappedListeners(nodeMetaListeners, touches.meta);
   }
   if (touches.metrics) {
     emitMappedListeners(nodeMetricsListeners, touches.metrics);
   }
-  if (touches.trafficTrends) emitMappedListeners(trafficTrendListeners, touches.trafficTrends);
+  if (touches.trafficTrends) {
+    emitMappedListeners(trafficTrendListeners, touches.trafficTrends);
+  }
 }
 
 function markScrollActivity() {
@@ -232,7 +250,9 @@ function markScrollActivity() {
 }
 
 function ensureScrollTrackingStarted() {
-  if (scrollTrackingStarted) return;
+  if (scrollTrackingStarted) {
+    return;
+  }
   scrollTrackingStarted = true;
   window.addEventListener("scroll", markScrollActivity, { passive: true });
 }
@@ -247,7 +267,9 @@ function applyLatestStatus(base: State, records: Record<string, unknown>) {
   for (const uuid of base.order) {
     const meta = base.metaByUuid[uuid];
     const prev = base.metricsByUuid[uuid];
-    if (!meta || !prev) continue;
+    if (!meta || !prev) {
+      continue;
+    }
     const rawRecord = records[uuid];
     const online = resolveOnline(rawRecord);
     const realtime = normalizeRealtime(rawRecord, meta, prev);
@@ -333,7 +355,9 @@ async function performNodeInfoSync(readInitialStatus?: ReadInitialStatus) {
   nodeInfoController = controller;
   try {
     const nodes = sortNodes(await getNodes({ signal: controller.signal }));
-    if (controller.signal.aborted) return;
+    if (controller.signal.aborted) {
+      return;
+    }
     const order = nodes.map((node) => node.uuid);
     const touchedMeta = new Set<string>();
     const touchedMetrics = new Set<string>();
@@ -384,7 +408,9 @@ async function performNodeInfoSync(readInitialStatus?: ReadInitialStatus) {
     // 实时状态已经先到就并进同一次提交，首屏少一轮整页重绘；没到不等它，先把节点列出来。
     const initialRecords = readInitialStatus?.() ?? null;
     const applied = initialRecords ? applyLatestStatus(listed, initialRecords) : null;
-    for (const uuid of applied?.touchedMetrics ?? []) touchedMetrics.add(uuid);
+    for (const uuid of applied?.touchedMetrics ?? []) {
+      touchedMetrics.add(uuid);
+    }
 
     const storeStatusChanged = !hydrated || nodeInfoError;
     hydrated = true;
@@ -416,7 +442,9 @@ async function performNodeInfoSync(readInitialStatus?: ReadInitialStatus) {
     }
     throw error;
   } finally {
-    if (nodeInfoController === controller) nodeInfoController = null;
+    if (nodeInfoController === controller) {
+      nodeInfoController = null;
+    }
   }
 }
 
@@ -431,10 +459,14 @@ async function fetchLiveStatus(uuids?: string[]): Promise<Record<string, unknown
     });
     return controller.signal.aborted ? null : records;
   } catch (error) {
-    if (controller.signal.aborted) return null;
+    if (controller.signal.aborted) {
+      return null;
+    }
     throw error;
   } finally {
-    if (liveStatusController === controller) liveStatusController = null;
+    if (liveStatusController === controller) {
+      liveStatusController = null;
+    }
   }
 }
 
@@ -467,7 +499,9 @@ function commitLatestStatus(records: Record<string, unknown>) {
 
 async function refreshLatestStatus() {
   // liveStatusController 非空即有一次状态请求在途（含首屏那次），不重叠发。
-  if (liveStatusController || state.order.length === 0) return;
+  if (liveStatusController || state.order.length === 0) {
+    return;
+  }
   if (scrollActive) {
     refreshDeferredWhileScrolling = true;
     return;
@@ -475,7 +509,9 @@ async function refreshLatestStatus() {
 
   try {
     const records = await fetchLiveStatus([...state.order]);
-    if (records) commitLatestStatus(records);
+    if (records) {
+      commitLatestStatus(records);
+    }
   } catch {
     commit({ ...state, failureStreak: state.failureStreak + 1 }, { storeStatus: true });
   }
@@ -498,7 +534,9 @@ async function runBootstrap() {
   const statusRequest = fetchLiveStatus().then(
     (records) => {
       // 空表说明后端不支持“不传 uuids 取全站”，按没拿到处理，走下面的回退。
-      if (records && Object.keys(records).length > 0) initial.records = records;
+      if (records && Object.keys(records).length > 0) {
+        initial.records = records;
+      }
     },
     // 首屏这次失败不计入连续失败数：紧接着会按节点列表重拉一次，由那次来报。
     () => undefined,
@@ -512,7 +550,9 @@ async function runBootstrap() {
     });
     if (!initial.merged) {
       await statusRequest;
-      if (statusController?.signal.aborted) return;
+      if (statusController?.signal.aborted) {
+        return;
+      }
       if (initial.records) {
         commitLatestStatus(initial.records);
       } else {
@@ -532,10 +572,14 @@ async function runBootstrap() {
 }
 
 function bootstrap(): Promise<void> {
-  if (bootstrapInFlight) return bootstrapInFlight;
+  if (bootstrapInFlight) {
+    return bootstrapInFlight;
+  }
   const run: Promise<void> = runBootstrap().finally(() => {
     // stopStore 可能已清空并开始了新一轮:只清自己这一轮。
-    if (bootstrapInFlight === run) bootstrapInFlight = null;
+    if (bootstrapInFlight === run) {
+      bootstrapInFlight = null;
+    }
   });
   bootstrapInFlight = run;
   return run;
@@ -589,13 +633,17 @@ function clearStopTimer() {
 }
 
 function ensureStarted() {
-  if (started) return;
+  if (started) {
+    return;
+  }
   started = true;
 
   ensureScrollTrackingStarted();
   void bootstrap();
   // 后台打开的标签页先不起表,切回前台由 visibilitychange 起表并立即补一次。
-  if (!isDocumentHidden()) startTimers();
+  if (!isDocumentHidden()) {
+    startTimers();
+  }
   if (typeof document !== "undefined") {
     document.addEventListener("visibilitychange", handleVisibilityChange);
   }
@@ -606,7 +654,9 @@ function isDocumentHidden() {
 }
 
 function handleVisibilityChange() {
-  if (!started) return;
+  if (!started) {
+    return;
+  }
   if (isDocumentHidden()) {
     // 切后台真停表:不再每 2 秒唤醒空转(之前只在回调里 return,定时器还在跑)。
     stopTimers();
@@ -640,13 +690,17 @@ export function retainStore() {
   ensureStarted();
   let released = false;
   return () => {
-    if (released) return;
+    if (released) {
+      return;
+    }
     released = true;
     retainCount = Math.max(0, retainCount - 1);
     if (retainCount === 0 && stopTimer == null) {
       stopTimer = window.setTimeout(() => {
         stopTimer = null;
-        if (retainCount === 0) stopStore();
+        if (retainCount === 0) {
+          stopStore();
+        }
       }, 0);
     }
   };
@@ -808,7 +862,9 @@ export function getVisibleNodeUuidsSnapshot(includeHidden = false): string[] {
 }
 
 export function getAllNodeMetaSnapshot(): NodeInfo[] {
-  if (allNodeMetaSnapshotVersion === storeVersion) return allNodeMetaSnapshot;
+  if (allNodeMetaSnapshotVersion === storeVersion) {
+    return allNodeMetaSnapshot;
+  }
 
   const next = state.order
     .map((uuid) => state.metaByUuid[uuid])
@@ -827,12 +883,16 @@ export function getAllNodeMetaSnapshot(): NodeInfo[] {
 }
 
 export function getHomeNodeSummariesSnapshot(): HomeNodeSummary[] {
-  if (homeNodeSummariesSnapshotVersion === storeVersion) return homeNodeSummariesSnapshot;
+  if (homeNodeSummariesSnapshotVersion === storeVersion) {
+    return homeNodeSummariesSnapshot;
+  }
 
   const next = state.order
     .map((uuid) => {
       const meta = state.metaByUuid[uuid];
-      if (!meta) return null;
+      if (!meta) {
+        return null;
+      }
       const metrics = state.metricsByUuid[uuid];
       return {
         uuid,

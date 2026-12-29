@@ -94,13 +94,19 @@ export function useIpProfile(ip: string, enabled: boolean) {
     queryFn: async ({ signal }) => {
       const cached = readCached<IpProfile>(profileCacheKey(ip));
       // 本机缓存是本地已有数据，开关关掉也能显示；只有没缓存又要现查时才受开关门控。
-      if (cached) return restoreProfileFromCache(cached, ip);
+      if (cached) {
+        return restoreProfileFromCache(cached, ip);
+      }
       // 全源失败的 5 分钟标记还在：直接返回上次的全失败画像，不再重发多源请求。
       // 会话内 React Query 自身的 staleTime/gcTime 本来就会复用，标记主要挡
       // 刷新页面后的重复拉取；5 分钟一过标记失效，下次打开重新尝试。
       const failed = readFailureCached<IpProfile>(profileFailureCacheKey(ip));
-      if (failed) return restoreProfileFromCache(failed, ip);
-      if (!readIpProfileThirdPartyEnabled()) throw new Error("ip-profile-third-party-disabled");
+      if (failed) {
+        return restoreProfileFromCache(failed, ip);
+      }
+      if (!readIpProfileThirdPartyEnabled()) {
+        throw new Error("ip-profile-third-party-disabled");
+      }
       const profile = await fetchIpProfile(ip, signal);
       // 任一源成功才写画像缓存（完整 24 小时、部分 1 小时），写入前把 ip 换成哈希；
       // 全部源都失败时记 5 分钟失败标记（同样 sanitize 后写，不存明文 IP）。
@@ -151,8 +157,12 @@ export function useIpSegment(ip: string, asn: number | null, enabled: boolean) {
     queryKey: ["ip-segment", ip, asn],
     queryFn: async ({ signal }) => {
       const cached = readCached<SegmentProfile>(segmentCacheKey(ip, asn));
-      if (cached) return cached;
-      if (!readIpProfileThirdPartyEnabled()) throw new Error("ip-profile-third-party-disabled");
+      if (cached) {
+        return cached;
+      }
+      if (!readIpProfileThirdPartyEnabled()) {
+        throw new Error("ip-profile-third-party-disabled");
+      }
       const segment = await fetchSegmentProfile(ip, asn, signal);
       if (segment.samples.some((sample) => sample.ok) || segment.asnPrefixes) {
         writeCached(segmentCacheKey(ip, asn), sanitizeSegmentForCache(segment));
@@ -175,7 +185,9 @@ export function readSegmentGrid(ip: string): Array<PtrResult | undefined> | null
 function missingHosts(results: Array<PtrResult | undefined>): number[] {
   const missing: number[] = [];
   for (let host = 1; host < 255; host += 1) {
-    if (!results[host]) missing.push(host);
+    if (!results[host]) {
+      missing.push(host);
+    }
   }
   return missing;
 }
@@ -190,7 +202,9 @@ function missingHosts(results: Array<PtrResult | undefined>): number[] {
 export function shouldRescanSegmentGrid(enabled: boolean, thirdPartyEnabled: boolean, _hasCachedGrid: boolean): boolean {
   // _hasCachedGrid 刻意不用：签名保留只为调用点兼容，见上。
   void _hasCachedGrid;
-  if (!thirdPartyEnabled) return false;
+  if (!thirdPartyEnabled) {
+    return false;
+  }
   return enabled;
 }
 
@@ -247,7 +261,9 @@ export function useSegmentGrid(ip: string, enabled: boolean, thirdPartyEnabled =
   // 同批提交，闭包里的 enabled 仍是旧值 false；force 绕过 enabled 门控（仍受第三方
   // 开关门控），首击即重扫，不用等第二次点击。
   const rescan = useCallback((force = false) => {
-    if (!shouldRescanSegmentGrid(force || enabled, thirdPartyEnabled, readSegmentGrid(ip) != null)) return;
+    if (!shouldRescanSegmentGrid(force || enabled, thirdPartyEnabled, readSegmentGrid(ip) != null)) {
+      return;
+    }
     setForceEnabled(true);
     setAttempt((value) => value + 1);
   }, [ip, enabled, thirdPartyEnabled]);
@@ -269,9 +285,13 @@ export function useSegmentGrid(ip: string, enabled: boolean, thirdPartyEnabled =
   // 不响应——此时没有扫描可伴随，网格缓存原样保留，下次打开仍走缓存捷径/失败格补扫，
   // 不会因为一次顶栏刷新就把下次打开变成全量重扫。
   useEffect(() => {
-    if (!enabled) return undefined;
+    if (!enabled) {
+      return undefined;
+    }
     const onRefresh = (event: Event) => {
-      if ((event as CustomEvent<{ ip?: string }>).detail?.ip !== ip) return;
+      if ((event as CustomEvent<{ ip?: string }>).detail?.ip !== ip) {
+        return;
+      }
       retry();
     };
     window.addEventListener(SEGMENT_GRID_REFRESH_EVENT, onRefresh);
@@ -284,11 +304,17 @@ export function useSegmentGrid(ip: string, enabled: boolean, thirdPartyEnabled =
     // forceEnabled=true，会先启动一轮再被 abort，而首批 8 路 DoH 请求在调用
     // scanSegmentGrid 的当下就已经发出去了。
     if (!enabled) {
-      if (forceEnabled) setForceEnabled(false);
+      if (forceEnabled) {
+        setForceEnabled(false);
+      }
       return undefined;
     }
-    if (!enabled || !thirdPartyEnabled || !ip) return undefined;
-    if (scannedAttemptRef.current === attempt && scanFinishedRef.current) return undefined;
+    if (!enabled || !thirdPartyEnabled || !ip) {
+      return undefined;
+    }
+    if (scannedAttemptRef.current === attempt && scanFinishedRef.current) {
+      return undefined;
+    }
     // attempt>0（重扫）时跳过缓存捷径、重新扫描，但旧缓存仍留在 localStorage 里：
     // 扫描中途关闭/失败不写回，下次打开还能用旧缓存，不用全量重扫。
     const cached = attempt === 0 ? readSegmentGrid(ip) : null;
@@ -310,7 +336,9 @@ export function useSegmentGrid(ip: string, enabled: boolean, thirdPartyEnabled =
     setScanned(0);
     setScanTargets(0);
     if (stale) {
-      for (let host = 0; host < 256; host += 1) collected[host] = stale[host];
+      for (let host = 0; host < 256; host += 1) {
+        collected[host] = stale[host];
+      }
       setResults(stale);
     } else {
       setResults([]);
@@ -326,18 +354,26 @@ export function useSegmentGrid(ip: string, enabled: boolean, thirdPartyEnabled =
     const flush = (force = false) => {
       frame = 0;
       frames += 1;
-      if (!force && frames % 2 === 1) return;
+      if (!force && frames % 2 === 1) {
+        return;
+      }
       setResults(collected.slice());
       setScanned(scannedLocal);
     };
     const scheduleFlush = () => {
-      if (!frame) frame = window.requestAnimationFrame(() => flush());
+      if (!frame) {
+        frame = window.requestAnimationFrame(() => flush());
+      }
     };
     const finish = (result?: { timedOut: boolean }) => {
       // 清理触发的 abort（卸载/换段/重试）直接返回，别动新一轮的状态；
       // 用户取消则把已扫的部分提交出来并回到可重试状态。
-      if (controller.signal.aborted && !cancelledRef.current) return;
-      if (frame) window.cancelAnimationFrame(frame);
+      if (controller.signal.aborted && !cancelledRef.current) {
+        return;
+      }
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+      }
       flush(true);
       setDone(true);
       // 用户取消：只提交已扫的部分（上两行已提交）、回到可重试状态，不写缓存；
@@ -391,16 +427,22 @@ export function useSegmentGrid(ip: string, enabled: boolean, thirdPartyEnabled =
     }
     return () => {
       controller.abort();
-      if (frame) window.cancelAnimationFrame(frame);
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+      }
       // 扫描没跑完就被清理掉（卸载/换段/折叠/重扫），本轮 attempt 作废，下次条件满足可重新扫。
-      if (!scanFinishedRef.current) scannedAttemptRef.current = -1;
+      if (!scanFinishedRef.current) {
+        scannedAttemptRef.current = -1;
+      }
       // abort 时也复位 forceEnabled：只在 .then 成功分支复位时，
       // 中途折叠 abort 后残留的 true 会让 effect 重跑再启动全量扫描；
       // .then 开头的 abort 判断拦不住这条路，复位必须放在清理函数里。
       // 但只在折叠时复位：换段清理时复位会多一次提交，清理函数会 abort
       // 掉新段刚启动的扫描再重开一轮，白白多一次 254 次 DoH 扫描；
       // 重扫 bump（同段、仍打开）同样不复位，新扫描完成时 .then 会复位。
-      if (!enabledRef.current) setForceEnabled(false);
+      if (!enabledRef.current) {
+        setForceEnabled(false);
+      }
     };
   }, [ip, enabled, attempt, forceEnabled, thirdPartyEnabled]);
 

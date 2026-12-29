@@ -62,7 +62,9 @@ interface PaletteDraft {
 
 function toInputHex(value: string): string {
   let v = value.trim().toLowerCase();
-  if (/^#[0-9a-f]{3}$/.test(v)) v = "#" + [...v.slice(1)].map((c) => c + c).join("");
+  if (/^#[0-9a-f]{3}$/.test(v)) {
+    v = "#" + [...v.slice(1)].map((c) => c + c).join("");
+  }
   return HEX.test(v) ? v : "#888888";
 }
 
@@ -71,19 +73,25 @@ function readMetricColorsFromSettings(
   settings: Record<string, unknown> | undefined,
 ): MetricColors {
   const raw = settings?.[SETTINGS_KEY];
-  if (!raw || typeof raw !== "object") return {};
+  if (!raw || typeof raw !== "object") {
+    return {};
+  }
   const source = raw as Record<string, unknown>;
   const out: MetricColors = {};
   for (const { key } of METRIC_COLOR_META) {
     const v = source[key];
-    if (typeof v === "string" && HEX.test(v.toLowerCase())) out[key] = v.toLowerCase();
+    if (typeof v === "string" && HEX.test(v.toLowerCase())) {
+      out[key] = v.toLowerCase();
+    }
   }
   return out;
 }
 
 export function normalizeDarkDepth(value: unknown): number {
   const parsed = typeof value === "number" ? value : Number(value);
-  if (!Number.isFinite(parsed)) return DEFAULT_DARK_DEPTH;
+  if (!Number.isFinite(parsed)) {
+    return DEFAULT_DARK_DEPTH;
+  }
   return Math.min(100, Math.max(0, Math.round(parsed)));
 }
 
@@ -114,24 +122,34 @@ let metricColorEditing = false;
 
 function bumpVersionThrottled() {
   // 合并同一帧的取色事件，避免重复重绘所有卡片。
-  if (rafId != null) return;
+  if (rafId != null) {
+    return;
+  }
   rafId = requestAnimationFrame(() => {
     rafId = null;
     version += 1;
-    for (const l of listeners) l();
+    for (const l of listeners) {
+      l();
+    }
   });
 }
 
 /** 把一组配色应用到 <html>（CSS 变量即时覆盖；canvas 经 version 重绘）。相同配色不重复应用。 */
 function applyMetricColors(colors: MetricColors) {
   const sig = JSON.stringify(colors ?? {});
-  if (sig === appliedSig) return;
+  if (sig === appliedSig) {
+    return;
+  }
   appliedSig = sig;
   const root = document.documentElement;
   for (const { key, cssVar } of METRIC_COLOR_META) {
     const v = colors[key];
-    if (v) root.style.setProperty(cssVar, v);
-    else root.style.removeProperty(cssVar);
+    if (v) {
+      root.style.setProperty(cssVar, v);
+    }
+    else {
+      root.style.removeProperty(cssVar);
+    }
   }
   clearCssColorCache();
   bumpVersionThrottled();
@@ -140,16 +158,26 @@ function applyMetricColors(colors: MetricColors) {
 /** 只设置强度变量；亮色 token 不引用它，因此调整不会污染浅色模式。 */
 function applyDarkDepth(value: number) {
   const depth = normalizeDarkDepth(value);
-  if (depth === appliedDarkDepth) return;
+  if (depth === appliedDarkDepth) {
+    return;
+  }
   appliedDarkDepth = depth;
   const root = document.documentElement;
-  if (depth === DEFAULT_DARK_DEPTH) root.style.removeProperty("--dark-depth");
-  else root.style.setProperty("--dark-depth", String(depth));
+  if (depth === DEFAULT_DARK_DEPTH) {
+    root.style.removeProperty("--dark-depth");
+  }
+  else {
+    root.style.setProperty("--dark-depth", String(depth));
+  }
   clearCssColorCache();
   bumpVersionThrottled();
   try {
-    if (depth === DEFAULT_DARK_DEPTH) localStorage.removeItem(DARK_DEPTH_CACHE_KEY);
-    else localStorage.setItem(DARK_DEPTH_CACHE_KEY, String(depth));
+    if (depth === DEFAULT_DARK_DEPTH) {
+      localStorage.removeItem(DARK_DEPTH_CACHE_KEY);
+    }
+    else {
+      localStorage.setItem(DARK_DEPTH_CACHE_KEY, String(depth));
+    }
   } catch {
     // 首帧缓存失败不影响当前预览与后端设置。
   }
@@ -159,8 +187,12 @@ function applyPalette(palette: PaletteDraft) {
   const root = document.documentElement;
   const mono = palette.monoMetrics === true;
   if (mono !== (root.dataset.monoMetrics === "true")) {
-    if (mono) { root.dataset.monoMetrics = "true"; }
-    else { delete root.dataset.monoMetrics; }
+    if (mono) {
+      root.dataset.monoMetrics = "true";
+    }
+    else {
+      delete root.dataset.monoMetrics;
+    }
     clearCssColorCache();
     bumpVersionThrottled();
   }
@@ -171,11 +203,21 @@ function applyPalette(palette: PaletteDraft) {
 /** 把配色写进整份设置；默认值不落库，直接删键。 */
 export function withPalette(settings: StoredThemeSettings, palette: PaletteDraft): StoredThemeSettings {
   const next: StoredThemeSettings = { ...settings };
-  if (palette.monoMetrics != null) { next.monoMetrics = palette.monoMetrics; }
-  if (Object.keys(palette.colors).length > 0) next[SETTINGS_KEY] = palette.colors;
-  else delete next[SETTINGS_KEY];
-  if (palette.darkDepth !== DEFAULT_DARK_DEPTH) next[DARK_DEPTH_SETTINGS_KEY] = palette.darkDepth;
-  else delete next[DARK_DEPTH_SETTINGS_KEY];
+  if (palette.monoMetrics != null) {
+    next.monoMetrics = palette.monoMetrics;
+  }
+  if (Object.keys(palette.colors).length > 0) {
+    next[SETTINGS_KEY] = palette.colors;
+  }
+  else {
+    delete next[SETTINGS_KEY];
+  }
+  if (palette.darkDepth !== DEFAULT_DARK_DEPTH) {
+    next[DARK_DEPTH_SETTINGS_KEY] = palette.darkDepth;
+  }
+  else {
+    delete next[DARK_DEPTH_SETTINGS_KEY];
+  }
   return next;
 }
 
@@ -195,7 +237,9 @@ export function useMetricColorsVersion(): number {
 export function readEffectiveColors(): Record<MetricColorKey, string> {
   const styles = getComputedStyle(document.documentElement);
   const out = {} as Record<MetricColorKey, string>;
-  for (const { key, cssVar } of METRIC_COLOR_META) out[key] = toInputHex(styles.getPropertyValue(cssVar));
+  for (const { key, cssVar } of METRIC_COLOR_META) {
+    out[key] = toInputHex(styles.getPropertyValue(cssVar));
+  }
   return out;
 }
 
@@ -208,8 +252,12 @@ export function useMetricColorsSync() {
   );
   useEffect(() => {
     // 配置返回前保留 index.html 恢复的首帧缓存。
-    if (!palette) return;
-    if (metricColorEditing) return;
+    if (!palette) {
+      return;
+    }
+    if (metricColorEditing) {
+      return;
+    }
     applyPalette(palette);
   }, [palette]);
 }
@@ -238,8 +286,12 @@ export function useMetricColorsEditor() {
 
   // 非编辑状态才接受服务端回流;refetch 每次给新引用,同内容不重置以免多余渲染。
   useEffect(() => {
-    if (metricColorEditing) return;
-    if (JSON.stringify(serverPaletteRef.current) === JSON.stringify(serverPalette)) return;
+    if (metricColorEditing) {
+      return;
+    }
+    if (JSON.stringify(serverPaletteRef.current) === JSON.stringify(serverPalette)) {
+      return;
+    }
     serverPaletteRef.current = serverPalette;
     draftRef.current = serverPalette;
     setDraft(serverPalette);
@@ -247,14 +299,18 @@ export function useMetricColorsEditor() {
 
   const finishEditing = useCallback((restoreSaved = false) => {
     metricColorEditing = false;
-    if (restoreSaved) applyPalette(serverPaletteRef.current);
+    if (restoreSaved) {
+      applyPalette(serverPaletteRef.current);
+    }
   }, []);
 
   // 防抖计时器与卸载补存共用；卸载后不再 setState。
   const persist = useCallback(
     async (palette: PaletteDraft) => {
       if (!config) {
-        if (!mountedRef.current) finishEditing(true);
+        if (!mountedRef.current) {
+          finishEditing(true);
+        }
         return;
       }
       if (inFlightRef.current) {
@@ -274,12 +330,18 @@ export function useMetricColorsEditor() {
             lastOk = true;
             savedAny = true;
             serverPaletteRef.current = current;
-            if (mountedRef.current) setSaveError(false);
+            if (mountedRef.current) {
+              setSaveError(false);
+            }
           } catch {
             lastOk = false;
-            if (mountedRef.current) setSaveError(true);
+            if (mountedRef.current) {
+              setSaveError(true);
+            }
           }
-          if (!hasQueuedRef.current) break;
+          if (!hasQueuedRef.current) {
+            break;
+          }
           hasQueuedRef.current = false;
           current = queuedPaletteRef.current;
         }
@@ -327,8 +389,12 @@ export function useMetricColorsEditor() {
 
   const scheduleSave = useCallback(
     (palette: PaletteDraft) => {
-      if (!config) return;
-      if (saveTimer.current != null) clearTimeout(saveTimer.current);
+      if (!config) {
+        return;
+      }
+      if (saveTimer.current != null) {
+        clearTimeout(saveTimer.current);
+      }
       pendingPaletteRef.current = palette;
       saveTimer.current = window.setTimeout(() => {
         saveTimer.current = null;

@@ -103,9 +103,13 @@ export function NodeTodayTrafficPopover({
 
   const handleTriggerFocus = useCallback((event: FocusEvent<HTMLButtonElement>) => {
     // Esc 恢复按钮焦点只保留可见焦点，不应再次打开刚关闭的弹层。
-    if (consumeTriggerFocusSuppression(suppressNextTriggerFocusRef)) return;
+    if (consumeTriggerFocusSuppression(suppressNextTriggerFocusRef)) {
+      return;
+    }
     // 指针点击造成的 focus 不参与打开状态；键盘 focus 则把焦点主动送入 portal。
-    if (!event.currentTarget.matches(":focus-visible")) return;
+    if (!event.currentTarget.matches(":focus-visible")) {
+      return;
+    }
     cancelClose();
     focusPopoverOnOpenRef.current = true;
     dispatch({ type: "focus-enter" });
@@ -121,7 +125,9 @@ export function NodeTodayTrafficPopover({
     focusPopoverOnOpenRef.current = false;
     const closingPinnedPopover = state.pinned;
     dispatch({ type: "toggle-pin" });
-    if (closingPinnedPopover) triggerRef.current?.blur();
+    if (closingPinnedPopover) {
+      triggerRef.current?.blur();
+    }
   }, [cancelClose, state.pinned]);
 
   useEffect(
@@ -133,7 +139,9 @@ export function NodeTodayTrafficPopover({
   );
 
   useEffect(() => {
-    if (!open || !focusPopoverOnOpenRef.current) return;
+    if (!open || !focusPopoverOnOpenRef.current) {
+      return;
+    }
     focusPopoverOnOpenRef.current = false;
     const frame = window.requestAnimationFrame(() => {
       popoverRef.current?.focus({ preventScroll: true });
@@ -148,7 +156,9 @@ export function NodeTodayTrafficPopover({
       return;
     }
     const trigger = triggerRef.current;
-    if (!trigger) return;
+    if (!trigger) {
+      return;
+    }
     const update = () => {
       const rect = trigger.getBoundingClientRect();
       const width = popoverRef.current?.offsetWidth || POPOVER_WIDTH;
@@ -181,7 +191,9 @@ export function NodeTodayTrafficPopover({
 
   // 打开期间：点击外部 / Esc / 滚动 / 缩放时关闭，避免弹层残留或位置过期。
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     const handleClose = () => {
       cancelClose();
       focusPopoverOnOpenRef.current = false;
@@ -198,7 +210,9 @@ export function NodeTodayTrafficPopover({
       handleClose();
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape") {
+        return;
+      }
       const restoreTriggerFocus = popoverRef.current?.contains(document.activeElement);
       handleClose();
       if (restoreTriggerFocus) {
@@ -219,7 +233,9 @@ export function NodeTodayTrafficPopover({
     const startWidth = window.innerWidth;
     const handleViewportChange = (event: Event) => {
       const target = event.target as Node | null;
-      if (target && target !== document && popoverRef.current?.contains(target)) return;
+      if (target && target !== document && popoverRef.current?.contains(target)) {
+        return;
+      }
       const rect = triggerRef.current?.getBoundingClientRect();
       if (
         !anchor ||

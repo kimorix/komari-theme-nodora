@@ -47,7 +47,9 @@ export function summarizeYesterday(entries: readonly YesterdaySummaryEntry[]): Y
   const bases = new Set<CompareBasis>();
   for (const entry of entries) {
     const stat = entry.yesterday?.stat;
-    if (!stat?.hasSamples) continue;
+    if (!stat?.hasSamples) {
+      continue;
+    }
     sampled += 1;
     up += stat.trafficUp;
     down += stat.trafficDown;
@@ -55,11 +57,15 @@ export function summarizeYesterday(entries: readonly YesterdaySummaryEntry[]): Y
       incompleteNames.push(entry.name);
       continue;
     }
-    if (!entry.today.hasSamples) continue;
+    if (!entry.today.hasSamples) {
+      continue;
+    }
     let baseUp = stat.trafficUp;
     let baseDown = stat.trafficDown;
     if (entry.baseline) {
-      if (entry.baseline.status !== "ok") continue;
+      if (entry.baseline.status !== "ok") {
+        continue;
+      }
       baseUp = entry.baseline.up;
       baseDown = entry.baseline.down;
       bases.add(entry.baseline.basis);

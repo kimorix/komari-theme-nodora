@@ -119,16 +119,22 @@ function carrierKeyByName(name: string): CarrierKey | null {
  */
 export function findRouteLine(label: string): RouteDef | undefined {
   const normalized = label.trim().toLowerCase().replace(/\s+/g, " ");
-  if (!normalized) return undefined;
+  if (!normalized) {
+    return undefined;
+  }
   const exact = ROUTE_DEFS.find((def) => def.label.toLowerCase() === normalized);
-  if (exact) return exact;
+  if (exact) {
+    return exact;
+  }
   return ROUTE_PATTERNS.find(({ pattern }) => pattern.test(normalized))?.def;
 }
 
 /** 拆设置值:"163（经移动转接）" → { main: "163", transit: "cm" };转接写的是线路名(如 9929)时归一化成运营商。 */
 export function parseRouteValue(value: string): { main: string; transit: CarrierKey | null } {
   const match = TRANSIT_PATTERN.exec(value);
-  if (!match) return { main: value.trim(), transit: null };
+  if (!match) {
+    return { main: value.trim(), transit: null };
+  }
   const transitRaw = match[1].trim();
   const transit = carrierKeyByName(transitRaw) ?? findRouteLine(transitRaw)?.carrier ?? null;
   return { main: value.replace(TRANSIT_PATTERN, "").trim(), transit };
@@ -162,7 +168,9 @@ export function judgeRouteLeg(
   const ownerVia = other && other.def.carrier !== carrier ? other.def.carrier : null;
   const transitVia = transit && transit !== carrier ? transit : null;
   const via = ownerVia ?? transitVia;
-  if (via) return { tier: "standard", via };
+  if (via) {
+    return { tier: "standard", via };
+  }
   return { tier: own?.def.tier ?? "standard", via: null };
 }
 
@@ -174,10 +182,16 @@ export function detectCarrierRoutes(
   const haystack = texts
     .map((text) => (typeof text === "string" ? text.toLowerCase() : ""))
     .filter(Boolean);
-  if (haystack.length === 0) return found;
+  if (haystack.length === 0) {
+    return found;
+  }
   for (const { def, pattern } of ROUTE_PATTERNS) {
-    if (found[def.carrier]) continue;
-    if (haystack.some((text) => pattern.test(text))) found[def.carrier] = def;
+    if (found[def.carrier]) {
+      continue;
+    }
+    if (haystack.some((text) => pattern.test(text))) {
+      found[def.carrier] = def;
+    }
   }
   return found;
 }
@@ -187,8 +201,12 @@ const DIRECTION_MARK = /(去程|回程|双程|双向|outbound|inbound|return)\s*
 
 function markDirection(mark: string): RouteDirection | "both" {
   const text = mark.toLowerCase();
-  if (text.startsWith("去程") || text.startsWith("outbound")) return "out";
-  if (text.startsWith("双")) return "both";
+  if (text.startsWith("去程") || text.startsWith("outbound")) {
+    return "out";
+  }
+  if (text.startsWith("双")) {
+    return "both";
+  }
   return "back";
 }
 
@@ -199,9 +217,15 @@ export function splitRouteTextByDirection(text: string): { back: string[]; out: 
   let cursor = 0;
   let current: RouteDirection | "both" = "back";
   const push = (chunk: string) => {
-    if (!chunk.trim()) return;
-    if (current === "back" || current === "both") back.push(chunk);
-    if (current === "out" || current === "both") out.push(chunk);
+    if (!chunk.trim()) {
+      return;
+    }
+    if (current === "back" || current === "both") {
+      back.push(chunk);
+    }
+    if (current === "out" || current === "both") {
+      out.push(chunk);
+    }
   };
   for (const match of text.matchAll(DIRECTION_MARK)) {
     push(text.slice(cursor, match.index));
@@ -220,7 +244,9 @@ function detectDirectionalRoutes(texts: ReadonlyArray<string | null | undefined>
   const back: string[] = [];
   const out: string[] = [];
   for (const text of texts) {
-    if (typeof text !== "string" || !text) continue;
+    if (typeof text !== "string" || !text) {
+      continue;
+    }
     const parts = splitRouteTextByDirection(text);
     back.push(...parts.back);
     out.push(...parts.out);
@@ -231,8 +257,12 @@ function detectDirectionalRoutes(texts: ReadonlyArray<string | null | undefined>
 /** 标签是否"只在说路线"(剥掉路线关键词与修饰词后为空),这类标签不再作为普通标签显示。 */
 export function isCarrierRouteTag(label: string): boolean {
   const text = label.trim().toLowerCase();
-  if (!text) return false;
-  if (!ANY_ROUTE_TEST.test(text)) return false;
+  if (!text) {
+    return false;
+  }
+  if (!ANY_ROUTE_TEST.test(text)) {
+    return false;
+  }
   const rest = text.replace(ANY_ROUTE_GLOBAL, "").replace(ROUTE_FILLER_PATTERN, "");
   return rest.length === 0;
 }
@@ -259,7 +289,9 @@ export function resolveCarrierRoutes({
   const routes: CarrierRoute[] = [];
   // 每个方向单独解析:隐藏值连自动识别也关掉;留空回落自动识别。
   const leg = (key: CarrierKey, custom: string, auto: RouteDef | undefined): RouteLeg | null => {
-    if (custom && isHiddenRouteValue(custom)) return null;
+    if (custom && isHiddenRouteValue(custom)) {
+      return null;
+    }
     if (custom) {
       const parsed = parseRouteValue(custom);
       const main = parsed.main.slice(0, MAX_ROUTE_LABEL_LENGTH);
@@ -281,7 +313,9 @@ export function resolveCarrierRoutes({
     const back = leg(key, override?.[slot]?.trim() ?? "", detected.back[key]);
     const out = leg(key, override?.[slot + OUTBOUND_SLOT_OFFSET]?.trim() ?? "", detected.out[key]);
     const primary = back ?? out;
-    if (!primary) return;
+    if (!primary) {
+      return;
+    }
     routes.push({
       carrier: key,
       carrierName: name,
@@ -299,7 +333,9 @@ export function resolveCarrierRoutes({
 
 /** 去程与回程是否一致(一致时卡片只显示一枚);只比主线,转接不算。 */
 export function isSymmetricRoute(route: Pick<CarrierRoute, "back" | "out">): boolean {
-  if (!route.out || !route.back) return true;
+  if (!route.out || !route.back) {
+    return true;
+  }
   return route.out.label.trim().toLowerCase() === route.back.label.trim().toLowerCase();
 }
 
@@ -370,8 +406,12 @@ export function routeLegLines(route: CarrierRoute): RouteLegLine[] {
     ...routeLegDisplay(route, leg),
   });
   const lines: RouteLegLine[] = [];
-  if (route.out) lines.push(line("out", route.out));
-  if (route.back) lines.push(line("back", route.back));
+  if (route.out) {
+    lines.push(line("out", route.out));
+  }
+  if (route.back) {
+    lines.push(line("back", route.back));
+  }
   return lines;
 }
 
@@ -424,8 +464,12 @@ export function heroRouteSegments(routes: ReadonlyArray<CarrierRoute>): HeroRout
     if (symmetric && route.back) {
       push("back", route.back);
     } else {
-      if (route.out) push("out", route.out);
-      if (route.back) push("back", route.back);
+      if (route.out) {
+        push("out", route.out);
+      }
+      if (route.back) {
+        push("back", route.back);
+      }
     }
     return {
       carrier: route.carrier,
@@ -439,15 +483,21 @@ export function heroRouteSegments(routes: ReadonlyArray<CarrierRoute>): HeroRout
 
 /** 悬停提示:每个运营商一行,带方向、转接与等级。 */
 export function formatCarrierRoutesTitle(routes: ReadonlyArray<CarrierRoute>): string {
-  if (routes.length === 0) return "";
+  if (routes.length === 0) {
+    return "";
+  }
   const legText = (route: CarrierRoute, leg: RouteLeg) =>
     `${leg.label}${legSuffix(routeLegDisplay(route, leg))}(${ROUTE_TIER_LABELS[leg.tier]})`;
   const hasOut = routes.some((route) => route.out);
   return [
     hasOut ? "三网线路" : "回程路线",
     ...routes.map((route) => {
-      if (!route.out) return `${route.carrierName} ${legText(route, route.back ?? route)}`;
-      if (!route.back) return `${route.carrierName} 去程 ${legText(route, route.out)}`;
+      if (!route.out) {
+        return `${route.carrierName} ${legText(route, route.back ?? route)}`;
+      }
+      if (!route.back) {
+        return `${route.carrierName} 去程 ${legText(route, route.out)}`;
+      }
       if (isSymmetricRoute(route) && route.out.transit === route.back.transit) {
         return `${route.carrierName} 双程 ${legText(route, route.back)}`;
       }
@@ -462,12 +512,16 @@ export function normalizeMultiPingNodeRoutes(value: unknown): MultiPingNodeRoute
   const entries = sortedRecordEntries(value);
   for (const [rawUuid, rawRoutes] of entries) {
     const uuid = rawUuid.trim();
-    if (!uuid || !Array.isArray(rawRoutes)) continue;
+    if (!uuid || !Array.isArray(rawRoutes)) {
+      continue;
+    }
     const slots = Array.from({ length: OUTBOUND_SLOT_OFFSET * 2 }, (_, slot) => {
       const raw = rawRoutes[slot];
       return typeof raw === "string" ? raw.trim().slice(0, MAX_ROUTE_LABEL_LENGTH) : "";
     });
-    if (slots.every((route) => route === "")) continue;
+    if (slots.every((route) => route === "")) {
+      continue;
+    }
     // 去程全空时只存前三项,与旧版数据(只有回程)保持一致,签名也不变。
     normalized[uuid] = slots.slice(OUTBOUND_SLOT_OFFSET).every((route) => route === "")
       ? slots.slice(0, OUTBOUND_SLOT_OFFSET)

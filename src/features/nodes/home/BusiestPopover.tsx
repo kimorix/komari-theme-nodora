@@ -72,7 +72,9 @@ export function BusiestPopover() {
   }, [stable.pending]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     const id = window.setInterval(() => {
       const signature = ratesSignature(summariesRef.current);
       if (prevRatesSignatureRef.current === null) {
@@ -85,7 +87,9 @@ export function BusiestPopover() {
         return;
       }
       // 速率没变:只有候选榜在等确认时才继续 tick 推进状态机,否则这一秒什么都不做。
-      if (pendingRef.current !== null) setTick((value) => value + 1);
+      if (pendingRef.current !== null) {
+        setTick((value) => value + 1);
+      }
     }, 1000);
     return () => window.clearInterval(id);
   }, [open]);
@@ -103,13 +107,17 @@ export function BusiestPopover() {
       const arr = ring.get(node.uuid);
       if (arr) {
         arr.push(total);
-        if (arr.length > BUSIEST_SAMPLE_WINDOW) arr.shift();
+        if (arr.length > BUSIEST_SAMPLE_WINDOW) {
+          arr.shift();
+        }
       } else {
         ring.set(node.uuid, [total]);
       }
     }
     for (const uuid of ring.keys()) {
-      if (!seen.has(uuid)) ring.delete(uuid);
+      if (!seen.has(uuid)) {
+        ring.delete(uuid);
+      }
     }
     // 均值随采样一起算好:输入(summaries)没变时,tick 不会再全量跑一遍。
     const mean = new Map<string, number>();
@@ -125,7 +133,9 @@ export function BusiestPopover() {
 
   // 稳定榜单:每拍按均值速率算候选榜,进状态机(稳定 3 拍才换榜,离线立即下榜)。
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     // 均值取 ring effect 里算好的缓存;tick 只推进确认,不重算均值。
     const mean = meanRef.current;
     // 均值当 netUp 传进去排(总和即均值);行内显示的速率下面另取实时值,不用这里的快照。

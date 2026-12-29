@@ -96,10 +96,16 @@ const METRIC_QUERY_PROBE_TRANSIENT_TTL_MS = 30_000;
  * 超时/断网/取消类文本一律先排除。
  */
 function isMissingMetricMethod(error: unknown) {
-  if (error instanceof RpcResponseError && error.code === -32601) return true;
-  if (!(error instanceof Error)) return false;
+  if (error instanceof RpcResponseError && error.code === -32601) {
+    return true;
+  }
+  if (!(error instanceof Error)) {
+    return false;
+  }
   const message = error.message;
-  if (/timeout|timed out|network|fetch failed|abort|cancel/i.test(message)) return false;
+  if (/timeout|timed out|network|fetch failed|abort|cancel/i.test(message)) {
+    return false;
+  }
   return /method not found|unknown method|no such method|method\s+\S+\s+(?:is\s+)?not\s+(?:found|registered|supported|implemented)|method\s+\S+\s+does not exist/i.test(
     message,
   );
@@ -113,8 +119,12 @@ async function probeMetricQueryApi() {
     });
     return true;
   } catch (error) {
-    if (isMissingMetricMethod(error)) return false;
-    if (error instanceof RpcResponseError) return true;
+    if (isMissingMetricMethod(error)) {
+      return false;
+    }
+    if (error instanceof RpcResponseError) {
+      return true;
+    }
     throw error;
   }
 }
@@ -132,7 +142,9 @@ export function loadMetricQueryCapability() {
       return Promise.resolve(metricQueryApiAvailable);
     }
   }
-  if (metricQueryProbeRequest) return metricQueryProbeRequest;
+  if (metricQueryProbeRequest) {
+    return metricQueryProbeRequest;
+  }
   // 瞬时失败 30 秒内不再重探：直接走兼容路径，不每次调用都花 5 秒探测。
   if (
     metricQueryProbeFailedAt > 0 &&
@@ -194,7 +206,9 @@ export async function queryPingMetricStatsPayload(
     signal: options?.signal,
     timeout: remainingRequestTimeout(deadline),
   });
-  if (!metricQueryAvailable || !isPingMetricStatsAvailable()) return null;
+  if (!metricQueryAvailable || !isPingMetricStatsAvailable()) {
+    return null;
+  }
 
   try {
     return (await rpcCall(

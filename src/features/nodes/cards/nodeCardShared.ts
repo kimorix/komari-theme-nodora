@@ -12,8 +12,12 @@ export function joinTagTitle(tags: { label: string }[]) {
 
 /** ≥10% 取整，否则保留一位小数。 */
 export function formatCompactPercent(value: number) {
-  if (!Number.isFinite(value) || value <= 0) return "0%";
-  if (value >= 10) return `${Math.round(value)}%`;
+  if (!Number.isFinite(value) || value <= 0) {
+    return "0%";
+  }
+  if (value >= 10) {
+    return `${Math.round(value)}%`;
+  }
   return `${trimFixed(value, 1)}%`;
 }
 
@@ -22,8 +26,12 @@ export function formatCompactPercent(value: number) {
  * 让三张卡的百分比精度走同一条规则，不再出现 0.01% 与 18% 混排。
  */
 export function formatPercentValue(value: number) {
-  if (!Number.isFinite(value) || value <= 0) return "0";
-  if (value >= 10) return `${Math.round(value)}`;
+  if (!Number.isFinite(value) || value <= 0) {
+    return "0";
+  }
+  if (value >= 10) {
+    return `${Math.round(value)}`;
+  }
   return trimFixed(value, 1);
 }
 
@@ -32,8 +40,12 @@ export function formatPercentValue(value: number) {
  * 信息条,不抢标题注意力。入参只需 value/unit,大卡与小卡的到期结构都能直接用。
  */
 export function expireBadgeLabel(expire: { value: string; unit: string }): string | null {
-  if (expire.value === "今日") return "今日到期";
-  if (expire.value === "已过期") return "已过期";
+  if (expire.value === "今日") {
+    return "今日到期";
+  }
+  if (expire.value === "已过期") {
+    return "已过期";
+  }
   const days = Number(expire.value);
   if (expire.unit !== "天" || !Number.isFinite(days) || days <= 0 || days > 30) {
     return null;
@@ -43,13 +55,17 @@ export function expireBadgeLabel(expire: { value: string; unit: string }): strin
 
 /** 卡片到期文案:"余 X天";无到期时 "余 --"。 */
 export function formatCompactExpire({ value, unit }: { value: string; unit: string }) {
-  if (value === "—") return "余 --";
+  if (value === "—") {
+    return "余 --";
+  }
   return unit ? `余 ${value}${unit}` : value;
 }
 
 /** 非法或非正时长返回空串。 */
 export function formatCompactUptime(seconds: number) {
-  if (!Number.isFinite(seconds) || seconds <= 0) return "";
+  if (!Number.isFinite(seconds) || seconds <= 0) {
+    return "";
+  }
   const uptime = formatUptimeDays(seconds);
   return `在线：${uptime.value}${uptime.unit}`;
 }
@@ -73,7 +89,9 @@ export function pingEmptyLabels(
 
 /** 生成“Debian 12”这类简短系统标签。 */
 export function formatOsLabel(osName: string, rawOs?: string | null): string {
-  if (!rawOs) return osName;
+  if (!rawOs) {
+    return osName;
+  }
   const match = rawOs.match(/\d+(?:\.\d+)?/);
   return match ? `${osName} ${match[0]}` : osName;
 }
@@ -94,7 +112,9 @@ export const TRAFFIC_SLIVER_RATIO = 0.1;
 
 /** 指针 offset 落在哪个 slot(0..count-1),没有柱子时返回 null。 */
 export function getBarSlot(offsetX: number, width: number, count: number): number | null {
-  if (count === 0 || width <= 0) return null;
+  if (count === 0 || width <= 0) {
+    return null;
+  }
   const slotWidth = width / count;
   return clamp(Math.floor(offsetX / slotWidth), 0, count - 1);
 }

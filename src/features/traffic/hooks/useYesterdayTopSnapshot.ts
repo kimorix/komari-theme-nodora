@@ -19,7 +19,9 @@ export function useYesterdayTopSnapshot() {
     // 这里取不到即抛错：调用方回退现算昨日流量，查询语义与之前一致。
     queryFn: async ({ signal }) => {
       const snapshot = await fetchYesterdaySnapshot(signal);
-      if (!snapshot) throw new Error("yesterday snapshot invalid");
+      if (!snapshot) {
+        throw new Error("yesterday snapshot invalid");
+      }
       return snapshot;
     },
     staleTime: SNAPSHOT_STALE_MS,

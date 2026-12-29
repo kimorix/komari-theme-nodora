@@ -31,7 +31,9 @@ export function useCostPremiumBasis(
   });
   const premiumDetailByUuid = useMemo(() => {
     const map = new Map<string, CostSummaryDetail>();
-    if (!premiumRateQuery.data) return map;
+    if (!premiumRateQuery.data) {
+      return map;
+    }
     const summary = calculateCostSummary(
       allMeta,
       costIgnoredNodes,
@@ -39,7 +41,9 @@ export function useCostPremiumBasis(
       undefined,
       now,
     );
-    for (const detail of summary.details) map.set(detail.uuid, detail);
+    for (const detail of summary.details) {
+      map.set(detail.uuid, detail);
+    }
     return map;
   }, [allMeta, now, costIgnoredNodes, premiumRateQuery.data]);
 
@@ -47,11 +51,17 @@ export function useCostPremiumBasis(
   // 收购价/日期时用于固化溢价，不会因后续续费或汇率变化自动改写。
   const premiumBasisAt = useCallback<PremiumBasisAt>(
     (uuid, acquiredAt) => {
-      if (!premiumRateQuery.data) return null;
+      if (!premiumRateQuery.data) {
+        return null;
+      }
       if (!acquiredAt || acquiredAt === localDateInputMax()) {
         const detail = premiumDetailByUuid.get(uuid);
-        if (!detail) return null;
-        if (detail.note === "免费") return 0;
+        if (!detail) {
+          return null;
+        }
+        if (detail.note === "免费") {
+          return 0;
+        }
         return detail.counted ? detail.remainingCny : null;
       }
       return calculateCostPremiumBasisAt(

@@ -26,7 +26,9 @@ export function preloadable<P extends object>(
     return createElement(Component, props);
   }
   Preloadable.preload = () => {
-    if (!loaded) void fetchComponent().catch(() => undefined);
+    if (!loaded) {
+      void fetchComponent().catch(() => undefined);
+    }
   };
   return Preloadable;
 }

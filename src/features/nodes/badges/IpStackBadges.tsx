@@ -22,7 +22,9 @@ export function IpStackBadges({
 }) {
   const themeSettings = useThemeSettings();
   const openProfile = useOpenHomeIpProfile();
-  if (!ipv4 && !ipv6) return null;
+  if (!ipv4 && !ipv6) {
+    return null;
+  }
   const linkable = interactive && Boolean(uuid) && themeSettings.isReady && themeSettings.showIpProfile;
   const badge = (label: "V4" | "V6", address: string) =>
     linkable && isProfileableIp(address) ? (
