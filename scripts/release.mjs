@@ -1,76 +1,25 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import ts from "typescript";
-import { build as viteBuild } from "vite";
+// 发版前的本地总检查：版本号与更新说明齐全后，依次跑完检查、构建与打包。不会打 tag，也不会推送。
+import { spawnSync } from "node:child_process";
+import { assertReleaseNotes, readManifest, ROOT } from "./lib/project.mjs";
 
-const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const STEPS = ["typecheck", "lint", "test", "package"];
 
-const formatHost = {
-  getCanonicalFileName: (fileName) => fileName,
-  getCurrentDirectory: () => root,
-  getNewLine: () => ts.sys.newLine,
-};
-
-function reportDiagnostic(diagnostic) {
-  const output = ts.formatDiagnostic(diagnostic, formatHost);
-  if (diagnostic.category === ts.DiagnosticCategory.Error) {
-    console.error(output);
-    return;
-  }
-  console.info(output);
-}
-
-function reportErrorSummary(errorCount) {
-  if (errorCount > 0) {
-    console.error(`${errorCount} TypeScript error${errorCount === 1 ? "" : "s"} found.`);
-  }
-}
-
-function runTypecheck() {
-  const host = ts.createSolutionBuilderHost(
-    ts.sys,
-    undefined,
-    reportDiagnostic,
-    reportDiagnostic,
-    reportErrorSummary,
-  );
-  const builder = ts.createSolutionBuilder(host, [resolve(root, "tsconfig.json")], {
-    pretty: true,
+function run(script) {
+  console.log(`\n> pnpm ${script}`);
+  const result = spawnSync("pnpm", ["run", script], {
+    cwd: ROOT,
+    stdio: "inherit",
+    // Windows 上 pnpm 是 .cmd，需要经过 shell 才能启动。
+    shell: process.platform === "win32",
   });
-  const status = builder.build();
-
-  if (status !== ts.ExitStatus.Success) {
-    throw new Error("Typecheck failed.");
+  if (result.error) {
+    throw result.error;
+  }
+  if (result.status !== 0) {
+    process.exit(result.status ?? 1);
   }
 }
 
-function assertVersionsAligned() {
-  const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
-  const manifest = JSON.parse(readFileSync(resolve(root, "komari-theme.json"), "utf8"));
-  if (pkg.version !== manifest.version) {
-    throw new Error(
-      `Version mismatch: package.json is ${pkg.version} but komari-theme.json is ${manifest.version}. ` +
-        "Align them before releasing — the packaged zip is named from komari-theme.json.",
-    );
-  }
-}
-
-async function importScript(path) {
-  const url = pathToFileURL(resolve(root, path));
-  url.search = `?t=${Date.now()}`;
-  await import(url.href);
-}
-
-console.log("Checking versions...");
-assertVersionsAligned();
-
-console.log("Type checking...");
-runTypecheck();
-
-console.log("Building...");
-await viteBuild({ root });
-
-console.log("Packaging...");
-await importScript("scripts/make-preview.mjs");
-await importScript("scripts/package-zip.mjs");
+const { version } = readManifest();
+assertReleaseNotes(version);
+STEPS.forEach(run);

@@ -1,7 +1,7 @@
 {
   "name": "komari-theme-nodora",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.10",
   "type": "module",
   "description": "Komari-Theme-Nodora",
   "author": "kimorix",
@@ -9,11 +9,13 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "package": "npm run build && node scripts/make-preview.mjs && node scripts/package-zip.mjs",
+    "package": "pnpm run build && node scripts/make-preview.mjs && node scripts/package-zip.mjs",
     "lint": "eslint .",
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:scripts": "python3 -m unittest discover -s tests/scripts",
     "release": "node scripts/release.mjs"
   },
   "dependencies": {
