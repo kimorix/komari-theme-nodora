@@ -5,6 +5,7 @@ import { calculateCostSummary, calculateCostPremiumBasisAt, getExchangeRates, ty
 import { HOUR_MS } from "@/utils/time";
 import { type ResolvedThemeSettings } from "@/features/settings/themeSettings";
 import { localDateInputMax } from "./model";
+import type { PremiumBasisAt } from "./premiumEditing";
 
 /** 收购溢价的参考数据：各节点当前剩余价值，以及指定收购日的剩余价值回算。 */
 export function useCostPremiumBasis(
@@ -44,8 +45,8 @@ export function useCostPremiumBasis(
 
   // 使用当前价格、周期、到期日和汇率回算指定收购日的剩余价值；结果只在用户编辑
   // 收购价/日期时用于固化溢价，不会因后续续费或汇率变化自动改写。
-  const premiumBasisAt = useCallback(
-    (uuid: string, acquiredAt?: string): number | null => {
+  const premiumBasisAt = useCallback<PremiumBasisAt>(
+    (uuid, acquiredAt) => {
       if (!premiumRateQuery.data) return null;
       if (!acquiredAt || acquiredAt === localDateInputMax()) {
         const detail = premiumDetailByUuid.get(uuid);

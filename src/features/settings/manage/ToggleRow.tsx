@@ -1,4 +1,3 @@
-// 由 ThemeManage.tsx 拆出（v1.7.0 纯重构，行为不变）。
 import { memo, useId } from "react";
 import { TriangleAlert } from "lucide-react";
 import {

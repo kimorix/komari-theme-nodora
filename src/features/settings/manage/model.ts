@@ -1,4 +1,3 @@
-// 由 ThemeManage.tsx 拆出（v1.7.0 纯重构，行为不变）。
 import {
   Grid3x3,
   PanelLeft,
@@ -26,7 +25,7 @@ import {
 } from "@/features/billing/cost";
 import { normalizeNodeIdentityList } from "@/features/nodes/model/nodeIdentity";
 import { formatLocalDateKey } from "@/utils/time";
-import { CARD_STYLE_VIEWS, type CardStyleMap } from "@/features/nodes/model/cardStyle";
+import { stableStringify } from "@/utils/stableStringify";
 import { normalizeTrafficResetDays } from "@/features/traffic/model/trafficReset";
 import {
   normalizeHomepageMultiPingNodeLabels,
@@ -106,6 +105,18 @@ export function filterClients(clients: AdminClient[], rawKeyword: string) {
       region.includes(keyword)
     );
   });
+}
+
+export function filterTasks(tasks: PingTask[], rawKeyword: string) {
+  const keyword = rawKeyword.trim().toLowerCase();
+  if (!keyword) {
+    return tasks;
+  }
+  return tasks.filter((task) =>
+    [task.name, String(task.id), task.type, task.target].some((text) =>
+      text.toLowerCase().includes(keyword),
+    ),
+  );
 }
 
 export function summarizeNodes(
@@ -205,13 +216,7 @@ export function pickManagedThemeSettings(settings: ResolvedThemeSettings) {
     desktopNodeViewMode: settings.desktopNodeViewMode,
     mobileNodeViewMode: settings.mobileNodeViewMode,
     defaultCardStyle: settings.defaultCardStyle,
-    // 按视图固定键序，避免键序漂移被签名误判成未保存改动（同 costPremiums）。
-    cardStyleByView: Object.fromEntries(
-      CARD_STYLE_VIEWS.filter((view) => settings.cardStyleByView[view] != null).map((view) => [
-        view,
-        settings.cardStyleByView[view],
-      ]),
-    ) as CardStyleMap,
+    cardStyleByView: settings.cardStyleByView,
     allowVisitorCardStyle: settings.allowVisitorCardStyle,
     hideAdminEntryWhenLoggedOut: settings.hideAdminEntryWhenLoggedOut,
     homepagePingBindings: settings.homepagePingBindings,
@@ -238,13 +243,7 @@ export function pickManagedThemeSettings(settings: ResolvedThemeSettings) {
     trafficResetDays: normalizeTrafficResetDays(settings.trafficResetDays),
     hiddenNodes: settings.hiddenNodes,
     costIgnoredNodes: settings.costIgnoredNodes,
-    // 按键排序:costPremiums 的键序随编辑历史漂移(删掉再加回同一键会排到最后),而 dirty /
-    // reseed 判断都走 JSON.stringify 签名——不排序会把"内容相同、键序不同"误判成有未保存改动。
-    costPremiums: Object.fromEntries(
-      Object.keys(settings.costPremiums)
-        .sort()
-        .map((uuid) => [uuid, settings.costPremiums[uuid]]),
-    ),
+    costPremiums: settings.costPremiums,
     costRateApiUrl: settings.costRateApiUrl,
     enableBackgroundImage: settings.enableBackgroundImage,
     backgroundImage: settings.backgroundImage,
@@ -254,8 +253,9 @@ export function pickManagedThemeSettings(settings: ResolvedThemeSettings) {
   };
 }
 
+/** 本页托管设置的内容签名：两份签名相同即没有可保存的差别。 */
 export function managedSettingsSignature(settings: ThemeSettings & Record<string, unknown>) {
-  return JSON.stringify(pickManagedThemeSettings(normalizeThemeSettings(settings)));
+  return stableStringify(pickManagedThemeSettings(normalizeThemeSettings(settings)));
 }
 
 type ManagedThemeSettings = ReturnType<typeof pickManagedThemeSettings>;

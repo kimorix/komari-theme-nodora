@@ -111,3 +111,18 @@ label[data-warning="active"] {
   color: var(--ink-warn);
   font-size: 11px;
 }
+
+.theme-manage-notice {
+  --notice-tone: var(--status-online);
+
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--notice-tone) 28%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--notice-tone) 11%, var(--surface));
+  color: var(--notice-tone);
+  font-size: 13px;
+}
+
+.theme-manage-notice.is-error {
+  --notice-tone: var(--status-offline);
+}

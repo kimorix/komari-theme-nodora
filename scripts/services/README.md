@@ -29,6 +29,20 @@ or wherever `NODORA_SERVICES_CONFIG` points.
 `vnstat-offsets.example.json` is the template for
 `/opt/komari/vnstat-offsets.json` (per-node install-time offsets).
 
+### `traffic-sweep.py` options
+
+The timer runs it without arguments. To check before deleting anything:
+
+```bash
+traffic-sweep.py --dry-run                      # count bad rows, change nothing
+traffic-sweep.py --db /path/copy.db             # another database
+traffic-sweep.py --threshold 4e9                # bytes per sample; default 2e9
+```
+
+Only rows strictly above the threshold are removed, in one transaction. A
+missing database or a failed delete exits non-zero and changes nothing.
+Tests use in-memory databases only: `python3 -m unittest discover -s tests/scripts`.
+
 ## Install
 
 ```bash

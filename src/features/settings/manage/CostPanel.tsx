@@ -1,4 +1,3 @@
-// 由 ThemeManage.tsx 拆出的设置分区（v1.7.0 纯重构，行为不变）。
 import {
   CircleDollarSign,
 } from "lucide-react";

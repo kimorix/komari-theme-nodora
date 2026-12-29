@@ -1,4 +1,3 @@
-// 由 ThemeManage.tsx 拆出的设置分区（v1.7.0 纯重构，行为不变）。
 import {
   Wallpaper,
 } from "lucide-react";
@@ -8,6 +7,7 @@ import {
 import {
   type BackgroundPosition,
   type BackgroundSize,
+  normalizeBackgroundUrl,
   parseBackgroundAlignment,
 } from "@/utils/background";
 import {
@@ -21,18 +21,21 @@ import { ToggleRow } from "./ToggleRow";
 export function BackgroundPanel({
   draft,
   patch,
-  draftBgAlignment,
-  hasBackgroundMedia,
-  setBgPosition,
-  setBgSize,
 }: {
   draft: ThemeDraft;
   patch: PatchDraft;
-  draftBgAlignment: ReturnType<typeof parseBackgroundAlignment>;
-  hasBackgroundMedia: boolean;
-  setBgPosition: (position: BackgroundPosition) => void;
-  setBgSize: (size: BackgroundSize) => void;
 }) {
+  const draftBgAlignment = parseBackgroundAlignment(draft.backgroundAlignment);
+  const setBgSize = (size: BackgroundSize) =>
+    patch("backgroundAlignment", `${size},${draftBgAlignment.position}`);
+  const setBgPosition = (position: BackgroundPosition) =>
+    patch("backgroundAlignment", `${draftBgAlignment.size},${position}`);
+  const hasBackgroundMedia =
+    draft.enableBackgroundImage &&
+    Boolean(
+      normalizeBackgroundUrl(draft.backgroundImage) ||
+        normalizeBackgroundUrl(draft.backgroundImageMobile),
+    );
   return (
     <InstancePanel
       kicker={<><span className="instance-panel-kicker-num">02</span>背景</>}

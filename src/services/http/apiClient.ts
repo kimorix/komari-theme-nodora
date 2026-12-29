@@ -33,6 +33,11 @@ export class ApiRequestError extends Error {
   }
 }
 
+/** 未登录或权限被撤销；页面据此退出管理视图，而不是提示重试。 */
+export function isAuthError(error: unknown): boolean {
+  return error instanceof ApiRequestError && (error.status === 401 || error.status === 403);
+}
+
 async function readApiJson(resp: Response, path: string): Promise<{ status: number; json: unknown }> {
   if (!resp.ok) {
     throw new ApiRequestError(`Request ${path} failed: ${resp.status}`, resp.status, path);
