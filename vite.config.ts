@@ -11,11 +11,15 @@ function preloadCriticalFontPlugin(): Plugin {
     transformIndexHtml: {
       order: "post",
       handler(_html, ctx) {
-        if (!ctx.bundle) {return [];}
+        if (!ctx.bundle) {
+          return [];
+        }
         const fontFile = Object.keys(ctx.bundle).find((fileName) =>
           /(^|\/)inter-latin-wght-normal-[^/]+\.woff2$/.test(fileName),
         );
-        if (!fontFile) {return [];}
+        if (!fontFile) {
+          return [];
+        }
         return [
           {
             tag: "link",
@@ -46,7 +50,9 @@ function asyncEntryCssPlugin(): Plugin {
     transformIndexHtml: {
       order: "post",
       handler(html, ctx) {
-        if (!ctx.bundle) {return html;}
+        if (!ctx.bundle) {
+          return html;
+        }
         let count = 0;
         const next = html.replace(
           /<link rel="stylesheet" crossorigin href="([^"]+)">/g,
@@ -60,7 +66,9 @@ function asyncEntryCssPlugin(): Plugin {
           },
         );
         // Vite 换了输出格式时要让构建失败，否则会悄悄退回白屏。
-        if (count === 0) {throw new Error("async-entry-css: 没找到入口样式标签");}
+        if (count === 0) {
+          throw new Error("async-entry-css: 没找到入口样式标签");
+        }
         return next;
       },
     },
@@ -77,12 +85,22 @@ export default defineConfig({
   test: {
     include: ["tests/**/*.test.{ts,tsx}"],
     setupFiles: ["tests/support/setup.ts"],
+    // tests/app 挂载整个应用，CI 机器上单条可能要好几秒。
+    testTimeout: 20_000,
     coverage: {
       provider: "v8",
       // 口径固定：全部生产源码都算，只去掉开发用模拟后端与类型声明。
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/dev/**", "src/**/*.d.ts"],
       reporter: ["text-summary", "json-summary"],
+      // 只防退步：略低于当前水平，留出改动余量；页面单独设线，不能靠工具函数拉平。
+      thresholds: {
+        statements: 85,
+        branches: 75,
+        functions: 85,
+        lines: 85,
+        "src/pages/*.tsx": { lines: 80 },
+      },
     },
   },
   build: {
