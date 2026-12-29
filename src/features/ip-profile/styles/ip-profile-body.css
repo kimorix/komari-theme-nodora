@@ -1,0 +1,314 @@
+/* ---------- 主体 ---------- */
+.ip-profile-body {
+  display: grid;
+  gap: 10px;
+}
+
+.ip-profile-identity {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--ipp-line);
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent-500) 10%, transparent), transparent 60%),
+    var(--ipp-card);
+}
+
+.ip-profile-ip {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.ip-profile-ip code {
+  min-width: 0;
+  flex: 1;
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.ip-profile-family-tag {
+  flex: 0 0 auto;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: var(--fill-tertiary, color-mix(in srgb, var(--text-tertiary) 12%, transparent));
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.ip-profile-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ip-profile-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--fill-tertiary, color-mix(in srgb, var(--text-tertiary) 12%, transparent));
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: help;
+}
+
+.ip-profile-badge small {
+  padding-left: 5px;
+  border-left: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  font-size: 10px;
+  font-weight: 560;
+  /* F028：10px 辅助字不再叠透明度——opacity 0.75 会把有效对比度打掉近一半；
+     字色改用主字色。实算（“推断”小字，kind 徽章底色上）：浅色 14.98:1、深色 8.17:1；
+     即便按默认徽章（次级字色）算，浅色 15.69:1、深色 9.09:1，均过 AA。 */
+  color: var(--text-primary);
+  opacity: 1;
+}
+
+/* 原生用品牌靛蓝、广播用暖琥珀、任播用紫：避开红绿“好坏”暗示。 */
+.ip-profile-badge[data-tone="native"] {
+  background: color-mix(in srgb, var(--accent-500) 14%, transparent);
+  color: color-mix(in srgb, var(--accent-500) 85%, var(--text-primary));
+}
+
+.ip-profile-badge[data-tone="broadcast"] {
+  background: color-mix(in srgb, var(--status-warning) 16%, transparent);
+  color: color-mix(in srgb, var(--status-warning) 70%, var(--text-primary));
+}
+
+.ip-profile-badge[data-tone="anycast"] {
+  background: color-mix(in srgb, #a855f7 14%, transparent);
+  color: color-mix(in srgb, #a855f7 78%, var(--text-primary));
+}
+
+.ip-profile-badge[data-tone="kind-datacenter"],
+.ip-profile-badge[data-tone="kind-isp"],
+.ip-profile-badge[data-tone="kind-mobile"],
+.ip-profile-badge[data-tone="kind-education"] {
+  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
+  color: var(--text-primary);
+}
+
+.ip-profile-origin {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--ipp-line);
+}
+
+.ip-profile-origin > div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.ip-profile-origin > div:last-child {
+  text-align: right;
+  justify-items: end;
+}
+
+.ip-profile-origin span {
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.ip-profile-origin strong {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.ip-profile-origin small {
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.ip-profile-origin-arrow {
+  color: var(--text-tertiary);
+}
+
+.ip-profile-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--ipp-line);
+  border-radius: 16px;
+  background: var(--ipp-card);
+}
+
+.ip-profile-card h3 {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.ip-profile-card h3 svg {
+  color: var(--text-tertiary);
+}
+
+.ip-profile-card dl {
+  display: grid;
+  margin: 0;
+}
+
+.ip-profile-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid color-mix(in srgb, var(--ipp-line) 70%, transparent);
+  font-size: 13px;
+}
+
+.ip-profile-row:first-child {
+  border-top: 0;
+}
+
+.ip-profile-row dt {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.ip-profile-row dd {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0;
+  font-weight: 560;
+  overflow-wrap: anywhere;
+}
+
+.ip-profile-row dd.is-mono,
+.ip-profile-seg {
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  font-size: 12.5px;
+}
+
+.ip-profile-sub {
+  color: var(--text-tertiary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.ip-profile-muted {
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+.ip-profile-note {
+  margin: 0;
+  font-size: 12px;
+}
+
+.ip-profile-pill {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-500) 12%, transparent);
+  color: color-mix(in srgb, var(--accent-500) 85%, var(--text-primary));
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+.ip-profile-pill[data-tone="warn"] {
+  background: color-mix(in srgb, var(--status-warning) 16%, transparent);
+  color: color-mix(in srgb, var(--status-warning) 70%, var(--text-primary));
+}
+
+.ip-profile-seg {
+  margin-left: auto;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.ip-profile-geo {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ip-profile-geo li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.ip-profile-geo li > :first-child {
+  margin-top: 2px;
+}
+
+.ip-profile-geo li + li {
+  border-top: 1px solid color-mix(in srgb, var(--ipp-line) 70%, transparent);
+}
+
+.ip-profile-geo strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 620;
+}
+
+.ip-profile-geo-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.ip-profile-geo-sources span {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--fill-tertiary, color-mix(in srgb, var(--text-tertiary) 12%, transparent));
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.ip-profile-action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  border: 1px dashed color-mix(in srgb, var(--accent-500) 40%, var(--ipp-line));
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--accent-500) 6%, transparent);
+  color: color-mix(in srgb, var(--accent-500) 85%, var(--text-primary));
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.ip-profile-action:hover {
+  background: color-mix(in srgb, var(--accent-500) 12%, transparent);
+}

@@ -42,7 +42,7 @@ import {
  * 节点 | 系统 | CPU | 内存 | 磁盘 | 负载 | 实时 | 流量 | 延迟 | 在线 / 到期，
  * 去掉系统图标与指标图标，固定列宽、数字右对齐、表头与数字同侧对齐。
  * 整行是去详情页的链接（与经典列表一致），行内不放按钮；今日 / 昨日流量按整张列表批量查一次。
- * 窄桌面按 系统 → 负载 的顺序让位，再窄则整表横向滚动、节点列吸附（styled-cards-clean2.css）。
+ * 窄桌面按 系统 → 负载 的顺序让位，再窄则整表横向滚动、节点列吸附（styled-list-clean.css）。
  */
 export function ListViewClean({ uuids, showCosts, hiddenUuids }: NodeListProps) {
   const trafficOf = useListTraffic(uuids);

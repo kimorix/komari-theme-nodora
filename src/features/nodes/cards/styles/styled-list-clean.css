@@ -1,0 +1,312 @@
+/* ---------- 列表 · 清爽（LTA） ---------- */
+.lt-wrap {
+  overflow-x: auto;
+  content-visibility: visible;
+}
+
+.lt-head,
+.lt-row {
+  display: grid;
+  grid-template-columns:
+    minmax(190px, 2.2fr) minmax(80px, 0.9fr) repeat(4, minmax(64px, 1fr))
+    120px 200px 132px 104px;
+  align-items: center;
+  column-gap: 14px;
+  padding: 0 16px;
+}
+
+.lt-head {
+  height: 36px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--text-tertiary);
+  font-size: var(--scl-sub);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.lt-head .is-r {
+  text-align: right;
+}
+
+.lt-row {
+  min-height: 66px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: background-color 140ms ease;
+}
+
+.lt-row:last-child {
+  border-bottom: 0;
+}
+
+.lt-row:hover {
+  background: var(--hover-bg-a, var(--hover-bg));
+}
+
+.lt-row:hover .lt-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lt-row:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.lt-row.is-offline {
+  background: color-mix(in srgb, var(--status-offline) 4%, transparent);
+}
+
+.lt-row.is-dimmed {
+  opacity: 0.55;
+}
+
+.lt-row.is-loading {
+  min-height: 66px;
+}
+
+.lt-id {
+  min-width: 0;
+}
+
+.lt-nm {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.lt-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.is-offline .lt-name {
+  color: var(--text-secondary);
+}
+
+.lt-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+  margin-top: 4px;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: var(--scl-sub);
+  white-space: nowrap;
+}
+
+.lt-price {
+  flex: none;
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+
+.lt-sub .sc-tags {
+  flex: 1 1 0;
+}
+
+.lt-sub .sc-tag,
+.mc-meta .sc-tag {
+  flex: 0 1 auto;
+}
+
+.lt-sub .sc-tag {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 20px;
+}
+
+.lt-os {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--scl-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lt-g {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  text-align: right;
+}
+
+.lt-g .sc-bar {
+  height: 3px;
+}
+
+.lt-two {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 6px;
+  row-gap: 2px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.lt-two > span {
+  color: var(--text-tertiary);
+  font-size: var(--scl-sub);
+}
+
+.lt-two > .cc-up,
+.lt-two > .cc-dn {
+  font-size: var(--scl-label);
+  font-weight: 600;
+}
+
+.lt-two > .cc-up {
+  color: var(--ink-traffic-up);
+}
+
+.lt-two > .cc-dn {
+  color: var(--ink-traffic-down);
+}
+
+.lt-two > b {
+  min-width: 0;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+}
+
+.lt-wrap .lt-two > b.is-l {
+  color: var(--text-secondary);
+  font-size: var(--scl-label);
+  font-weight: 500;
+}
+
+.lt-traffic {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.lt-traffic .sc-bar {
+  height: 3px;
+}
+
+.lt-ping {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lt-ping-r {
+  display: grid;
+  grid-template-columns: 8px 26px minmax(0, 1fr) 36px;
+  align-items: baseline;
+  column-gap: 4px;
+  white-space: nowrap;
+}
+
+.lt-ping-r > b {
+  text-align: right;
+}
+
+.lt-ping-r .sc-lat-dot {
+  margin-right: 0;
+}
+
+.lt-ping-r .sc-lat-dot.is-blank {
+  background: transparent;
+}
+
+/* 单条 Ping：两行“延迟 / 丢包”，读数都落在第三列右缘（第四列留空），与三网时的延迟列对齐。 */
+.lt-ping-r > :nth-child(3):last-child {
+  text-align: right;
+}
+
+.lt-muted {
+  color: var(--text-tertiary);
+  font-size: var(--scl-sub);
+}
+
+.lt-life {
+  justify-items: end;
+}
+
+.lt-life > span {
+  justify-self: start;
+}
+
+/* “+N”永远完整显示，前面的标签先省略。 */
+.lt-sub .sc-tag.sc-tag-more,
+.mc-meta .sc-tag.sc-tag-more {
+  flex: none;
+  overflow: visible;
+}
+
+/* 窄桌面：先让出“系统”，再让出“负载”（与经典列表同一取舍顺序），再窄整表横向滚动、节点列吸附。 */
+@media (max-width: 1280px) {
+  .lt-head,
+  .lt-row {
+    grid-template-columns:
+      minmax(180px, 2.2fr) repeat(4, minmax(60px, 1fr))
+      116px 196px 128px 100px;
+  }
+
+  .lt-c-os {
+    display: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .lt-head,
+  .lt-row {
+    grid-template-columns:
+      minmax(170px, 2.2fr) repeat(3, minmax(60px, 1fr))
+      116px 196px 128px 100px;
+    column-gap: 12px;
+  }
+
+  .lt-c-load {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .lt-list {
+    min-width: 900px;
+  }
+
+  .lt-head > .lt-c-node,
+  .lt-row > .lt-c-node {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    align-self: stretch;
+    margin: -10px 0 -10px -16px;
+    padding: 10px 0 10px 16px;
+    background: var(--surface);
+    box-shadow: 1px 0 0 var(--hairline);
+  }
+
+  .lt-row.is-offline > .lt-c-node {
+    background: color-mix(in srgb, var(--status-offline) 4%, var(--surface));
+  }
+
+  .lt-head > .lt-c-node {
+    display: flex;
+    align-items: center;
+    margin: 0 0 0 -16px;
+    padding: 0 0 0 16px;
+  }
+}

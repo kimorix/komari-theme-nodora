@@ -40,7 +40,7 @@ import {
 /**
  * 大卡 · 清爽风格（设计稿 LA“稳健改良”）：保留经典大卡的分区顺序（身份 → 资源 → 网络 → 流量额度 →
  * 三网 → 续费/在线），去掉装饰图标、对齐网格，三网做成“名称 | 走势 | 延迟 | 丢包”的小表。
- * 手机端（≤720px）24h 按钮从标题右侧下沉到独立一行，资源 / 网络仍是两列但收紧明细，见 styled-cards-clean2.css。
+ * 手机端（≤720px）24h 按钮从标题右侧下沉到独立一行，资源 / 网络仍是两列但收紧明细，见 styled-cards-clean.css。
  */
 export const LargeCardClean = memo(function LargeCardClean({
   uuid,

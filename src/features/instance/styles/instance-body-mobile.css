@@ -1,0 +1,262 @@
+/* 手机端 信息卡默认隐藏(桌面端不显示)。 */
+.instance-hero-m {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .instance-page {
+    gap: 14px;
+  }
+
+  .instance-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  /* 手机端只显示手机版信息卡,桌面端结构隐藏。 */
+  .instance-hero-main {
+    display: none;
+  }
+
+  .instance-hero-m {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+
+  .instance-hero-m-meta {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    word-break: keep-all;
+  }
+
+  .instance-hero-m .instance-hero-remark {
+    margin-top: 4px;
+  }
+
+  .instance-hero-m-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .instance-hero-m-updated {
+    color: var(--text-secondary);
+    font-size: 12.5px;
+  }
+
+  .instance-hero-flag {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .instance-hero-name {
+    font-size: 21px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .instance-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .instance-kpi {
+    padding: 13px 14px 12px;
+    border-radius: 14px;
+  }
+
+  .instance-kpi-value {
+    font-size: 23px;
+  }
+
+  .instance-charts .instance-panel {
+    padding: 14px 14px 12px;
+    border-radius: 18px;
+  }
+
+  .instance-charts .instance-chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0 -14px -12px;
+  }
+
+  .instance-charts .instance-chart-panel .instance-panel-header {
+    padding-right: 0;
+  }
+
+  .instance-charts .instance-panel-aside {
+    width: 100%;
+  }
+
+  .instance-charts .instance-chart-headmeta {
+    justify-content: flex-start;
+    gap: 6px 10px;
+  }
+
+  .instance-charts .instance-chart-meta {
+    gap: 6px;
+  }
+
+  .instance-charts .instance-ping-tasks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .instance-charts .instance-ping-task {
+    padding: 9px 10px;
+  }
+
+  .instance-charts .instance-ping-task-avg {
+    display: none;
+  }
+
+  .instance-charts .instance-chart-card {
+    padding: 14px 14px 10px;
+  }
+
+  .instance-charts .instance-chart-card:nth-child(n) {
+    border-left: 0;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .instance-charts .instance-chart-card:first-child {
+    border-top: 0;
+  }
+
+  .instance-specs {
+    padding: 14px 16px 4px;
+    border-radius: 18px;
+  }
+
+  .instance-specs-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .instance-specs-row {
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .instance-specs-row dd {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .instance-specs-row.is-stack {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .instance-quota-track {
+    max-width: none;
+  }
+}
+
+/* ---- 响应式 ---- */
+@media (max-width: 1100px) {
+  .instance-crumbs {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .instance-stepper-hint,
+  .instance-stepper-keys {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .instance-stepper-keys {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .instance-headbar {
+    gap: 8px;
+  }
+
+  .instance-back-button {
+    height: 34px;
+    padding: 0 10px 0 8px;
+    gap: 6px;
+  }
+
+  .instance-back-filters-hint {
+    display: none;
+  }
+
+  .instance-back-chip {
+    max-width: 5.5rem;
+  }
+
+  /* 手机端胶囊只留箭头与序号，名称收起，避免和返回按钮挤成两行 */
+  .instance-stepper-copy {
+    display: none;
+  }
+
+  .instance-stepper-button {
+    width: 30px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .instance-chart-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .instance-chart-controls-end {
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+
+  .instance-chart-controls-end .instance-segmented {
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .instance-segmented.is-segment button {
+    flex: 1 0 auto;
+    padding: 0 10px;
+  }
+
+  .instance-share-link span {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .instance-back-filters {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .instance-back-button,
+  .instance-back-button svg,
+  .instance-stepper-button,
+  .instance-segmented.is-segment button,
+  .instance-share-link,
+  .instance-kpi-bar > span,
+  .instance-kpi-split > span,
+  .instance-charts .instance-ping-task {
+    transition: none;
+  }
+
+  .instance-status-pill[data-status="online"] .instance-status-dot {
+    animation: none;
+  }
+}

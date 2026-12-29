@@ -12,7 +12,10 @@ import { isSegmentCellSheetOpen } from "./SegmentCellSheet";
 // 分段按钮样式在 subpage-panel.css；从首页直接打开画像时没有别的页面会带上它。
 import "@/styles/subpage-panel.css";
 import "@/features/ip-profile/styles/ip-profile.css";
+import "@/features/ip-profile/styles/ip-profile-body.css";
 import "@/features/ip-profile/styles/ip-segment-grid.css";
+import "@/features/ip-profile/styles/ip-segment-detail.css";
+import "@/features/ip-profile/styles/ip-segment-prefix.css";
 
 interface IpProfileSheetProps {
   addresses: IpProfileAddresses;

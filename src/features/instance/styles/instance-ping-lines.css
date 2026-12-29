@@ -1,0 +1,135 @@
+/* ---- Ping 线路：小卡网格，名称一行、数值一行 ---- */
+.instance-charts .instance-ping-tasks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.instance-charts .instance-ping-task {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: transparent;
+  white-space: nowrap;
+  transition: opacity 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.instance-charts .instance-ping-task:hover {
+  border-color: color-mix(in srgb, var(--line-color, var(--border-strong)) 45%, var(--border-subtle));
+  background: color-mix(in srgb, var(--line-color, transparent) 4%, transparent);
+}
+
+.instance-charts .instance-ping-task:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.instance-ping-task-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.instance-charts .instance-ping-task-dot {
+  width: 8px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line-color, var(--text-tertiary));
+}
+
+.instance-charts .instance-ping-task-name {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.instance-ping-task-metrics {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.instance-charts .instance-ping-task-primary {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  color: var(--text-primary);
+  font-family: var(--font-numeric);
+  font-size: 16px;
+  font-weight: 680;
+}
+
+.instance-charts .instance-ping-task-primary i {
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  margin-right: 4px;
+  border-radius: 50%;
+}
+
+.instance-charts .instance-ping-task-primary small {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.instance-ping-task-avg,
+.instance-charts .instance-ping-task-loss {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  font-weight: 540;
+}
+
+.instance-charts .instance-ping-task-loss {
+  margin-left: auto;
+}
+
+.instance-charts .instance-ping-task-loss[data-tone="warn"] {
+  color: var(--status-warning);
+}
+
+.instance-charts .instance-ping-task-loss[data-tone="bad"] {
+  color: var(--status-error);
+}
+
+.instance-charts .instance-ping-task[data-visible="false"] {
+  opacity: 0.45;
+}
+
+.instance-charts .instance-ping-toolbar {
+  align-items: center;
+}
+
+@media (max-width: 1240px) {
+  .instance-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 980px) {
+  .instance-charts .instance-chart-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .instance-charts .instance-chart-card:not(:nth-child(3n + 1)),
+  .instance-charts .instance-chart-card:nth-child(n + 4) {
+    border-left: 0;
+    border-top: 0;
+  }
+
+  .instance-charts .instance-chart-card:nth-child(2n) {
+    border-left: 1px solid var(--hairline);
+  }
+
+  .instance-charts .instance-chart-card:nth-child(n + 3) {
+    border-top: 1px solid var(--hairline);
+  }
+}

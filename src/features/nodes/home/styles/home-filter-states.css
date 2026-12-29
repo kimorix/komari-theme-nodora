@@ -87,22 +87,6 @@
 }
 
 /* 概览卡「N 台离线」:看起来仍是状态小字,悬停出现下划线提示可点。 */
-.overview-offline-link {
-  flex: 0 1 auto;
-  border: 0;
-  background: none;
-  padding: 0;
-  text-align: left;
-  cursor: pointer;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 3px;
-  transition: text-decoration-color 140ms ease;
-}
-
-.overview-offline-link:hover {
-  text-decoration-color: currentColor;
-}
 
 /* 筛选结果为空的占位:虚线框 + 一个明确的清除动作。 */
 .home-filter-empty {

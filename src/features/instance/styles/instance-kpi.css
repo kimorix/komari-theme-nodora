@@ -1,0 +1,177 @@
+/* ---- KPI ---- */
+.instance-kpis {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.instance-kpi {
+  --kpi-accent: var(--progress-cpu);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 15px 16px 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface-a, var(--surface));
+  box-shadow: var(--surface-highlight), 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.instance-kpi:nth-child(2) { --kpi-accent: var(--progress-memory); }
+.instance-kpi:nth-child(3) { --kpi-accent: var(--progress-disk); }
+.instance-kpi:nth-child(4) { --kpi-accent: var(--progress-network); }
+.instance-kpi:nth-child(5) { --kpi-accent: var(--progress-load); }
+.instance-kpi:nth-child(6) { --kpi-accent: var(--latency-good); }
+.instance-kpi[data-tone="warn"] { --kpi-accent: var(--status-warning); }
+.instance-kpi[data-tone="bad"] { --kpi-accent: var(--status-error); }
+
+.instance-kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.instance-kpi-label svg {
+  flex: 0 0 auto;
+  color: var(--kpi-accent);
+}
+
+.instance-kpi-value {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  min-width: 0;
+  margin-top: 10px;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-family: var(--font-numeric);
+  font-size: 28px;
+  font-weight: 680;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.instance-kpi-value small {
+  color: var(--text-tertiary);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.instance-kpi[data-tone="warn"] .instance-kpi-value,
+.instance-kpi[data-tone="bad"] .instance-kpi-value {
+  color: color-mix(in srgb, var(--kpi-accent) 85%, var(--text-primary));
+}
+
+.instance-kpi-arrow {
+  align-self: center;
+  margin-right: 1px;
+  color: var(--traffic-down, var(--kpi-accent));
+}
+
+.instance-kpi-dot {
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+}
+
+.instance-kpi-bar,
+.instance-kpi-footer {
+  height: 4px;
+  margin-top: 14px;
+}
+
+.instance-kpi-bar {
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--progress-bg);
+}
+
+.instance-kpi-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--kpi-accent);
+  transition: width 400ms ease;
+}
+
+.instance-kpi-footer {
+  display: flex;
+  align-items: center;
+}
+
+.instance-kpi-split {
+  display: flex;
+  width: 100%;
+  height: 4px;
+  gap: 2px;
+}
+
+.instance-kpi-split > span {
+  border-radius: 999px;
+  background: var(--traffic-down, var(--kpi-accent));
+  transition: width 400ms ease;
+}
+
+.instance-kpi-split > span + span {
+  flex: 1 1 auto;
+  background: var(--traffic-up, var(--progress-bg));
+}
+
+.instance-kpi-note {
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.instance-kpi-sub {
+  margin-top: 8px;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  font-weight: 520;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 节点不存在或加载失败时的整页提示 */
+.instance-unavailable {
+  display: flex;
+  min-height: 50vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.instance-unavailable strong {
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.instance-unavailable p {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.instance-unavailable .control-button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-top: 4px;
+  padding: 0 20px;
+  font-size: 13px;
+  font-weight: 500;
+}

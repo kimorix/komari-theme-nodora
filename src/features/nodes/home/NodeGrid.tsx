@@ -36,6 +36,7 @@ import { useHomeCosts } from "./useHomeCosts";
 import { useHomeFiltering } from "./useHomeFiltering";
 import { useHomeNodes } from "./useHomeNodes";
 import "@/features/nodes/home/styles/dashboard.css";
+import "@/features/nodes/home/styles/dashboard-node.css";
 
 // 标准 UUID 不含逗号，可安全拼成稳定签名。
 const UUID_KEY_SEPARATOR = ",";

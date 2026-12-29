@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "re
 import { clsx } from "clsx";
 import { Check, RotateCcw } from "lucide-react";
 import "@/features/nodes/toolbar/styles/view-style.css";
+import "@/features/nodes/toolbar/styles/view-style-previews.css";
+import "@/features/nodes/toolbar/styles/view-style-sheet.css";
 import {
   CARD_STYLE_DESCRIPTIONS,
   CARD_STYLE_LABELS,

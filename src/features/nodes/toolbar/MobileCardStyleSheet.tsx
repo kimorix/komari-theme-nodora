@@ -4,6 +4,8 @@ import { X } from "lucide-react";
 import { clsx } from "clsx";
 import { lockBodyScroll } from "@/utils/scrollLock";
 import "@/features/nodes/toolbar/styles/view-style.css";
+import "@/features/nodes/toolbar/styles/view-style-previews.css";
+import "@/features/nodes/toolbar/styles/view-style-sheet.css";
 import type { ViewStyleSwitch } from "@/features/nodes/hooks/useViewStyleSwitch";
 import { ViewStylePanel } from "./ViewStylePanel";
 

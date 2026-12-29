@@ -1,0 +1,202 @@
+/* 风格示意图：只画骨架，三种风格一眼能分。 */
+.vsp-thumb {
+  display: block;
+  height: 92px;
+  padding: 8px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--bg-0);
+}
+
+.vsp-thumb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  height: 100%;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+}
+
+.vsp-thumb i {
+  display: block;
+  border-radius: 2px;
+}
+
+.vsp-thumb-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vsp-thumb-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50% !important;
+  background: var(--status-success);
+}
+
+.vsp-thumb-name {
+  width: 42%;
+  height: 5px;
+  background: var(--text-primary);
+}
+
+.vsp-thumb-pill {
+  width: 20%;
+  height: 7px;
+  margin-left: auto;
+  border: 1px solid var(--status-success);
+  border-radius: 99px !important;
+}
+
+.vsp-thumb-big {
+  width: 18%;
+  height: 7px;
+  margin-left: auto;
+  background: var(--ink-ok);
+}
+
+.vsp-thumb-tags {
+  display: flex;
+  gap: 3px;
+}
+
+.vsp-thumb-tags i {
+  width: 14%;
+  height: 4px;
+  background: var(--fill-secondary);
+}
+
+.vsp-thumb-rows {
+  display: grid;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.vsp-thumb-row {
+  display: grid;
+  grid-template-columns: 12% 1fr 12%;
+  align-items: center;
+  gap: 4px;
+}
+
+.vsp-thumb[data-style="classic"] .vsp-thumb-row {
+  grid-template-columns: 4px 10% 1fr 12%;
+}
+
+.vsp-thumb[data-style="data"] .vsp-thumb-row {
+  grid-template-columns: 10% 1fr 12% 16%;
+}
+
+.vsp-thumb[data-style="clean"] .vsp-thumb-rows {
+  grid-template-columns: 1fr 1fr;
+  column-gap: 8px;
+}
+
+.vsp-thumb-icon {
+  width: 4px;
+  height: 4px;
+}
+
+.vsp-thumb-label {
+  height: 3px;
+  background: var(--text-tertiary);
+  opacity: 0.6;
+}
+
+.vsp-thumb-bar {
+  display: block;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--progress-bg);
+}
+
+.vsp-thumb[data-style="classic"] .vsp-thumb-bar {
+  height: 4px;
+}
+
+.vsp-thumb-bar i {
+  height: 100%;
+}
+
+.vsp-thumb-num {
+  height: 4px;
+  background: var(--text-primary);
+}
+
+.vsp-thumb-num.is-detail {
+  height: 3px;
+  background: var(--text-tertiary);
+  opacity: 0.5;
+}
+
+.vsp-note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.vsp-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+.vsp-link,
+.vsp-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  color: var(--accent-strong);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:root[data-appearance="dark"] .vsp-link,
+:root[data-appearance="dark"] .vsp-reset {
+  color: var(--accent-500);
+}
+
+.vsp-reset {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+:root[data-appearance="dark"] .vsp-reset {
+  color: var(--text-secondary);
+}
+
+.vsp-link:disabled,
+.vsp-reset:disabled {
+  color: var(--text-tertiary);
+  font-weight: 500;
+  cursor: default;
+}
+
+.vsp-keys {
+  margin-left: auto;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.vsp-keys kbd {
+  display: inline-block;
+  min-width: 16px;
+  padding: 0 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 10.5px;
+  text-align: center;
+}

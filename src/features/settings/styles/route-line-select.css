@@ -1,0 +1,224 @@
+/* 自定义下拉:圆角 + 阴影 + 细分隔线,框限高 340px + 细滚动条,组标题不吸顶
+   （标题随列表一起滚走，滚动条全程可见、可拖，原因见下方组标题处注释）。
+   行内标签贴左、等级贴右,左右 flex + 垂直居中;选中行金色 ✓ + 浅底高亮。 */
+.route-select-list {
+  max-height: 340px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.route-select-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.route-select-list::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text-tertiary) 35%, transparent);
+}
+
+/* 组标题不吸顶：吸顶标题是定位元素，按绘制顺序本就盖在滚动内容之上，
+   实测会盖住下拉的细滚动条（标题下方的滚动条看不见、拖不动）；标题随列表
+   一起滚走，滚动条全程可见、可拖。 */
+.route-select-group-title {
+  padding: 8px 2px 4px;
+  background: color-mix(in srgb, var(--surface-elev) 94%, transparent);
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+
+.route-select-option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.route-select-option:last-child {
+  border-bottom: 0;
+}
+
+.route-select-option[data-selected] {
+  background: rgba(212, 175, 105, 0.08);
+}
+
+.route-select-option[data-selected] > svg {
+  color: #c9a227;
+}
+
+.route-select-tag {
+  font-weight: 650;
+}
+
+.route-select-tier {
+  flex: 0 0 auto;
+  height: 20px;
+  margin-left: auto;
+  font-size: 10.5px;
+}
+
+.route-select-tier.is-muted {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  margin-left: auto;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--fill-tertiary);
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.route-select-auto {
+  color: var(--text-tertiary);
+}
+
+.route-select-auto-note {
+  font-size: 12px;
+}
+
+.route-select-hidden-note {
+  margin-left: auto;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* 下拉底部的「清除选择」：跟选项之间隔一条线。 */
+.route-select-clear {
+  border-top: 1px solid var(--hairline);
+}
+
+.route-select-clear-label {
+  color: var(--text-secondary);
+}
+
+.multi-ping-config-lines {
+  display: grid;
+  gap: 10px;
+}
+
+.multi-ping-config-line {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  min-height: 66px;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+.multi-ping-config-line.is-invalid {
+  border-color: color-mix(in srgb, var(--status-warning) 32%, var(--hairline));
+}
+
+.multi-ping-config-inline-warning {
+  flex: 0 0 auto;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--status-warning) 12%, transparent);
+  color: color-mix(in srgb, var(--status-warning) 84%, var(--text-primary));
+  font-size: 9px;
+  font-weight: 680;
+}
+
+.multi-ping-config-line-number {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--accent-500) 24%, var(--hairline));
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent-500) 8%, transparent);
+  color: var(--accent-500);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.multi-ping-config-mobile-back {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 620;
+}
+
+@media (max-width: 767px) {
+  .multi-ping-config-backdrop {
+    padding: 0;
+  }
+
+  .multi-ping-config-panel {
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .multi-ping-config-header,
+  .multi-ping-config-footer {
+    padding: 13px 14px;
+  }
+
+  .multi-ping-config-footer-hint {
+    display: none;
+  }
+
+  .multi-ping-config-footer-error,
+  .multi-ping-config-footer-actions {
+    width: 100%;
+  }
+
+  .multi-ping-config-footer-actions {
+    justify-content: flex-end;
+  }
+
+  .multi-ping-config-body {
+    display: block;
+    overflow: hidden;
+  }
+
+  .multi-ping-config-sidebar,
+  .multi-ping-config-editor {
+    width: 100%;
+    height: 100%;
+    border-right: 0;
+  }
+
+  .multi-ping-config-sidebar.is-mobile-hidden,
+  .multi-ping-config-editor {
+    display: none;
+  }
+
+  .multi-ping-config-editor.is-mobile-open {
+    display: flex;
+  }
+
+  .multi-ping-config-editor-head,
+  .multi-ping-config-editor-content {
+    padding: 16px;
+  }
+
+  .multi-ping-config-mobile-back {
+    display: inline-flex;
+  }
+
+  .multi-ping-config-mode {
+    width: 100%;
+  }
+}

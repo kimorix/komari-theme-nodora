@@ -205,16 +205,8 @@
 }
 
 /* 铃铛跟在在线卡底部状态小字后面（左列），不挤标签、不压右侧圆环。 */
-.overview-card[data-metric="online"] > .overview-card-footer {
-  align-items: center;
-  justify-content: flex-start;
-  gap: 6px;
-}
 
 @media (max-width: 720px) {
-  .overview-card[data-metric="online"] > .overview-card-footer {
-    gap: 4px;
-  }
 
   .home-alerts-trigger {
     height: 18px;
@@ -227,9 +219,4 @@
     width: 11px;
     height: 11px;
   }
-}
-
-.overview-card[data-metric="online"] > .overview-card-footer > .overview-online-caption {
-  flex: none;
-  overflow: visible;
 }

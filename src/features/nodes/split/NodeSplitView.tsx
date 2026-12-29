@@ -1,4 +1,5 @@
 import "@/features/nodes/split/styles/node-split.css";
+import "@/features/nodes/split/styles/node-split-mobile.css";
 import "@/features/nodes/split/styles/node-split-rows.css";
 import { SplitDesktop } from "./SplitDesktop";
 import { SplitMobile } from "./SplitMobile";

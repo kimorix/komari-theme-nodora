@@ -6,6 +6,8 @@
 import { HOMEPAGE_MULTI_PING_TASK_COUNT } from "@/features/ping/pingTasks";
 import { memo, type CSSProperties, type ReactNode } from "react";
 import "@/features/nodes/cards/styles/styled-cards.css";
+import "@/features/nodes/cards/styles/styled-cards-data.css";
+import "@/features/nodes/cards/styles/styled-list-data.css";
 import { Link } from "react-router";
 import { clsx } from "clsx";
 import { useNodeCardModel } from "@/features/nodes/hooks/useNodeCardModel";

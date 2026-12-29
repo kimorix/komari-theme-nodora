@@ -1,0 +1,242 @@
+/* 三网回程路线:运营商名 · 主线下拉 · 转接幽灵按钮,一行一网;底部一句微文案。 */
+.multi-ping-config-routes {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+}
+
+.multi-ping-config-routes-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.multi-ping-config-routes-node {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.multi-ping-config-routes-foot {
+  margin-top: 10px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* 去程 / 回程两组:组标题 + 三栏,组间留白。 */
+.route-field-group {
+  margin-top: 12px;
+}
+
+.route-field-group + .route-field-group {
+  margin-top: 16px;
+}
+
+.route-field-group-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.route-field-group-title small, .instance-info-note {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* 去程折叠组:<details> 默认收起,标题行可点,箭头展开时转 90°。 */
+.route-field-collapse > summary {
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.route-field-collapse > summary::-webkit-details-marker {
+  display: none;
+}
+
+.route-field-collapse > summary:hover {
+  color: var(--text-primary);
+}
+
+.route-field-collapse > summary:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent-500) 60%, transparent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.route-field-collapse-icon {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+  transition: transform 160ms ease;
+}
+
+.route-field-collapse[open] .route-field-collapse-icon {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-field-collapse-icon {
+    transition: none;
+  }
+}
+
+.route-field-collapse-count {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-tertiary) 12%, transparent);
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.route-field-collapse-hint {
+  margin: 6px 0 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.route-field-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.route-field {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.route-field-direction {
+  flex: 0 0 auto;
+  width: 2.4rem;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* 主线下拉按钮:闭合时只显示归属标签(归属字 + 线路名),｜格式只用在卡片上。 */
+.route-line-select-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.route-line-select {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--surface-elev);
+  color: var(--text-primary);
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.route-line-select:hover {
+  border-color: color-mix(in srgb, var(--text-tertiary) 45%, transparent);
+}
+
+.route-line-select-wrap.is-open .route-line-select {
+  border-color: rgba(212, 175, 105, 0.55);
+  box-shadow: 0 0 0 3px rgba(212, 175, 105, 0.12);
+}
+
+.route-line-select-value {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.route-line-select-auto {
+  color: var(--text-tertiary);
+}
+
+.route-line-select-tag {
+  font-weight: 650;
+}
+
+/* 「其他」是正常选项,不是禁用项:中性描边 chip,不是置灰文字。 */
+.route-line-select-other {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid color-mix(in srgb, var(--text-secondary) 40%, transparent);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.route-line-select-neutral {
+  color: var(--text-secondary);
+  font-weight: 650;
+}
+
+.route-line-select svg {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+}
+
+/* 转接幽灵按钮:透明底 + 淡边框,比主线按钮低一档;经字 11px 淡化,运营商名正常次级灰。 */
+.route-transit-btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  /* 三栏固定列宽：转接按钮定宽，去程转接（「经电信去程转接」最长）与回程行齐平，
+     主线下拉在两组里的宽度才一致。 */
+  width: 8rem;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 9px;
+  border: 1px solid color-mix(in srgb, var(--text-tertiary) 35%, transparent);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.route-transit-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--text-tertiary) 60%, transparent);
+}
+
+.route-transit-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.route-transit-jing {
+  color: #6b7280;
+  font-size: 11px;
+}
