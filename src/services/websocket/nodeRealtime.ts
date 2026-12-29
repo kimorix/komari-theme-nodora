@@ -1,5 +1,6 @@
 import type { NodeInfo, NodeMetrics, NodeRealtime } from "@/types/komari";
 import { EPOCH_MS_THRESHOLD } from "@/utils/time";
+import { isRecord } from "@/utils/guards";
 
 // 实时状态载荷 → 节点指标的归一化与合并：纯函数，兼容新版嵌套与旧版扁平两种协议。
 
@@ -152,9 +153,7 @@ function asNumber(value: unknown, fallback = 0): number {
 }
 
 function asRecord(value: unknown): RealtimePayload {
-  return value && typeof value === "object" && !Array.isArray(value)
-    ? (value as RealtimePayload)
-    : {};
+  return isRecord(value) ? (value as RealtimePayload) : {};
 }
 
 function asBoolean(value: unknown, fallback: boolean): boolean {

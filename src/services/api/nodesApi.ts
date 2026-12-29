@@ -8,26 +8,17 @@ import {
 } from "@/services/http/apiClient";
 import { NodeInfoSchema, AdminClientSchema, type NodeInfo, type AdminClient } from "@/types/komari";
 import { rethrowIfAborted } from "@/utils/abort";
+import { isRecord } from "@/utils/guards";
 
 // 节点列表与实时状态。
 
 function normalizeRpcLatestStatus(
   payload: unknown,
 ): Record<string, unknown> {
-  if (payload && typeof payload === "object" && !Array.isArray(payload)) {
-    const maybeRecords = (payload as Record<string, unknown>).records;
-    const wrapped = z.record(z.string(), z.unknown()).safeParse(maybeRecords);
-    if (wrapped.success) {
-      return wrapped.data;
-    }
+  if (!isRecord(payload)) {
+    return {};
   }
-
-  const direct = z.record(z.string(), z.unknown()).safeParse(payload);
-  if (direct.success) {
-    return direct.data;
-  }
-
-  return {};
+  return isRecord(payload.records) ? payload.records : payload;
 }
 
 export async function getNodesLatestStatus(

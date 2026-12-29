@@ -58,7 +58,6 @@ interface HomeNodeViewProps {
   uuids: string[];
   mode: NodeViewMode;
   cardStyle: CardStyle;
-  isMobile: boolean;
   showCosts: boolean;
   showTodayTraffic: boolean;
   hiddenUuids: ReadonlySet<string>;
@@ -94,7 +93,6 @@ function NodeView({
   uuids,
   mode,
   cardStyle,
-  isMobile,
   showCosts,
   showTodayTraffic,
   hiddenUuids,
@@ -115,7 +113,6 @@ function NodeView({
     return (
       <NodeSplitView
         uuids={uuids}
-        device={isMobile ? "mobile" : "desktop"}
         cardStyle={cardStyle}
         showCosts={showCosts}
         showTodayTraffic={showTodayTraffic}

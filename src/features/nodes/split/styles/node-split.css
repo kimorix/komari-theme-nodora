@@ -196,18 +196,9 @@
   text-overflow: ellipsis;
 }
 
-.node-split-row-sub b {
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
 .node-split-off {
   color: var(--ink-crit);
   font-weight: 600;
-}
-
-.node-split-sep {
-  color: var(--border-strong);
 }
 
 .node-split-up {
@@ -346,48 +337,29 @@
   cursor: default;
 }
 
-.node-split-link,
-.node-split-full-link {
+.node-split-link {
   color: var(--accent-strong);
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
 }
 
-:root[data-appearance="dark"] .node-split-link,
-:root[data-appearance="dark"] .node-split-full-link {
+:root[data-appearance="dark"] .node-split-link {
   color: var(--accent-500);
 }
 
-.node-split-link:hover,
-.node-split-full-link:hover {
+.node-split-link:hover {
   text-decoration: underline;
 }
 
 .node-split-btn:focus-visible,
 .node-split-link:focus-visible,
-.node-split-full-link:focus-visible,
-.node-split-icon-btn:focus-visible,
-.node-split-m-back:focus-visible,
-.node-split-m-navbtn:focus-visible,
 .node-split-row:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
 /* 分栏里摘要不需要宽屏两列以外的额外投影抬升，和网格卡同一档。 */
-.node-split-detail .server-card.is-sheet,
-.node-split-m-detail .server-card.is-sheet {
-  box-shadow: var(--shadow-card);
-}
-
-/* ---------- 手机 ---------- */
-.node-split-m-list {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-a, var(--surface));
+.node-split-detail .server-card.is-sheet {
   box-shadow: var(--shadow-card);
 }

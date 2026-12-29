@@ -4,7 +4,6 @@ import {
   resolveSplitSelection,
   splitNeighbor,
   SPLIT_SELECTED_PARAM,
-  type SplitDevice,
 } from "./splitView";
 
 export interface SplitSelectionState {
@@ -18,13 +17,12 @@ export interface SplitSelectionState {
 }
 
 /** 分栏选中项：以 URL 为准，被筛掉时落到结果第一台并改写 URL。 */
-export function useSplitSelection(uuids: string[], device: SplitDevice): SplitSelectionState {
+export function useSplitSelection(uuids: string[]): SplitSelectionState {
   const [searchParams, setSearchParams] = useSearchParams();
   const { state } = useLocation();
   const { selected, rewrite } = resolveSplitSelection(
     uuids,
     searchParams.get(SPLIT_SELECTED_PARAM),
-    device,
   );
 
   const select = React.useCallback(

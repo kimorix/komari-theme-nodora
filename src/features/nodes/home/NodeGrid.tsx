@@ -174,7 +174,6 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
               uuids={orderedUuids}
               mode={mode}
               cardStyle={cardStyle}
-              isMobile={isMobile}
               showCosts={costs.costsVisible}
               showTodayTraffic={settings.showTodayTrafficPopover}
               hiddenUuids={hiddenUuids}

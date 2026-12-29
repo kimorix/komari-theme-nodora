@@ -2,7 +2,7 @@ import * as React from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { PUBLIC_CONFIG_QUERY_KEY, usePublicConfig } from "@/features/settings/usePublicConfig";
-import { ApiRequestError } from "@/services/api";
+import { isAuthError } from "@/services/http/apiClient";
 import {
   buildHomeFilterOrderSettings,
   persistHomeFilterOrder,
@@ -34,11 +34,6 @@ function resolveFilterOrderErrorMessage(isError: boolean, accessExpired: boolean
 
 // 保存失败提示停留时长，之后清掉错误态回到无状态。
 const SAVE_ERROR_RESET_MS = 6_000;
-
-// 登录过期状态码：401 未授权与 403 禁止均视为登录失效，需重新登录。
-function isAuthExpiredStatus(status: number): boolean {
-  return status === 401 || status === 403;
-}
 
 export function useHomeFilterOrder() {
   const { data: me, isError: authError } = useAuth();
@@ -80,7 +75,7 @@ export function useHomeFilterOrder() {
         }
         return { ...current, theme_settings: settings };
       });
-      if (saveError instanceof ApiRequestError && isAuthExpiredStatus(saveError.status)) {
+      if (isAuthError(saveError)) {
         void queryClient.invalidateQueries({ queryKey: ["me"] });
       }
     },
@@ -106,7 +101,7 @@ export function useHomeFilterOrder() {
     mutate({ theme: config.theme, change });
   }, [authorized, config?.theme, mutate]);
 
-  const accessExpired = error instanceof ApiRequestError && isAuthExpiredStatus(error.status);
+  const accessExpired = isAuthError(error);
   return {
     canReorder: authorized && !isPending && !accessExpired,
     reorder,

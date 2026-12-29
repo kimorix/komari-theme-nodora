@@ -2,6 +2,7 @@ import type { NodeInfo } from "@/types/komari";
 import { formatRenewalPrice } from "@/features/billing/billing";
 import { getExpireDaysRemaining, resolveExpireTimestamp } from "@/utils/format";
 import { DAY_MS } from "@/utils/time";
+import { isRecord } from "@/utils/guards";
 
 export const RENEWAL_WARNING_DAYS = 7;
 export const RENEWAL_SNOOZE_DAYS = 1;
@@ -181,7 +182,7 @@ export function readRenewalReminderPreferences(): RenewalReminderPreferences {
         ? parsed.dismissedCycles.filter((value): value is string => typeof value === "string")
         : [],
       snoozedUntil:
-        parsed?.snoozedUntil && typeof parsed.snoozedUntil === "object"
+        isRecord(parsed?.snoozedUntil)
           ? Object.fromEntries(
               Object.entries(parsed.snoozedUntil)
                 .filter(([key, value]) => key.length > 0 && Number.isFinite(Number(value)))

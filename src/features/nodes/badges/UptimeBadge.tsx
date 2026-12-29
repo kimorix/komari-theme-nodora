@@ -52,6 +52,8 @@ export const UptimeBadge = React.memo(function UptimeBadge({
   const popoverRef = React.useRef<HTMLDivElement>(null);
   const popoverId = React.useId();
   const timerRef = React.useRef<number | null>(null);
+  // 关闭时把焦点还给角标也会触发 focus；这一次不能当成“聚焦打开”，否则 Esc 关掉又弹出来。
+  const restoringFocusRef = React.useRef(false);
   const [open, setOpen] = React.useState(false);
   const [pinned, setPinned] = React.useState(false);
   const [position, setPosition] = React.useState<{ top: number; left: number } | null>(null);
@@ -73,6 +75,11 @@ export const UptimeBadge = React.memo(function UptimeBadge({
     }
     timerRef.current = window.setTimeout(() => setOpen(false), HOVER_CLOSE_DELAY_MS);
   }, [clearTimer, pinned]);
+  const handleFocus = React.useCallback(() => {
+    if (!restoringFocusRef.current) {
+      scheduleOpen();
+    }
+  }, [scheduleOpen]);
   const keepOpen = React.useCallback(() => clearTimer(), [clearTimer]);
   const close = React.useCallback(() => {
     clearTimer();
@@ -154,7 +161,9 @@ export const UptimeBadge = React.memo(function UptimeBadge({
         const restore = popoverRef.current?.contains(document.activeElement);
         close();
         if (restore) {
+          restoringFocusRef.current = true;
           triggerRef.current?.focus({ preventScroll: true });
+          restoringFocusRef.current = false;
         }
       }
     };
@@ -167,11 +176,12 @@ export const UptimeBadge = React.memo(function UptimeBadge({
     };
     window.addEventListener("scroll", handleScroll, { capture: true, passive: true });
     document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
+    // 弹层根节点会截断按键冒泡（见 stopReactPropagation），焦点在弹层里时只有捕获阶段收得到 Esc。
+    document.addEventListener("keydown", handleKeyDown, { capture: true });
     return () => {
       window.removeEventListener("scroll", handleScroll, { capture: true });
       document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("keydown", handleKeyDown, { capture: true });
     };
   }, [close, open]);
 
@@ -192,7 +202,7 @@ export const UptimeBadge = React.memo(function UptimeBadge({
         aria-controls={popoverId}
         title={fineHover ? undefined : label}
         onClick={handleClick}
-        onFocus={scheduleOpen}
+        onFocus={handleFocus}
         onPointerEnter={fineHover ? scheduleOpen : undefined}
         onPointerLeave={fineHover ? scheduleClose : undefined}
       >

@@ -1,9 +1,6 @@
 // 主从分栏（split）视图的纯逻辑：选中项解析、上一台/下一台、键盘映射。组件只负责渲染。
 import type { CardStyle } from "@/features/nodes/model/cardStyle";
 
-/** 两种布局：桌面主从并排，手机列表推入摘要。 */
-export type SplitDevice = "desktop" | "mobile";
-
 export interface SplitLayoutProps {
   uuids: string[];
   cardStyle: CardStyle;
@@ -27,13 +24,11 @@ interface SplitSelection {
  * 解析选中项：
  * - 选中的节点还在结果里 → 保持；
  * - 被筛掉 / 无效 → 选结果第一台并改写 URL（结果为空则删参数）；
- * - 桌面缺省 → 默认第一台，但不写 URL（干净的首页链接不带 sel）；
- * - 手机缺省 → 停在列表态（selected = null）。
+ * - 缺省 → 默认第一台，但不写 URL（干净的首页链接不带 sel）。
  */
 export function resolveSplitSelection(
   uuids: readonly string[],
   sel: string | null,
-  device: SplitDevice,
 ): SplitSelection {
   if (sel && uuids.includes(sel)) {
     return { selected: sel, rewrite: undefined };
@@ -42,7 +37,7 @@ export function resolveSplitSelection(
     const first = uuids[0] ?? null;
     return { selected: first, rewrite: first };
   }
-  return { selected: device === "desktop" ? (uuids[0] ?? null) : null, rewrite: undefined };
+  return { selected: uuids[0] ?? null, rewrite: undefined };
 }
 
 /** 上一台 / 下一台：只在当前结果里走，到头停住（不循环，与列表的视觉顺序一致）。 */

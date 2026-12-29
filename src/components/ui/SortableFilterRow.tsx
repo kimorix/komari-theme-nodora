@@ -1,7 +1,7 @@
 import * as React from "react";
 import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { REDUCED_MOTION_QUERY } from "@/utils/mediaQuery";
+import { prefersReducedMotion } from "@/utils/mediaQuery";
 
 const HOLD_DELAY_MS = 300;
 const MOVE_TOLERANCE_PX = 8;
@@ -170,7 +170,7 @@ export function SortableFilterRow({
   React.useLayoutEffect(() => {
     const before = positionsRef.current;
     positionsRef.current = null;
-    if (!before || window.matchMedia(REDUCED_MOTION_QUERY).matches) {
+    if (!before || prefersReducedMotion()) {
       return;
     }
     rowRef.current?.querySelectorAll<HTMLButtonElement>("[data-sort-item]").forEach((button) => {

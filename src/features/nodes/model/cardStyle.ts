@@ -2,6 +2,8 @@
 // 站长设置页）都只经过这里的纯函数解析，避免“站长改了默认后访客旧键”“应用到全部遇到缺失风格”
 // 这类组合状态各写一套。规则见 DESIGN.md §4.1。
 
+import { isRecord } from "@/utils/guards";
+
 export type CardStyle = "classic" | "clean" | "data";
 export const CARD_STYLES: readonly CardStyle[] = ["classic", "clean", "data"];
 export const DEFAULT_CARD_STYLE: CardStyle = "classic";
@@ -71,16 +73,12 @@ export function normalizeCardStyle(value: unknown, fallback: CardStyle = DEFAULT
   return isCardStyle(value) ? value : fallback;
 }
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 /**
  * 站长按视图覆盖表：非对象 → {}；未知视图键、非法值、与总默认相同的值都丢掉，保持稀疏
  * （保存时也按这个写回）。以后新增视图会自动跟随总默认，不用补键。
  */
 export function normalizeCardStyleByView(raw: unknown, defaultStyle: CardStyle): CardStyleMap {
-  if (!isPlainObject(raw)) {
+  if (!isRecord(raw)) {
     return {};
   }
   const out: CardStyleMap = {};
@@ -125,7 +123,7 @@ export function parseVisitorCardStyleMap(raw: string | null | undefined): CardSt
   if (isCardStyle(parsed)) {
     return Object.fromEntries(CARD_STYLE_VIEWS.map((view) => [view, parsed]));
   }
-  if (!isPlainObject(parsed)) {
+  if (!isRecord(parsed)) {
     return {};
   }
   const out: CardStyleMap = {};

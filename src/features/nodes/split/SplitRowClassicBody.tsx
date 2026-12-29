@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import { ArrowDown, ArrowUp, ChevronRight } from "lucide-react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { Flag } from "@/components/ui/Flag";
 import { formatPercentValue } from "@/features/nodes/cards/nodeCardShared";
 import { inkVar, uptimeInkTone, usageInkTone } from "@/features/nodes/model/metricTone";
@@ -16,10 +16,16 @@ function cpuInk(node: SplitNode) {
 
 /**
  * 经典行：状态点 · 旗 · 名称 / 地区 | CPU 短条 + 数字 | ↑↓ 速率 | 24h 可用率。
- * 离线行把 CPU 与速率合成“最后 hh:mm”，名称与旗灰化；手机把 CPU 与速率收进第二行。
+ * 离线行把 CPU 与速率合成“最后 hh:mm”，名称与旗灰化。
  */
-export function SplitRowClassicBody(props: SplitRowBodyProps) {
-  const { node, offline, lastSeenLabel, uptimePct, mobile } = props;
+export function SplitRowClassicBody({
+  node,
+  subtitle,
+  offline,
+  offlineBadge,
+  lastSeenLabel,
+  uptimePct,
+}: SplitRowBodyProps) {
   return (
     <>
       <span className={clsx("node-split-dot", offline && "is-off")} aria-hidden />
@@ -31,12 +37,17 @@ export function SplitRowClassicBody(props: SplitRowBodyProps) {
           </span>
         </span>
         <span className="node-split-row-sub">
-          <SubLine {...props} />
+          {offline ? (
+            <span className="node-split-off">{offlineBadge ?? "离线"}</span>
+          ) : (
+            <span className="node-split-region">{subtitle}</span>
+          )}
         </span>
       </span>
-      {!mobile && !offline && <DesktopMetrics node={node} />}
-      {!mobile && offline && (
+      {offline ? (
         <span className="node-split-offcell">{lastSeenLabel ? `最后 ${lastSeenLabel}` : ""}</span>
+      ) : (
+        <RowMetrics node={node} />
       )}
       <span
         className="node-split-uptime tabular"
@@ -45,34 +56,11 @@ export function SplitRowClassicBody(props: SplitRowBodyProps) {
       >
         {uptimePct == null ? "—" : formatUptimePercent(uptimePct)}
       </span>
-      {mobile && <ChevronRight size={16} className="node-split-chev" aria-hidden />}
     </>
   );
 }
 
-function SubLine({ node, subtitle, offline, offlineBadge, mobile }: SplitRowBodyProps) {
-  if (offline) {
-    return <span className="node-split-off">{offlineBadge ?? "离线"}</span>;
-  }
-  if (!mobile) {
-    return <span className="node-split-region">{subtitle}</span>;
-  }
-  return (
-    <>
-      CPU{" "}
-      <b className="tabular" style={cpuInk(node)}>
-        {formatPercentValue(node.cpuPct)}%
-      </b>
-      <span className="node-split-sep">·</span>
-      <ArrowUp size={11} aria-hidden className="node-split-up" />
-      <b className="tabular">{formatCompactBytes(node.netUp)}/s</b>
-      <ArrowDown size={11} aria-hidden className="node-split-dn" />
-      <b className="tabular">{formatCompactBytes(node.netDown)}/s</b>
-    </>
-  );
-}
-
-function DesktopMetrics({ node }: { node: SplitNode }) {
+function RowMetrics({ node }: { node: SplitNode }) {
   return (
     <>
       <span className="node-split-cpu">

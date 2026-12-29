@@ -1,0 +1,24 @@
+@media (max-width: 1100px) and (min-width: 721px) {
+  .node-split {
+    --split-list-w: 340px;
+  }
+
+  .node-split-row {
+    grid-template-columns: 8px minmax(0, 1fr) 60px 50px;
+  }
+
+  .node-split-rate,
+  .node-split-list-cols > span:nth-child(2) {
+    display: none;
+  }
+
+  .node-split-list-cols {
+    grid-template-columns: 60px 50px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node-split-row {
+    transition: none;
+  }
+}
