@@ -7,7 +7,7 @@ import {
   useNodePingOverviewLines,
   usePingBuckets,
 } from "@/features/ping/usePingOverview";
-import { buildPingBuckets } from "@/features/ping/pingOverview";
+import { buildPingBuckets } from "@/features/ping/pingBuckets";
 import { isCarrierRouteTag, resolveCarrierRoutes } from "@/features/ping/carrierRoutes";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import type { HomepagePingDisplayLine, HomepagePingLine } from "@/types/komari";

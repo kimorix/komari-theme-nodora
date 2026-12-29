@@ -25,12 +25,7 @@ export function normalizeHomepageMultiPingTaskIds(value: unknown): number[] {
 
   const normalized: number[] = [];
   for (const raw of value) {
-    const taskId =
-      typeof raw === "number" && Number.isSafeInteger(raw) && raw > 0
-        ? raw
-        : typeof raw === "string"
-          ? parseTaskId(raw)
-          : null;
+    const taskId = typeof raw === "number" || typeof raw === "string" ? parseTaskId(String(raw)) : null;
     if (taskId == null || normalized.includes(taskId)) {
       continue;
     }

@@ -1,3 +1,4 @@
+import { clamp, isFiniteNumber, isPositiveNumber } from "@/utils/numbers";
 import type { MetricSeriesPoint, PingRecord, PingTask, PingTaskStats } from "@/types/komari";
 
 export const PING_LATENCY_METRIC = "ping.latency_ms";
@@ -26,24 +27,18 @@ function seriesKey(client: string, taskId: number) {
 export function resolvePingSampleCounts(
   sample: Pick<PingRecord, "value" | "count" | "loss">,
 ) {
-  const total =
-    typeof sample.count === "number" && Number.isFinite(sample.count) && sample.count > 0
-      ? Math.max(1, Math.round(sample.count))
-      : 1;
-  const reportedLoss = sample.loss;
-  const lost =
-    typeof reportedLoss === "number" && Number.isFinite(reportedLoss)
-      ? Math.min(total, Math.max(0, Math.round((reportedLoss / 100) * total)))
-      : sample.value < 0
-        ? total
-        : 0;
+  const total = isPositiveNumber(sample.count) ? Math.max(1, Math.round(sample.count)) : 1;
+  const inferredLost = sample.value < 0 ? total : 0;
+  const lost = isFiniteNumber(sample.loss)
+    ? clamp(Math.round((sample.loss / 100) * total), 0, total)
+    : inferredLost;
   return { total, lost, valid: total - lost };
 }
 
 /** 返回图表使用的 0–100 丢包百分比；旧 records 数据没有 loss 时由负延迟推导。 */
 export function resolvePingRecordLossPercent(record: PingRecord) {
-  if (typeof record.loss === "number" && Number.isFinite(record.loss)) {
-    return Math.min(100, Math.max(0, record.loss));
+  if (isFiniteNumber(record.loss)) {
+    return clamp(record.loss, 0, 100);
   }
   const { total, lost } = resolvePingSampleCounts(record);
   return (lost / total) * 100;
@@ -61,19 +56,46 @@ export function resolvePingChartInterval(
   fallbackSeconds = DEFAULT_PING_INTERVAL_SECONDS,
 ) {
   for (const value of [metricIntervalSeconds, taskIntervalSeconds, fallbackSeconds]) {
-    if (typeof value === "number" && Number.isFinite(value) && value > 0) {
+    if (isPositiveNumber(value)) {
       return value;
     }
   }
   return DEFAULT_PING_INTERVAL_SECONDS;
 }
 
+type MetricPoint = PingMetricSeries["points"][number];
+
+/**
+ * 合并同一时刻的延迟与丢包。latency 的 rollup 平均值仍把 -1 丢包样本算在分母里；
+ * 已知同桶 loss 比例与 count 时可由 `(avgAll * total + lost) / valid` 恢复成功样本均值，
+ * 长时间窗口才不会因少量丢包被人为拉低延迟曲线。
+ */
+function mergeLatencyPoint(
+  point: MetricPoint,
+  lossPoint: MetricPoint | undefined,
+): Pick<PingRecord, "value" | "count" | "loss"> | null {
+  const count = Math.max(point.count, lossPoint?.count ?? 0);
+  if (count <= 0) {
+    return null; // fill_empty 产生的空格，不伪造成丢包。
+  }
+  const fallbackLossRatio = point.value != null && point.value < 0 ? 1 : 0;
+  const lossRatio = clamp(lossPoint?.value ?? fallbackLossRatio, 0, 1);
+  const lost = clamp(Math.round(lossRatio * count), 0, count);
+  const valid = count - lost;
+  const loss = lossRatio * 100;
+  if (valid <= 0) {
+    return { value: -1, count, loss };
+  }
+  if (point.value == null) {
+    // 有样本但 latency 为 null 只应出现在全丢包桶；防御性地跳过不完整响应。
+    return null;
+  }
+  const value = lost > 0 ? (point.value * count + lost) / valid : point.value;
+  return { value, count, loss };
+}
+
 /**
  * 将新版 metric API 的 latency/loss 聚合序列还原成旧图表可消费的 PingRecord。
- *
- * latency 的 rollup 平均值仍把 -1 丢包样本算在分母里；已知同桶 loss 比例与 count
- * 时可由 `(avgAll * total + lost) / valid` 恢复成功样本均值。这样长时间窗口不会因
- * 少量丢包被人为拉低延迟曲线。
  */
 export function mergePingMetricSeries(series: PingMetricSeries[]): PingRecord[] {
   const lossSeries = new Map<string, PingMetricSeries>();
@@ -104,40 +126,15 @@ export function mergePingMetricSeries(series: PingMetricSeries[]): PingRecord[] 
     );
 
     for (const point of latency.points) {
-      const lossPoint = lossByTime.get(pointTimeKey(point.time));
-      const total = Math.max(point.count, lossPoint?.count ?? 0);
-      if (total <= 0) {
-        continue; // fill_empty 产生的空格，不伪造成丢包。
+      const merged = mergeLatencyPoint(point, lossByTime.get(pointTimeKey(point.time)));
+      if (merged) {
+        records.push({
+          task_id: taskId,
+          time: point.time,
+          client: latency.client,
+          ...merged,
+        });
       }
-
-      const fallbackLossRatio = point.value != null && point.value < 0 ? 1 : 0;
-      const lossRatio = Math.max(
-        0,
-        Math.min(1, lossPoint?.value ?? fallbackLossRatio),
-      );
-      const lost = Math.min(total, Math.max(0, Math.round(lossRatio * total)));
-      const valid = total - lost;
-
-      let value: number;
-      if (valid <= 0) {
-        value = -1;
-      } else if (point.value == null) {
-        // 有样本但 latency 为 null 只应出现在全丢包桶；防御性地跳过不完整响应。
-        continue;
-      } else if (lost > 0) {
-        value = (point.value * total + lost) / valid;
-      } else {
-        value = point.value;
-      }
-
-      records.push({
-        task_id: taskId,
-        time: point.time,
-        value,
-        client: latency.client,
-        count: total,
-        loss: lossRatio * 100,
-      });
     }
   }
 

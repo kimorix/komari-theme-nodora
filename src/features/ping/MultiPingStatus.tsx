@@ -12,80 +12,87 @@ import { formatHealthBucketTooltip } from "./pingBucketText";
 type MultiPingStatusDensity = "large" | "compact";
 type MultiPingMetric = "latency" | "loss";
 
+interface MetricView {
+  value: number | null;
+  color: string;
+  unit: string;
+  Bars: typeof LatencyBars;
+}
+
+function resolveMetricView(line: HomepagePingDisplayLine, metric: MultiPingMetric): MetricView {
+  // 数值是文字，用状态墨色；柱子颜色由 buckets 自己算，不受影响。
+  if (metric === "latency") {
+    return {
+      value: line.lastValue,
+      color: latencyInk(line.lastValue),
+      unit: "ms",
+      Bars: LatencyBars,
+    };
+  }
+  return { value: line.loss, color: lossInk(line.loss), unit: "%", Bars: QualityBars };
+}
+
+function formatMetric(value: number, metric: MultiPingMetric): string {
+  return metric === "latency" ? String(Math.round(value)) : value.toFixed(1);
+}
+
+const LOADING_TEXT = { full: "加载中", short: "..." } as const;
+const ERROR_TEXT = { full: "加载失败", short: "!" } as const;
+
+/** 还没有数值时写什么；加载与失败要和“确实没有样本”区分开。 */
+function describeMissing(
+  loadState: HomepagePingDisplayLine["loadState"],
+  style: "full" | "short",
+  emptyText: string,
+): string {
+  if (loadState === "pending") {
+    return LOADING_TEXT[style];
+  }
+  return loadState === "error" ? ERROR_TEXT[style] : emptyText;
+}
+
+function describeLine(line: HomepagePingDisplayLine): string {
+  if (line.isAssigned === false) {
+    return `${line.taskName} · 后台未绑定该服务器`;
+  }
+  const latency =
+    line.lastValue == null
+      ? describeMissing(line.loadState, "full", "无样本")
+      : `${formatMetric(line.lastValue, "latency")}ms`;
+  const loss =
+    line.loss == null
+      ? describeMissing(line.loadState, "full", "—")
+      : `${formatMetric(line.loss, "loss")}%`;
+  const stale = line.loadState === "error" && (line.lastValue != null || line.loss != null);
+  const staleNote = stale ? " · 刷新失败，显示上次数据" : "";
+  return `${line.taskName} · 延迟 ${latency} · 丢包 ${loss}${staleNote}`;
+}
+
+interface MultiPingMetricRowProps {
+  line: HomepagePingDisplayLine;
+  metric: MultiPingMetric;
+  density: MultiPingStatusDensity;
+  redrawKey: string;
+  /** 丢包列第一行左侧写一个“丢包”列名，其余行仍只放数值，宽度不变。 */
+  columnHead?: boolean;
+}
+
 const MultiPingMetricRow = memo(function MultiPingMetricRow({
   line,
   metric,
   density,
   redrawKey,
   columnHead = false,
-}: {
-  line: HomepagePingDisplayLine;
-  metric: MultiPingMetric;
-  density: MultiPingStatusDensity;
-  redrawKey: string;
-  /** 丢包列第一行左侧写一个“丢包”列名（审查 #9），其余行仍只放数值，宽度不变。 */
-  columnHead?: boolean;
-}) {
+}: MultiPingMetricRowProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  // 数值是文字，用状态墨色（DESIGN.md §2）；柱子颜色由 buckets 自己算，不受影响。
-  const latencyColor = latencyInk(line.lastValue);
-  const lossColor = lossInk(line.loss);
-  const isLoading = line.loadState === "pending";
-  const isError = line.loadState === "error";
-  const isUnassigned = line.isAssigned === false;
-  const staleError = isError && (line.lastValue != null || line.loss != null);
-  const latencyLabel =
-    isUnassigned
-      ? "后台未绑定"
-      : isLoading && line.lastValue == null
-      ? "加载中"
-      : isError && line.lastValue == null
-        ? "加载失败"
-        : line.lastValue == null
-          ? "无样本"
-          : `${Math.round(line.lastValue)}ms`;
-  const lossLabel =
-    isUnassigned
-      ? "后台未绑定"
-      : isLoading && line.loss == null
-      ? "加载中"
-      : isError && line.loss == null
-        ? "加载失败"
-        : line.loss == null
-          ? "—"
-          : `${line.loss.toFixed(1)}%`;
-  const hoveredBucket =
-    hoveredIndex == null ? null : (line.buckets[hoveredIndex] ?? null);
-  const tooltip = hoveredBucket
-    ? formatHealthBucketTooltip(hoveredBucket, metric)
-    : null;
-  const chartHeight = density === "compact" ? 9 : 11;
-  const value = metric === "latency" ? line.lastValue : line.loss;
-  const valueColor = metric === "latency" ? latencyColor : lossColor;
-  const unit = metric === "latency" ? "ms" : "%";
-  const waiting = isLoading && value == null;
-  const displayValue =
-    waiting
-      ? "..."
-      : isError && value == null
-        ? "!"
-        : value == null
-          ? "—"
-          : metric === "latency"
-            ? Math.round(value)
-            : value.toFixed(1);
+  const { value, color, unit, Bars } = resolveMetricView(line, metric);
+  const hoveredBucket = hoveredIndex == null ? undefined : line.buckets[hoveredIndex];
   return (
     <div
       className="multi-ping-metric-row"
       data-load-state={line.loadState ?? "ready"}
       data-assigned={line.isAssigned ? "true" : "false"}
-      title={
-        isUnassigned
-          ? `${line.taskName} · 后台未绑定该服务器`
-          : `${line.taskName} · 延迟 ${latencyLabel} · 丢包 ${lossLabel}${
-              staleError ? " · 刷新失败，显示上次数据" : ""
-            }`
-      }
+      title={describeLine(line)}
     >
       <div
         className={clsx(
@@ -101,37 +108,32 @@ const MultiPingMetricRow = memo(function MultiPingMetricRow({
         {metric === "latency" && (
           <span className="multi-ping-name-wrap">
             <span className="multi-ping-name">{line.taskName}</span>
-            {isUnassigned && <span className="multi-ping-unassigned">未绑定</span>}
+            {line.isAssigned === false && <span className="multi-ping-unassigned">未绑定</span>}
           </span>
         )}
         <strong
           className="multi-ping-value tabular"
-          style={{
-            color: value == null ? "var(--text-tertiary)" : valueColor,
-          }}
+          style={{ color: value == null ? "var(--text-tertiary)" : color }}
         >
-          {displayValue}
-          {value != null && <small>{unit}</small>}
+          {value == null ? (
+            describeMissing(line.loadState, "short", "—")
+          ) : (
+            <>
+              {formatMetric(value, metric)}
+              <small>{unit}</small>
+            </>
+          )}
         </strong>
       </div>
       <span className="multi-ping-buckets">
-        {metric === "latency" ? (
-          <LatencyBars
-            buckets={line.buckets}
-            redrawKey={redrawKey}
-            height={chartHeight}
-            onHoverIndex={setHoveredIndex}
-          />
-        ) : (
-          <QualityBars
-            buckets={line.buckets}
-            redrawKey={redrawKey}
-            height={chartHeight}
-            onHoverIndex={setHoveredIndex}
-          />
-        )}
+        <Bars
+          buckets={line.buckets}
+          redrawKey={redrawKey}
+          height={density === "compact" ? 9 : 11}
+          onHoverIndex={setHoveredIndex}
+        />
         <HealthBucketTooltip
-          text={tooltip}
+          text={hoveredBucket ? formatHealthBucketTooltip(hoveredBucket, metric) : null}
           index={hoveredIndex}
           count={line.buckets.length}
         />
