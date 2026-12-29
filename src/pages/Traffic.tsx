@@ -2,42 +2,42 @@ import { Fragment, Suspense, lazy, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { ArrowDown, ArrowUp, ChevronDown, ChevronLeft, CircleAlert, Info, RefreshCw } from "lucide-react";
 import "@/styles/subpage-panel.css";
-import "@/styles/cost-summary.css";
-import "@/styles/traffic-stats.css";
-import "@/styles/traffic-table.css";
+import "@/features/billing/styles/cost-summary.css";
+import "@/features/traffic/styles/traffic-stats.css";
+import "@/features/traffic/styles/traffic-table.css";
 import { Flag } from "@/components/ui/Flag";
-import { Spinner } from "@/components/ui/Spinner";
+import { Spinner } from "@/components/feedback/Spinner";
 import { useMinuteClock } from "@/hooks/useClock";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { MOBILE_VIEWPORT_QUERY } from "@/utils/mediaQuery";
-import { useTodayTrafficStats } from "@/hooks/useTodayTrafficStats";
+import { useTodayTrafficStats } from "@/features/traffic/hooks/useTodayTrafficStats";
 import {
   useYesterdaySamePeriodStats,
   useYesterdayTrafficStats,
   type WindowTrafficResult,
-} from "@/hooks/useYesterdayTrafficStats";
-import { TrafficCompareBadge } from "@/components/traffic/TrafficCompareBadge";
-import { TodayTrafficSummaryMobile } from "@/components/traffic/TodayTrafficSummaryMobile";
+} from "@/features/traffic/hooks/useYesterdayTrafficStats";
+import { TrafficCompareBadge } from "@/features/traffic/TrafficCompareBadge";
+import { TodayTrafficSummaryMobile } from "@/features/traffic/TodayTrafficSummaryMobile";
 import {
   PeakSummaryDesktop,
   TodayTrafficSummaryDesktop,
   type PeakPick,
-} from "@/components/traffic/TrafficSummaryDesktop";
+} from "@/features/traffic/TrafficSummaryDesktop";
 import { InfoTip } from "@/components/ui/InfoTip";
-import { summarizeYesterday } from "@/utils/yesterdaySummary";
+import { summarizeYesterday } from "@/features/traffic/model/yesterdaySummary";
 import {
   describeCompareBasis,
   resolveCompareBaseline,
   type CompareBaseline,
-} from "@/utils/samePeriodCompare";
-import { useVisibleNodes } from "@/hooks/useVisibleNodes";
+} from "@/features/traffic/model/samePeriodCompare";
+import { useVisibleNodes } from "@/features/nodes/hooks/useVisibleNodes";
 import {
   CLOCK_TIME_FORMATTER,
   formatByteRateLabel,
   formatBytes,
 } from "@/utils/format";
 import type { NodeInfo } from "@/types/komari";
-import type { TodayTrafficSample, TodayTrafficStat } from "@/utils/trafficStats";
+import type { TodayTrafficSample, TodayTrafficStat } from "@/features/traffic/model/trafficStats";
 
 const DAY_FORMATTER = new Intl.DateTimeFormat("zh-CN", {
   month: "long",
@@ -46,7 +46,7 @@ const DAY_FORMATTER = new Intl.DateTimeFormat("zh-CN", {
 });
 
 const TrafficRateChart = lazy(() =>
-  import("@/components/traffic/TrafficRateChart").then((module) => ({
+  import("@/features/traffic/TrafficRateChart").then((module) => ({
     default: module.TrafficRateChart,
   })),
 );

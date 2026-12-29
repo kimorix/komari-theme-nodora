@@ -19,11 +19,11 @@ import {
   getStoreStatusSnapshot,
   type HomeNodeSummary,
   type NodeOnlineSummary,
-} from "@/services/wsStore";
+} from "@/services/websocket/wsStore";
 import type { NodeInfo, NodeMetrics, TrafficTrendSample } from "@/types/komari";
 
 // 组件不直接依赖 store 实现：首页“立即重试”经这里取用。
-export { retryNodeInfoNow } from "@/services/wsStore";
+export { retryNodeInfoNow } from "@/services/websocket/wsStore";
 
 const noopUnsubscribe = () => undefined;
 

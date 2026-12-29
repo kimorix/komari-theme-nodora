@@ -3,16 +3,16 @@ import { Link, useParams, useSearchParams } from "react-router";
 import { Check, Link2 } from "lucide-react";
 import "uplot/dist/uPlot.min.css";
 import "@/styles/subpage-panel.css";
-import "@/styles/instance-charts-ip.css";
-import "@/styles/instance-detail.css";
-import "@/styles/instance-detail-body.css";
-import { InstanceDetails } from "@/components/instance/InstanceDetails";
-import { PingChart } from "@/components/instance/PingChart";
-import { LoadChart } from "@/components/instance/LoadChart";
-import { IpInfoPanel } from "@/components/instance/IpInfoPanel";
-import { InstanceHeaderBar } from "@/components/instance/InstanceHeaderBar";
-import { InstanceHero } from "@/components/instance/InstanceHero";
-import { InstanceKpis } from "@/components/instance/InstanceKpis";
+import "@/features/instance/styles/instance-charts-ip.css";
+import "@/features/instance/styles/instance-detail.css";
+import "@/features/instance/styles/instance-detail-body.css";
+import { InstanceDetails } from "@/features/instance/InstanceDetails";
+import { PingChart } from "@/features/charts/PingChart";
+import { LoadChart } from "@/features/charts/LoadChart";
+import { IpInfoPanel } from "@/features/ip-profile/IpInfoPanel";
+import { InstanceHeaderBar } from "@/features/instance/InstanceHeaderBar";
+import { InstanceHero } from "@/features/instance/InstanceHero";
+import { InstanceKpis } from "@/features/instance/InstanceKpis";
 import {
   DEFAULT_INSTANCE_TAB,
   formatRangeParam,
@@ -20,18 +20,18 @@ import {
   parseRangeParam,
   pickRange,
   type InstanceTab,
-} from "@/components/instance/instanceUrlState";
-import { InstanceSkeleton } from "@/components/ui/PageSkeleton";
+} from "@/features/instance/instanceUrlState";
+import { InstanceSkeleton } from "@/components/feedback/PageSkeleton";
 import {
   buildLoadTimeRangeOptions,
   buildPingTimeRangeOptions,
-} from "@/components/instance/chartShared";
-import { usePublicConfig } from "@/hooks/usePublicConfig";
+} from "@/features/charts/chartShared";
+import { usePublicConfig } from "@/features/settings/usePublicConfig";
 import { useAuth } from "@/hooks/useAuth";
 import { useNodeMeta, useNodeStoreStatus } from "@/hooks/useNode";
-import { useThemeSettings } from "@/hooks/useThemeSettings";
-import { useIpInfo } from "@/hooks/useIpInfo";
-import { usePageTitle } from "@/hooks/useSiteMetadata";
+import { useThemeSettings } from "@/features/settings/useThemeSettings";
+import { useIpInfo } from "@/features/ip-profile/useIpInfo";
+import { usePageTitle } from "@/app/shell/useSiteMetadata";
 
 const DEFAULT_PING_HOURS = 4;
 type TimeRangeOption = ReturnType<typeof buildLoadTimeRangeOptions>[number];

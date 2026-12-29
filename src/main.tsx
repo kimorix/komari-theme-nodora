@@ -2,12 +2,12 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/inter";
 import "./styles/index.css";
-import { App } from "./App";
+import { App } from "@/app/App";
 import { authQueryOptions } from "./hooks/useAuth";
-import { publicConfigQueryOptions } from "./hooks/usePublicConfig";
-import { queryClient } from "./services/queryClient";
+import { publicConfigQueryOptions } from "@/features/settings/usePublicConfig";
+import { queryClient } from "@/services/http/queryClient";
 import { runWhenIdle } from "./utils/idle";
-import { pruneExpiredIpProfileCache } from "./utils/ipProfile";
+import { pruneExpiredIpProfileCache } from "@/features/ip-profile/ipProfileModel";
 import { whenStylesReady } from "./utils/stylesReady";
 import {
   isAdminPath,
@@ -33,7 +33,7 @@ function runStartupMaintenance() {
 
 async function bootstrap() {
   if (isAdminPath(window.location.pathname)) {
-    const { AdminRecovery } = await import("./components/shell/AdminRecovery");
+    const { AdminRecovery } = await import("@/app/shell/AdminRecovery");
     await whenStylesReady();
     window.__nodoraBooted = true;
     createRoot(root).render(

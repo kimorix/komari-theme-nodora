@@ -1,15 +1,15 @@
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./surface.css";
-@import "./home-overview.css";
-@import "./home.css";
-@import "./home-filter-states.css";
-@import "./traffic-compare.css";
-@import "./yesterday-top.css";
-@import "./home-alerts.css";
-@import "./node-card.css";
-@import "./node-card-widgets.css";
-@import "./node-traffic-popover.css";
+@import "../features/nodes/home/styles/home-overview.css";
+@import "../features/nodes/home/styles/home.css";
+@import "../features/nodes/home/styles/home-filter-states.css";
+@import "../features/traffic/styles/traffic-compare.css";
+@import "../features/nodes/home/styles/yesterday-top.css";
+@import "../features/reminders/styles/home-alerts.css";
+@import "../features/nodes/cards/styles/node-card.css";
+@import "../features/nodes/cards/styles/node-card-widgets.css";
+@import "../features/traffic/styles/node-traffic-popover.css";
 @import "./os-logo.css";
 @import "./numeric.css";
 

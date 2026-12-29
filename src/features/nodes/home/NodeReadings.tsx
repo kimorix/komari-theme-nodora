@@ -1,0 +1,143 @@
+import { TriangleAlert } from "lucide-react";
+import { percentage, resourceLabel } from "@/features/nodes/model/dashboard";
+import { usageInkTone } from "@/features/nodes/model/metricTone";
+import type { YesterdayUsage } from "@/features/traffic/model/yesterdayUsage";
+import { Resource } from "./HomeOverviewCards";
+import { worstLoss, type PingRow, type StyledCardModel } from "@/features/nodes/cards/shared";
+
+interface Readings {
+  model: StyledCardModel;
+}
+
+export function NodeState({ model, rows }: Readings & { rows: PingRow[] }) {
+  const worst = worstLoss(rows);
+  if (!model.node || !model.isOnline) {
+    return <span className="lp-status">待上报</span>;
+  }
+  if (worst && worst.loss != null && worst.loss >= 1) {
+    return (
+      <span className="lp-status is-loss" title={worst.label}>
+        <TriangleAlert size={14} /> 丢包 {worst.loss.toFixed(1)}%
+      </span>
+    );
+  }
+  return (
+    <span className="lp-status">
+      <i className="lp-dot" />
+      在线
+    </span>
+  );
+}
+
+export function NodeResources({ node: n }: { node: NonNullable<StyledCardModel["node"]> }) {
+  return (
+    <div className="lp-tiles">
+      <Resource tone="cpu" label="CPU" value={n.cpuPct} detail={`${n.cpu_cores || "—"} 核`} />
+      <Resource
+        tone="ram"
+        label="内存"
+        value={percentage(n.ramUsed, n.ramTotal)}
+        detail={resourceLabel(n.ramUsed, n.ramTotal)}
+      />
+      <Resource
+        tone="disk"
+        label="磁盘"
+        value={percentage(n.diskUsed, n.diskTotal)}
+        detail={resourceLabel(n.diskUsed, n.diskTotal)}
+      />
+    </div>
+  );
+}
+
+interface UsageProps extends Readings {
+  showTotal?: boolean;
+  expanded?: boolean;
+  todayLabel?: string | null;
+  yesterday?: YesterdayUsage | null;
+}
+
+export function UsageMeter({
+  model,
+  showTotal = true,
+  expanded = false,
+  todayLabel,
+  yesterday,
+}: UsageProps) {
+  if (!model.node) {
+    return null;
+  }
+  const { traffic, trafficReset, monthly, cumulativeLabel } = model;
+  const [used, limit] = traffic.detail.split(" / ");
+  const total = showTotal && (
+    <span>
+      累计 <b>{cumulativeLabel}</b>
+    </span>
+  );
+  const label = monthly ? "月流量" : "计费用量";
+  const hint = monthly ? traffic.typeLabel : `${traffic.typeLabel} · 暂无当期基线，按累计计费`;
+  return (
+    <section className="lp-usage" title={hint}>
+      {expanded && (
+        <h2>
+          {label}
+          {trafficReset && <small title={trafficReset.title}>每月 {trafficReset.day} 日重置</small>}
+        </h2>
+      )}
+      <div className="lp-split">
+        <span>
+          {!expanded && label} <b>{used}</b> / {limit}
+        </span>
+        {!expanded && total}
+      </div>
+      <div className="lp-bar" data-level={usageInkTone(traffic.fraction * 100)} aria-hidden>
+        <i style={{ width: `${traffic.fraction * 100}%` }} />
+      </div>
+      {expanded ? (
+        <div className="lp-split">
+          <span>
+            剩余 <b>{traffic.remainingLabel}</b>
+          </span>
+          {total}
+        </div>
+      ) : (
+        <div className="lp-usage-sub">
+          <span className="lp-usage-sub-left">
+            {todayLabel && (
+              <>
+                <span>
+                  今日 <b>{todayLabel}</b>
+                </span>
+                <span className="lp-sep" aria-hidden>
+                  ·
+                </span>
+              </>
+            )}
+            {yesterday && (
+              <>
+                <span title={yesterday.incomplete ? "昨日采样不足一整天，实际用量可能更高" : "昨日全天用量"}>
+                  昨日{" "}
+                  <b>
+                    {yesterday.incomplete && "≥ "}
+                    {yesterday.label}
+                  </b>
+                </span>
+                <span className="lp-sep" aria-hidden>
+                  ·
+                </span>
+              </>
+            )}
+            <span>
+              剩余 <b>{traffic.remainingLabel}</b>
+            </span>
+          </span>
+          <span
+            className="lp-usage-sub-right"
+            title={`${traffic.typeLabel}${trafficReset ? ` · ${trafficReset.title}` : ""}`}
+          >
+            {trafficReset ? trafficReset.label : traffic.typeLabel}
+          </span>
+        </div>
+      )}
+    </section>
+  );
+}

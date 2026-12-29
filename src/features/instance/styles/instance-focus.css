@@ -1,0 +1,378 @@
+@import "../../nodes/home/styles/dashboard-base.css";
+
+.instance-page:has(.focus-layout) {
+  max-width: 1320px;
+  margin-inline: auto;
+  font-variant-numeric: tabular-nums;
+}
+.focus-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 14px 0;
+}
+.focus-strip div {
+  padding-inline: 10%;
+  border-left: 1px solid var(--border);
+}
+.focus-strip div:first-child {
+  padding-left: 0;
+  border: none;
+}
+.focus-strip dt,
+.focus-strip small,
+.focus-meta,
+.focus-picker small,
+.focus-network {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.focus-strip dd {
+  font: 640 27px/1.25 var(--font-numeric);
+  margin-top: 7px;
+}
+.focus-layout {
+  display: grid;
+  grid-template-columns: minmax(238px, 25%) minmax(0, 1fr);
+  gap: 18px;
+}
+.focus-layout[data-single="true"] {
+  grid-template-columns: 1fr;
+}
+.focus-layout .lp-panel {
+  border-radius: var(--radius-lg);
+}
+.focus-picker {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.focus-picker label,
+.focus-picker button,
+.focus-meta,
+.focus-meta > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.focus-picker label {
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  padding: 0 12px;
+  color: var(--text-secondary);
+  background: var(--surface-sunken);
+}
+.focus-picker input {
+  min-width: 0;
+  flex: 1;
+  font-size: 14px;
+}
+.focus-picker label {
+  border: 1px solid color-mix(in srgb, var(--text-secondary) 78%, var(--surface));
+}
+/* 焦点画在带边框的外框上，输入框自身不再描一圈。 */
+.focus-picker input:focus-visible {
+  outline: none;
+}
+.focus-picker label:has(input:focus-visible) {
+  border-color: var(--lp-orange-ink);
+  box-shadow: 0 0 0 1px var(--lp-orange-ink);
+}
+.focus-picker > div {
+  position: relative;
+  flex: 1 1 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.focus-picker button {
+  text-align: left;
+  width: 100%;
+  padding: 16px 12px;
+  min-height: 76px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+}
+.focus-picker button:hover {
+  background: var(--surface-sunken);
+}
+.focus-picker button[aria-current] {
+  color: var(--lp-orange-ink);
+  background: color-mix(in srgb, var(--lp-orange) 11%, transparent);
+}
+.focus-picker button > span:nth-child(2),
+.focus-picker small,
+.focus-ping div > span:first-child,
+.focus-board h1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.focus-picker small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+}
+.focus-picker .lp-dot {
+  flex: none;
+  margin-left: auto;
+}
+.focus-picker .lp-dot[data-online="false"] {
+  background: var(--status-offline);
+}
+.focus-picker .lp-dot[data-online="null"] {
+  background: var(--text-tertiary);
+}
+.focus-board {
+  padding: 30px;
+}
+.focus-board h1 {
+  font-size: 24px;
+  font-weight: 670;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.focus-board .lp-identity {
+  flex: 0 1 auto;
+}
+.focus-board .lp-logo > :is(.lp-status, .offline-badge) {
+  margin-left: auto;
+}
+.focus-meta {
+  flex-wrap: wrap;
+  margin: 16px 0 22px;
+  gap: 6px 16px;
+}
+.focus-meta > span + span {
+  padding-left: 15px;
+  border-left: 1px solid var(--border);
+}
+.focus-meta b {
+  color: var(--text-primary);
+  font-weight: 640;
+}
+.focus-meta .uptime-badge.is-compact {
+  padding: 0;
+  border: none;
+  background: none;
+}
+.focus-board .lp-tiles {
+  padding: 20px 24px;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
+  gap: 5%;
+}
+.focus-board .lp-tile {
+  gap: 12px;
+  font-size: 14px;
+}
+.focus-board .lp-tile b {
+  font-size: 23px;
+}
+.focus-board .lp-bar:not([data-level]) i {
+  background: var(--lp-orange);
+}
+.focus-board .lp-chart {
+  margin-top: 25px;
+}
+.focus-board .lp-plot {
+  height: 140px;
+}
+.focus-board .lp-up {
+  color: var(--lp-orange);
+}
+.focus-board .lp-down {
+  color: var(--lp-blue);
+}
+.focus-network {
+  display: flex;
+  gap: 7%;
+  border-top: 1px solid var(--border);
+  margin-top: 26px;
+  padding-top: 22px;
+}
+.focus-network > section {
+  flex: 1;
+  min-width: 0;
+}
+.focus-network h2 {
+  color: var(--text-primary);
+  margin-bottom: 15px;
+}
+.focus-ping > div {
+  display: grid;
+  grid-template-columns: 30% minmax(0, 1fr) 60px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 13px;
+}
+.focus-ping .sc-pingbars {
+  gap: 2px;
+  align-items: center;
+  justify-content: space-between;
+  --latency-excellent: var(--lp-mint);
+  --latency-good: var(--lp-line);
+}
+.focus-ping .sc-pingbars i {
+  min-width: 0;
+  max-width: 4px;
+}
+.focus-board[data-offline="true"] .sc-pingbars {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.focus-ping b {
+  color: var(--text-primary);
+  text-align: right;
+}
+.focus-board .lp-usage > div:first-of-type b {
+  font-size: 28px;
+}
+.focus-board .lp-usage .lp-bar {
+  margin-block: 13px;
+  height: 7px;
+}
+@media (max-width: 1000px) {
+  .focus-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .focus-layout .focus-picker {
+    background: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+  .focus-picker label:has(input:placeholder-shown),
+  .focus-picker small,
+  .focus-picker .lp-dot {
+    display: none;
+  }
+  .focus-picker > div {
+    display: flex;
+    gap: 8px;
+    flex: auto;
+    scrollbar-width: none;
+  }
+  .focus-picker button {
+    width: auto;
+    max-width: 175px;
+    flex: none;
+    padding: 0 12px;
+    font-size: 13px;
+    gap: 7px;
+    min-height: 44px;
+    border: 1px solid var(--border);
+    background: var(--surface-a, var(--surface));
+  }
+  .focus-picker button[aria-current] {
+    border-color: var(--lp-orange);
+  }
+  .focus-strip dd {
+    font-size: 20px;
+  }
+}
+@media (max-width: 720px) {
+  .focus-board {
+    padding: 16px;
+  }
+  .focus-board h1 {
+    font-size: 20px;
+  }
+  .focus-board .lp-flag {
+    flex: none;
+  }
+  .focus-board .lp-logo:has(.offline-badge, .is-loss) {
+    flex-wrap: wrap;
+  }
+  .focus-board .lp-logo:has(.offline-badge, .is-loss) .lp-identity {
+    flex: 1 1 45%;
+  }
+  .focus-meta {
+    margin: 14px 0 18px;
+    padding: 10px 0;
+    gap: 8px 0;
+    border-block: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .focus-meta > span {
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .focus-meta > span + span {
+    padding-left: 14px;
+  }
+  .focus-meta > .is-note {
+    flex-basis: 100%;
+  }
+  .focus-meta > .is-note + span {
+    padding-left: 0;
+    border-left: none;
+  }
+  .focus-meta :is(b, .uptime-badge.is-compact) {
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  /* 胶囊自带的左右内边距会让数值比上方标签缩进一截 */
+  .focus-meta .uptime-badge.is-compact .uptime-badge-main {
+    padding-inline: 0;
+  }
+  .focus-board .lp-tiles {
+    padding: 0;
+    background: none;
+  }
+  .focus-board .lp-tile {
+    font-size: 12px;
+    gap: 8px 2px;
+  }
+  .focus-board .lp-tile b {
+    font-size: 16px;
+  }
+  .focus-board .lp-chart {
+    margin-top: 15px;
+  }
+  .focus-board .lp-plot {
+    height: 95px;
+  }
+  .focus-network {
+    flex-direction: column;
+    margin-top: 14px;
+    padding-top: 11px;
+    font-size: 12px;
+  }
+  .focus-network h2 {
+    margin-bottom: 8px;
+  }
+  .focus-ping > div {
+    margin-top: 8px;
+  }
+  .focus-ping {
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 11px;
+    padding-bottom: 13px;
+  }
+  .focus-board .lp-usage > div:first-of-type b {
+    font-size: 21px;
+  }
+  .focus-board .lp-usage .lp-bar {
+    margin-block: 7px;
+  }
+}
+@media (max-width: 370px) {
+  .focus-board .lp-tile {
+    grid-template-columns: 1fr;
+  }
+  .focus-board .lp-tile b {
+    text-align: left;
+  }
+  .focus-board .lp-logo {
+    flex-wrap: wrap;
+  }
+  .focus-board .lp-identity {
+    flex: 1 1 45%;
+  }
+}

@@ -4,7 +4,7 @@ import {
   persistAppearance as persistAppearanceToStorage,
   readStoredAppearance,
 } from "@/utils/appearanceStorage";
-import type { Appearance } from "@/utils/themeSettings";
+import type { Appearance } from "@/features/settings/themeSettings";
 
 type ResolvedAppearance = "light" | "dark";
 const SYSTEM_DARK_QUERY = "(prefers-color-scheme: dark)";

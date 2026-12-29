@@ -1,14 +1,14 @@
 import { lazy, Suspense } from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
-import { NodeGrid } from "@/components/node/NodeGrid";
-import { UndoToastHost } from "@/components/shell/UndoToast";
-import { useHomeIpProfileRequested } from "@/components/instance/ipProfileNav";
-import { Spinner } from "@/components/ui/Spinner";
+import { NodeGrid } from "@/features/nodes/home/NodeGrid";
+import { UndoToastHost } from "@/features/nodes/toolbar/UndoToast";
+import { useHomeIpProfileRequested } from "@/features/ip-profile/ipProfileNav";
+import { Spinner } from "@/components/feedback/Spinner";
 import { useAuth } from "@/hooks/useAuth";
-import { useThemeSettings } from "@/hooks/useThemeSettings";
+import { useThemeSettings } from "@/features/settings/useThemeSettings";
 
 const HomeIpProfile = lazy(() =>
-  import("@/components/instance/IpProfileSheet").then((module) => ({ default: module.HomeIpProfile })),
+  import("@/features/ip-profile/IpProfileSheet").then((module) => ({ default: module.HomeIpProfile })),
 );
 
 const ThemeManage = lazy(() =>

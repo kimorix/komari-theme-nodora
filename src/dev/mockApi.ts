@@ -1,5 +1,5 @@
-import { getTrafficPeriodStart } from "@/utils/trafficBaseline";
-import { getTrafficResetDisplay } from "@/utils/trafficReset";
+import { getTrafficPeriodStart } from "@/features/traffic/model/trafficBaseline";
+import { getTrafficResetDisplay } from "@/features/traffic/model/trafficReset";
 import { mockIpProfileFetch } from "./mockIpProfile";
 import { GIB, MIB, TIB, nodes } from "./mockNodes";
 

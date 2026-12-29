@@ -13,17 +13,17 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, EyeOff, RefreshCw, Save, Search, SlidersHorizontal } from "lucide-react";
 import { clsx } from "clsx";
 import "@/styles/subpage-panel.css";
-import "@/styles/theme-admin-controls.css";
-import "@/styles/theme-manage.css";
-import { InstancePanel } from "@/components/instance/InstancePanel";
-import { TrafficResetConfigPanel } from "@/components/theme/TrafficResetConfigPanel";
-import { Spinner } from "@/components/ui/Spinner";
-import { usePublicConfig } from "@/hooks/usePublicConfig";
+import "@/features/settings/styles/theme-admin-controls.css";
+import "@/features/settings/styles/theme-manage.css";
+import { InstancePanel } from "@/components/layout/InstancePanel";
+import { TrafficResetConfigPanel } from "@/features/settings/TrafficResetConfigPanel";
+import { Spinner } from "@/components/feedback/Spinner";
+import { usePublicConfig } from "@/features/settings/usePublicConfig";
 import { useAdminEntryPath } from "@/hooks/useAdminEntryPath";
 import { useHourlyClock } from "@/hooks/useClock";
-import { queryClient } from "@/services/queryClient";
+import { queryClient } from "@/services/http/queryClient";
 import { ApiRequestError, getAdminClients, getAdminPingTasks } from "@/services/api";
-import { updateThemeSettings, type StoredThemeSettings } from "@/services/themeSettingsStore";
+import { updateThemeSettings, type StoredThemeSettings } from "@/features/settings/themeSettingsStore";
 import type { ThemeSettings } from "@/types/komari";
 import {
   type BackgroundPosition,
@@ -31,9 +31,9 @@ import {
   normalizeBackgroundUrl,
   parseBackgroundAlignment,
 } from "@/utils/background";
-import { calculateCostPremiumAmount, isCostRateApiUrlValid } from "@/utils/cost";
-import { normalizeNodeIdentityList } from "@/utils/nodeIdentity";
-import { type MultiPingNodeRoutes } from "@/utils/carrierRoutes";
+import { calculateCostPremiumAmount, isCostRateApiUrlValid } from "@/features/billing/cost";
+import { normalizeNodeIdentityList } from "@/features/nodes/model/nodeIdentity";
+import { type MultiPingNodeRoutes } from "@/features/ping/carrierRoutes";
 import {
   findIncompleteHomepageMultiPingNodeTaskIds,
   HOMEPAGE_MULTI_PING_TASK_COUNT,
@@ -43,12 +43,12 @@ import {
   type HomepageMultiPingNodeLabels,
   type HomepageMultiPingNodeTaskIds,
   type HomepagePingTaskBindings,
-} from "@/utils/pingTasks";
+} from "@/features/ping/pingTasks";
 import {
   DEFAULT_THEME_SETTINGS,
   normalizeThemeSettings,
   type ResolvedThemeSettings,
-} from "@/utils/themeSettings";
+} from "@/features/settings/themeSettings";
 import {
   localDateInputMax,
   sortTasks,
@@ -63,17 +63,17 @@ import {
   draftToSettings,
   EMPTY_ADMIN_CLIENTS,
   EMPTY_ASSIGNED_CLIENTS,
-} from "./theme-manage/model";
-import { BackgroundPanel } from "./theme-manage/BackgroundPanel";
-import { HomeBehaviorPanel } from "./theme-manage/HomeBehaviorPanel";
-import { CardFieldsPanel } from "./theme-manage/CardFieldsPanel";
-import { DetailPanel } from "./theme-manage/DetailPanel";
-import { CostPanel } from "./theme-manage/CostPanel";
-import { TaskBindingSection } from "./theme-manage/TaskBindingSection";
-import { DefaultViewPanel } from "./theme-manage/DefaultViewPanel";
-import { PremiumPanel } from "./theme-manage/PremiumPanel";
-import { useCostPremiumBasis } from "./theme-manage/useCostPremiumBasis";
-import { MultiPingNodeConfigControl } from "./theme-manage/MultiPingNodeConfigControl";
+} from "@/features/settings/manage/model";
+import { BackgroundPanel } from "@/features/settings/manage/BackgroundPanel";
+import { HomeBehaviorPanel } from "@/features/settings/manage/HomeBehaviorPanel";
+import { CardFieldsPanel } from "@/features/settings/manage/CardFieldsPanel";
+import { DetailPanel } from "@/features/settings/manage/DetailPanel";
+import { CostPanel } from "@/features/settings/manage/CostPanel";
+import { TaskBindingSection } from "@/features/settings/manage/TaskBindingSection";
+import { DefaultViewPanel } from "@/features/settings/manage/DefaultViewPanel";
+import { PremiumPanel } from "@/features/settings/manage/PremiumPanel";
+import { useCostPremiumBasis } from "@/features/settings/manage/useCostPremiumBasis";
+import { MultiPingNodeConfigControl } from "@/features/settings/manage/MultiPingNodeConfigControl";
 
 export function ThemeManage() {
   const now = useHourlyClock();

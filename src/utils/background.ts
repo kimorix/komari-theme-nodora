@@ -1,4 +1,4 @@
-import type { Appearance } from "@/utils/themeSettings";
+import type { Appearance } from "@/features/settings/themeSettings";
 
 type ResolvedAppearance = Exclude<Appearance, "system">;
 

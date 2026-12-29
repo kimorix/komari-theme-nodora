@@ -76,6 +76,14 @@ export default defineConfig({
   },
   test: {
     include: ["tests/**/*.test.{ts,tsx}"],
+    setupFiles: ["tests/support/setup.ts"],
+    coverage: {
+      provider: "v8",
+      // 口径固定：全部生产源码都算，只去掉开发用模拟后端与类型声明。
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/dev/**", "src/**/*.d.ts"],
+      reporter: ["text-summary", "json-summary"],
+    },
   },
   build: {
     // 与 CSS 实际基线对齐:全站大量 color-mix()/oklch(需 Chrome 111 / Safari 16.2+),

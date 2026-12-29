@@ -1,4 +1,4 @@
-import { isAppearance, type Appearance } from "@/utils/themeSettings";
+import { isAppearance, type Appearance } from "@/features/settings/themeSettings";
 
 /**
  * 外观偏好的本地存储键。以前用的是裸键 `appearance`,

@@ -113,7 +113,7 @@ VALID_FILTER='(.v == 1) and (.t | type == "number")
   and ([(.["4"] // {}), (.["6"] // {})] | all(type == "object" and (to_entries | all(.value | type == "string" and test("^[ynox](:[A-Z]{2})?$")))))
   and ((keys - ["v", "t", "4", "6"]) | length == 0)'
 
-# 换掉旧块（可能有多块，含历史两字母前缀），保留站长原来的备注，新块追加在末尾。与 src/utils/streamCheck.ts 的剥离规则一致。
+# 换掉旧块（可能有多块，含历史两字母前缀），保留站长原来的备注，新块追加在末尾。与 src/features/ip-profile/streamCheck.ts 的剥离规则一致。
 REMARK_FILTER='((. // "") | gsub("\\s*\\[(?:nodora|[a-z]{2})-stream:v1\\][\\s\\S]*?\\[/(?:nodora|[a-z]{2})-stream\\]"; ""))
   | if . == "" then $block else . + "\n" + $block end'
 
