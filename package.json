@@ -17,7 +17,7 @@
     "test": "vitest run --config test/vitest.config.ts",
     "test:watch": "vitest --config test/vitest.config.ts",
     "test:coverage": "vitest run --config test/vitest.config.ts --coverage",
-    "test:scripts": "python3 -m unittest discover -s test/scripts && bash test/scripts/stream-sync.test.sh",
+    "test:scripts": "bash test/scripts/stream-sync.test.sh",
     "release": "node scripts/release.mjs"
   },
   "dependencies": {

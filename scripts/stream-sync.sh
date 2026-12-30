@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Nodora 流媒体解锁同步器（首选方案）：不需要 SSH，借 Komari 自带的「远程执行」让各节点
+# Nodora 流媒体解锁同步器：不需要 SSH，借 Komari 自带的「远程执行」让各节点
 # 自己跑 stream-check.sh，再把结果写回节点 public_remark 末尾的 [nodora-stream:v1]…[/nodora-stream] 标记块。
 # 平时由 .github/workflows/stream-check.yml 每 6 小时在 GitHub Actions 上运行，也可以在任意装了
 # bash + curl + jq 的机器上手动运行。
@@ -108,7 +108,7 @@ node_label() {
       else ((.name // "") | if . == "" then $u[0:8] else . end) end' "$WORK/clients"
 }
 
-# 只接受脚本约定的格式（与 stream-collect.sh 相同），防止节点被篡改后往公开备注里塞任意内容。
+# 只接受脚本约定的格式，防止节点被篡改后往公开备注里塞任意内容。
 VALID_FILTER='(.v == 1) and (.t | type == "number")
   and ([(.["4"] // {}), (.["6"] // {})] | all(type == "object" and (to_entries | all(.value | type == "string" and test("^[ynox](:[A-Z]{2})?$")))))
   and ((keys - ["v", "t", "4", "6"]) | length == 0)'

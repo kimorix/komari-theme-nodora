@@ -1,8 +1,0 @@
-[Unit]
-Description=Snapshot monthly traffic baselines for Nodora theme
-After=komari.service
-Wants=komari.service
-
-[Service]
-Type=oneshot
-ExecStart=/usr/bin/python3 /opt/komari/traffic-baseline.py

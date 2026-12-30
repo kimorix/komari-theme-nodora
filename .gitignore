@@ -30,7 +30,6 @@ coverage/
 
 # Local reference checkouts
 komari-main/
-komari-theme-purcarte-main/
 
 # 内部开发文档只留本地；README 用到的图片与面向使用者的教程除外
 /docs/*
@@ -39,8 +38,3 @@ komari-theme-purcarte-main/
 /AGENTS.md
 /CLAUDE.md
 /DESIGN.md
-
-# Server helper scripts: real config never goes into git
-scripts/services/config.json
-scripts/services/vnstat-offsets.json
-scripts/services/push_secret
