@@ -149,7 +149,7 @@
   font-size: 12px;
   white-space: nowrap;
 }
-.lp-status.is-loss {
+.lp-status.is-alert {
   color: var(--ink-warn);
 }
 .lp-logo {

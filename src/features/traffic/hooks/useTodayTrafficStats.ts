@@ -5,6 +5,7 @@
 // 需要“只在某时查”（如弹层只在打开时查），调用方把 enabled 传进来即可。
 import { queryOptions, useQuery, type QueryClient } from "@tanstack/react-query";
 import { useMinuteClock } from "@/hooks/useClock";
+import type { LoadRecord } from "@/types/komari";
 import { fetchBatchedLoadRecords } from "./loadRecordsBatch";
 import {
   getTodayTrafficRecordRangeHours,
@@ -100,6 +101,7 @@ export async function loadRecordFallback(
   endMs: number,
   signal: AbortSignal,
   mode: TodayTrafficQueryMode,
+  onRecords?: (uuid: string, records: LoadRecord[]) => void,
 ): Promise<Pick<TodayTrafficStatsResponse, "rows" | "samplesByUuid">> {
   throwIfSignalAborted(signal);
   const rows: TodayTrafficStat[] = [];
@@ -123,6 +125,7 @@ export async function loadRecordFallback(
       }
       continue;
     }
+    onRecords?.(uuid, result.value.records);
     rows.push(summarizeTodayTrafficRecords(uuid, result.value.records, startMs, endMs));
     if (mode === TODAY_TRAFFIC_QUERY_MODE_FULL) {
       samplesByUuid[uuid] = buildTodayTrafficRecordSamples(result.value.records, startMs, endMs);

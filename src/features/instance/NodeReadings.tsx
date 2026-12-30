@@ -3,21 +3,23 @@ import { percentage, resourceLabel } from "@/features/nodes/model/dashboard";
 import { usageInkTone } from "@/features/nodes/model/metricTone";
 import type { YesterdayUsage } from "@/features/traffic/model/yesterdayUsage";
 import { Resource } from "./TrafficChart";
-import { worstLoss, type PingRow, type StyledCardModel } from "@/features/nodes/cards/shared";
+import type { StyledCardModel } from "@/features/nodes/cards/shared";
+import { describeAlert, type HealthVerdict } from "@/features/nodes/model/nodeHealth";
 
 interface Readings {
   model: StyledCardModel;
 }
 
-export function NodeState({ model, rows }: Readings & { rows: PingRow[] }) {
-  const worst = worstLoss(rows);
+/** 在线节点的状态文字，判定与首页一致。 */
+export function NodeState({ model, verdict }: Readings & { verdict: HealthVerdict | undefined }) {
   if (!model.node || !model.isOnline) {
     return <span className="lp-status">待上报</span>;
   }
-  if (worst && worst.loss != null && worst.loss >= 1) {
+  if (verdict?.state === "alert") {
+    const { label, title } = describeAlert(verdict, model.node);
     return (
-      <span className="lp-status is-loss" title={worst.label}>
-        <TriangleAlert size={14} /> 丢包 {worst.loss.toFixed(1)}%
+      <span className="lp-status is-alert" title={title}>
+        <TriangleAlert size={14} aria-hidden /> {label}
       </span>
     );
   }

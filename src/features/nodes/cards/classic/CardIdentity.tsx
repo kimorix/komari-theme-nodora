@@ -5,14 +5,9 @@ import { Flag } from "@/components/ui/Flag";
 import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
 import { RouteIconPopover } from "@/features/nodes/badges/RouteIconPopover";
 import { NodeHealthContext } from "@/features/nodes/hooks/useNodeHealth";
-import {
-  classifyNode,
-  describeAlert,
-  type HealthReading,
-} from "@/features/nodes/model/nodeHealth";
+import { classifyNode, describeAlert } from "@/features/nodes/model/nodeHealth";
 import type { OfflineDisplay } from "@/features/nodes/model/offlineStatus";
 import { formatCompactCapacity } from "@/features/nodes/model/capacity";
-import { carrierName, pingRowsOf, worstLoss } from "../shared";
 import type { ReadyCardModel } from "../styledReadings";
 
 interface CardIdentityProps {
@@ -53,19 +48,12 @@ export function CardIdentity({ model, offline }: CardIdentityProps) {
   );
 }
 
-/** 状态文字：在线、告警原因或离线时长。判定与首页的状态筛选同一份。 */
+/** 状态文字：在线、告警原因或离线时长。判定由外层的 NodeHealthContext 给出，与首页筛选同一份。 */
 export function NodeStatus({ model, offline }: CardIdentityProps) {
   const { node } = model;
-  const worst = worstLoss(pingRowsOf(model));
-  const reading: HealthReading = {
-    online: node.online,
-    cpuPct: node.cpuPct,
-    ramPct: node.ramPct,
-    diskPct: node.diskPct,
-    loss: worst?.loss ?? null,
-  };
   const known = React.useContext(NodeHealthContext).get(node.uuid);
-  const { state, hot } = known ?? classifyNode(reading);
+  const verdict = known ?? classifyNode({ ...node, cpuAvg: null, lineLosses: [] });
+  const { state } = verdict;
   if (state === "offline") {
     return (
       <span className="nc-status" data-state={state} title={offline?.title} role="status">
@@ -75,10 +63,11 @@ export function NodeStatus({ model, offline }: CardIdentityProps) {
     );
   }
   if (state === "alert") {
+    const { label, title } = describeAlert(verdict, node);
     return (
-      <span className="nc-status" data-state={state} title={worst?.label}>
+      <span className="nc-status" data-state={state} title={title}>
         <TriangleAlert size={14} aria-hidden />
-        {describeAlert(reading, hot, carrierName(worst?.label ?? ""))}
+        {label}
       </span>
     );
   }

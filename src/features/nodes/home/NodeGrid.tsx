@@ -102,7 +102,8 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
     sortByPrice: sort.field === "price",
     preloadAssets,
   });
-  const verdicts = useNodeHealth(trafficUuids);
+  const history = useRateHistory(trafficUuids, hydrated);
+  const verdicts = useNodeHealth(trafficUuids, history);
   const health = React.useMemo(
     () => new Map([...verdicts].map(([uuid, { state }]) => [uuid, state])),
     [verdicts],
@@ -125,7 +126,6 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
   const shownHiddenCount = orderedUuids.filter((uuid) => hiddenUuids.has(uuid)).length;
 
   const showOverview = settings.isReady && settings.showHomeOverview;
-  const history = useRateHistory(trafficUuids, hydrated);
   const warmTrafficPage = React.useCallback(() => {
     void preloadTodayTrafficStats(queryClient, trafficUuids, Date.now());
   }, [queryClient, trafficUuids]);

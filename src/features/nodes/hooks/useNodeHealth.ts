@@ -1,32 +1,44 @@
 import * as React from "react";
-import { getPingItem, getPingLines, subscribeToPing } from "@/features/ping/pingOverviewStore";
+import { getPingLines, subscribeToPing } from "@/features/ping/pingOverviewStore";
 import { getNodeMetricsSnapshot, subscribeToNodeMetrics } from "@/services/websocket/wsStore";
+import { recentLineLosses } from "@/features/nodes/model/healthSignals";
 import {
   classifyNode,
+  PENDING_VERDICT,
   sameVerdict,
-  worstLossOf,
   type HealthVerdict,
 } from "@/features/nodes/model/nodeHealth";
+import { recentCpuOf, type RateHistoryQuery } from "./useDashboard";
 
 type HealthMap = ReadonlyMap<string, HealthVerdict>;
 
-/** 首页算好的巡检状态，卡片与列表直接取用，和筛选结果保持一致。 */
+/** 算好的巡检状态，状态文字直接取用，首页、筛选与详情页说同一件事。 */
 export const NodeHealthContext = React.createContext<HealthMap>(new Map());
 
-function readHealth(uuid: string, previous: HealthVerdict | undefined): HealthVerdict {
+/** 每台节点最近一次的判定。进详情页或 CPU 数据更新后接着用，解除线才不会丢。 */
+const lastVerdicts = new Map<string, HealthVerdict>();
+
+function readHealth(
+  uuid: string,
+  cpuAvg: number | undefined,
+  previous: HealthVerdict | undefined,
+): HealthVerdict {
   const metrics = getNodeMetricsSnapshot(uuid);
   if (!metrics) {
-    return { state: "pending", hot: [] };
+    return PENDING_VERDICT;
   }
-  const lines = getPingLines(uuid);
-  const losses = lines.length > 0 ? lines.map((line) => line.loss) : [getPingItem(uuid).loss];
-  return classifyNode({ ...metrics, loss: worstLossOf(losses) }, previous);
+  const { online, ramPct, diskPct } = metrics;
+  const lineLosses = recentLineLosses(getPingLines(uuid), Date.now());
+  return classifyNode({ online, cpuAvg: cpuAvg ?? null, ramPct, diskPct, lineLosses }, previous);
 }
 
-function createHealthStore(uuids: readonly string[]) {
-  let snapshot: HealthMap = new Map(uuids.map((uuid) => [uuid, readHealth(uuid, undefined)]));
+function createHealthStore(uuids: readonly string[], cpu: Readonly<Record<string, number>>) {
+  const readAll = (previous: HealthMap): HealthMap =>
+    new Map(uuids.map((uuid) => [uuid, readHealth(uuid, cpu[uuid], previous.get(uuid))]));
+  let snapshot = readAll(lastVerdicts);
   const refresh = (): boolean => {
-    const next = new Map(uuids.map((uuid) => [uuid, readHealth(uuid, snapshot.get(uuid))]));
+    const next = readAll(snapshot);
+    next.forEach((verdict, uuid) => lastVerdicts.set(uuid, verdict));
     const changed = uuids.some((uuid) => !sameVerdict(next.get(uuid), snapshot.get(uuid)));
     snapshot = changed ? next : snapshot;
     return changed;
@@ -59,7 +71,8 @@ function createHealthStore(uuids: readonly string[]) {
 }
 
 /** 每台节点的巡检状态。指标每 2 秒跳动，只有判定真的变了才返回新的 Map。 */
-export function useNodeHealth(uuids: readonly string[]): HealthMap {
-  const store = React.useMemo(() => createHealthStore(uuids), [uuids]);
+export function useNodeHealth(uuids: readonly string[], history: RateHistoryQuery): HealthMap {
+  const cpu = recentCpuOf(history);
+  const store = React.useMemo(() => createHealthStore(uuids, cpu), [uuids, cpu]);
   return React.useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 }

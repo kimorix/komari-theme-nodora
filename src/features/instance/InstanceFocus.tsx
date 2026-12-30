@@ -14,6 +14,7 @@ import { useAppearance } from "@/hooks/useAppearance";
 import { useHomepagePingOverview } from "@/features/ping/usePingOverview";
 import { useHomeNodeSummaries } from "@/hooks/useNode";
 import { useRateHistory, useResources } from "@/features/nodes/hooks/useDashboard";
+import { useNodeHealth } from "@/features/nodes/hooks/useNodeHealth";
 import { useVisibleNodes } from "@/features/nodes/hooks/useVisibleNodes";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import { formatBytes, formatByteRateLabel } from "@/utils/format";
@@ -145,7 +146,9 @@ function FocusLatency({ row }: { row: PingRow }) {
 function FocusBoard({ uuid }: { uuid: string }) {
   useHomepagePingOverview("compact", uuid);
   const { model, offline, uptime, cardRef } = useStyledCard(uuid, { todayTraffic: false });
-  const history = useRateHistory([uuid], !!model.node);
+  const ids = React.useMemo(() => [uuid], [uuid]);
+  const history = useRateHistory(ids, !!model.node);
+  const verdict = useNodeHealth(ids, history).get(uuid);
   if (!model.node) {
     return (
       <section className="focus-board lp-panel" aria-busy>
@@ -170,7 +173,7 @@ function FocusBoard({ uuid }: { uuid: string }) {
         {offline ? (
           <OfflineBadge display={offline} variant="compact" />
         ) : (
-          <NodeState model={model} rows={rows} />
+          <NodeState model={model} verdict={verdict} />
         )}
       </div>
       <div className="focus-meta">

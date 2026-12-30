@@ -3,6 +3,7 @@ import { InstancePanel } from "@/components/layout/InstancePanel";
 import { isGridView } from "@/features/nodes/home/homeGridLayout";
 import { NodeCardPreview } from "@/features/nodes/home/HomeNodeView";
 import { RateHistory, rateSamples, useRateHistory } from "@/features/nodes/hooks/useDashboard";
+import { NodeHealthContext, useNodeHealth } from "@/features/nodes/hooks/useNodeHealth";
 import { useVisibleNodes } from "@/features/nodes/hooks/useVisibleNodes";
 import { siteCardStyleFor } from "@/features/nodes/model/cardStyle";
 import { useHomepagePingOverview } from "@/features/ping/usePingOverview";
@@ -42,20 +43,23 @@ function PreviewCard({ uuid, draft }: { uuid: string; draft: ThemeDraft }) {
   const mode = isGridView(view) ? view : "compact";
   const ids = React.useMemo(() => [uuid], [uuid]);
   const history = useRateHistory(ids, true);
+  const verdicts = useNodeHealth(ids, history);
   useHomepagePingOverview("compact", uuid);
   return (
     // inert：预览里的链接与按钮不可点，免得点进详情丢掉没保存的修改。
     <div className="tm-preview" inert>
       <RateHistory.Provider value={rateSamples(history)}>
-        <React.Suspense fallback={null}>
-          <NodeCardPreview
-            uuid={uuid}
-            mode={mode}
-            cardStyle={siteCardStyleFor(mode, draft)}
-            showTodayTraffic={draft.showTodayTrafficPopover}
-            showCosts
-          />
-        </React.Suspense>
+        <NodeHealthContext.Provider value={verdicts}>
+          <React.Suspense fallback={null}>
+            <NodeCardPreview
+              uuid={uuid}
+              mode={mode}
+              cardStyle={siteCardStyleFor(mode, draft)}
+              showTodayTraffic={draft.showTodayTrafficPopover}
+              showCosts
+            />
+          </React.Suspense>
+        </NodeHealthContext.Provider>
       </RateHistory.Provider>
     </div>
   );
