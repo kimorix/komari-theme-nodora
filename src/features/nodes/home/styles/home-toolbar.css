@@ -24,7 +24,7 @@
   height: 37px;
   border: 1px solid var(--border);
   border-radius: 9px;
-  background: var(--surface-a);
+  background: var(--surface);
   color: var(--text-secondary);
   font-size: 13px;
 }
@@ -265,8 +265,7 @@
     min-height: 56px;
     gap: 4px;
     padding: 6px 0;
-    /* 设了背景图时跟卡片一样半透明。 */
-    background: color-mix(in srgb, var(--bg-0) calc(var(--surface-alpha) * 1%), transparent);
+    background: var(--bg-0);
   }
   .tb-actions {
     gap: 0;

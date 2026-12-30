@@ -8,7 +8,7 @@
   align-items: center;
   justify-content: space-between;
   margin: -14px 0 -8px;
-  background: color-mix(in srgb, var(--bg-0) calc(var(--surface-alpha) * 1%), transparent);
+  background: var(--bg-0);
   font-size: 17px;
   font-weight: 630;
 }

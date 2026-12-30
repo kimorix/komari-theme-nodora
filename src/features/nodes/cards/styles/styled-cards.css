@@ -1,5 +1,5 @@
 /* 清爽 / 数据风格卡片（src/components/node/styled/，DESIGN.md §4.1）。
-   - 卡面沿用经典的表面：--surface-a（卡片透明度开关生效）、--border、--shadow-card；
+   - 卡面沿用经典的表面：--surface、--border、--shadow-card；
    - 状态文字只用 --ink-*，图形才用 --status-* / --latency-*；读数 .sc-num 等宽右对齐，单位小一号灰色；
    - content-visibility: auto + contain-intrinsic-size（预估高度按 1440 宽实测，改布局后要重量）。 */
 
@@ -8,7 +8,7 @@
   min-width: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--surface-a, var(--surface));
+  background: var(--surface);
   box-shadow: var(--shadow-card), var(--surface-highlight);
   color: var(--text-primary);
   content-visibility: auto;
@@ -27,7 +27,7 @@
 }
 
 .sc-card.is-loading {
-  background: var(--surface-a, var(--surface));
+  background: var(--surface);
 }
 
 /* ---------- 原子 ---------- */

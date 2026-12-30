@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Link } from "react-router";
-import { ChevronRight, TriangleAlert, WifiOff } from "lucide-react";
+import { TriangleAlert, WifiOff } from "lucide-react";
 import { Flag } from "@/components/ui/Flag";
 import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
 import { RouteIconPopover } from "@/features/nodes/badges/RouteIconPopover";
@@ -20,10 +20,7 @@ interface CardIdentityProps {
   offline: OfflineDisplay | null;
 }
 
-/**
- * 国旗、名称、配置与状态。名称的链接铺满整张卡（见 classic-card.css），
- * 点空白处就进详情；卡内其它可点的读数叠在它上面。
- */
+/** 国旗、名称、配置与状态。只有点名称才进详情，卡片其余位置不跳转。 */
 export function CardIdentity({ model, offline }: CardIdentityProps) {
   const { node, osName, carrierRoutes } = model;
   return (
@@ -51,7 +48,6 @@ export function CardIdentity({ model, offline }: CardIdentityProps) {
       </div>
       <span className="nc-state">
         <NodeStatus model={model} offline={offline} />
-        <ChevronRight className="nc-go" size={16} aria-hidden />
       </span>
     </div>
   );

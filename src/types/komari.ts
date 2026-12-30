@@ -161,11 +161,6 @@ export interface ThemeSettings {
     number | { amount?: number; paidCny?: number; acquiredAt?: string }
   >;
   costRateApiUrl?: string;
-  enableBackgroundImage?: boolean;
-  backgroundImage?: string;
-  backgroundImageMobile?: string;
-  backgroundAlignment?: string;
-  surfaceOpacity?: number;
 }
 
 export const PublicConfigSchema = z

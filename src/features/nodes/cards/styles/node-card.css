@@ -3,7 +3,7 @@
 .server-card,
 .mini-node-card {
   position: relative;
-  background: var(--surface-sheen), var(--surface-a);
+  background: var(--surface-sheen), var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   content-visibility: auto;
@@ -29,7 +29,7 @@
 .server-card:hover,
 .mini-node-card:hover {
   border-color: var(--border-strong);
-  background: var(--surface-sheen), var(--surface-a);
+  background: var(--surface-sheen), var(--surface);
   box-shadow: var(--shadow-card-hover), var(--surface-highlight);
 }
 
@@ -64,7 +64,7 @@
 .mini-node-card.is-offline:hover {
   background:
     linear-gradient(180deg, var(--offline-wash), transparent 140px),
-    var(--surface-a);
+    var(--surface);
   border-color: var(--offline-ring);
   box-shadow:
     var(--shadow-card),

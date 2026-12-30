@@ -10,7 +10,7 @@
   overflow-x: auto;
   border: 1px solid var(--hairline);
   border-radius: 16px;
-  background: var(--surface-a);
+  background: var(--surface);
 }
 
 .assets-table {
@@ -106,7 +106,7 @@
 }
 
 .assets-table tbody tr:hover td {
-  background: var(--hover-bg-a);
+  background: var(--hover-bg);
 }
 
 .assets-table tbody tr[data-renewal-tone="critical"] {
@@ -122,7 +122,7 @@
 }
 
 .assets-table tbody tr[data-renewal-tone]:hover td {
-  background: color-mix(in srgb, var(--assets-renewal-color) 7%, var(--hover-bg-a));
+  background: color-mix(in srgb, var(--assets-renewal-color) 7%, var(--hover-bg));
 }
 
 .assets-expiry-reminder {

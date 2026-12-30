@@ -15,13 +15,13 @@ import type { HomeStatusFilter } from "@/features/nodes/filters/homeFilters";
 import { useResources, type useRateHistory } from "@/features/nodes/hooks/useDashboard";
 import { useVisibleNodes } from "@/features/nodes/hooks/useVisibleNodes";
 import { percentage, resourceLabel } from "@/features/nodes/model/dashboard";
-import { ringArcs } from "@/features/nodes/model/healthRing";
 import type { OverviewNodeSummary } from "@/features/nodes/model/homeOverview";
-import type { HealthCounts } from "@/features/nodes/model/nodeHealth";
+import type { HealthCounts, NodeHealth } from "@/features/nodes/model/nodeHealth";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import { formatByteRate, formatBytes, formatClockTime } from "@/utils/format";
 import { HOUR_MS } from "@/utils/time";
 import { Gauge } from "./Gauge";
+import { HealthRing } from "./HealthRing";
 import "@/features/nodes/home/styles/home-overview-panel.css";
 
 export interface HomeOverview extends OverviewNodeSummary {
@@ -34,6 +34,8 @@ type RateHistoryQuery = ReturnType<typeof useRateHistory>;
 interface OverviewProps {
   overview: HomeOverview;
   health: HealthCounts;
+  /** 每台节点的状态，画圆环用。 */
+  nodeHealth: ReadonlyMap<string, NodeHealth>;
   history: RateHistoryQuery;
   regionCount: number;
   status: HomeStatusFilter;
@@ -46,6 +48,7 @@ interface OverviewProps {
 export function HomeOverviewCards({
   overview,
   health,
+  nodeHealth,
   history,
   regionCount,
   status,
@@ -58,7 +61,11 @@ export function HomeOverviewCards({
   return (
     <section className="ov" aria-label="首页总览" data-expanded={expanded}>
       <div className="ov-health">
-        <HealthRing overview={overview} health={health} onShowAll={() => onSelectStatus("all")} />
+        <HealthRing
+          onlineNodes={overview.onlineNodes}
+          totalNodes={overview.totalNodes}
+          health={nodeHealth}
+        />
         <StatusButtons health={health} status={status} onSelect={onSelectStatus} />
       </div>
       <div className="ov-net">
@@ -88,53 +95,6 @@ export function HomeOverviewCards({
         {compact && <div className="ov-net-meta">{totals}</div>}
       </FleetResources>
     </section>
-  );
-}
-
-const RING_RADIUS = 53;
-const RING_SIZE = 120;
-/** 三位数的台数改用小一号字。 */
-const WIDE_COUNT = 99;
-
-interface HealthRingProps {
-  overview: HomeOverview;
-  health: HealthCounts;
-  onShowAll: () => void;
-}
-
-/** 每台一格的状态圆环，点一下看全部节点。 */
-function HealthRing({ overview, health, onShowAll }: HealthRingProps) {
-  const { onlineNodes, totalNodes } = overview;
-  return (
-    <button
-      type="button"
-      className="ov-ring"
-      data-wide={totalNodes > WIDE_COUNT}
-      aria-label={`共 ${totalNodes} 台，${onlineNodes} 台在线，显示全部节点`}
-      onClick={onShowAll}
-    >
-      <svg viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`} aria-hidden>
-        {ringArcs(health).map((arc) => (
-          <circle
-            key={arc.start}
-            data-state={arc.state}
-            cx={RING_SIZE / 2}
-            cy={RING_SIZE / 2}
-            r={RING_RADIUS}
-            pathLength={360}
-            strokeDasharray={`${arc.length} ${360 - arc.length}`}
-            strokeDashoffset={-arc.start}
-          />
-        ))}
-      </svg>
-      <span>
-        <b>
-          {onlineNodes}
-          <small> / {totalNodes}</small>
-        </b>
-        在线节点
-      </span>
-    </button>
   );
 }
 

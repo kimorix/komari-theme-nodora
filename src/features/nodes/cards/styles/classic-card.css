@@ -9,7 +9,7 @@
   padding: var(--inset) var(--inset) 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--surface-a);
+  background: var(--surface);
   box-shadow: var(--lp-shadow);
   color: var(--text-primary);
   container: node-card / inline-size;
@@ -19,10 +19,6 @@
 }
 .nc:hover {
   border-color: var(--border-strong);
-}
-.nc:has(.nc-namer a:focus-visible) {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
 }
 .nc[data-offline="true"] {
   border-color: color-mix(in srgb, var(--status-offline) 36%, var(--border));
@@ -64,7 +60,11 @@
   min-width: 0;
   flex: 1;
 }
+/* 宽度只到名称为止，名称右侧的空白不可点。 */
 .nc-namer h2 {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
   font-size: 17px;
   font-weight: 630;
   letter-spacing: -0.45px;
@@ -73,18 +73,26 @@
 .nc-namer a {
   display: block;
   overflow: hidden;
-  outline: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* 名称的链接铺满整张卡：点空白处就进详情。 */
+.nc-namer a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 4px;
+}
+.nc-namer a:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+/* 只有名称进详情；上下扩出触摸高度，手指也点得准。 */
 .nc-namer a::after {
   position: absolute;
-  border-radius: inherit;
   content: "";
-  inset: 0;
+  inset: -15px -4px -9px;
 }
-/* 能单独操作的读数叠在整卡链接上面。 */
+/* 能单独操作的读数叠在名称的触摸区上面。 */
 .nc :is(button, .lp-plot, .nc-bars, .nc-notes a) {
   position: relative;
   z-index: 1;
@@ -188,10 +196,6 @@
 }
 .nc-status[data-state="offline"] {
   color: var(--ink-crit);
-}
-.nc-go {
-  flex: none;
-  color: var(--text-faint);
 }
 .nc-notes {
   flex-wrap: wrap;
@@ -651,9 +655,6 @@
 @media (max-width: 374px) {
   .nc {
     --inset: 12px;
-  }
-  .nc-go {
-    display: none;
   }
   .nc-namer h2 {
     font-size: 15px;

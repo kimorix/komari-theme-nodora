@@ -50,7 +50,7 @@
       color-mix(in srgb, var(--accent-500) 5%, transparent) 0%,
       transparent 46%
     ),
-    var(--surface-a);
+    var(--surface);
   padding: 24px 28px;
 }
 

@@ -151,15 +151,18 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
         highlights={!compactToolbar && topNodes("header")}
       />
       {showOverview && hasNodes && (
-        <HomeOverviewCards
-          overview={nodes.overview}
-          health={healthCounts}
-          history={history}
-          regionCount={filtering.availableRegions.length}
-          status={filtering.status}
-          onSelectStatus={filtering.selectStatus}
-          compact={compactToolbar}
-        />
+        <NodeHealthContext.Provider value={verdicts}>
+          <HomeOverviewCards
+            overview={nodes.overview}
+            health={healthCounts}
+            nodeHealth={health}
+            history={history}
+            regionCount={filtering.availableRegions.length}
+            status={filtering.status}
+            onSelectStatus={filtering.selectStatus}
+            compact={compactToolbar}
+          />
+        </NodeHealthContext.Provider>
       )}
       {visibleNodes.length === 0 ? (
         <NoNodes failed={nodeInfoError} />

@@ -1,0 +1,109 @@
+/* 状态圆环的选中卡片与动画；圆环本身的尺寸在 home-overview-panel.css。 */
+.ov-ring-box {
+  position: relative;
+  flex: none;
+}
+.ov-ring-panel {
+  position: absolute;
+  z-index: 85;
+  top: calc(100% + 8px);
+  left: 0;
+  width: max-content;
+  min-width: 210px;
+  max-width: min(320px, calc(100vw - 48px));
+  max-height: 264px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-elev);
+  box-shadow: var(--shadow-float);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ov-ring-panel a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 8px 0 10px;
+  border-radius: 8px;
+}
+.ov-ring-panel a:hover {
+  background: var(--hover-bg);
+}
+.ov-ring-panel b {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 590;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-ring-panel .nc-status {
+  flex: none;
+}
+.ov-ring-panel a > svg {
+  flex: none;
+  color: var(--text-faint);
+}
+
+/* 选中的一格加粗并向外顶出，其余变淡；顶出的部分会超出画布，所以不裁切。 */
+.ov-ring svg {
+  overflow: visible;
+}
+.ov-ring circle {
+  pointer-events: stroke;
+  transform-origin: 50% 50%;
+}
+.ov-ring [data-picking="true"] circle {
+  opacity: 0.28;
+}
+.ov-ring [data-picking="true"] circle[data-picked="true"] {
+  opacity: 1;
+  stroke-width: 14;
+  transform: scale(1.08);
+}
+@media (hover: hover) {
+  .ov-ring circle:hover {
+    stroke-width: 10;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ov-ring circle {
+    animation: ov-ring-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--at) * 700ms) backwards;
+    transition:
+      opacity 200ms ease,
+      stroke 300ms ease,
+      stroke-width 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      stroke-dashoffset 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* 有问题的格子缓慢呼吸；查看某一格时停下。 */
+  .ov-ring [data-picking="false"] circle:is([data-state="alert"], [data-state="offline"]) {
+    animation:
+      ov-ring-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--at) * 700ms) backwards,
+      ov-ring-breathe 2.6s ease-in-out 1.4s infinite;
+  }
+  .ov-ring-panel {
+    animation: ov-ring-panel-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes ov-ring-draw {
+    from {
+      stroke-dasharray: 0 360;
+    }
+  }
+  @keyframes ov-ring-breathe {
+    50% {
+      opacity: 0.55;
+    }
+  }
+  @keyframes ov-ring-panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}

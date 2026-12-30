@@ -4,8 +4,8 @@ import type { Appearance } from "@/types/appearance";
 /**
  * 外观偏好的本地存储键。以前用的是裸键 `appearance`,
  * 与同源其他主题/旧主题包共用同一 localStorage,别的主题写入会改掉本主题外观,
- * 反之亦然。现在统一加 `komaritheme:` 命名空间(与 `komaritheme:dark-depth`、
- * `komaritheme:bg` 等其他键一致,见 AGENTS.md)。
+ * 反之亦然。现在统一加 `komaritheme:` 命名空间(与 `komaritheme:dark-depth`
+ * 等其他键一致,见 AGENTS.md)。
  */
 export const APPEARANCE_STORAGE_KEY = "komaritheme:appearance";
 /** 旧裸键:只读一次做迁移,不再写入。 */
