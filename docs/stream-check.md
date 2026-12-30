@@ -16,7 +16,7 @@ GitHub Actions：.github/workflows/stream-check.yml 每 6 小时运行 scripts/s
 Komari 面板 → 访客浏览器：主题解析标记块显示；所有展示备注的地方先把标记块剥掉
 ```
 
-首选上面这条 **Actions + Komari 远程执行** 的通道：配好两个仓库密钥就自动跑，不需要 SSH、不需要常开的机器。旧的 **SSH 收集器**（`scripts/stream-collect.sh`）保留为备选，见文末。
+配好两个仓库密钥就自动跑，不需要 SSH、不需要常开的机器。也可以在节点上直接运行 `bash scripts/stream-check.sh` 看检测输出。
 
 选 `public_remark` 的原因：访客本来就能读到、不需要新接口、不用改 Komari；节点上不放管理密钥。
 
@@ -36,7 +36,7 @@ Komari 面板 → 访客浏览器：主题解析标记块显示；所有展示�
 
 主题侧解析 / 剥离在 `src/utils/streamCheck.ts`（`parseStreamCheck`、`stripStreamCheck`，有单测）。卡片副标题、实例页头部的备注、三网线路关键词识别、隐藏/计费忽略的身份匹配，都用剥离后的备注。
 
-## 配置（首选：GitHub Actions，不需要 SSH）
+## 配置（GitHub Actions，不需要 SSH）
 
 1. **生成 API 密钥**：Komari 后台「设置 → API 密钥」，生成后**点保存**（至少 12 位）。
 2. **添加仓库密钥**：在本仓库（或你的 fork）Settings → Secrets and variables → Actions：
@@ -50,7 +50,7 @@ Komari 面板 → 访客浏览器：主题解析标记块显示；所有展示�
 
 ### 二次验证（2FA）
 
-远程执行在 Komari 里属于“敏感操作”，网页登录的账号开了 2FA 时要额外带 `X-2FA-Code`。但**用 API 密钥调用时 Komari 不要求 2FA**（源码 `web/api/AuthSensitive.go`：API Key 豁免），所以开不开 2FA 都不影响本方案。如果你的 Komari 版本仍报 “2FA code is required”，脚本会给出明确提示：定时任务无法输入动态码，只能升级 Komari，或改用文末的 SSH 方案。
+远程执行在 Komari 里属于“敏感操作”，网页登录的账号开了 2FA 时要额外带 `X-2FA-Code`。但**用 API 密钥调用时 Komari 不要求 2FA**（源码 `web/api/AuthSensitive.go`：API Key 豁免），所以开不开 2FA 都不影响本方案。如果你的 Komari 版本仍报 “2FA code is required”，脚本会给出明确提示：定时任务无法输入动态码，只能升级 Komari。
 
 ### 运行行为
 
@@ -71,42 +71,10 @@ KOMARI_URL=https://panel.example.com KOMARI_API_KEY_FILE=~/.config/komari/api-ke
 
 需要 bash 3.2+、curl、jq。可选环境变量：`STREAM_NODES`、`STREAM_SYNC_TIMEOUT`（默认 180 秒）、`STREAM_SYNC_POLL`（默认 5 秒）、`STREAM_CHECK_TIMEOUT`（默认 8 秒）。
 
-## 备选：SSH 收集器
-
-适合节点 agent 带了 `--disable-web-ssh`、或不想开放远程执行的情况。
-
-1. **准备可信机器**：能 ssh 到各节点（建议用专用密钥、`BatchMode`），装好 `bash`、`curl`、`jq`。
-2. **管理 API 密钥**：Komari 后台「设置 → API 密钥」生成并保存。放进权限 600 的文件，例如：
-   ```bash
-   install -m 600 /dev/null ~/.config/komari/api-key
-   printf '%s' '<你的 API 密钥>' > ~/.config/komari/api-key
-   ```
-3. **节点清单** `nodes.txt`，每行 `<节点 uuid> <ssh 目标>`：
-   ```
-   # uuid 在 Komari 后台节点详情里看
-   00000000-0000-0000-0000-000000000000 root@node1.example.com
-   ```
-4. **先试运行**（只打印新备注，不写面板）：
-   ```bash
-   KOMARI_URL=https://panel.example.com KOMARI_API_KEY_FILE=~/.config/komari/api-key \
-     scripts/stream-collect.sh nodes.txt --dry-run
-   ```
-5. 确认无误后去掉 `--dry-run` 正式写入，再加定时任务（每天一次足够，检测本身约 1 分钟/节点）：
-   ```cron
-   17 4 * * * cd /path/to/komari-theme-nodora && KOMARI_URL=https://panel.example.com KOMARI_API_KEY_FILE=$HOME/.config/komari/api-key scripts/stream-collect.sh nodes.txt >> $HOME/stream-collect.log 2>&1
-   ```
-
-节点上只需要 `bash` + `curl`，不需要安装任何东西：收集器每次用 `ssh <节点> 'bash -s' < scripts/stream-check.sh` 把脚本送过去执行。也可以在节点上直接运行 `bash scripts/stream-check.sh` 看输出。
-
-收集器会：
-- 只接受约定格式的 JSON（状态码 + 两位地区码），格式不对的结果不写入，防止节点被篡改后往备注里塞内容；
-- 读出该节点当前的备注、只替换 `public_remark` 里的旧标记块（保留你原来的备注文字），编辑请求只传 `public_remark`；
-- 有节点失败时以非 0 退出，方便在定时任务里报警。
-
 ## 副作用与注意事项
 
 - **其他主题会把标记块当原文显示**：切换到别的主题（或 Komari 默认主题）后，节点备注末尾会多出一行 `[nodora-stream:v1]{…}[/nodora-stream]`。不再使用时，删掉备注里这一行即可（先在仓库 Actions 里停用「Stream unlock check」工作流，再手动编辑备注）。
-- 在 Komari 后台手动编辑备注时，请保留或整行删除标记块，不要改其中内容；下次收集会整块替换。
+- 在 Komari 后台手动编辑备注时，请保留或整行删除标记块，不要改其中内容；下次检测会整块替换。
 - 检测是对各服务公开页面的启发式判定，服务改版后可能失准；Disney+、HBO Max 的地区需要登录接口，脚本只判断能否访问、不给地区。
 - 检测请求从节点发出，会访问上述服务的公开页面；不上传任何数据到第三方。
 - 仓库与文档里只写占位符（`example.com`、全 0 uuid）；真实面板地址、密钥只放在仓库 Secrets 或可信机器的 600 权限文件里。
