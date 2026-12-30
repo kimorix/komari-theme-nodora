@@ -1,10 +1,11 @@
-import { createBrowserRouter, Navigate } from "react-router";
+import { Navigate } from "react-router";
 import * as React from "react";
 import type { ReactNode } from "react";
 import { AppShell } from "@/app/shell/AppShell";
 import { RouteErrorFallback } from "@/app/shell/ErrorBoundary";
 import { Spinner } from "@/components/feedback/Spinner";
 import { InstanceSkeleton } from "@/components/feedback/PageSkeleton";
+import { createSwipeAwareRouter } from "./nativeSwipeNavigation";
 import { loadAssetsPage } from "./assetsPageLoader";
 import { Home } from "@/pages/Home";
 
@@ -30,7 +31,7 @@ function suspended(page: ReactNode, fallback: ReactNode = <LoadingFallback />) {
   return <React.Suspense fallback={fallback}>{page}</React.Suspense>;
 }
 
-export const router = createBrowserRouter([
+export const router = createSwipeAwareRouter([
   {
     path: "/",
     element: <AppShell />,
