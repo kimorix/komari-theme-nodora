@@ -6,21 +6,54 @@ import "./styles/home-motion.css";
 // 只截取可见区域，限制迷你视图下同时分配的快照数量。
 const MAX_SNAPSHOTS = 24;
 
+interface RunningMotion {
+  animation: ViewTransition;
+  updated: boolean;
+  finish: () => void;
+}
+
+let running: RunningMotion | null = null;
+
 function canTransition() {
   return typeof document.startViewTransition === "function" && !prefersReducedMotion() &&
     !document.hidden && !document.documentElement.dataset.homeMotion;
 }
 
-function transition(kind: string, update: () => void, cleanup: () => void, ready?: () => void) {
+function transition(kind: string, update: () => void, cleanup: () => void) {
   document.documentElement.dataset.homeMotion = kind;
-  const animation = document.startViewTransition(update);
-  // 快速切换或页面离开可跳过动画，浏览器仍会执行更新回调。
-  void animation.ready.then(ready, () => undefined);
-  const finish = () => {
-    cleanup();
-    delete document.documentElement.dataset.homeMotion;
+  const animation = document.startViewTransition(() => {
+    motion.updated = true;
+    update();
+  });
+  const motion: RunningMotion = {
+    animation,
+    updated: false,
+    finish: () => {
+      if (running === motion) {
+        running = null;
+        cleanup();
+        delete document.documentElement.dataset.homeMotion;
+      }
+    },
   };
-  void animation.finished.then(finish, finish);
+  running = motion;
+  // 快速切换或页面离开可跳过动画，浏览器仍会执行更新回调。
+  void animation.ready.catch(() => undefined);
+  void animation.finished.then(motion.finish, motion.finish);
+}
+
+/** 连续点选时立即收掉上一段，从当前结果接着动；上一段还没提交时排在它后面。 */
+function interrupt(update: () => void): boolean {
+  if (document.documentElement.dataset.homeMotion !== "layout" || !running) {
+    return false;
+  }
+  if (!running.updated) {
+    void running.animation.updateCallbackDone.then(update, update);
+    return true;
+  }
+  running.animation.skipTransition();
+  running.finish();
+  return false;
 }
 
 export function revealAppearance(current: "light" | "dark", update: () => void) {
@@ -53,48 +86,21 @@ function visibleNodes() {
   return visible;
 }
 
-interface MotionRow {
-  name: string;
-  from: DOMRect;
-  to: DOMRect;
+/** 留在屏幕内的卡片变形，新出现的上浮，离开的淡出。 */
+type RowRole = "nodora-row" | "nodora-enter" | "nodora-leave";
+
+function markRow(element: HTMLElement, name: string, role: RowRole) {
+  element.style.viewTransitionName = name;
+  element.style.viewTransitionClass = role;
 }
 
-// 只改变独立快照的尺寸。先压到行高，再对齐各行，最后横向展开，反向切换镜像播放。
-function animateRows(rows: MotionRow[]) {
-  if (typeof KeyframeEffect === "undefined" || !("pseudoElement" in KeyframeEffect.prototype)) {
+/** 两次提交之间以节点标识配对，换视图和换风格共用。 */
+export function morphNodeView(update: () => void) {
+  if (interrupt(update)) {
     return;
   }
-  const frame = (x: number, y: number, width: number, height: number) => ({
-    transform: `translate(${x}px, ${y}px)`, width: `${width}px`, height: `${height}px`,
-  });
-  rows.forEach(({ name, from, to }, i) => {
-    const reverse = from.width > to.width;
-    const card = reverse ? to : from;
-    const row = reverse ? from : to;
-    if (row.width < card.width * 1.4) {
-      return;
-    }
-    const frames = [
-      frame(card.x, card.y, card.width, card.height),
-      frame(card.x, card.y, card.width, row.height),
-      frame(card.x, row.y, card.width, row.height),
-      frame(row.x, row.y, row.width, row.height),
-    ];
-    document.documentElement.animate(reverse ? frames.reverse() : frames, {
-      pseudoElement: `::view-transition-group(${name})`,
-      duration: 590, delay: Math.min(6, i) * 16, fill: "backwards", easing: "ease-in-out",
-    });
-  });
-}
-
-function markRow(element: HTMLElement, name: string) {
-  element.style.viewTransitionName = name;
-  element.style.viewTransitionClass = "nodora-row";
-}
-
-/** 两次提交之间以节点标识配对；离开首屏或尚未加载的节点随背景淡出。 */
-export function morphNodeView(update: () => void) {
-  if (!canTransition()) {
+  // 模态抽屉画在页面快照里，卡片快照会盖住它，此时直接替换。
+  if (!canTransition() || document.querySelector('[aria-modal="true"]')) {
     update();
     return;
   }
@@ -103,31 +109,28 @@ export function morphNodeView(update: () => void) {
     update();
     return;
   }
+  // 此后重建的卡片不再播放进度条入场。
+  document.documentElement.dataset.nodesSettled = "";
   const elements = new Set(before.values());
-  const boxes = new Map<HTMLElement, DOMRect>();
-  const rows: MotionRow[] = [];
-  for (const element of elements) {
-    boxes.set(element, element.getBoundingClientRect());
-  }
   let index = 0;
   for (const element of elements) {
-    markRow(element, `nodora-row-${index++}`);
+    markRow(element, `nodora-row-${index++}`, "nodora-leave");
   }
   transition("layout", () => {
     flushSync(update);
     for (const [id, element] of visibleNodes()) {
       const prev = before.get(id);
       if (prev) {
-        const name = prev.style.viewTransitionName;
-        rows.push({ name, from: boxes.get(prev)!, to: element.getBoundingClientRect() });
-        markRow(element, name);
-        elements.add(element);
+        markRow(element, prev.style.viewTransitionName, "nodora-row");
+      } else {
+        markRow(element, `nodora-row-${index++}`, "nodora-enter");
       }
+      elements.add(element);
     }
   }, () => {
     for (const el of elements) {
       el.style.removeProperty("view-transition-name");
       el.style.removeProperty("view-transition-class");
     }
-  }, () => animateRows(rows));
+  });
 }

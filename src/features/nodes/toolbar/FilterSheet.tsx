@@ -85,9 +85,7 @@ export function FilterSheet({
           );
         })}
       </SheetSection>
-      {(showViews || ctl.cardStyle.allowVisitor) && (
-        <ViewStylePanel ctl={ctl} variant="sheet" showViews={showViews} />
-      )}
+      {showViews && <ViewStylePanel ctl={ctl} variant="sheet" />}
     </BottomSheet>
   );
 }

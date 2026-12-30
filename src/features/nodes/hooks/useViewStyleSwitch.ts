@@ -72,7 +72,11 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
   );
 
   const toast = React.useCallback(
-    (message: string, snapshot: Snapshot) => {
+    (message: string, snapshot: Snapshot, always = false) => {
+      // 手机的视图与风格都是一点即换，换回去同样一点，不再弹提示遮住顶栏。
+      if (device === "mobile" && !always) {
+        return;
+      }
       showUndoToast({
         message,
         undo: () => {
@@ -85,7 +89,7 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
         },
       });
     },
-    [setMode],
+    [device, setMode],
   );
 
   const current = React.useCallback(
@@ -93,12 +97,18 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
     [mode],
   );
 
+  // 手机单次切换不弹提示，也就不并入连续操作，否则撤销“用于全部”会多退一步。
+  const beginChange = React.useCallback(
+    () => (device === "mobile" ? current() : takeBurstSnapshot(current())),
+    [current, device],
+  );
+
   const selectView = React.useCallback(
     (next: NodeViewMode) => {
       if (next === mode) {
         return;
       }
-      const snapshot = takeBurstSnapshot(current());
+      const snapshot = beginChange();
       captureScrollAnchor();
       morphNodeView(() => setMode(next));
       const styleView = cardStyleViewOf(next);
@@ -106,7 +116,7 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
         styleView && cardStyle.allowVisitor ? ` · ${CARD_STYLE_LABELS[cardStyle.styleFor(styleView)]}` : "";
       toast(`已切换到「${viewLabel(next)}${styleLabel}」`, snapshot);
     },
-    [cardStyle, current, mode, setMode, toast],
+    [beginChange, cardStyle, mode, setMode, toast],
   );
 
   const selectStyle = React.useCallback(
@@ -114,26 +124,26 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
       if (!cardStyle.isAvailable(view, style) || cardStyle.styleFor(view) === style) {
         return;
       }
-      const snapshot = takeBurstSnapshot(current());
+      const snapshot = beginChange();
       captureScrollAnchor();
-      cardStyle.set(view, style);
+      morphNodeView(() => cardStyle.set(view, style));
       toast(`${CARD_STYLE_VIEW_LABELS[view]}已切换到「${CARD_STYLE_LABELS[style]}」`, snapshot);
     },
-    [cardStyle, current, toast],
+    [beginChange, cardStyle, toast],
   );
 
   const applyToAll = React.useCallback(
     (style: CardStyle) => {
-      const snapshot = takeBurstSnapshot(current());
+      const snapshot = beginChange();
       captureScrollAnchor();
       const result = cardStyle.applyToAll(style, styleViews);
       const skipped =
         result.skipped.length > 0
           ? `；${joinViewLabels(result.skipped)}没有${CARD_STYLE_LABELS[style]}，保持原样`
           : "";
-      toast(`已把「${CARD_STYLE_LABELS[style]}」应用到 ${result.applied.length} 个视图${skipped}`, snapshot);
+      toast(`已把「${CARD_STYLE_LABELS[style]}」应用到 ${result.applied.length} 个视图${skipped}`, snapshot, true);
     },
-    [cardStyle, current, styleViews, toast],
+    [beginChange, cardStyle, styleViews, toast],
   );
 
   const resetView = React.useCallback(
@@ -141,20 +151,20 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
       if (cardStyle.visitorMap[view] == null) {
         return;
       }
-      const snapshot = takeBurstSnapshot(current());
+      const snapshot = beginChange();
       captureScrollAnchor();
-      cardStyle.resetView(view);
+      morphNodeView(() => cardStyle.resetView(view));
       toast(`${CARD_STYLE_VIEW_LABELS[view]}已恢复站长默认（${CARD_STYLE_LABELS[cardStyle.siteDefaultFor(view)]}）`, snapshot);
     },
-    [cardStyle, current, toast],
+    [beginChange, cardStyle, toast],
   );
 
   const resetAll = React.useCallback(() => {
-    const snapshot = takeBurstSnapshot(current());
+    const snapshot = beginChange();
     captureScrollAnchor();
-    cardStyle.resetAll();
+    morphNodeView(cardStyle.resetAll);
     toast("全部视图已恢复站长默认风格", snapshot);
-  }, [cardStyle, current, toast]);
+  }, [beginChange, cardStyle, toast]);
 
   return { device, mode, views, cardStyle, selectView, selectStyle, applyToAll, resetView, resetAll };
 }
