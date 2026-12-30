@@ -25,9 +25,12 @@ export interface FilterSheetProps {
   sort: HomeSortControlState;
   showPrice: boolean;
   ctl: ViewStyleSwitch;
+  title: string;
+  /** 手机的视图切换在工具行里，这里只留卡片风格。 */
+  showViews: boolean;
 }
 
-/** 窄屏的“筛选与布局”抽屉：地区、排序、视图与风格放在一处。 */
+/** 窄屏的筛选抽屉：地区、排序与卡片风格放在一处；中等宽度还包含视图。 */
 export function FilterSheet({
   open,
   onClose,
@@ -38,6 +41,8 @@ export function FilterSheet({
   sort,
   showPrice,
   ctl,
+  title,
+  showViews,
 }: FilterSheetProps) {
   // 抽屉占着一条历史记录，关闭时会退回打开前的网址；地区写在网址里，所以等关上后再提交。
   const [draft, setDraft] = React.useState<string | null>(null);
@@ -53,7 +58,7 @@ export function FilterSheet({
     field === sort.field ? sort.toggleDirection() : sort.setField(field);
 
   return (
-    <BottomSheet open={open} onClose={close} title="筛选与布局" triggerRef={triggerRef}>
+    <BottomSheet open={open} onClose={close} title={title} triggerRef={triggerRef}>
       {regions.length > 0 && (
         <SheetSection title="地区">
           <Choice active={region === HOME_ALL_REGION} onClick={() => setDraft(HOME_ALL_REGION)}>
@@ -80,7 +85,9 @@ export function FilterSheet({
           );
         })}
       </SheetSection>
-      <ViewStylePanel ctl={ctl} variant="sheet" />
+      {(showViews || ctl.cardStyle.allowVisitor) && (
+        <ViewStylePanel ctl={ctl} variant="sheet" showViews={showViews} />
+      )}
     </BottomSheet>
   );
 }

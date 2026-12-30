@@ -110,24 +110,17 @@ function StyleThumb({ style }: { style: CardStyle }) {
   );
 }
 
-export function ViewStylePanel({
-  ctl,
-  variant,
-}: {
+interface ViewChoicesProps {
   ctl: ViewStyleSwitch;
   variant: "popover" | "sheet";
-}) {
+}
+
+/** 视图单选组，带各视图当前风格的角标。 */
+function ViewChoices({ ctl, variant }: ViewChoicesProps) {
   const { views, mode, cardStyle } = ctl;
   const viewGroupId = React.useId();
-  const styleGroupId = React.useId();
   const viewGroupRef = React.useRef<HTMLDivElement | null>(null);
-  const styleView = cardStyleViewOf(mode);
   const showStyles = cardStyle.allowVisitor;
-  const resolved = styleView ? cardStyle.resolve(styleView) : null;
-  const currentStyle = resolved?.style ?? null;
-  const styleViews = views.map(cardStyleViewOf).filter((v): v is CardStyleView => v != null);
-  const overrides = countVisitorOverrides(cardStyle.visitorMap, styleViews);
-  const viewLabel = NODE_VIEW_LABELS[mode];
 
   // 桌面弹层打开时焦点落在当前视图上；抽屉里它排在地区、排序之后，焦点先留在抽屉头部。
   React.useEffect(() => {
@@ -146,22 +139,7 @@ export function ViewStylePanel({
     }
     ctl.selectView(next);
   };
-  const pickStyle = (style: CardStyle) => {
-    if (!styleView) {
-      return;
-    }
-    if (variant === "sheet") {
-      haptic("light");
-    }
-    ctl.selectStyle(styleView, style);
-  };
   const onViewKeys = useRadioKeys(views, mode, pickView);
-  const onStyleKeys = useRadioKeys(
-    CARD_STYLES,
-    currentStyle,
-    pickStyle,
-    (style) => !styleView || !cardStyle.isAvailable(styleView, style),
-  );
 
   const badgeFor = (view: NodeViewMode) => {
     const sv = cardStyleViewOf(view);
@@ -180,7 +158,7 @@ export function ViewStylePanel({
   };
 
   return (
-    <div className={clsx("vsp", `is-${variant}`)}>
+    <>
       <div className="vsp-head">
         <span className="vsp-cap" id={viewGroupId}>
           视图
@@ -223,7 +201,45 @@ export function ViewStylePanel({
           );
         })}
       </div>
+    </>
+  );
+}
 
+export interface ViewStylePanelProps extends ViewChoicesProps {
+  /** 视图在别处切换时只显示卡片风格。 */
+  showViews?: boolean;
+}
+
+export function ViewStylePanel({ ctl, variant, showViews = true }: ViewStylePanelProps) {
+  const { views, mode, cardStyle } = ctl;
+  const styleGroupId = React.useId();
+  const styleView = cardStyleViewOf(mode);
+  const showStyles = cardStyle.allowVisitor;
+  const resolved = styleView ? cardStyle.resolve(styleView) : null;
+  const currentStyle = resolved?.style ?? null;
+  const styleViews = views.map(cardStyleViewOf).filter((v): v is CardStyleView => v != null);
+  const overrides = countVisitorOverrides(cardStyle.visitorMap, styleViews);
+  const viewLabel = NODE_VIEW_LABELS[mode];
+
+  const pickStyle = (style: CardStyle) => {
+    if (!styleView) {
+      return;
+    }
+    if (variant === "sheet") {
+      haptic("light");
+    }
+    ctl.selectStyle(styleView, style);
+  };
+  const onStyleKeys = useRadioKeys(
+    CARD_STYLES,
+    currentStyle,
+    pickStyle,
+    (style) => !styleView || !cardStyle.isAvailable(styleView, style),
+  );
+
+  return (
+    <div className={clsx("vsp", `is-${variant}`)}>
+      {showViews && <ViewChoices ctl={ctl} variant={variant} />}
       {showStyles && (
         <>
           <div className="vsp-head is-styles">

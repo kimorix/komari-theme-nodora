@@ -140,4 +140,8 @@
   .nl .nc-spec > span:not(:first-child) {
     display: inline;
   }
+  /* 斜线靠 flex 的 order 排在 V4 与 V6 中间，不能跟着改成 inline。 */
+  .nl .nc-spec > .nc-stack:not(:first-child) {
+    display: inline-flex;
+  }
 }

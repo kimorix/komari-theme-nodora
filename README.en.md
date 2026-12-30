@@ -53,7 +53,7 @@ Calm light / dark UI · multi-view node overview · traffic and uptime insights 
 ### Look and feel
 
 - **Appearance** defaults to dark mode and remembers your choice. Switch to light mode in the header. Administrators can customise metric colours and adjust the dark background shade.
-- **Mobile controls** group region, sorting, view and card style in the “筛选与布局” (Filters and layout) drawer.
+- **Mobile controls**: switch between large, compact, mini and list views right above the nodes (a single icon when groups are shown). Region, sorting and card style live in the “筛选与风格” (Filters and style) drawer.
 - **Data updates** use batched requests and caching. Polling pauses while the page is hidden.
 
 ## Charts, rankings and motion

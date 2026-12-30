@@ -13,6 +13,7 @@ import { useViewStyleSwitch } from "@/features/nodes/hooks/useViewStyleSwitch";
 import { HOME_ALL_REGION } from "@/features/nodes/model/homeNodes";
 import { CompactFilterButton } from "@/features/nodes/toolbar/CompactFilterButton";
 import { LayoutControls } from "@/features/nodes/toolbar/LayoutControls";
+import { MobileViewMenu, MobileViewTabs } from "@/features/nodes/toolbar/MobileViewSwitch";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import type { HomeFiltering } from "./useHomeFiltering";
 import "@/features/nodes/home/styles/home-toolbar.css";
@@ -35,7 +36,7 @@ interface HomeFilterBarProps {
   /** 搜索、地区、排序放不下时收成图标与抽屉。 */
   compact: boolean;
   isMobile: boolean;
-  /** 窄屏放在工具行左侧的用量排行；左侧有分组时另起一行。 */
+  /** 窄屏的用量排行：中等宽度放在工具行左侧；有分组或在手机上时另起一行。 */
   highlights: ReactNode;
 }
 
@@ -56,6 +57,8 @@ export function HomeFilterBar({
   const { canReorder, reorder, status, errorMessage } = useHomeFilterOrder();
   const { groupOptions, regionOptions, availableRegions } = filtering;
   const showGroups = settings.showGroupTabs && groupOptions.length > 0;
+  // 手机上排行接在总览下面，不能和工具行同一容器，否则工具行没法单独贴顶。
+  const highlightsApart = showGroups || isMobile;
   const reorderable = canReorder && !compact;
   const showRegions = settings.showRegionBar && regionOptions.length > 0;
   const reorderGroups = React.useCallback(
@@ -79,9 +82,10 @@ export function HomeFilterBar({
           {errorMessage}
         </div>
       )}
-      {showGroups && highlights && <div className="tn-line">{highlights}</div>}
+      {highlightsApart && highlights && <div className="tn-line">{highlights}</div>}
       <div className="tb">
-        {!showGroups && highlights}
+        {!highlightsApart && highlights}
+        {isMobile && !showGroups && <MobileViewTabs ctl={ctl} />}
         {showGroups && (
           <GroupTabs
             groups={groupOptions}
@@ -93,6 +97,7 @@ export function HomeFilterBar({
           />
         )}
         <div className="tb-actions">
+          {isMobile && showGroups && <MobileViewMenu ctl={ctl} />}
           <HomeSearch
             value={filtering.query}
             onChange={filtering.setQuery}
@@ -115,6 +120,7 @@ export function HomeFilterBar({
               showPrice={showPriceSort}
               showRegions={showRegions}
               ctl={ctl}
+              showViews={!isMobile}
             />
           )}
         </div>
