@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* 模拟数据不进正式包，里面的字样也不该生成工具类。 */
+@source not "../../mock";
 @import "./tokens.css";
 @import "./tokens-instance.css";
 @import "./surface.css";

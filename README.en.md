@@ -123,22 +123,21 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Append `?mock=1` to the dev URL to preview the full UI without a Komari backend. The mock data covers normal, high-load, expiring, offline, incomplete-data, multi-region and multi-currency cases. It only exists in development and never ships in a production build.
+Append `?mock=1` to the dev URL to preview the full UI without a Komari backend. The mock data lives in `mock/` and covers normal, high-load, expiring, offline, incomplete-data, multi-region and multi-currency cases. It only exists in development and never ships in a production build.
 
 | Command | What it does |
 | --- | --- |
 | `pnpm dev` | Start the dev server |
 | `pnpm typecheck` | TypeScript type check |
 | `pnpm lint` | ESLint |
-| `pnpm test` | Vitest unit and whole-app behaviour tests |
-| `pnpm test:coverage` | Same, plus the coverage floor |
-| `pnpm test:scripts` | Test the Python scripts in `scripts/services/` against temporary databases |
 | `pnpm check:structure` | Check for import cycles and oversized files |
 | `pnpm build` | Production build into `dist/` |
 | `pnpm package` | Build, then generate the preview image and theme ZIP |
-| `pnpm run release` | Check version numbers match, then check, build and package |
+| `pnpm run release` | The maintainer's full pre-release check, including the local tests |
 
-Source is grouped by feature under `src/features/<area>/` (nodes, traffic, ping, IP profile, billing, instance, settings and so on); `src/pages/` only composes them. Shared components, requests and helpers live in `src/components/`, `src/services/` and `src/utils/`. Run the checks above before opening a PR; CI runs the same set.
+Source is grouped by feature under `src/features/<area>/` (nodes, traffic, ping, IP profile, billing, instance, settings and so on); `src/pages/` only composes them. Shared components, requests and helpers live in `src/components/`, `src/services/` and `src/utils/`.
+
+The tests are kept locally by the maintainer and are not in this repository, so `pnpm test` and `pnpm run release` fail in a fresh clone. Before opening a PR, run the type check, ESLint, the structure check and the build; CI runs those same four. The maintainer runs the tests locally before merging.
 
 **Stack**: React 19 · TypeScript · Vite · TanStack Query · Vitest
 

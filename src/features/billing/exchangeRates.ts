@@ -153,7 +153,7 @@ function readRateCache(cacheKey: string, allowExpired = false): ExchangeRateData
   }
 }
 
-/** 删单条汇率缓存；localStorage 不可用或 mock 缺该方法时静默跳过。 */
+/** 删单条汇率缓存；localStorage 不可用时静默跳过。 */
 function removeRateCacheEntry(cacheKey: string) {
   try {
     localStorage.removeItem(cacheKey);
@@ -164,9 +164,6 @@ function removeRateCacheEntry(cacheKey: string) {
 
 /** 清掉同前缀里已过期的其他条目，避免站长一改汇率源、旧键永久残留。 */
 function sweepExpiredRateCache(currentKey: string) {
-  if (typeof localStorage.length !== "number" || typeof localStorage.key !== "function") {
-    return;
-  }
   for (let index = localStorage.length - 1; index >= 0; index -= 1) {
     const key = localStorage.key(index);
     const isOther = key != null && key.startsWith(RATE_CACHE_KEY_PREFIX) && key !== currentKey;

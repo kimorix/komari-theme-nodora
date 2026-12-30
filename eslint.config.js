@@ -13,10 +13,10 @@ const ARBITRARY_TAILWIND_MESSAGE =
   "不写 Tailwind 任意值：用现有刻度，或先在 src/styles/index.css 的 @theme 里定义 token。";
 
 export default tseslint.config(
-  { ignores: ["dist", "coverage", "node_modules", "public"] },
+  { ignores: [".tool", "dist", "coverage", "node_modules", "public"] },
   ...tseslint.configs.recommended,
   {
-    files: ["src/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"],
+    files: ["src/**/*.{ts,tsx}", "mock/**/*.{ts,tsx}", "test/**/*.{ts,tsx}"],
     languageOptions: {
       parser: tseslint.parser,
       ecmaVersion: 2022,

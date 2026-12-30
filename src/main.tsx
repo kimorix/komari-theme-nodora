@@ -47,14 +47,6 @@ async function bootstrap() {
     return;
   }
 
-  if (
-    import.meta.env.DEV &&
-    new URLSearchParams(window.location.search).get("mock") === "1"
-  ) {
-    const { installDevMockApi } = await import("./dev/mockApi");
-    installDevMockApi();
-  }
-
   // 站点配置与登录态决定首屏能不能往下走，不等 React 挂载就先发出去。
   void queryClient.prefetchQuery(publicConfigQueryOptions);
   void queryClient.prefetchQuery(authQueryOptions);

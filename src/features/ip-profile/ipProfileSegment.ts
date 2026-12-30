@@ -157,14 +157,6 @@ export function segmentCellKind(
   return classifyPtr(result.ptr, ip);
 }
 
-export function countSegmentKinds(kinds: SegmentCellKind[]): Record<SegmentCellKind, number> {
-  const counts: Record<SegmentCellKind, number> = { custom: 0, generic: 0, none: 0, reserved: 0, unknown: 0, pending: 0 };
-  for (const kind of kinds) {
-    counts[kind] += 1;
-  }
-  return counts;
-}
-
 /** 格子里印的字母：p 有 PTR / T Tor 出口 / B 恶意 / A 攻击来源 / R 举报 / × 保留 / ! 查询失败。
  * “□”不是格子印的字母，是图例里的空白干净格（无 PTR 且无风险，格子里不印东西）。 */
 export type SegmentCellLetter = "p" | "T" | "B" | "A" | "R" | "×" | "!" | "□";

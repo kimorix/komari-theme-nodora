@@ -137,43 +137,14 @@ export function resolveHomepageMultiPingNodeLabel(
   return label ? label : fallback;
 }
 
+/** 某台服务器的三网任务：逐台覆盖配满才用它，否则继承全局；全局也没配满时为空。 */
 export function resolveHomepageMultiPingTaskIds(
   clientUuid: string,
   globalTaskIds: number[],
   nodeTaskIds: HomepageMultiPingNodeTaskIds = {},
 ): number[] {
-  return resolveHomepageMultiPingTaskSource(clientUuid, globalTaskIds, nodeTaskIds)
-    .taskIds;
-}
-
-/**
- * 三网任务的来源:逐台覆盖("node")、继承全局任务("global")、两者都没有("none")。
- * 任务 id 解析（resolveHomepageMultiPingTaskIds）与来源判定共用同一份逻辑；
- * 来源字段目前仅供测试与排障使用，卡片不再据此标注。
- */
-type HomepageMultiPingTaskSource = "node" | "global" | "none";
-
-export function resolveHomepageMultiPingTaskSource(
-  clientUuid: string,
-  globalTaskIds: number[],
-  nodeTaskIds: HomepageMultiPingNodeTaskIds = {},
-): {
-  taskIds: number[];
-  source: HomepageMultiPingTaskSource;
-  hasNodeOverride: boolean;
-} {
-  const overrideTaskIds = normalizeHomepageMultiPingTaskIds(nodeTaskIds[clientUuid]);
-  const hasNodeOverride =
-    overrideTaskIds.length === HOMEPAGE_MULTI_PING_TASK_COUNT;
-  if (hasNodeOverride) {
-    return { taskIds: overrideTaskIds, source: "node", hasNodeOverride };
-  }
-
-  const normalizedGlobalTaskIds = normalizeHomepageMultiPingTaskIds(globalTaskIds);
-  if (normalizedGlobalTaskIds.length === HOMEPAGE_MULTI_PING_TASK_COUNT) {
-    return { taskIds: normalizedGlobalTaskIds, source: "global", hasNodeOverride };
-  }
-  return { taskIds: [], source: "none", hasNodeOverride };
+  const candidates = [nodeTaskIds[clientUuid], globalTaskIds].map(normalizeHomepageMultiPingTaskIds);
+  return candidates.find((ids) => ids.length === HOMEPAGE_MULTI_PING_TASK_COUNT) ?? [];
 }
 
 /** 三网三槽位对应的运营商:电信 / 联通 / 移动,与卡片槽位顺序一致。 */

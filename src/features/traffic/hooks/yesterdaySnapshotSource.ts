@@ -16,12 +16,6 @@ const SNAPSHOT_CACHE_TTL_MS = 60_000;
 let snapshotCache: { snapshot: YesterdayTopSnapshot; fetchedAt: number } | null = null;
 let snapshotInflight: Promise<YesterdayTopSnapshot | null> | null = null;
 
-/** 测试用：清掉快照的进程内缓存与在途请求（生产代码不调用）。 */
-export function resetYesterdaySnapshotCache(): void {
-  snapshotCache = null;
-  snapshotInflight = null;
-}
-
 async function readSnapshot(response: Response): Promise<YesterdayTopSnapshot | null> {
   return response.ok ? parseYesterdayTopSnapshot(await response.json()) : null;
 }

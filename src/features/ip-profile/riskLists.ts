@@ -156,8 +156,8 @@ async function loadOneRiskList(kind: RiskKind, signal?: AbortSignal): Promise<Ri
 // 内存里也留一份：同一页内多次打开画像不再重复读缓存、拉网络。
 // 按维度分别记：成功的维度进内存缓存 24 小时，失败的维度不进，
 // 下次打开只重拉失败的维度，不用等 24 小时或刷新页面。
-let memoryLists: Partial<Record<RiskKind, RiskListData>> = {};
-let memoryFetchedAt: Partial<Record<RiskKind, number>> = {};
+const memoryLists: Partial<Record<RiskKind, RiskListData>> = {};
+const memoryFetchedAt: Partial<Record<RiskKind, number>> = {};
 const inflight = new Map<RiskKind, Promise<RiskListData | null>>();
 
 type RiskListProgress = (kind: RiskKind, data: RiskListData | null) => void;
@@ -240,11 +240,4 @@ export function lookupSegmentRisks(
       reported: isListed("reported"),
     };
   });
-}
-
-/** 仅供测试：清掉内存缓存与进行中的请求，让下一次 loadRiskLists 重新拉取。 */
-export function resetRiskListsCache() {
-  memoryLists = {};
-  memoryFetchedAt = {};
-  inflight.clear();
 }

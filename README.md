@@ -121,22 +121,21 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-在开发地址后追加 `?mock=1` 即可在不连接 Komari 后端的情况下预览完整界面。模拟数据覆盖正常、高负载、临近到期、离线、数据不完整、多地区与多币种等场景，仅在开发环境生效，不会进入生产构建。
+在开发地址后追加 `?mock=1` 即可在不连接 Komari 后端的情况下预览完整界面。模拟数据放在 `mock/`，覆盖正常、高负载、临近到期、离线、数据不完整、多地区与多币种等场景，仅在开发环境生效，不会进入生产构建。
 
 | 命令 | 说明 |
 | --- | --- |
 | `pnpm dev` | 启动开发服务器 |
 | `pnpm typecheck` | TypeScript 类型检查 |
 | `pnpm lint` | ESLint 检查 |
-| `pnpm test` | 运行 Vitest 单元与整站行为测试 |
-| `pnpm test:coverage` | 同上，并检查覆盖率下限 |
-| `pnpm test:scripts` | 用临时数据库测试 `scripts/services/` 的 Python 脚本 |
 | `pnpm check:structure` | 检查循环依赖与超长文件 |
 | `pnpm build` | 生产构建，输出到 `dist/` |
 | `pnpm package` | 构建并生成预览图与主题 ZIP |
-| `pnpm run release` | 校验版本号一致性后完成检查、构建与打包 |
+| `pnpm run release` | 维护者发版前的完整检查，含本地测试 |
 
-源码按功能归在 `src/features/<领域>/`（节点、流量、延迟、IP 画像、资产、详情、设置等），`src/pages/` 只做组合；跨领域的组件、请求与工具分别在 `src/components/`、`src/services/`、`src/utils/`。提交 PR 前请跑通上表的检查，CI 会执行同一套。
+源码按功能归在 `src/features/<领域>/`（节点、流量、延迟、IP 画像、资产、详情、设置等），`src/pages/` 只做组合；跨领域的组件、请求与工具分别在 `src/components/`、`src/services/`、`src/utils/`。
+
+测试代码由维护者保存在本地，不在仓库里，所以克隆后运行 `pnpm test` 与 `pnpm run release` 会报错。提交 PR 前请跑通类型检查、ESLint、结构检查与构建，CI 执行的也是这四项；测试由维护者在合并前于本地运行。
 
 **技术栈**：React 19 · TypeScript · Vite · TanStack Query · Vitest
 

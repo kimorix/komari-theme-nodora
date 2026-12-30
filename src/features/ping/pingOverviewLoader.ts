@@ -29,8 +29,6 @@ export interface PingOverviewRequest {
   signal?: AbortSignal;
   /** 上一轮结果；绑定没变时先沿用，刷新期间不闪空。 */
   previous?: PreviousPingOverview;
-  loadOverview?: typeof getPingOverview;
-  loadStats?: typeof getPingOverviewStats;
   onProgress?: (result: PingOverviewMapResult) => void;
 }
 
@@ -58,8 +56,6 @@ export async function buildPingOverviewMap({
   nodeMultiTaskIds = {},
   signal,
   previous,
-  loadOverview = getPingOverview,
-  loadStats,
   onProgress,
 }: PingOverviewRequest): Promise<PingOverviewMapResult> {
   const uuids = normalizeVisibleUuids(clientUuids);
@@ -91,17 +87,12 @@ export async function buildPingOverviewMap({
     }
   };
 
-  const batchStatsLoader =
-    loadStats ?? (loadOverview === getPingOverview ? getPingOverviewStats : null);
   const loadBatchedStats = async () => {
-    if (!batchStatsLoader) {
-      return;
-    }
     let stats: PingTaskStats[];
     try {
       stats = await withTimeoutSignal(
         (requestSignal) =>
-          batchStatsLoader(hours, taskIds, { signal: requestSignal, entityIds: uuids }),
+          getPingOverviewStats(hours, taskIds, { signal: requestSignal, entityIds: uuids }),
         PING_REQUEST_TIMEOUT_MS,
         signal,
       );
@@ -122,10 +113,11 @@ export async function buildPingOverviewMap({
       signal?.throwIfAborted();
       const overview = await withTimeoutSignal(
         (requestSignal) =>
-          loadOverview(hours, taskId, {
+          getPingOverview(hours, taskId, {
             signal: requestSignal,
             entityIds,
-            includeStats: batchStatsLoader == null,
+            // 统计已由上面的批量请求一次取回。
+            includeStats: false,
           }),
         PING_REQUEST_TIMEOUT_MS,
         signal,

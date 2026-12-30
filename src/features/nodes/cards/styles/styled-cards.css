@@ -1,7 +1,7 @@
 /* 清爽 / 数据风格卡片（src/components/node/styled/，DESIGN.md §4.1）。
    - 卡面沿用经典的表面：--surface-a（卡片透明度开关生效）、--border、--shadow-card；
    - 状态文字只用 --ink-*，图形才用 --status-* / --latency-*；读数 .sc-num 等宽右对齐，单位小一号灰色；
-   - content-visibility: auto + contain-intrinsic-size（预估高度按 1440 / mock 实测，改布局后要重量）。 */
+   - content-visibility: auto + contain-intrinsic-size（预估高度按 1440 宽实测，改布局后要重量）。 */
 
 .sc-card {
   position: relative;

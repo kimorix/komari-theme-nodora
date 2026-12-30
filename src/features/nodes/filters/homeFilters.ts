@@ -53,7 +53,7 @@ export function parseHomeFilterParams(params: URLSearchParams): HomeFilterState 
 
 /**
  * 把筛选状态合并进已有查询参数:只改动 group/region/q/status（及旧的 offline）,
- * 其它参数(?view=theme-manage、?mock=1 等)原样保留,顺序也不动。默认值不写入 URL。
+ * 其它参数(如 ?view=theme-manage)原样保留,顺序也不动。默认值不写入 URL。
  */
 export function applyHomeFilterParams(
   params: URLSearchParams,

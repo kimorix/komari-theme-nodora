@@ -1,6 +1,8 @@
 name: CI
 
-# 日常推送 / PR 的校验：类型、Lint（含复杂度）、结构、测试与覆盖率、构建、服务器脚本、工作流自身。
+# 日常推送 / PR 的校验：类型、Lint（含复杂度）、结构、构建、工作流自身。
+# 这里不跑自动测试：测试代码只在维护者本地的 test/，仓库里没有。通过不代表测试通过，
+# 完整测试由维护者在提交前和 `pnpm run release` 时在本地执行。
 # 发版打包仍由 Build theme package 负责。
 on:
   push:
@@ -24,6 +26,7 @@ env:
 
 jobs:
   check:
+    name: Static checks and build (no tests)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -59,8 +62,9 @@ jobs:
       - name: Build
         run: pnpm build
 
-  # 服务器脚本与工作流：不需要前端依赖，单独并行。
-  scripts:
+  # 工作流自身：不需要前端依赖，单独并行。
+  workflows:
+    name: Lint workflows
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -268,11 +268,6 @@ export interface YesterdaySamePeriodResponse {
   endMs: number;
 }
 
-/** 测试用：清掉“当天同时段不可用”的记忆（生产代码不调用）。 */
-export function resetSamePeriodAvailability(): void {
-  samePeriodUnavailableDays.clear();
-}
-
 /**
  * 批量拉昨日同时段（只走 metrics，不回退 records：records 按“最近 N 小时”取数，
  * 保留期内本来就够不到昨日 00:00）。查询失败返回空结果，调用方按进度折算，不报错打扰用户。

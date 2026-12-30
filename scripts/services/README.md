@@ -41,7 +41,7 @@ traffic-sweep.py --threshold 4e9                # bytes per sample; default 2e9
 
 Only rows strictly above the threshold are removed, in one transaction. A
 missing database or a failed delete exits non-zero and changes nothing.
-Tests use in-memory databases only: `python3 -m unittest discover -s tests/scripts`.
+Tests use in-memory databases only: `python3 -m unittest discover -s test/scripts`.
 
 ## Install
 

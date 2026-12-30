@@ -22,7 +22,7 @@ interface HomeFiltersController {
 
 /**
  * 首页筛选状态 ⇄ URL 查询参数(group/region/q/status)。一律 replace,不污染历史栈;
- * 只改这四个键,?view=theme-manage、?mock=1 等其它参数原样保留。
+ * 只改这四个键,?view=theme-manage 等其它参数原样保留。
  * 从详情页返回:详情页按来源记录 navigate(-1) 回到带参数的首页,URL 即状态,无需另存。
  */
 export function useHomeFilters(): HomeFiltersController {

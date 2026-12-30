@@ -1,8 +1,9 @@
 import { fileURLToPath, URL } from "node:url";
 import type { Plugin } from "vite";
-import { defineConfig } from "vitest/config";
+import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { mockBackendPlugin } from "./mock/vitePlugin";
 
 /** 预加载 Latin 数字字体：不然要等样式解析完才发现它，数字会先用系统字体画一遍再跳字。 */
 function preloadCriticalFontPlugin(): Plugin {
@@ -76,31 +77,16 @@ function asyncEntryCssPlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), preloadCriticalFontPlugin(), asyncEntryCssPlugin()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    preloadCriticalFontPlugin(),
+    asyncEntryCssPlugin(),
+    mockBackendPlugin(),
+  ],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
-    },
-  },
-  test: {
-    include: ["tests/**/*.test.{ts,tsx}"],
-    setupFiles: ["tests/support/setup.ts"],
-    // tests/app 挂载整个应用，CI 机器上单条可能要好几秒。
-    testTimeout: 20_000,
-    coverage: {
-      provider: "v8",
-      // 口径固定：全部生产源码都算，只去掉开发用模拟后端与类型声明。
-      include: ["src/**/*.{ts,tsx}"],
-      exclude: ["src/dev/**", "src/**/*.d.ts"],
-      reporter: ["text-summary", "json-summary"],
-      // 只防退步：略低于当前水平，留出改动余量；页面单独设线，不能靠工具函数拉平。
-      thresholds: {
-        statements: 85,
-        branches: 75,
-        functions: 85,
-        lines: 85,
-        "src/pages/*.tsx": { lines: 80 },
-      },
     },
   },
   build: {

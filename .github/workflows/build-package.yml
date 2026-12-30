@@ -5,7 +5,6 @@ on:
   push:
     tags:
       - "v*"
-      - "!v0.1.0"
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -36,8 +35,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # 测试代码只在维护者本地，这里跑不了；打 tag 前由 `pnpm run release` 在本地跑完整测试。
       - name: Lint
         run: pnpm lint
+
+      - name: Structure
+        run: pnpm check:structure
 
       - name: Build package
         run: pnpm run package

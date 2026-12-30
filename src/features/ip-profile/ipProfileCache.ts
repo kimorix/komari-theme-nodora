@@ -283,18 +283,16 @@ export function writeIpProfileThirdPartyEnabled(enabled: boolean, store = storag
 /**
  * 启动时清扫一次：删掉 IP 画像相关前缀里已过期/损坏的条目。
  * 只在应用启动时调一次（main.tsx），不要每次渲染都扫；写缓存时的顺手清扫不动。
- * 返回删掉的条目数（测试与排障用）。
  */
-export function pruneExpiredIpProfileCache(now = Date.now(), store = storage()): number {
+export function pruneExpiredIpProfileCache(now = Date.now(), store = storage()): void {
   if (!store) {
-    return 0;
+    return;
   }
   try {
-    return removeExpiredEntries(store, now, (key) =>
+    removeExpiredEntries(store, now, (key) =>
       SWEEP_PREFIXES.some((prefix) => key.startsWith(prefix)),
     );
   } catch {
     // 清扫失败不影响启动
-    return 0;
   }
 }
