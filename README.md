@@ -92,11 +92,11 @@
 <p align="center">
   <img src="docs/images/readme-mobile.png" alt="移动端首页" width="30%">
   &nbsp;&nbsp;
-  <img src="docs/images/readme-mobile-drawer.png" alt="移动端筛选与布局" width="30%">
+  <img src="docs/images/readme-mobile-drawer.png" alt="移动端筛选与风格" width="30%">
   &nbsp;&nbsp;
   <img src="docs/images/readme-mobile-detail.png" alt="移动端节点详情" width="30%">
 </p>
-<p align="center">移动端首页 · 筛选与布局 · 节点详情</p>
+<p align="center">移动端首页 · 筛选与风格 · 节点详情</p>
 
 ## 安装
 

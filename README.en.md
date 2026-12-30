@@ -94,11 +94,11 @@ On first load, the status ring lights up and the traffic lines draw across the c
 <p align="center">
   <img src="docs/images/readme-mobile.png" alt="Mobile home" width="30%">
   &nbsp;&nbsp;
-  <img src="docs/images/readme-mobile-drawer.png" alt="Mobile filters and layout" width="30%">
+  <img src="docs/images/readme-mobile-drawer.png" alt="Mobile filters and style" width="30%">
   &nbsp;&nbsp;
   <img src="docs/images/readme-mobile-detail.png" alt="Mobile node detail" width="30%">
 </p>
-<p align="center">Mobile home · filters and layout · node detail</p>
+<p align="center">Mobile home · filters and style · node detail</p>
 
 ## Installation
 
