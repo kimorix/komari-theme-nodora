@@ -90,7 +90,7 @@
 
 .assets-share-legend button:hover,
 .assets-share-legend button[data-active="true"] {
-  background: var(--hover-bg-a);
+  background: var(--hover-bg);
   color: var(--text-primary);
 }
 

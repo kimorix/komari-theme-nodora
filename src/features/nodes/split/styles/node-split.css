@@ -26,7 +26,7 @@
 }
 
 .node-split[data-card-style="clean"] .node-split-list-wrap {
-  background: var(--surface-a, var(--surface));
+  background: var(--surface);
 }
 
 .node-split-list-head {

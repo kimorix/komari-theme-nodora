@@ -34,7 +34,6 @@
 .nl .nc-id {
   gap: 8px;
 }
-.nl .nc-id .nc-go,
 .nl .nc-lost,
 .nl .nc-spec > span:not(:first-child),
 .nl .nc-spec .route-icon-trigger-wrap {
@@ -138,15 +137,7 @@
   .nl .gauge > b {
     text-align: right;
   }
-  .nl .nc-id .nc-go {
-    display: block;
-  }
   .nl .nc-spec > span:not(:first-child) {
     display: inline;
-  }
-}
-@media (max-width: 374px) {
-  .nl .nc-id .nc-go {
-    display: none;
   }
 }

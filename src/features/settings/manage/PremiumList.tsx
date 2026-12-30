@@ -56,9 +56,9 @@ export const PremiumList = React.memo(function PremiumList({
         return (
           <div
             key={client.uuid}
-            className="flex items-center justify-between gap-3 border-b border-hairline px-3 py-2 last:border-b-0"
+            className="premium-row"
           >
-            <div className="flex min-w-0 items-center gap-2">
+            <div className="premium-node">
               <Flag region={client.region ?? ""} size={13} />
               <span
                 className="truncate text-body text-primary"
@@ -88,7 +88,7 @@ export const PremiumList = React.memo(function PremiumList({
                 </span>
               )}
             </div>
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="premium-fields">
               <input
                 type="number"
                 inputMode="decimal"
@@ -110,24 +110,26 @@ export const PremiumList = React.memo(function PremiumList({
                     ? "实际收购价（人民币），留空即清除记录"
                     : "该节点已忽略或汇率缺失，无法折算剩余价值"
                 }
-                className="surface-inset w-24 px-2 py-1 text-right text-body outline-none disabled:opacity-45"
+                className="surface-inset premium-paid"
               />
-              <input
-                type="date"
-                max={acquiredAtMax}
-                value={entry?.acquiredAt ?? ""}
-                onChange={(event) => onPatchAcquiredAt(client.uuid, event.target.value)}
-                // 与收购价同门槛:汇率/基准未就绪时 patchPremiumAcquiredAt 无法回算,
-                // 放开输入只会被静默丢弃(受控值弹回旧日期)。
-                disabled={!entry || !canCompute}
-                aria-label={`${client.name} 的收购日期`}
-                title={
-                  canCompute
-                    ? "收购日期：修改后会按当前价格、周期、到期日和汇率回算该日剩余价值，重新计算并固化溢价"
-                    : "该节点已忽略或汇率缺失，无法折算剩余价值"
-                }
-                className="surface-inset w-35 px-2 py-1 text-note outline-none disabled:opacity-45"
-              />
+              <span className="premium-date" data-empty={!entry?.acquiredAt}>
+                <input
+                  type="date"
+                  max={acquiredAtMax}
+                  value={entry?.acquiredAt ?? ""}
+                  onChange={(event) => onPatchAcquiredAt(client.uuid, event.target.value)}
+                  // 与收购价同门槛:汇率/基准未就绪时 patchPremiumAcquiredAt 无法回算,
+                  // 放开输入只会被静默丢弃(受控值弹回旧日期)。
+                  disabled={!entry || !canCompute}
+                  aria-label={`${client.name} 的收购日期`}
+                  title={
+                    canCompute
+                      ? "收购日期：修改后会按当前价格、周期、到期日和汇率回算该日剩余价值，重新计算并固化溢价"
+                      : "该节点已忽略或汇率缺失，无法折算剩余价值"
+                  }
+                  className="surface-inset"
+                />
+              </span>
             </div>
           </div>
         );

@@ -30,7 +30,7 @@ Calm light / dark UI · multi-view node overview · traffic and uptime insights 
 
 ### Overview and filtering
 
-- **Overview board**: a ring shows whether each node is healthy, alerting or offline, next to the last hour of upload and download, average CPU, memory, disk, total traffic and connections. Click a status count to see only those nodes, or total traffic for details.
+- **Overview board**: a ring shows whether each node is healthy, alerting or offline, next to the last hour of upload and download, average CPU, memory, disk, total traffic and connections. Click a ring segment to see which node it is, a status count to see only those nodes, or total traffic for details.
 - **Alerts**: nodes at 90% CPU, memory or disk, or with 1% packet loss, count as alerting, and the card says why.
 - **Readable traffic charts**: hover or tap to see upload and download speed at any moment; large charts also respond to the arrow keys.
 - **Alerts at a glance**: when nodes are offline, close to or over their traffic quota, or about to expire, the bell in the top bar gets a red dot. Tap it for a list that links straight to each node. It stays hidden when there is nothing to report.

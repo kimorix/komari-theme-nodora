@@ -1,7 +1,6 @@
 import * as React from "react";
 import { Outlet, ScrollRestoration, useLocation } from "react-router";
 import { Lock } from "lucide-react";
-import { BackgroundLayer } from "./BackgroundLayer";
 import { FilterSheet } from "@/features/nodes/toolbar/controlPanels";
 import { Spinner } from "@/components/feedback/Spinner";
 import { InstanceSkeleton } from "@/components/feedback/PageSkeleton";
@@ -99,7 +98,6 @@ export function AppShell() {
           详情页内只改查询参数（tab / range）时调用方传 preventScrollReset，不会跳顶。 */}
       <ScrollRestoration />
       <PwaPullToRefresh active={canPullRefresh} />
-      <BackgroundLayer />
       <main className="app-main flex-1 px-3 pb-8 sm:px-5 md:px-6 lg:px-8">
         <div className="mx-auto w-full max-w-page">
           <ShellContent

@@ -18,7 +18,7 @@
   padding: 26px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--surface-a);
+  background: var(--surface);
 }
 /* 经典大卡、小卡的列数；加载骨架用同一套，数据到了不跳版。 */
 .node-grid-classic {

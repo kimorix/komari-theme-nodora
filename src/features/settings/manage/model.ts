@@ -10,12 +10,6 @@ import type {
   PingTask,
   ThemeSettings,
 } from "@/types/komari";
-import {
-  normalizeBackgroundAlignment,
-  normalizeBackgroundUrl,
-  type BackgroundPosition,
-  type BackgroundSize,
-} from "@/utils/background";
 import { normalizeMultiPingNodeRoutes } from "@/features/ping/routeLines";
 import {
   normalizeCostIgnoredNodes,
@@ -49,17 +43,6 @@ export const NODE_VIEW_MODE_OPTIONS = [
 export const MOBILE_VIEW_MODE_OPTIONS = NODE_VIEW_MODE_OPTIONS.filter(
   (option) => !DESKTOP_ONLY_VIEW_MODES.includes(option.value),
 );
-export const BACKGROUND_SIZE_OPTIONS: Array<{ value: BackgroundSize; label: string }> = [
-  { value: "cover", label: "填满" },
-  { value: "contain", label: "完整" },
-  { value: "auto", label: "原始" },
-];
-export const BACKGROUND_POSITION_OPTIONS: Array<{ value: BackgroundPosition; label: string }> = [
-  { value: "top", label: "顶部" },
-  { value: "center", label: "居中" },
-  { value: "bottom", label: "底部" },
-];
-
 export function localDateInputMax() {
   // 与 utils/time 的 formatLocalDateKey 同口径：本地时区当日 YYYY-MM-DD。
   return formatLocalDateKey();
@@ -257,11 +240,6 @@ function pickManagedThemeSettings(settings: ResolvedThemeSettings) {
     costIgnoredNodes: settings.costIgnoredNodes,
     costPremiums: settings.costPremiums,
     costRateApiUrl: settings.costRateApiUrl,
-    enableBackgroundImage: settings.enableBackgroundImage,
-    backgroundImage: settings.backgroundImage,
-    backgroundImageMobile: settings.backgroundImageMobile,
-    backgroundAlignment: settings.backgroundAlignment,
-    surfaceOpacity: settings.surfaceOpacity,
   };
 }
 
@@ -331,8 +309,5 @@ export function draftToSettings(draft: ThemeDraft): ThemeSettings {
     costIgnoredNodes: normalizeCostIgnoredNodes(costIgnoredText),
     costPremiums: normalizeCostPremiums(rest.costPremiums),
     costRateApiUrl: normalizeCostRateApiUrl(rest.costRateApiUrl),
-    backgroundImage: normalizeBackgroundUrl(rest.backgroundImage),
-    backgroundImageMobile: normalizeBackgroundUrl(rest.backgroundImageMobile),
-    backgroundAlignment: normalizeBackgroundAlignment(rest.backgroundAlignment),
   };
 }

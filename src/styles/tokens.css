@@ -268,8 +268,7 @@
 
 /* 单色指标:只改写 CPU/内存/交换/磁盘/负载条的填充色,统一为品牌色。延迟、丢包、
    速度、流量方向色与状态色一概不动,绿/黄/红继续只表达状态。放在深色块之后、与浅色块
-   同权重,后来居上,浅深两色下都生效;canvas 条读的是计算后变量值,切换时由
-   BackgroundLayer 显式失效颜色缓存。 */
+   同权重,后来居上,浅深两色下都生效。 */
 :root[data-mono-metrics="true"] {
   --progress-cpu: var(--accent-500) !important;
   --progress-memory: var(--accent-500) !important;

@@ -44,7 +44,7 @@
 }
 
 .lt-row:hover {
-  background: var(--hover-bg-a, var(--hover-bg));
+  background: var(--hover-bg);
 }
 
 .lt-row:hover .lt-name {

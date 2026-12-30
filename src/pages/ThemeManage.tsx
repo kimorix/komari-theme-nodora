@@ -9,7 +9,6 @@ import "@/features/settings/styles/theme-manage.css";
 import { Spinner } from "@/components/feedback/Spinner";
 import { matchCarrierPingTasks } from "@/features/ping/pingTasks";
 import { AppearanceToggle } from "@/features/settings/manage/AppearanceToggle";
-import { BackgroundPanel } from "@/features/settings/manage/BackgroundPanel";
 import { CardFieldsPanel } from "@/features/settings/manage/CardFieldsPanel";
 import { CardPreview } from "@/features/settings/manage/CardPreview";
 import { ConfigLoadError } from "@/features/settings/manage/ConfigLoadError";
@@ -147,7 +146,6 @@ export function ThemeManage() {
         <AppearanceToggle />
         <DefaultViewPanel draft={draft} patch={patch} />
         <CardPreview draft={draft} saved={config.theme_settings} />
-        <BackgroundPanel draft={draft} patch={patch} />
       </>
     ),
     home: () => <HomeBehaviorPanel draft={draft} patch={patch} />,

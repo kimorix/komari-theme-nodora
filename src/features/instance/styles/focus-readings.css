@@ -1,7 +1,7 @@
 /* 单机详情的读数，图形与文字分别配色。 */
 .lp-panel {
   min-width: 0;
-  background: var(--surface-a, var(--surface));
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   box-shadow: var(--lp-shadow);

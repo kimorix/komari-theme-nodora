@@ -6,13 +6,6 @@ import {
   type TrafficBaseline,
 } from "@/features/traffic/model/trafficBaseline";
 import {
-  DEFAULT_BACKGROUND_ALIGNMENT,
-  DEFAULT_SURFACE_OPACITY,
-  normalizeBackgroundAlignment,
-  normalizeBackgroundUrl,
-  normalizeSurfaceOpacity,
-} from "@/utils/background";
-import {
   DEFAULT_COST_RATE_API_URL,
   normalizeCostRateApiUrl,
 } from "@/features/billing/exchangeRates";
@@ -115,11 +108,6 @@ export interface ResolvedThemeSettings {
   costIgnoredNodes: string[];
   costPremiums: Record<string, CostPremiumEntry>;
   costRateApiUrl: string;
-  enableBackgroundImage: boolean;
-  backgroundImage: string;
-  backgroundImageMobile: string;
-  backgroundAlignment: string;
-  surfaceOpacity: number;
 }
 
 export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
@@ -161,11 +149,6 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   costIgnoredNodes: [],
   costPremiums: {},
   costRateApiUrl: DEFAULT_COST_RATE_API_URL,
-  enableBackgroundImage: true,
-  backgroundImage: "",
-  backgroundImageMobile: "",
-  backgroundAlignment: DEFAULT_BACKGROUND_ALIGNMENT,
-  surfaceOpacity: DEFAULT_SURFACE_OPACITY,
 };
 
 export function isAppearance(value: unknown): value is Appearance {
@@ -397,27 +380,6 @@ function normalizeThemeSettingsCost(
   };
 }
 
-/** 背景图与表面不透明度。 */
-function normalizeThemeSettingsBackground(
-  settings: RawThemeSettings,
-): Pick<
-    ResolvedThemeSettings,
-    | "enableBackgroundImage"
-    | "backgroundImage"
-    | "backgroundImageMobile"
-    | "backgroundAlignment"
-    | "surfaceOpacity"
-  > {
-  return {
-    // 默认开:让已配置背景图的存量站点升级后行为不变;关闭 = 保留 URL 但不加载背景图。
-    enableBackgroundImage: enabledUnlessFalse(settings?.enableBackgroundImage),
-    backgroundImage: normalizeBackgroundUrl(settings?.backgroundImage),
-    backgroundImageMobile: normalizeBackgroundUrl(settings?.backgroundImageMobile),
-    backgroundAlignment: normalizeBackgroundAlignment(settings?.backgroundAlignment),
-    surfaceOpacity: normalizeSurfaceOpacity(settings?.surfaceOpacity),
-  };
-}
-
 export function normalizeThemeSettings(
   settings: RawThemeSettings,
 ): ResolvedThemeSettings {
@@ -427,6 +389,5 @@ export function normalizeThemeSettings(
     ...normalizeThemeSettingsHome(settings),
     ...normalizeThemeSettingsBadges(settings),
     ...normalizeThemeSettingsCost(settings),
-    ...normalizeThemeSettingsBackground(settings),
   };
 }

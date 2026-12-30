@@ -50,7 +50,10 @@ export function HomeHeader({ assets, warm, alerts, highlights }: HomeHeaderProps
       <header className="hd">
         <div className="hd-brand">
           <Logo />
-          {/* 站名不显示，只留给读屏；标签页标题仍用站名。 */}
+          <span className="hd-name" aria-hidden>
+            Nodora
+          </span>
+          {/* 显示的是主题名；站名只留给读屏与标签页标题。 */}
           <h1 className="sr-only">{config?.sitename?.trim() || "Nodora"}</h1>
         </div>
         <nav className="hd-nav" aria-label="主导航">

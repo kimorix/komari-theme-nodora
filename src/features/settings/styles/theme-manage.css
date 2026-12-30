@@ -6,7 +6,7 @@
   margin: 8px auto 24px;
   border: 1px solid var(--border);
   border-radius: 18px;
-  background: var(--surface-a);
+  background: var(--surface);
   box-shadow: var(--lp-shadow);
 }
 .tm-bar {
@@ -219,6 +219,8 @@
     overflow: hidden;
     max-width: 0;
     margin-right: 0;
+    /* 只留给读屏；不许换行，否则一字一行会把标题栏撑高。 */
+    white-space: nowrap;
   }
   .tm-nav {
     z-index: 15;
@@ -239,6 +241,19 @@
     margin: 0;
     padding: 12px 16px 20px;
     border-left: 0;
+  }
+  /* 标题与右侧状态同一行，说明文字另起一行占满宽度。 */
+  .tm-body .instance-panel-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 12px;
+  }
+  .tm-body .instance-panel-headings {
+    display: contents;
+  }
+  .tm-body .instance-panel-description {
+    grid-row: 2;
+    grid-column: 1 / -1;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

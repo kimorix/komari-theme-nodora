@@ -11,7 +11,7 @@
   gap: 8px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--surface-sheen), var(--surface-a);
+  background: var(--surface-sheen), var(--surface);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   padding: 0 7px 0 11px;
   color: var(--text-tertiary);
@@ -135,7 +135,7 @@
   justify-content: center;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--surface-sheen), var(--surface-a);
+  background: var(--surface-sheen), var(--surface);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   color: var(--text-secondary);
   cursor: pointer;
@@ -150,7 +150,7 @@
 /* 有搜索词时:图标染强调色 + 右上角小圆点(描一圈底色,像 iOS 角标)。 */
 .home-search-toggle[data-active="true"] {
   border-color: color-mix(in srgb, var(--accent-500) 38%, var(--border));
-  background: color-mix(in srgb, var(--accent-500) 8%, var(--surface-a));
+  background: color-mix(in srgb, var(--accent-500) 8%, var(--surface));
   color: var(--accent-500);
 }
 
@@ -162,7 +162,7 @@
   height: 8px;
   border-radius: 999px;
   background: var(--accent-500);
-  box-shadow: 0 0 0 2px var(--surface-a);
+  box-shadow: 0 0 0 2px var(--surface);
 }
 
 .home-search-toggle:focus-visible,
@@ -198,7 +198,7 @@
 
   .home-search.is-collapsible.is-focused {
     border-color: color-mix(in srgb, var(--accent-500) 50%, transparent);
-    background: var(--surface-sheen), var(--surface-a);
+    background: var(--surface-sheen), var(--surface);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-500) 13%, transparent);
   }
 
@@ -215,7 +215,7 @@
     height: 20px;
     margin-left: 2px;
     background: color-mix(in srgb, var(--text-tertiary) 22%, transparent);
-    color: var(--surface-a);
+    color: var(--surface);
   }
 
   [data-appearance="dark"] .home-search.is-collapsible .home-search-clear {

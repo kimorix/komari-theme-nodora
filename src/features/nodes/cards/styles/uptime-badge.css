@@ -12,7 +12,7 @@
   /* 不再 overflow:hidden（审查 #7）：两段本身无底色，按钮自带圆角背景即可；去掉后 ::after 命中区才能扩出去。 */
   border: 1px solid color-mix(in srgb, var(--uptime-tone) 28%, transparent);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--uptime-tone) 7%, var(--surface-a));
+  background: color-mix(in srgb, var(--uptime-tone) 7%, var(--surface));
   /* 底色 / 描边仍由图形色混出；文字用状态墨色（DESIGN.md §2），浅色下琥珀字原来只有 2.3:1。 */
   color: var(--uptime-ink, var(--ink-ok));
   font-size: 11px;
@@ -33,7 +33,7 @@
 .uptime-badge:hover,
 .uptime-badge[aria-expanded="true"] {
   border-color: color-mix(in srgb, var(--uptime-tone) 48%, transparent);
-  background: color-mix(in srgb, var(--uptime-tone) 12%, var(--surface-a));
+  background: color-mix(in srgb, var(--uptime-tone) 12%, var(--surface));
 }
 .uptime-badge:focus-visible {
   outline: 2px solid var(--ring);

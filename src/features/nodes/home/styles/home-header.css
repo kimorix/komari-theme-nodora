@@ -9,7 +9,7 @@
   gap: 48px;
   /* 抵掉页面顶部留白，让顶栏贴着安全区。 */
   margin-top: -1.25rem;
-  --fill: color-mix(in srgb, var(--nav) calc(var(--surface-alpha) * 1%), transparent);
+  --fill: var(--nav);
   border-image: conic-gradient(var(--fill) 0 0) fill 0 / 0 / env(safe-area-inset-top, 0px) 100vmax 0;
 }
 .hd::after {
@@ -29,6 +29,13 @@
 }
 .hd-brand {
   flex: none;
+  gap: 9px;
+}
+.hd-name {
+  color: var(--text-primary);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.3px;
 }
 .hd-brand svg {
   flex: none;
@@ -278,8 +285,18 @@
   .hd-menu > a.hd-narrow {
     display: flex;
   }
+  .hd-brand {
+    gap: 7px;
+  }
   .hd-brand svg {
     width: 23px;
+  }
+  .hd-name {
+    font-size: 16px;
+  }
+  /* 出现“同步异常”时名称让位，不挤掉资产金额。 */
+  .hd:has(.hd-live) .hd-name {
+    display: none;
   }
   .hd-live {
     margin-right: 0;
@@ -297,6 +314,9 @@
   }
 }
 @media (max-width: 374px) {
+  .hd-name {
+    display: none;
+  }
   .hd-assets {
     gap: 4px;
     padding-inline: 4px;

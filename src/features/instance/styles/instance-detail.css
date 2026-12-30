@@ -27,7 +27,7 @@
   padding: 0 12px 0 10px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--surface-elev-a, var(--surface-elev));
+  background: var(--surface-elev);
   box-shadow: var(--surface-highlight), 0 1px 2px rgba(15, 23, 42, 0.04);
   color: var(--text-primary);
   font-size: 13px;
@@ -336,7 +336,7 @@
 
 /* =========================================================
    详情页主体：Hero / KPI / 图表 / 系统信息
-   统一语言：单层卡片（--surface-a + 1px --border + 20px 圆角），
+   统一语言：单层卡片（--surface + 1px --border + 20px 圆角），
    卡片内部不再套框，只用发丝线与留白分区。
    ========================================================= */
 
@@ -354,6 +354,6 @@
 .instance-charts .instance-panel {
   border: 1px solid var(--border);
   border-radius: 20px;
-  background: var(--surface-a, var(--surface));
+  background: var(--surface);
   box-shadow: var(--surface-highlight), 0 1px 2px rgba(15, 23, 42, 0.03);
 }
