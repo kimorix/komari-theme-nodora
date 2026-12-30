@@ -15,6 +15,8 @@ export function useAdminEntryPath(): string | null {
     refetchOnWindowFocus: "always",
   });
 
-  if (!loggedIn) return "/admin";
+  if (!loggedIn) {
+    return "/admin";
+  }
   return isPending ? null : data ?? "/admin";
 }

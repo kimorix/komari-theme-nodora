@@ -1,0 +1,81 @@
+import type { useRateHistory } from "@/features/nodes/hooks/useDashboard";
+import { RateArrow, RatePlot } from "@/features/charts/RatePlot";
+import { formatByteRate, formatClockTime } from "@/utils/format";
+import { HOUR_MS } from "@/utils/time";
+
+function Speed({ rate, up = false }: { rate: number | null; up?: boolean }) {
+  const speed = rate == null ? null : formatByteRate(rate);
+  return (
+    <div className="lp-rate">
+      <RateArrow up={up} />
+      <span>{up ? "上传" : "下载"}</span>
+      <b>
+        {speed?.value ?? "—"}
+        <small>{speed?.unit}</small>
+      </b>
+    </div>
+  );
+}
+
+interface ChartProps {
+  history: ReturnType<typeof useRateHistory>;
+  netUp: number | null;
+  netDown: number | null;
+}
+
+export function TrafficChart({ history, netUp, netDown }: ChartProps) {
+  const data = history.data;
+  const live = netUp != null && netDown != null;
+  return (
+    <section className="lp-chart">
+      <h2>
+        实时流量 <small>近 1 小时</small>
+      </h2>
+      <div className="lp-rates">
+        <Speed rate={netUp} up />
+        <Speed rate={netDown} />
+      </div>
+      {data && data.points.length > 1 ? (
+        <>
+          <RatePlot
+            points={live ? [...data.points, { timeMs: data.end, up: netUp, down: netDown }] : data.points}
+            end={data.end}
+          />
+          <div className="lp-axis">
+            {[4, 3, 2, 1, 0].map((i) => (
+              <span key={i}>{formatClockTime(data.end - (i * HOUR_MS) / 4)}</span>
+            ))}
+          </div>
+        </>
+      ) : (
+        <div className="lp-no-history">
+          {history.isPending && <div className="home-skeleton-line" aria-label="正在加载流量趋势" />}
+          {history.isError && <button onClick={() => void history.refetch()}>趋势加载失败，重试</button>}
+          {history.isSuccess && "暂无历史采样"}
+        </div>
+      )}
+    </section>
+  );
+}
+
+interface ResourceProps {
+  label: string;
+  value: number | null;
+  detail: string;
+  tone: "cpu" | "ram" | "disk";
+}
+
+export function Resource({ label, value, detail, tone }: ResourceProps) {
+  return (
+    <div className={`lp-tile lp-${tone}`} title={detail}>
+      <span>{label}</span>
+      <b>
+        {value == null ? "—" : value.toFixed(1).replace(/\.0$/, "")}
+        {value != null && <small>%</small>}
+      </b>
+      <div className="lp-bar" aria-hidden>
+        <i style={{ width: `${Math.max(0, Math.min(100, value ?? 0))}%` }} />
+      </div>
+    </div>
+  );
+}

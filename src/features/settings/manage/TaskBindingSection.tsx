@@ -1,0 +1,185 @@
+import * as React from "react";
+import { Search } from "lucide-react";
+import { clsx } from "clsx";
+import { Flag } from "@/components/ui/Flag";
+import type { AdminClient, PingTask } from "@/types/komari";
+import type { HomepagePingTaskBindings } from "@/features/ping/pingTasks";
+import {
+  summarizeNodes,
+  pruneBindings,
+  applyClientAssignment,
+  applyAvailableClientAssignments,
+  EMPTY_ADMIN_CLIENTS,
+} from "./model";
+
+// 单个 Ping 任务的绑定卡片。memo:编辑无关设置的击键不再重渲任务列表;展开态的
+// tasks×clients 复选网格只在绑定/搜索/展开变化时重算。
+export const TaskBindingSection = React.memo(function TaskBindingSection({
+  task,
+  assigned,
+  expanded,
+  clientsById,
+  visibleClients,
+  assignedTaskByClientUuid,
+  nodeSearch,
+  onNodeSearch,
+  onToggleExpand,
+  onPatchBindings,
+}: {
+  task: PingTask;
+  assigned: string[];
+  expanded: boolean;
+  clientsById: Map<string, AdminClient>;
+  visibleClients: AdminClient[];
+  assignedTaskByClientUuid: Map<string, string>;
+  nodeSearch: string;
+  onNodeSearch: (value: string) => void;
+  onToggleExpand: (taskId: number) => void;
+  onPatchBindings: (
+    updater: (prev: HomepagePingTaskBindings) => HomepagePingTaskBindings,
+  ) => void;
+}) {
+  const assignedSummary = summarizeNodes(assigned, clientsById);
+  // 过滤只有展开的任务需要;收起的卡片跳过,搜索输入不再对每个任务做 O(clients) 扫描。
+  const selectableVisibleClients = expanded
+    ? visibleClients.filter((client) => {
+        const assignedTaskId = assignedTaskByClientUuid.get(client.uuid);
+        return !assignedTaskId || assignedTaskId === String(task.id);
+      })
+    : EMPTY_ADMIN_CLIENTS;
+  const allVisibleSelectableAssigned =
+    selectableVisibleClients.length > 0 &&
+    selectableVisibleClients.every((client) => assigned.includes(client.uuid));
+  return (
+    <section className="surface-inset px-4 py-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-lead font-semibold text-primary">
+              {task.name || `任务 #${task.id}`}
+            </h3>
+            <span className="rounded-full border border-hairline px-2 py-0.5 text-micro font-medium uppercase tracking-[0.08em] text-tertiary">
+              {task.type || "icmp"}
+            </span>
+            <span className="rounded-full border border-hairline px-2 py-0.5 text-micro font-medium text-tertiary">
+              {task.interval}s
+            </span>
+            <span className="rounded-full border border-hairline px-2 py-0.5 text-micro font-medium text-tertiary">
+              ID {task.id}
+            </span>
+          </div>
+          <div className="mt-2 text-note text-secondary">
+            <span className="font-medium text-primary">
+              已绑定 {assigned.length} 个节点
+            </span>
+            <span className="mx-2 text-tertiary">·</span>
+            <span title={task.target || ""}>{task.target || "未填写目标"}</span>
+          </div>
+          <p className="mt-2 text-note text-tertiary" title={assignedSummary}>
+            {assignedSummary}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {expanded && (
+            <button
+              type="button"
+              disabled={selectableVisibleClients.length === 0 || allVisibleSelectableAssigned}
+              onClick={() => {
+                onPatchBindings((prev) =>
+                  applyAvailableClientAssignments(
+                    prev,
+                    task.id,
+                    selectableVisibleClients.map((client) => client.uuid),
+                  ),
+                );
+              }}
+              className="theme-manage-button is-compact"
+            >
+              {allVisibleSelectableAssigned ? "已全选可用" : "全选可用"}
+            </button>
+          )}
+          {assigned.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                onPatchBindings((prev) => {
+                  const next = { ...prev };
+                  delete next[String(task.id)];
+                  return pruneBindings(next);
+                });
+              }}
+              className="theme-manage-button is-compact is-danger"
+            >
+              清空节点
+            </button>
+          )}
+          <button
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => onToggleExpand(task.id)}
+            className="theme-manage-button is-compact"
+          >
+            {expanded ? "收起节点" : "编辑节点"}
+          </button>
+        </div>
+      </div>
+
+      {expanded && (
+        <div className="mt-4 border-t border-hairline pt-4">
+          <label className="surface-inset flex items-center gap-2 px-3 py-2">
+            <Search size={14} className="text-tertiary" />
+            <input
+              value={nodeSearch}
+              onChange={(event) => onNodeSearch(event.target.value)}
+              placeholder="搜索节点名称 / UUID / 分组 / 地区"
+              aria-label="搜索节点"
+              className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-tertiary"
+            />
+          </label>
+
+          <div className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+            {visibleClients.map((client) => {
+              const checked = assigned.includes(client.uuid);
+              const subtitle = [client.group, client.uuid].filter(Boolean).join(" · ");
+              return (
+                <label
+                  key={client.uuid}
+                  className={clsx(
+                    "flex cursor-pointer items-start gap-3 rounded-md border px-3 py-3 transition-colors",
+                    checked
+                      ? "border-line-strong bg-hover-soft"
+                      : "border-hairline bg-transparent hover:bg-hover",
+                  )}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={(event) => {
+                      const nextChecked = event.target.checked;
+                      onPatchBindings((prev) =>
+                        applyClientAssignment(prev, task.id, client.uuid, nextChecked),
+                      );
+                    }}
+                    className="tm-toggle"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <Flag region={client.region} size={14} />
+                      <span className="truncate text-body font-medium text-primary">
+                        {client.name}
+                      </span>
+                    </div>
+                    <div className="mt-1 text-caption text-tertiary">
+                      {subtitle || client.region || "未设置分组"}
+                    </div>
+                  </div>
+                </label>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+});

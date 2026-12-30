@@ -1,0 +1,263 @@
+/* V4/V6 双栈标识药丸：仅字样（不显示真实 IP）。data-tag="green" 复用绿色标签的 token，与标签统一 */
+.ip-stack-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  height: 22px;
+  padding: 0 0.5rem;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--tag-fg) 14%, transparent);
+  background: var(--tag-bg);
+  color: var(--tag-fg);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+/* 三网回程路线:每段 = 方向字｜[运营商名]线路名,段与段之间 6px 间隔,是三个独立圆角块;
+   每段按线路等级着色:普通蓝 / 优化紫 / 精品金(浅色版同色系调浅,普通档不再用灰色)。
+   挤不下时各段带省略号收缩(min-width 保住两三个字)。 */
+.carrier-route-badge {
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  height: 22px;
+  align-items: stretch;
+  gap: 6px;
+  overflow: hidden;
+  border-radius: 8px;
+  cursor: default;
+}
+
+/* 大卡标签行有路线胶囊时:副标题以 7em 参与换行判断、再长回自身宽度(max-content),
+   宽卡一行放得下就省略副标题而不是把到期标记挤到第二行;窄屏照常换行。 */
+.server-card-subtitle-row:has(.carrier-route-badge) .server-card-subtitle {
+  display: block;
+  flex: 1 1 7em;
+  max-width: max-content;
+  line-height: 1.2;
+}
+
+/* 卡片上只剩回程主线,胶囊短而关键:挤压时让副标题(分组·备注)先让位,胶囊尽量保持完整;
+   卡片里的胶囊内边距与段距收紧一档,三列卡 / 手机卡能多露出几个字。 */
+.server-card-subtitle-row .carrier-route-badge {
+  flex-shrink: 0.2;
+}
+
+.server-card-subtitle-row .carrier-route-badge {
+  gap: 4px;
+}
+
+.server-card-subtitle-row .carrier-route-seg {
+  padding: 0 0.38rem;
+}
+
+.server-card-subtitle-row .carrier-route-sep {
+  margin: 0 1px;
+}
+
+.carrier-route-seg {
+  --route-bg: var(--tag-gray-bg);
+  --route-fg: var(--tag-gray-fg);
+  --route-edge: transparent;
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-width: 2.6em;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.46rem;
+  overflow: hidden;
+  background: var(--route-bg);
+  box-shadow: inset 0 0 0 1px var(--route-edge);
+  color: var(--route-fg);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border-radius: 8px;
+  position: relative;
+}
+
+/* 方向字比线路名大一档、加粗;分隔线｜恒有、淡化。 */
+.carrier-route-dir {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.carrier-route-sep {
+  margin: 0 2px;
+  opacity: 0.55;
+}
+
+/* 回程主线文字:挤压时带省略号收缩。 */
+.carrier-route-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 去程另有一条的提示:胶囊右上角 5px 小圆点,绝对定位不占宽度,落在内边距里不压字;
+   颜色按去程等级(金 / 紫 / 蓝)取淡色,和回程底色区分开又不抢眼。 */
+.carrier-route-out-mark {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--route-out-mark, rgba(37, 99, 235, 0.6));
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.75);
+  pointer-events: none;
+}
+
+.carrier-route-out-mark[data-tier="premium"] { --route-out-mark: rgba(201, 162, 39, 0.72); }
+.carrier-route-out-mark[data-tier="optimized"] { --route-out-mark: rgba(139, 92, 246, 0.55); }
+.carrier-route-out-mark[data-tier="standard"] { --route-out-mark: rgba(59, 130, 246, 0.55); }
+
+:root[data-appearance="dark"] .carrier-route-out-mark {
+  box-shadow: 0 0 0 1px rgba(15, 17, 22, 0.7);
+}
+
+:root[data-appearance="dark"] .carrier-route-out-mark[data-tier="premium"] { --route-out-mark: rgba(232, 200, 119, 0.75); }
+:root[data-appearance="dark"] .carrier-route-out-mark[data-tier="optimized"] { --route-out-mark: rgba(183, 156, 255, 0.72); }
+:root[data-appearance="dark"] .carrier-route-out-mark[data-tier="standard"] { --route-out-mark: rgba(138, 180, 248, 0.72); }
+
+/* 二级视图(路线弹窗、详情页)的完整路线:去程、回程各一行,每行 方向小字 + 等级色小块 + 转接。 */
+.route-leg-list {
+  display: inline-flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.route-leg-line {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.route-leg-dir {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.route-leg-chip.carrier-route-seg {
+  height: 20px;
+  min-width: 0;
+}
+
+.route-leg-transit {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 三网段三档（金 #C9A227 / 蓝 #2563EB / 紫 #7C3AED）：金档底色 30%→13%、描边加深、顶部加一道
+   1px 细光（像镀金牌而不是褪色水印）；蓝、紫两档改浅，底色只 12%→5%、描边 0.4、顶部细光
+   rgba(255,255,255,0.5)；三档做法一致，档位靠色相区分，金仍是唯一暖色。
+   深色模式：金档不动；蓝档底色 16%→8%、文字 #93c5fd、描边 rgba(96,165,250,0.45)；
+   紫档底色 16%→8%、文字 #c4b5fd、描边 rgba(167,139,250,0.45)。 */
+.carrier-route-seg[data-tier="premium"] {
+  --route-bg: linear-gradient(120deg, rgba(201, 162, 39, 0.3) 0%, rgba(201, 162, 39, 0.13) 100%);
+  --route-fg: #7a5a0e;
+  --route-edge: rgba(180, 138, 31, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 0 1px var(--route-edge);
+}
+
+.carrier-route-seg[data-tier="optimized"] {
+  --route-bg: linear-gradient(120deg, rgba(124, 58, 237, 0.12) 0%, rgba(124, 58, 237, 0.05) 100%);
+  --route-fg: #6d28d9;
+  --route-edge: rgba(139, 92, 246, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 0 0 1px var(--route-edge);
+}
+
+.carrier-route-seg[data-tier="standard"] {
+  --route-bg: linear-gradient(120deg, rgba(37, 99, 235, 0.12) 0%, rgba(37, 99, 235, 0.05) 100%);
+  --route-fg: #1d4ed8;
+  --route-edge: rgba(59, 130, 246, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 0 0 1px var(--route-edge);
+}
+
+:root[data-appearance="dark"] .carrier-route-seg[data-tier="premium"] {
+  --route-bg: linear-gradient(120deg, rgba(201, 162, 39, 0.3) 0%, rgba(201, 162, 39, 0.14) 100%);
+  --route-fg: #e8c877;
+  --route-edge: rgba(201, 162, 39, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 180, 0.3),
+    inset 0 0 0 1px var(--route-edge);
+}
+
+:root[data-appearance="dark"] .carrier-route-seg[data-tier="optimized"] {
+  --route-bg: linear-gradient(120deg, rgba(124, 58, 237, 0.16) 0%, rgba(124, 58, 237, 0.08) 100%);
+  --route-fg: #c4b5fd;
+  --route-edge: rgba(167, 139, 250, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(237, 233, 254, 0.3),
+    inset 0 0 0 1px var(--route-edge);
+}
+
+:root[data-appearance="dark"] .carrier-route-seg[data-tier="standard"] {
+  --route-bg: linear-gradient(120deg, rgba(37, 99, 235, 0.16) 0%, rgba(37, 99, 235, 0.08) 100%);
+  --route-fg: #93c5fd;
+  --route-edge: rgba(96, 165, 250, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(219, 234, 254, 0.3),
+    inset 0 0 0 1px var(--route-edge);
+}
+
+/* 跨网线路:联通走移动 CMIN2 这类“经X”的段一律中性灰,和自家普通档的蓝区分开;
+   选择器带 data-tier 抬高优先级,压过上面三档(含深色)的配色。 */
+.carrier-route-seg[data-tier][data-cross] {
+  --route-bg: color-mix(in srgb, var(--text-tertiary) 10%, transparent);
+  --route-fg: var(--text-secondary);
+  --route-edge: color-mix(in srgb, var(--text-tertiary) 35%, transparent);
+  box-shadow: inset 0 0 0 1px var(--route-edge);
+}
+
+:root[data-appearance="dark"] .carrier-route-seg[data-tier][data-cross] {
+  --route-bg: color-mix(in srgb, var(--text-tertiary) 16%, transparent);
+  --route-fg: var(--text-secondary);
+  --route-edge: color-mix(in srgb, var(--text-tertiary) 40%, transparent);
+  box-shadow: inset 0 0 0 1px var(--route-edge);
+}
+
+.server-card-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.server-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+}
+
+.metric-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  container-type: inline-size;
+}

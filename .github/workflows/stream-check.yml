@@ -65,4 +65,4 @@ jobs:
 
       - name: Run stream-sync
         if: steps.cfg.outputs.skip != 'true'
-        run: bash scripts/stream-sync.sh $DRY_RUN
+        run: bash scripts/stream-sync.sh ${DRY_RUN:+"$DRY_RUN"}

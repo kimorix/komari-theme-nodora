@@ -23,6 +23,9 @@ Thumbs.db
 .cache/
 .vite/
 coverage/
+
+# 测试代码只留本地（全局开发规范），开源仓库不含
+/test/
 *.tsbuildinfo
 
 # Local reference checkouts
@@ -41,5 +44,3 @@ komari-theme-purcarte-main/
 scripts/services/config.json
 scripts/services/vnstat-offsets.json
 scripts/services/push_secret
-
-/test/

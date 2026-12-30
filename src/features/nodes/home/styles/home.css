@@ -1,0 +1,245 @@
+/* 已隐藏节点被临时显示时:整张卡淡化 + 虚线描边,与正常卡一眼区分;提示条说明数量与关闭方式。 */
+.node-grid-hidden-wrap {
+  opacity: 0.62;
+}
+
+.node-grid-hidden-wrap > article {
+  outline: 1px dashed color-mix(in srgb, var(--text-tertiary) 55%, transparent);
+  outline-offset: -1px;
+}
+
+@keyframes home-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes renewal-reminder-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes renewal-reminder-ring {
+  0%,
+  24% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  46% {
+    opacity: 0.42;
+  }
+  76%,
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+/* 分组：文字标签，选中项用淡底。放不下时横向滚动。 */
+.home-group-tabs {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.home-group-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.home-group-tabs button {
+  display: flex;
+  height: 36px;
+  max-width: 220px;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  padding: 0 13px;
+  border-radius: 9px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.home-group-tabs button b {
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.home-group-tabs button:hover {
+  background-color: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+.home-group-tabs button[data-active="true"] {
+  background-color: var(--tint);
+  color: var(--lp-ink);
+  font-weight: 600;
+}
+
+.home-group-tabs button[data-active="true"] b {
+  color: inherit;
+}
+
+/* 费用抽屉排序 tab 的激活态(cost-summary.css 只定义背景与文字色)。 */
+.cost-summary-sort-tab[data-active="true"] {
+  border-color: rgba(82, 82, 91, 0.28);
+  box-shadow:
+    0 10px 22px -18px rgba(0, 0, 0, 0.34),
+    inset 0 0 0 1px rgba(82, 82, 91, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+[data-appearance="dark"] .cost-summary-sort-tab[data-active="true"] {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 1160px) {
+  .home-group-tabs button {
+    padding-inline: 10px;
+  }
+}
+
+/* 窄屏多为触屏：点按区 44px，底色仍画 36px。 */
+@media (max-width: 980px) {
+  .home-group-tabs button {
+    height: 44px;
+    border-block: 4px solid transparent;
+    border-radius: 9px / 13px;
+    background-clip: padding-box;
+  }
+}
+
+@media (max-width: 720px) {
+  .home-group-tabs {
+    flex: 1;
+    gap: 0;
+  }
+
+  .home-group-tabs button {
+    padding-inline: 11px;
+    font-size: 13px;
+  }
+
+  .home-group-tabs button b {
+    font-size: 11px;
+  }
+}
+
+.home-group-tabs[data-reorderable="true"] [data-sort-item],
+.tb-areas[data-reorderable="true"] [data-sort-item] {
+  cursor: grab;
+  user-select: none;
+}
+
+.home-group-tabs [data-sort-dragging="true"],
+.tb-areas [data-sort-dragging="true"] {
+  opacity: 0.3;
+  border-style: dashed;
+  border-color: var(--border-strong);
+}
+
+html.home-filter-sorting,
+html.home-filter-sorting * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+.home-filter-drag-preview {
+  position: fixed;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  background: var(--surface-elev);
+  color: var(--text-primary);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: scale(1.03);
+}
+
+.home-sort {
+  position: relative;
+}
+
+
+/* panel/item 骨架及 hover/激活态与实例切换器共享,见 surface.css 的弹出菜单组选择器;
+   这里只保留排序浮层的差异项。 */
+.home-sort-panel {
+  right: 0;
+  min-width: 180px;
+  /* 移动端不超出视口 */
+  max-width: min(260px, calc(100vw - 32px));
+}
+
+.home-sort-item {
+  gap: 8px;
+}
+
+.home-sort-item-label {
+  flex: 1 1 auto;
+}
+
+.home-sort-item svg {
+  display: block;
+  flex: none;
+}
+
+.home-sort-item[data-active="true"] svg {
+  color: var(--accent-500);
+}
+
+/* 迷你档最多 5 列，但任何断点都不允许卡片窄于 260px；断点按页面实际 gutter
+   和列间距反推，避免 1280px 左右被固定列数压到 216px。 */
+.node-grid-mini {
+  grid-template-columns: repeat(5, minmax(var(--mini-card-min-width, 260px), 1fr));
+}
+
+@media (max-width: 1440px) {
+  .node-grid-mini {
+    grid-template-columns: repeat(4, minmax(var(--mini-card-min-width, 260px), 1fr));
+  }
+}
+
+@media (max-width: 1150px) {
+  .node-grid-mini {
+    grid-template-columns: repeat(3, minmax(var(--mini-card-min-width, 260px), 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .node-grid-mini {
+    grid-template-columns: repeat(2, minmax(var(--mini-card-min-width, 260px), 1fr));
+  }
+}
+
+@media (max-width: 580px) {
+  .node-grid-mini {
+    grid-template-columns: minmax(min(100%, var(--mini-card-min-width, 260px)), 1fr);
+  }
+}

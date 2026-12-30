@@ -1,4 +1,4 @@
-import { useState } from "react";
+import * as React from "react";
 import { getDisplayRegionCode } from "@/utils/geo";
 
 interface FlagProps {
@@ -13,13 +13,13 @@ interface FlagProps {
 
 export function Flag({ region, size = 14, decorative = false }: FlagProps) {
   const value = region?.trim() ?? "";
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [failedSrc, setFailedSrc] = React.useState<string | null>(null);
 
   if (!value) {
     return (
       <span
         aria-hidden
-        className="inline-block rounded-[3px] shrink-0"
+        className="inline-block rounded-flag shrink-0"
         style={{
           width: size + 8,
           height: size,
@@ -38,7 +38,7 @@ export function Flag({ region, size = 14, decorative = false }: FlagProps) {
       return (
         <span
           aria-hidden
-          className="inline-block rounded-[3px] shrink-0"
+          className="inline-block rounded-flag shrink-0"
           style={{
             width: size + 8,
             height: size,
@@ -51,7 +51,7 @@ export function Flag({ region, size = 14, decorative = false }: FlagProps) {
       <span
         role="img"
         aria-label={alt}
-        className="inline-block rounded-[3px] shrink-0"
+        className="inline-block rounded-flag shrink-0"
         title={alt}
         style={{
           width: size + 8,

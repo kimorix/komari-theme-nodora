@@ -35,7 +35,9 @@ interface TrafficRateDisplay {
 }
 
 export function trimFixed(value: number, digits: number): string {
-  if (!Number.isFinite(value)) return "0";
+  if (!Number.isFinite(value)) {
+    return "0";
+  }
   return value
     .toFixed(digits)
     .replace(/\.0+$/, "")
@@ -50,7 +52,9 @@ export function joinDisplayParts(parts: Array<string | null | undefined>) {
 }
 
 export function formatBytes(n: number | undefined | null): string {
-  if (!n || n < 0 || !Number.isFinite(n)) return "0 B";
+  if (!n || n < 0 || !Number.isFinite(n)) {
+    return "0 B";
+  }
   let idx = 0;
   let v = n;
   while (v >= 1024 && idx < UNITS.length - 1) {
@@ -66,9 +70,13 @@ export function formatBytes(n: number | undefined | null): string {
 }
 
 function formatBytesAmount(v: number, idx: number): string {
-  if (idx === 0) return String(Math.round(v));
-  const dec = v >= 100 ? 0 : v >= 10 ? 1 : 2;
-  return v.toFixed(dec);
+  if (idx === 0) {
+    return String(Math.round(v));
+  }
+  if (v >= 100) {
+    return v.toFixed(0);
+  }
+  return v.toFixed(v >= 10 ? 1 : 2);
 }
 
 /** 数字补零到两位，用于拼时钟/日期字符串。 */
@@ -83,13 +91,19 @@ export function formatTrafficDirs(trafficUp: number, trafficDown: number): strin
 
 /** 只显示时分（本地时区），用于峰值时间、更新时间等场景。 */
 export function formatClockTime(timeMs: number | null | undefined): string {
-  if (timeMs == null || !Number.isFinite(timeMs)) return "—";
+  if (timeMs == null || !Number.isFinite(timeMs)) {
+    return "—";
+  }
   return CLOCK_TIME_FORMATTER.format(timeMs);
 }
 
 function formatRateValue(value: number): string {
-  if (value >= 100) return Math.round(value).toString();
-  if (value >= 10) return trimFixed(value, 1);
+  if (value >= 100) {
+    return Math.round(value).toString();
+  }
+  if (value >= 10) {
+    return trimFixed(value, 1);
+  }
   // 以 bitsPerSec / divisor 的形式调用:value 通常 >= 1;只有进位到上一档时(999.5+ → 下一档)
   // 会略小于 1,两位小数四舍五入后显示为 "1"。
   return trimFixed(value, 2);
@@ -160,11 +174,17 @@ export function formatByteRateLabel(bytesPerSec: number | undefined | null): str
 }
 
 export function formatUptimeDays(seconds: number): { value: string; unit: string } {
-  if (!Number.isFinite(seconds) || seconds <= 0) return { value: "—", unit: "" };
+  if (!Number.isFinite(seconds) || seconds <= 0) {
+    return { value: "—", unit: "" };
+  }
   const days = seconds / 86400;
-  if (days >= 1) return { value: Math.floor(days).toString(), unit: "天" };
+  if (days >= 1) {
+    return { value: Math.floor(days).toString(), unit: "天" };
+  }
   const hours = seconds / 3600;
-  if (hours >= 1) return { value: Math.floor(hours).toString(), unit: "小时" };
+  if (hours >= 1) {
+    return { value: Math.floor(hours).toString(), unit: "小时" };
+  }
   // 不足 1 分钟向上取整,避免刚上线显示成「0 分钟」而 <=0 又显示「—」的口径分裂。
   const minutes = Math.max(1, Math.floor(seconds / 60));
   return { value: minutes.toString(), unit: "分钟" };
@@ -198,16 +218,24 @@ export function onlineSeconds(
 export function resolveExpireTimestamp(
   iso: string | number | null | undefined,
 ): number | null {
-  if (iso == null) return null;
+  if (iso == null) {
+    return null;
+  }
   const raw = String(iso).trim();
-  if (raw === "") return null;
+  if (raw === "") {
+    return null;
+  }
   if (/^-?\d+$/.test(raw)) {
     const n = Number(raw);
-    if (n <= 0) return null; // 0 / -1 "无到期" 哨兵值
+    if (n <= 0) {
+      return null; // 0 / -1 "无到期" 哨兵值
+    }
     return n < EPOCH_MS_THRESHOLD ? n * SECOND_MS : n; // unix 秒 vs. 毫秒
   }
   const ts = Date.parse(raw);
-  if (Number.isNaN(ts) || ts <= 0) return null; // 无法解析或 Go 零时
+  if (Number.isNaN(ts) || ts <= 0) {
+    return null; // 无法解析或 Go 零时
+  }
   return ts;
 }
 
@@ -216,15 +244,25 @@ export function getExpireDaysRemaining(
   now = Date.now(),
 ): number | null {
   const ts = resolveExpireTimestamp(iso);
-  if (ts == null || !Number.isFinite(now)) return null;
+  if (ts == null || !Number.isFinite(now)) {
+    return null;
+  }
   return Math.floor((ts - now) / DAY_MS);
 }
 
 function resolveExpireTone(days: number | null | undefined): ExpireTone {
-  if (days == null || !Number.isFinite(days)) return "none";
-  if (days > LONG_TERM_EXPIRE_DAYS) return "long";
-  if (days > 30) return "ok";
-  if (days > 7) return "warn";
+  if (days == null || !Number.isFinite(days)) {
+    return "none";
+  }
+  if (days > LONG_TERM_EXPIRE_DAYS) {
+    return "long";
+  }
+  if (days > 30) {
+    return "ok";
+  }
+  if (days > 7) {
+    return "warn";
+  }
   return "critical";
 }
 
@@ -234,10 +272,18 @@ export function formatExpireDays(
 ): { value: string; unit: string; tone: ExpireTone } {
   const days = getExpireDaysRemaining(iso, now);
   const tone = resolveExpireTone(days);
-  if (days == null) return { value: "—", unit: "", tone };
-  if (tone === "long") return { value: "长期", unit: "", tone };
-  if (days > 0) return { value: days.toString(), unit: "天", tone };
-  if (days === 0) return { value: "今日", unit: "", tone };
+  if (days == null) {
+    return { value: "—", unit: "", tone };
+  }
+  if (tone === "long") {
+    return { value: "长期", unit: "", tone };
+  }
+  if (days > 0) {
+    return { value: days.toString(), unit: "天", tone };
+  }
+  if (days === 0) {
+    return { value: "今日", unit: "", tone };
+  }
   return { value: "已过期", unit: "", tone };
 }
 
@@ -257,14 +303,18 @@ function inferPlainTagColor(label: string): string {
 
 /** 把 `tag1<color>;tag2<color2>` 解析成 [{ label, color }]。 */
 export function parseTags(raw: string | undefined | null): Array<{ label: string; color: string }> {
-  if (!raw) return [];
+  if (!raw) {
+    return [];
+  }
   return raw
     .split(";")
     .map((s) => s.trim())
     .filter(Boolean)
     .map((item) => {
       const m = item.match(/^(.*?)<([a-zA-Z]+)>$/);
-      if (m) return { label: m[1].trim(), color: m[2].toLowerCase() };
+      if (m) {
+        return { label: m[1].trim(), color: m[2].toLowerCase() };
+      }
       return { label: item, color: inferPlainTagColor(item) };
     });
 }

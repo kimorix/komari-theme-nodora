@@ -125,6 +125,8 @@ body::after {
 
 /* 玻璃质感快捷按钮:半透明表面 + 背景模糊提饱和 + 细描边 + 顶部内高光 + 贴地柔影。 */
 .control-button {
+  /* 按钮的内边距被全局重置清零，工具类压不过它，只能写在这里。 */
+  padding: 8px 18px;
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   border-radius: 999px;

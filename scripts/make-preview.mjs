@@ -1,15 +1,7 @@
-import { copyFileSync, existsSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { copyFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { ROOT } from "./lib/project.mjs";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const root = resolve(__dirname, "..");
-const sourcePath = resolve(root, "docs/images/theme-preview.png");
-const outPath = resolve(root, "preview.png");
-
-if (!existsSync(sourcePath)) {
-  throw new Error(`Missing preview source: ${sourcePath}`);
-}
-
-copyFileSync(sourcePath, outPath);
+const outPath = resolve(ROOT, "preview.png");
+copyFileSync(resolve(ROOT, "docs/images/theme-preview.png"), outPath);
 console.log(`Wrote ${outPath}`);

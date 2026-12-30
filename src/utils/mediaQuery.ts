@@ -1,6 +1,17 @@
 // 手机断点：与 traffic-stats.css 的表格/卡片切换断点保持一致。
 export const MOBILE_VIEWPORT_QUERY = "(max-width: 720px)";
+/** 首页工具行放不下搜索、地区、排序时，收成图标与抽屉。 */
+export const COMPACT_TOOLBAR_QUERY = "(max-width: 980px)";
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+export function prefersReducedMotion(): boolean {
+  return window.matchMedia?.(REDUCED_MOTION_QUERY).matches ?? false;
+}
+
+/** 主动滚动用的动画方式：系统要求减少动效时直接跳到位。 */
+export function preferredScrollBehavior(): ScrollBehavior {
+  return prefersReducedMotion() ? "auto" : "smooth";
+}
 
 /**
  * 订阅 MediaQueryList 的 `change` 事件并返回取消订阅函数。Safari < 14 没在 MediaQueryList 上
@@ -21,7 +32,9 @@ let fineHoverMediaQueryUnsubscribe: (() => void) | null = null;
 const fineHoverListeners = new Set<() => void>();
 
 function getFineHoverMediaQuery(): MediaQueryList | null {
-  if (typeof window === "undefined" || !window.matchMedia) return null;
+  if (typeof window === "undefined" || !window.matchMedia) {
+    return null;
+  }
   fineHoverMediaQuery ??= window.matchMedia(FINE_HOVER_QUERY);
   return fineHoverMediaQuery;
 }
@@ -31,7 +44,9 @@ export function subscribeFineHover(listener: () => void): () => void {
   const mediaQuery = getFineHoverMediaQuery();
   if (mediaQuery && fineHoverListeners.size === 1) {
     fineHoverMediaQueryUnsubscribe = subscribeMediaQuery(mediaQuery, () => {
-      for (const current of fineHoverListeners) current();
+      for (const current of fineHoverListeners) {
+        current();
+      }
     });
   }
   return () => {
@@ -45,6 +60,8 @@ export function subscribeFineHover(listener: () => void): () => void {
 
 /** 只让真正具备悬停能力的精细指针进入柱条 hover 交互；触摸输入始终排除。 */
 export function supportsFineHover(pointerType?: string): boolean {
-  if (pointerType === "touch") return false;
+  if (pointerType === "touch") {
+    return false;
+  }
   return getFineHoverMediaQuery()?.matches ?? false;
 }

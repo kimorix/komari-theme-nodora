@@ -1,13 +1,13 @@
-import { StrictMode } from "react";
+import * as React from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/inter";
 import "./styles/index.css";
-import { App } from "./App";
+import { App } from "@/app/App";
 import { authQueryOptions } from "./hooks/useAuth";
-import { publicConfigQueryOptions } from "./hooks/usePublicConfig";
-import { queryClient } from "./services/queryClient";
+import { publicConfigQueryOptions } from "@/features/settings/usePublicConfig";
+import { queryClient } from "@/services/http/queryClient";
 import { runWhenIdle } from "./utils/idle";
-import { pruneExpiredIpProfileCache } from "./utils/ipProfile";
+import { pruneExpiredIpProfileCache } from "@/features/ip-profile/ipProfileCache";
 import { whenStylesReady } from "./utils/stylesReady";
 import {
   isAdminPath,
@@ -22,7 +22,9 @@ declare global {
 }
 
 const rootEl = document.getElementById("root");
-if (!rootEl) throw new Error("#root not found");
+if (!rootEl) {
+  throw new Error("#root not found");
+}
 const root = rootEl;
 
 /** 清扫过期画像缓存、检查 Service Worker：都不影响首屏，等空闲再做。 */
@@ -33,24 +35,16 @@ function runStartupMaintenance() {
 
 async function bootstrap() {
   if (isAdminPath(window.location.pathname)) {
-    const { AdminRecovery } = await import("./components/shell/AdminRecovery");
+    const { AdminRecovery } = await import("@/app/shell/AdminRecovery");
     await whenStylesReady();
     window.__nodoraBooted = true;
     createRoot(root).render(
-      <StrictMode>
+      <React.StrictMode>
         <AdminRecovery />
-      </StrictMode>,
+      </React.StrictMode>,
     );
     runWhenIdle(pruneExpiredIpProfileCache);
     return;
-  }
-
-  if (
-    import.meta.env.DEV &&
-    new URLSearchParams(window.location.search).get("mock") === "1"
-  ) {
-    const { installDevMockApi } = await import("./dev/mockApi");
-    installDevMockApi();
   }
 
   // 站点配置与登录态决定首屏能不能往下走，不等 React 挂载就先发出去。
@@ -60,9 +54,9 @@ async function bootstrap() {
   await whenStylesReady();
   window.__nodoraBooted = true;
   createRoot(root).render(
-    <StrictMode>
+    <React.StrictMode>
       <App />
-    </StrictMode>,
+    </React.StrictMode>,
   );
 
   runWhenIdle(runStartupMaintenance);

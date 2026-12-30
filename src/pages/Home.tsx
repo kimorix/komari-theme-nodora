@@ -1,17 +1,18 @@
-import { lazy, Suspense } from "react";
+import * as React from "react";
 import { Link, Navigate, useSearchParams } from "react-router";
-import { NodeGrid } from "@/components/node/NodeGrid";
-import { UndoToastHost } from "@/components/shell/UndoToast";
-import { useHomeIpProfileRequested } from "@/components/instance/ipProfileNav";
-import { Spinner } from "@/components/ui/Spinner";
+import { NodeGrid } from "@/features/nodes/home/NodeGrid";
+import { UndoToastHost } from "@/features/nodes/toolbar/UndoToast";
+import { useHomeIpProfileRequested } from "@/features/ip-profile/ipProfileNav";
+import { preloadAssetsPage } from "@/app/assetsPageLoader";
+import { Spinner } from "@/components/feedback/Spinner";
 import { useAuth } from "@/hooks/useAuth";
-import { useThemeSettings } from "@/hooks/useThemeSettings";
+import { useThemeSettings } from "@/features/settings/useThemeSettings";
 
-const HomeIpProfile = lazy(() =>
-  import("@/components/instance/IpProfileSheet").then((module) => ({ default: module.HomeIpProfile })),
+const HomeIpProfile = React.lazy(() =>
+  import("@/features/ip-profile/IpProfileEntry").then((module) => ({ default: module.HomeIpProfile })),
 );
 
-const ThemeManage = lazy(() =>
+const ThemeManage = React.lazy(() =>
   import("@/pages/ThemeManage").then((module) => ({ default: module.ThemeManage })),
 );
 
@@ -20,12 +21,12 @@ function HomeDashboard() {
   const profileRequested = useHomeIpProfileRequested();
   return (
     <div className="home-dashboard relative pb-2">
-      <NodeGrid />
+      <NodeGrid preloadAssets={preloadAssetsPage} />
       <UndoToastHost />
       {themeSettings.isReady && themeSettings.showIpProfile && profileRequested ? (
-        <Suspense fallback={null}>
+        <React.Suspense fallback={null}>
           <HomeIpProfile />
-        </Suspense>
+        </React.Suspense>
       ) : null}
     </div>
   );
@@ -45,7 +46,7 @@ export function Home() {
   if (isThemeManageView) {
     if (me?.logged_in) {
       return (
-        <Suspense
+        <React.Suspense
           fallback={
             <div className="flex min-h-[60vh] items-center justify-center">
               <Spinner size={24} />
@@ -53,7 +54,7 @@ export function Home() {
           }
         >
           <ThemeManage />
-        </Suspense>
+        </React.Suspense>
       );
     }
 
@@ -69,10 +70,10 @@ export function Home() {
       return (
         <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
           <div className="space-y-2">
-            <div className="text-[15px] font-semibold text-[var(--text-primary)]">
+            <div className="text-lead font-semibold text-primary">
               无法确认当前登录状态
             </div>
-            <p className="max-w-[32rem] text-[13px] text-[var(--text-secondary)]">
+            <p className="max-w-lg text-body text-secondary">
               {authError instanceof Error ? authError.message : "请稍后重试。"}
             </p>
           </div>
@@ -82,11 +83,11 @@ export function Home() {
               onClick={() => {
                 void refetchAuth();
               }}
-              className="control-button px-4 py-2 text-[13px] font-medium"
+              className="control-button text-body font-medium"
             >
               重试
             </button>
-            <Link to="/" className="control-button px-4 py-2 text-[13px] font-medium">
+            <Link to="/" className="control-button text-body font-medium">
               返回首页
             </Link>
           </div>

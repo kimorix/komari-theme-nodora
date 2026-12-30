@@ -1,0 +1,98 @@
+/* 资产统计(/assets 页 + 首页悬浮入口) */
+.cost-summary-action {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.cost-summary-action:hover {
+  border-color: color-mix(in srgb, var(--border-strong) 56%, transparent);
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+.cost-summary-action:active {
+  transform: scale(0.96);
+}
+
+.cost-summary-action.is-direction {
+  width: 30px;
+  height: 30px;
+  background: color-mix(in srgb, var(--surface-elev) 70%, transparent);
+}
+
+.cost-summary-action.is-spinning svg {
+  animation: cost-summary-spin 900ms linear infinite;
+}
+
+/* 报表头:剩余价值大数 + 右侧账目分行。 */
+.assets-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(240px, 0.8fr);
+  gap: 18px 40px;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  background:
+    linear-gradient(
+      130deg,
+      color-mix(in srgb, var(--accent-500) 5%, transparent) 0%,
+      transparent 46%
+    ),
+    var(--surface-a);
+  padding: 24px 28px;
+}
+
+.assets-hero-mark {
+  position: absolute;
+  right: -16px;
+  bottom: -62px;
+  z-index: 0;
+  color: color-mix(in srgb, var(--text-primary) 4%, transparent);
+  font-size: 220px;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  transform: rotate(-6deg);
+}
+
+.assets-hero-main,
+.assets-ledger {
+  position: relative;
+  z-index: 1;
+}
+
+.assets-eyebrow {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 680;
+  letter-spacing: 0.16em;
+}
+
+.assets-hero-main {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 28px;
+}
+
+.assets-hero-figure {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}

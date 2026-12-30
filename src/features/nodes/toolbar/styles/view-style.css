@@ -1,0 +1,212 @@
+/* ---------- 面板内容 ---------- */
+.vsp {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-primary);
+}
+
+.vsp-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 20px;
+}
+
+.vsp-head.is-styles {
+  margin-top: 6px;
+}
+
+.vsp-cap {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.vsp-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.vsp-views {
+  display: grid;
+  grid-template-columns: repeat(var(--vsp-cols, 5), minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--segment-track);
+}
+
+.vsp-views[data-count="3"] {
+  --vsp-cols: 3;
+}
+
+.vsp-view {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  height: 40px;
+  padding: 0 6px;
+  border-radius: 11px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.vsp-view:hover {
+  color: var(--text-primary);
+}
+
+.vsp-view.is-active {
+  background: var(--segment-thumb);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1), 0 0 0 0.5px var(--border-strong);
+}
+
+.vsp-view:focus-visible,
+.vsp-style:focus-visible,
+.vsp-link:focus-visible,
+.vsp-reset:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* 风格角标：灰描边＝跟随站长默认，实心强调色＝访客改过。 */
+.vsp-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.vsp-badge.is-custom {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+  color: #fff;
+}
+.vsp-styles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.vsp-style {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.vsp-style:hover:not(.is-unavailable) {
+  border-color: color-mix(in srgb, var(--accent-500) 45%, var(--border-strong));
+}
+
+.vsp-style.is-active {
+  border-color: var(--accent-500);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-500) 28%, transparent);
+}
+
+.vsp-style.is-unavailable {
+  cursor: not-allowed;
+  background: var(--surface-sunken);
+}
+
+.vsp-style.is-unavailable .vsp-thumb {
+  opacity: 0.38;
+  filter: grayscale(1);
+}
+
+.vsp-style-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.vsp-style-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.vsp-style.is-active .vsp-style-name {
+  color: var(--accent-strong);
+}
+
+:root[data-appearance="dark"] .vsp-style.is-active .vsp-style-name {
+  color: var(--accent-500);
+}
+
+.vsp-style-desc {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.vsp-style.is-unavailable .vsp-style-desc {
+  color: var(--text-secondary);
+}
+
+.vsp-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--fill-tertiary);
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.vsp-style-check {
+  position: absolute;
+  right: 10px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  color: #fff;
+}

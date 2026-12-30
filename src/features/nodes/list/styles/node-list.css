@@ -1,0 +1,148 @@
+/* 列表 · 经典风格：分区沿用 classic-card.css，这里只把它们横过来，并按宽度逐列收起。 */
+.nl {
+  display: grid;
+  gap: 8px;
+}
+.nl .nc {
+  display: grid;
+  height: auto;
+  grid-template-columns:
+    minmax(0, 1.25fr) minmax(0, 0.95fr) minmax(0, 0.9fr) minmax(0, 0.85fr) minmax(0, 1.05fr)
+    auto;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 18px;
+}
+.nl .nc.is-loading {
+  min-height: 78px;
+}
+.nl .nc.is-dimmed {
+  outline: 1px dashed color-mix(in srgb, var(--text-tertiary) 55%, transparent);
+  outline-offset: -1px;
+  opacity: 0.62;
+}
+.nl :is(.nc-meters, .nc-rates, .nc-quota, .nc-pings, .nc-foot) {
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  gap: 10px;
+}
+.nl .nc-namer h2 {
+  font-size: 14px;
+}
+.nl .nc-id {
+  gap: 8px;
+}
+.nl .nc-id .nc-go,
+.nl .nc-lost,
+.nl .nc-spec > span:not(:first-child),
+.nl .nc-spec .route-icon-trigger-wrap {
+  display: none;
+}
+.nl .gauge {
+  grid-template-columns: 1fr;
+  gap: 3px;
+}
+.nl .gauge > b {
+  font-size: 14px;
+  text-align: left;
+}
+.nl .nc-rate-pair {
+  gap: 4px;
+}
+.nl .nc-rate strong {
+  font-size: 13px;
+}
+.nl .nc-rates .lp-plot {
+  height: 40px;
+}
+.nl .nc-quota-text > :nth-child(2) {
+  display: none;
+}
+.nl .nc-line {
+  height: 3px;
+  margin-top: 5px;
+}
+.nl .nc-usage {
+  gap: 0 10px;
+  margin-top: 5px;
+  font-size: 11px;
+}
+.nl .nc-usage > :last-child:not(:first-child) {
+  margin-left: 0;
+}
+.nl .nc-ping > div {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0;
+}
+.nl .nc-ping > div > span {
+  max-width: 100%;
+}
+.nl .nc-foot {
+  min-width: 118px;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 2px;
+  border: 0;
+  font-size: 11px;
+}
+.nl .nc-foot .uptime-badge.is-compact {
+  font-size: 11px;
+}
+.nl .nc-foot > div:first-child > :not(:first-child),
+.nl .nc-billing > span:first-child:not(:only-child),
+.nl .nc-billing > span::before {
+  display: none;
+}
+
+@media (max-width: 1160px) {
+  .nl .nc {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 20px;
+  }
+  .nl :is(.nc-quota, .nc-foot) {
+    display: none;
+  }
+}
+@media (max-width: 980px) {
+  .nl .nc {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 0.75fr);
+  }
+  .nl .nc-pings {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .nl .nc {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px;
+  }
+  .nl .nc-rates {
+    display: none;
+  }
+  .nl .nc-meters {
+    gap: 18px;
+  }
+  .nl .gauge {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px;
+  }
+  .nl .gauge > b {
+    text-align: right;
+  }
+  .nl .nc-id .nc-go {
+    display: block;
+  }
+  .nl .nc-spec > span:not(:first-child) {
+    display: inline;
+  }
+}
+@media (max-width: 374px) {
+  .nl .nc-id .nc-go {
+    display: none;
+  }
+}

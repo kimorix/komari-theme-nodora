@@ -27,12 +27,10 @@ Runs every 5 minutes via traffic-baseline.timer. On each run, for each node:
   from partial data; a missing baseline makes the theme fall back to the
   cumulative counters (current behaviour) instead of showing a wrong number.
 """
+import contextlib
 import json
-import os
 import sqlite3
-import subprocess
 import sys
-import time
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -41,6 +39,7 @@ METRICS_DB = "/opt/komari/data/metrics.db"
 FLEET_JSON = "/opt/komari/fleet-traffic-total.json"
 OFFSETS_FILE = "/opt/komari/vnstat-offsets.json"
 THEME_SHORT = "Nodora"
+BACKUP_DIR = "/opt/komari/data"
 CST = ZoneInfo("Asia/Shanghai")
 LOG = "/var/log/traffic-baseline.log"
 
@@ -121,135 +120,162 @@ def current_period_start(reset_day, now):
     return start.isoformat()
 
 
+def read_only(path):
+    return sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=10)
+
+
+def dict_or_empty(value):
+    return value if isinstance(value, dict) else {}
+
+
+def load_panel():
+    """(clients, raw theme config or None) from the panel database."""
+    with contextlib.closing(read_only(KOMARI_DB)) as db:
+        clients = db.execute("select uuid, name, expired_at from clients").fetchall()
+        row = db.execute(
+            "select data from theme_configurations where short=?", (THEME_SHORT,)
+        ).fetchone()
+    return clients, row and row[0]
+
+
+def load_agent_totals():
+    """Latest agent counters per node: {uuid: (up, down)}; nodes missing either are left out."""
+    counters = {}
+    with contextlib.closing(read_only(METRICS_DB)) as db:
+        for entity_id, metric_name, last_val in db.execute(
+            """
+            select s.entity_id, s.metric_name, r.last_val
+            from metric_series s
+            join metric_rollups r on r.series_id = s.id
+            where s.metric_name in ('net.total.up','net.total.down')
+              and r.resolution_id = (select id from metric_resolutions where resolution_milli=60000)
+              and r.bucket_milli = (
+                select max(bucket_milli) from metric_rollups r2
+                where r2.series_id = s.id and r2.resolution_id = r.resolution_id)
+            """
+        ):
+            counters.setdefault(entity_id, {})[metric_name] = last_val
+    return {
+        uuid: (int(values["net.total.up"]), int(values["net.total.down"]))
+        for uuid, values in counters.items()
+        if "net.total.up" in values and "net.total.down" in values
+    }
+
+
+def load_vnstat_nodes():
+    """UUIDs known to run vnstat, including those whose pull failed this round."""
+    try:
+        with open(OFFSETS_FILE) as f:
+            return set((json.load(f).get("offsets") or {}).keys())
+    except (OSError, ValueError):
+        return set()
+
+
+def current_totals(vnstat_totals):
+    """{uuid: (up, down, source)} in the caliber the theme reads.
+
+    A vnstat machine whose pull failed this round (e.g. rebooting) is left out:
+    its agent counter is a different caliber, never baseline from it.
+    """
+    vnstat_nodes = load_vnstat_nodes()
+    totals = {
+        uuid: (up, down, "komari")
+        for uuid, (up, down) in load_agent_totals().items()
+        if uuid not in vnstat_nodes
+    }
+    totals.update({uuid: (up, down, "vnstat") for uuid, (up, down) in vnstat_totals.items()})
+    return totals
+
+
+def rebaseline_reason(baseline, period_start, today, up, down):
+    """Why a new baseline is needed now, or None to leave the node alone."""
+    if baseline is None:
+        # Only auto-create on the reset day itself; mid-period a missing
+        # baseline must stay missing (theme falls back to cumulative).
+        return "seeded baseline on reset day" if period_start == today else None
+    if not isinstance(baseline, dict):
+        return None
+    if baseline.get("periodStart") != period_start:
+        return f"period rolled to {period_start}, re-baselined"
+    if up < int(baseline.get("baselineUp", 0)) or down < int(baseline.get("baselineDown", 0)):
+        # Counter wrapped (reboot); re-baseline so usage restarts from 0.
+        return "counter wrapped, re-baselined"
+    return None
+
+
+def plan_updates(clients, config, totals, now):
+    """({uuid: new baseline}, [log lines]) for the nodes that need one."""
+    reset_days = dict_or_empty(config.get("trafficResetDays"))
+    baselines = dict_or_empty(config.get("trafficBaselines"))
+    today = now.date().isoformat()
+    updates, messages = {}, []
+    for uuid, name, expired_at in clients:
+        reset_day = reset_day_for(expired_at, reset_days.get(uuid))
+        period_start = current_period_start(reset_day, now)
+        if period_start is None or uuid not in totals:
+            continue
+        up, down, source = totals[uuid]
+        reason = rebaseline_reason(baselines.get(uuid), period_start, today, up, down)
+        if reason is None:
+            continue
+        updates[uuid] = {
+            "resetDay": reset_day,
+            "periodStart": period_start,
+            "baselineUp": up,
+            "baselineDown": down,
+            "baselineAt": now.isoformat(),
+        }
+        messages.append(f"{name}: {reason} ({source})")
+    return updates, messages
+
+
+def save_baselines(updates, now):
+    """Back up the config row, then merge the new baselines into it.
+
+    The row is re-read inside the write transaction, so settings saved from the
+    panel while this run was collecting data are not overwritten.
+    """
+    backup = f"{BACKUP_DIR}/theme-config-backup-{now.strftime('%Y%m%d%H%M%S')}.json"
+    with contextlib.closing(sqlite3.connect(KOMARI_DB, timeout=15)) as db, db:
+        db.execute("begin immediate")
+        (raw,) = db.execute(
+            "select data from theme_configurations where short=?", (THEME_SHORT,)
+        ).fetchone()
+        with open(backup, "w") as f:
+            f.write(raw)
+        config = json.loads(raw)
+        config["trafficBaselines"] = {**dict_or_empty(config.get("trafficBaselines")), **updates}
+        db.execute(
+            "update theme_configurations set data=? where short=?",
+            (json.dumps(config, ensure_ascii=False), THEME_SHORT),
+        )
+    return backup
+
+
 def main():
     now = datetime.now(CST)
-    today = now.date().isoformat()
-    k = sqlite3.connect(f"file:{KOMARI_DB}?mode=ro", uri=True, timeout=10)
-    clients = k.execute("select uuid, name, expired_at from clients").fetchall()
-    row = k.execute(
-        "select data from theme_configurations where short=?", (THEME_SHORT,)
-    ).fetchone()
-    k.close()
-    if row is None:
+    clients, raw_config = load_panel()
+    if raw_config is None:
         log("no Nodora theme configuration row, nothing to do")
         return 0
     try:
-        cfg = json.loads(row[0])
+        config = json.loads(raw_config)
     except json.JSONDecodeError:
         log("theme configuration is not valid JSON, aborting")
         return 1
-    reset_days = cfg.get("trafficResetDays") or {}
-    if not isinstance(reset_days, dict):
-        reset_days = {}
-    baselines = cfg.get("trafficBaselines") or {}
-    if not isinstance(baselines, dict):
-        baselines = {}
-
-    m = sqlite3.connect(f"file:{METRICS_DB}?mode=ro", uri=True, timeout=10)
-    totals = {}
-    for entity_id, metric_name, last_val in m.execute(
-        """
-        select s.entity_id, s.metric_name, r.last_val
-        from metric_series s
-        join metric_rollups r on r.series_id = s.id
-        where s.metric_name in ('net.total.up','net.total.down')
-          and r.resolution_id = (select id from metric_resolutions where resolution_milli=60000)
-          and r.bucket_milli = (
-            select max(bucket_milli) from metric_rollups r2
-            where r2.series_id = s.id and r2.resolution_id = r.resolution_id)
-        """
-    ):
-        totals.setdefault(entity_id, {})[metric_name] = last_val
-    m.close()
-
     # vnstat 口径优先：汇总读不到就整轮 abort，绝不给 vnstat 机器种
     # agent 口径的基线（下次 5 分钟定时重试）。
     vnstat_totals = load_vnstat_totals()
-    try:
-        with open(OFFSETS_FILE) as f:
-            vnstat_nodes = set((json.load(f).get("offsets") or {}).keys())
-    except (OSError, ValueError):
-        vnstat_nodes = set()
     if vnstat_totals is None:
         log(f"cannot read {FLEET_JSON}, aborting (no baselines written)")
         return 1
-
-    changed = []
-    for uuid, name, expired_at in clients:
-        reset_day = reset_day_for(expired_at, reset_days.get(uuid))
-        if reset_day is None:
-            continue
-        period_start = current_period_start(reset_day, now)
-        if period_start is None:
-            continue
-        if uuid in vnstat_totals:
-            cur_up, cur_down = vnstat_totals[uuid]
-            source = "vnstat"
-        elif uuid in vnstat_nodes:
-            # vnstat machine whose pull failed this round (e.g. rebooting):
-            # agent counter is a different caliber, never baseline from it.
-            continue
-        else:
-            cur = totals.get(uuid)
-            if not cur or "net.total.up" not in cur or "net.total.down" not in cur:
-                continue
-            cur_up, cur_down = int(cur["net.total.up"]), int(cur["net.total.down"])
-            source = "komari"
-        baseline = baselines.get(uuid)
-        if baseline is None:
-            # Only auto-create on the reset day itself; mid-period a missing
-            # baseline must stay missing (theme falls back to cumulative).
-            if period_start == today:
-                baselines[uuid] = {
-                    "resetDay": reset_day,
-                    "periodStart": period_start,
-                    "baselineUp": cur_up,
-                    "baselineDown": cur_down,
-                    "baselineAt": now.isoformat(),
-                }
-                changed.append(f"{name}: seeded baseline on reset day ({source})")
-            continue
-        if not isinstance(baseline, dict):
-            continue
-        if baseline.get("periodStart") != period_start:
-            baselines[uuid] = {
-                "resetDay": reset_day,
-                "periodStart": period_start,
-                "baselineUp": cur_up,
-                "baselineDown": cur_down,
-                "baselineAt": now.isoformat(),
-            }
-            changed.append(f"{name}: period rolled to {period_start}, re-baselined ({source})")
-        elif cur_up < int(baseline.get("baselineUp", 0)) or cur_down < int(
-            baseline.get("baselineDown", 0)
-        ):
-            # Counter wrapped (reboot); re-baseline so usage restarts from 0.
-            baselines[uuid] = {
-                "resetDay": reset_day,
-                "periodStart": period_start,
-                "baselineUp": cur_up,
-                "baselineDown": cur_down,
-                "baselineAt": now.isoformat(),
-            }
-            changed.append(f"{name}: counter wrapped, re-baselined ({source})")
-
-    if not changed:
+    updates, messages = plan_updates(clients, config, current_totals(vnstat_totals), now)
+    if not updates:
         return 0
-    # Back up the theme config row, then write back.
-    backup = f"/opt/komari/data/theme-config-backup-{now.strftime('%Y%m%d%H%M%S')}.json"
-    with open(backup, "w") as f:
-        json.dump(cfg, f)
-    cfg["trafficBaselines"] = baselines
-    w = sqlite3.connect(KOMARI_DB, timeout=15)
-    w.execute(
-        "update theme_configurations set data=? where short=?",
-        (json.dumps(cfg, ensure_ascii=False), THEME_SHORT),
-    )
-    w.commit()
-    w.close()
-    for c in changed:
-        log(c)
-    log(f"wrote {len(changed)} baseline(s), backup {backup}")
+    backup = save_baselines(updates, now)
+    for message in messages:
+        log(message)
+    log(f"wrote {len(messages)} baseline(s), backup {backup}")
     return 0
 
 

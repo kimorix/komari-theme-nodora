@@ -1,0 +1,36 @@
+import * as React from "react";
+import { InstancePanel } from "@/components/layout/InstancePanel";
+import { normalizeNodeIdentityList } from "@/features/nodes/model/nodeIdentity";
+import type { PatchDraft, ThemeDraft } from "./model";
+
+interface HiddenNodesPanelProps {
+  draft: ThemeDraft;
+  patch: PatchDraft;
+}
+
+/** 隐藏：从首页与所有统计里移除的节点。 */
+export function HiddenNodesPanel({ draft, patch }: HiddenNodesPanelProps) {
+  const hiddenCount = React.useMemo(
+    () => normalizeNodeIdentityList(draft.hiddenNodesText).length,
+    [draft.hiddenNodesText],
+  );
+  return (
+    <InstancePanel
+      title="隐藏节点"
+      description="在此填写的节点会从首页彻底移除：不显示卡片，也不计入在线数、累计流量、实时带宽与资产等所有统计。对所有访客生效，清空即可恢复。"
+    >
+      <label className="flex min-w-0 flex-col gap-2">
+        <span className="text-note font-medium text-secondary">隐藏列表</span>
+        <textarea
+          value={draft.hiddenNodesText}
+          onChange={(event) => patch("hiddenNodesText", event.target.value)}
+          placeholder="每行一个节点名称 / UUID，也可以用逗号分隔"
+          className="surface-inset min-h-28 w-full resize-y px-3 py-2 text-body outline-none"
+        />
+        <span className="text-caption text-tertiary">
+          已隐藏 {hiddenCount} 个节点。按名称或 UUID 匹配，大小写不敏感。
+        </span>
+      </label>
+    </InstancePanel>
+  );
+}

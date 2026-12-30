@@ -1,0 +1,358 @@
+/* 大卡、小卡与迷你卡共用的运维面板基底。层级 = 表面色 + 细描边 + 两层克制阴影;
+   深色下再叠一道顶部光泽(--surface-sheen)与 1px 内高光,避免一片平涂。不做悬浮位移。 */
+.server-card,
+.mini-node-card {
+  position: relative;
+  background: var(--surface-sheen), var(--surface-a);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  content-visibility: auto;
+  box-shadow: var(--shadow-card), var(--surface-highlight);
+  overflow: hidden;
+}
+.server-card {
+  contain-intrinsic-size: auto 438px;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    box-shadow 200ms ease;
+}
+.mini-node-card {
+  transition:
+    border-color 160ms ease,
+    box-shadow 200ms ease;
+}
+.server-card::before,
+.mini-node-card::before {
+  content: none;
+}
+.server-card:hover,
+.mini-node-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-sheen), var(--surface-a);
+  box-shadow: var(--shadow-card-hover), var(--surface-highlight);
+}
+
+/* ===== 离线卡 =====
+   柔和红 1.5px 描边(1px border + 0.5px 外描)+ 5px 淡红外晕,顶部一层极淡的红色渐变;
+   不铺整块红底。“最后已知”的数值/进度条统一置灰(--stale-*)。变量挂在 :root 上,
+   canvas 进度条从 documentElement 解析颜色,所以不能只在卡片作用域里定义。 */
+:root[data-appearance="light"] {
+  --offline-ring: #fca5a5;
+  --offline-halo: rgba(239, 68, 68, 0.08);
+  --offline-wash: rgba(254, 226, 226, 0.55);
+  --offline-note-bg: rgba(254, 242, 242, 0.9);
+  --offline-note-fg: #b91c1c;
+  /* 灰化读数仍是文字：对 surface / sunken / 离线淡红底均 ≥4.6:1（原 #94a3b8 只有 2.3–2.6:1）。 */
+  --stale-fg: #626e80;
+  --stale-bar: #cbd5e1;
+}
+:root[data-appearance="dark"] {
+  --offline-ring: rgba(244, 112, 103, 0.5);
+  --offline-halo: rgba(244, 112, 103, 0.1);
+  --offline-wash: rgba(244, 112, 103, 0.08);
+  --offline-note-bg: rgba(244, 112, 103, 0.08);
+  --offline-note-fg: #f8a39c;
+  /* 对 surface / surface-elev / sunken / 离线底均 ≥4.7:1（原 #6b7686 只有 3.4–4.2:1）。 */
+  --stale-fg: #848e9f;
+  --stale-bar: #3a4250;
+}
+
+.server-card.is-offline,
+.mini-node-card.is-offline,
+.server-card.is-offline:hover,
+.mini-node-card.is-offline:hover {
+  background:
+    linear-gradient(180deg, var(--offline-wash), transparent 140px),
+    var(--surface-a);
+  border-color: var(--offline-ring);
+  box-shadow:
+    var(--shadow-card),
+    0 0 0 0.5px var(--offline-ring),
+    0 0 0 5px var(--offline-halo);
+}
+
+/* 标题旁的离线时长胶囊 */
+.offline-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--offline-ring);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--status-offline) 7%, transparent);
+  color: var(--status-offline);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.offline-badge.is-compact {
+  height: 18px;
+  padding: 0 6px;
+  font-size: 10.5px;
+}
+.offline-badge.is-short {
+  height: 17px;
+  padding: 0 5px;
+  font-size: 10px;
+}
+
+/* 标题下的“最后上报 13:02 · 查看历史”提示条:极淡红底,文字弱化。 */
+.server-card-offline-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  margin-top: -2px;
+  padding: 7px 11px;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--offline-note-bg);
+  color: color-mix(in srgb, var(--offline-note-fg) 78%, transparent);
+  font-size: 11.5px;
+  font-weight: 560;
+  line-height: 1.3;
+}
+.server-card-offline-note strong {
+  color: var(--offline-note-fg);
+  font-weight: 700;
+}
+.server-card-offline-link {
+  flex: 0 0 auto;
+  color: var(--offline-note-fg);
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0.85;
+  transition: opacity 160ms ease;
+}
+.server-card-offline-link:hover {
+  opacity: 1;
+}
+.sheet-section-aside {
+  margin-left: auto;
+  color: var(--stale-fg);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.sheet-section-aside {
+  float: right;
+  letter-spacing: 0.04em;
+}
+
+.metric-item.is-stale .metric-value,
+.metric-item.is-stale .metric-value-unit,
+.metric-item.is-stale .metric-detail {
+  color: var(--stale-fg);
+}
+
+.traffic-stat.is-stale .traffic-stat-foot .tabular {
+  color: var(--stale-fg);
+}
+
+.stale-dash {
+  color: var(--stale-fg);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.stale-bars {
+  display: flex;
+  gap: 3px;
+  height: 16px;
+  align-items: flex-end;
+}
+.stale-bars > span {
+  flex: 1 1 0;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--stale-bar);
+  opacity: 0.55;
+}
+
+.server-card-content {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px 14px;
+  gap: 12px;
+}
+
+/* 到期提示移到标签行时与标签同高同圆角。 */
+.server-card-subtitle-row .server-card-expire-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 0.5rem;
+  border-radius: 8px;
+  font-size: 10.5px;
+}
+
+/* 标题行与右上角操作区同一行;标签行独占第二行全宽,不被右上角的可用率角标挤窄。 */
+.server-card-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 6px;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.server-card-actions {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.server-card-title-block {
+  display: contents;
+}
+
+.server-card-title-block > .server-card-title-row {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.server-card-title-block > .server-card-subtitle-row {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.server-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 标题旁的到期标记:只在 30 天内到期时出现,颜色取到期热力色(琥珀→红),底色与边框
+   都由 currentColor 混出,标题一眼能看到"要花钱续费",不用翻到页脚才发现。 */
+.server-card-expire-badge {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.server-card-title-link {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  transition: color 160ms ease;
+}
+.server-card-title-link:hover {
+  color: var(--progress-cpu);
+}
+
+.server-card.is-offline .server-card-title-link,
+.server-card.is-offline .server-card-title-link:hover {
+  color: color-mix(in srgb, var(--status-offline) 72%, var(--text-primary) 28%);
+}
+
+/* 系统图标仅作展示:不再是可点链接,去掉大点击区与悬停态,贴紧旁边的流量入口。 */
+.server-card-os-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-tertiary);
+}
+
+.server-card-os-icon svg {
+  display: block;
+}
+
+.server-card-subtitle {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 22px;
+  align-items: center;
+  margin: 0;
+  border-radius: 8px;
+  background: var(--tag-gray-bg);
+  padding: 0.28rem 0.58rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tag-gray-fg);
+  font-size: 11px;
+  font-weight: 680;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
+.server-card-subtitle-row {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  /* 极限窄卡开关的容器:行宽即卡片内容宽(大卡内边距 36px,卡宽 265px 对应行宽约 229px)。 */
+  container-type: inline-size;
+}
+
+/* 极限窄卡的路线图标:默认隐藏,只在窄容器里出现,和 V4 并排,不另起一行、卡片不增高。
+   隐藏规则用两段选择器,避免被后导入的弹窗样式表以同级权重覆盖。 */
+.server-card-subtitle-row .route-icon-trigger-wrap {
+  display: none;
+}
+
+.route-icon-trigger {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 12%, transparent);
+  color: #8a5a12;
+  cursor: pointer;
+  transition: box-shadow 160ms ease;
+}
+
+:root[data-appearance="dark"] .route-icon-trigger {
+  color: #d8bc82;
+}
+
+.route-icon-trigger:hover,
+.route-icon-trigger-wrap.is-open .route-icon-trigger {
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 105, 0.55);
+}
+
+.route-icon-trigger:focus-visible {
+  outline: 2px solid rgba(212, 175, 105, 0.7);
+  outline-offset: 1px;
+}
+
+@container (max-width: 229px) {
+  .server-card-subtitle-row .carrier-route-badge {
+    display: none;
+  }
+
+  /* 三段选择器,稳压上面的两段隐藏规则,不依赖样式表导入顺序。 */
+  .server-card-subtitle-row .node-mini-popover-trigger.route-icon-trigger-wrap {
+    display: inline-flex;
+  }
+}

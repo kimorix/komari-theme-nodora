@@ -1,0 +1,145 @@
+/* 宣告前缀条带：前缀里的每个 /24 一小格（太多时退成一条轨 + 位置游标）。 */
+.ip-seg-strip {
+  display: grid;
+  gap: 6px;
+}
+
+.ip-seg-strip-track {
+  position: relative;
+  display: flex;
+  height: 8px;
+  gap: 2px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text-tertiary) 10%, transparent);
+  overflow: hidden;
+}
+
+.ip-seg-strip-track span {
+  flex: 1 1 0;
+  background: color-mix(in srgb, var(--text-tertiary) 16%, transparent);
+}
+
+.ip-seg-strip-track span[data-self="true"],
+.ip-seg-strip-track i {
+  background: var(--accent-500);
+}
+
+.ip-seg-strip-track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 3px;
+  border-radius: 2px;
+}
+
+.ip-seg-strip-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.ip-seg-strip-meta code {
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+/* 宣告前缀 ≠ /24 时的越界提示：说明网格只覆盖宣告前缀的一部分（或超出一部分）。 */
+.ip-seg-strip-note {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+@media (max-width: 420px) {
+  .ip-seg-grid {
+    gap: 2.5px;
+  }
+
+  .ip-seg-cell {
+    border-radius: 3px;
+    font-size: 10px;
+  }
+}
+
+.ip-profile-text-btn {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--accent-500) 85%, var(--text-primary));
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.ip-profile-text-btn:disabled {
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.ip-profile-foot {
+  margin: 2px 4px 0;
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+.ip-profile-foot-time {
+  margin-left: 2px;
+}
+
+.ip-profile-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 40px 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.ip-profile-skel-row {
+  display: flex;
+  gap: 6px;
+}
+
+.ip-profile-skel {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--text-tertiary) 10%, transparent),
+    color-mix(in srgb, var(--text-tertiary) 20%, transparent),
+    color-mix(in srgb, var(--text-tertiary) 10%, transparent)
+  );
+  background-size: 200% 100%;
+  animation: ipp-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes ipp-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ip-seg-cell,
+  .ip-profile-skel,
+  .ip-profile-icon-btn.is-spinning svg {
+    animation: none;
+  }
+  /* 格子的 background-color/box-shadow/transform 过渡在减动效下也关掉。 */
+  .ip-seg-cell {
+    transition: none;
+  }
+}

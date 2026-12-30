@@ -1,12 +1,3 @@
-export function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value));
-}
-
-/** 钳到 [0, 1]；非有限值按 0 处理。 */
-export function clamp01(value: number) {
-  return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
-}
-
 export function toHsl(h: number, s: number, l: number) {
   return `hsl(${h.toFixed(1)} ${s.toFixed(1)}% ${l.toFixed(1)}%)`;
 }

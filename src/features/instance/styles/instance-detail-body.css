@@ -1,0 +1,292 @@
+/* ---- 图表区：外层一张卡，内部图表格去框 ---- */
+.instance-charts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.instance-charts .instance-panel {
+  padding: 18px 20px 16px;
+}
+
+.instance-charts .instance-panel-header {
+  margin-bottom: 14px;
+}
+
+.instance-charts .instance-chart-grid {
+  gap: 0;
+  margin: 0 -20px -16px;
+  border-top: 1px solid var(--hairline);
+}
+
+.instance-charts .instance-chart-card {
+  padding: 16px 20px 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.instance-charts .instance-chart-card::before {
+  display: none;
+}
+
+.instance-charts .instance-chart-card:hover {
+  transform: none;
+  background: color-mix(in srgb, var(--chart-accent, var(--progress-cpu)) 3%, transparent);
+}
+
+/* 3 列网格的发丝分隔：竖线在列间，横线在行间 */
+.instance-charts .instance-chart-card:not(:nth-child(3n + 1)) {
+  border-left: 1px solid var(--hairline);
+}
+
+.instance-charts .instance-chart-card:nth-child(n + 4) {
+  border-top: 1px solid var(--hairline);
+}
+
+.instance-chart-card-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  min-height: 0;
+  margin-bottom: 8px;
+}
+
+.instance-chart-card-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 620;
+}
+
+.instance-chart-card-title > svg {
+  flex: 0 0 auto;
+  color: var(--chart-accent, var(--progress-cpu));
+}
+
+.instance-chart-card-legend {
+  display: inline-flex;
+  gap: 8px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 520;
+}
+
+.instance-chart-card-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.instance-chart-card-legend i {
+  width: 8px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.instance-chart-card-value {
+  color: var(--text-primary);
+  font-family: var(--font-numeric);
+  font-size: 15px;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.instance-chart-card-note {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.instance-chart-card-note .instance-overview-multi {
+  justify-content: flex-end;
+}
+
+/* ---- 系统信息 ---- */
+.instance-specs {
+  padding: 18px 24px 8px;
+}
+
+.instance-specs-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.instance-section-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.instance-specs-meta {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.instance-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 48px;
+}
+
+.instance-specs-col {
+  min-width: 0;
+  margin: 0;
+}
+
+.instance-specs-col-title {
+  padding: 12px 0 8px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.instance-specs-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  min-height: 40px;
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--hairline) 70%, transparent);
+}
+
+.instance-specs-row:last-child {
+  border-bottom: 0;
+}
+
+.instance-specs-row dt {
+  color: var(--text-tertiary);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.instance-specs-row dd {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 540;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.instance-specs-row dd .instance-info-inline-value {
+  justify-content: flex-end;
+}
+
+.instance-specs-row.is-stack dd {
+  overflow: visible;
+}
+
+/* 今日峰值：上下行两列，速度在上、时刻小字在下 */
+.instance-peak {
+  display: inline-flex;
+  justify-content: flex-end;
+  gap: 20px;
+  max-width: 100%;
+}
+
+.instance-peak-item {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.instance-peak-rate {
+  white-space: nowrap;
+}
+
+.instance-peak-time {
+  margin-top: 1px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* 昨日流量：数据覆盖不足时整体降灰并附小字 */
+.instance-info-yesterday {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+.instance-info-yesterday.is-incomplete > span {
+  color: var(--text-secondary);
+}
+
+.instance-info-note {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--fill-tertiary);
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.instance-info-muted {
+  color: var(--text-tertiary);
+}
+
+.instance-quota {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 0;
+}
+
+.instance-quota-track {
+  flex: 1 1 auto;
+  max-width: 220px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--progress-bg);
+}
+
+.instance-quota-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--progress-network);
+}
+
+.instance-quota-label {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* 图表区高度跟随内容，避免负载视图下方留出大片空白 */
+.instance-charts .instance-chart-stage {
+  min-height: 0;
+}

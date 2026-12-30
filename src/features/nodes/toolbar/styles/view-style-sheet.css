@@ -1,0 +1,76 @@
+/* ---------- 窄屏抽屉形态 ---------- */
+.vsp.is-sheet .vsp-views {
+  grid-template-columns: repeat(var(--vsp-cols, 4), minmax(0, 1fr));
+}
+
+.vsp.is-sheet .vsp-view {
+  flex-direction: column;
+  gap: 3px;
+  height: 56px;
+  font-size: 12px;
+}
+
+.vsp.is-sheet .vsp-view .vsp-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+}
+
+.vsp.is-sheet .vsp-styles {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.vsp.is-sheet .vsp-style {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 8px 44px 8px 8px;
+}
+
+.vsp.is-sheet .vsp-thumb {
+  flex: 0 0 120px;
+  height: 64px;
+  padding: 5px;
+}
+
+.vsp.is-sheet .vsp-thumb-card {
+  gap: 3px;
+  padding: 4px 5px;
+}
+
+.vsp.is-sheet .vsp-thumb-rows {
+  gap: 3px;
+}
+
+.vsp.is-sheet .vsp-style-check {
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+}
+
+.vsp.is-sheet .vsp-style-name {
+  font-size: 15px;
+}
+
+.vsp.is-sheet .vsp-style-desc {
+  font-size: 12.5px;
+}
+
+.vsp.is-sheet .vsp-link,
+.vsp.is-sheet .vsp-reset {
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.vsp.is-sheet .vsp-foot {
+  justify-content: space-between;
+}
+
+.vsp.is-sheet .vsp-legend {
+  display: none;
+}

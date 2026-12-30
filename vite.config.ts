@@ -1,8 +1,9 @@
 import { fileURLToPath, URL } from "node:url";
 import type { Plugin } from "vite";
-import { defineConfig } from "vitest/config";
+import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { mockBackendPlugin } from "./mock/vitePlugin";
 
 /** 预加载 Latin 数字字体：不然要等样式解析完才发现它，数字会先用系统字体画一遍再跳字。 */
 function preloadCriticalFontPlugin(): Plugin {
@@ -11,11 +12,15 @@ function preloadCriticalFontPlugin(): Plugin {
     transformIndexHtml: {
       order: "post",
       handler(_html, ctx) {
-        if (!ctx.bundle) return [];
+        if (!ctx.bundle) {
+          return [];
+        }
         const fontFile = Object.keys(ctx.bundle).find((fileName) =>
           /(^|\/)inter-latin-wght-normal-[^/]+\.woff2$/.test(fileName),
         );
-        if (!fontFile) return [];
+        if (!fontFile) {
+          return [];
+        }
         return [
           {
             tag: "link",
@@ -46,7 +51,9 @@ function asyncEntryCssPlugin(): Plugin {
     transformIndexHtml: {
       order: "post",
       handler(html, ctx) {
-        if (!ctx.bundle) return html;
+        if (!ctx.bundle) {
+          return html;
+        }
         let count = 0;
         const next = html.replace(
           /<link rel="stylesheet" crossorigin href="([^"]+)">/g,
@@ -60,7 +67,9 @@ function asyncEntryCssPlugin(): Plugin {
           },
         );
         // Vite 换了输出格式时要让构建失败，否则会悄悄退回白屏。
-        if (count === 0) throw new Error("async-entry-css: 没找到入口样式标签");
+        if (count === 0) {
+          throw new Error("async-entry-css: 没找到入口样式标签");
+        }
         return next;
       },
     },
@@ -68,14 +77,17 @@ function asyncEntryCssPlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), preloadCriticalFontPlugin(), asyncEntryCssPlugin()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    preloadCriticalFontPlugin(),
+    asyncEntryCssPlugin(),
+    mockBackendPlugin(),
+  ],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
-  },
-  test: {
-    include: ["tests/**/*.test.{ts,tsx}"],
   },
   build: {
     // 与 CSS 实际基线对齐:全站大量 color-mix()/oklch(需 Chrome 111 / Safari 16.2+),

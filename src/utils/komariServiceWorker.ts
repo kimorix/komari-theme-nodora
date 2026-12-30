@@ -35,11 +35,15 @@ export function isKomariRootServiceWorker(
 ) {
   try {
     const scope = new URL(registration.scope);
-    if (scope.origin !== origin || scope.pathname !== "/") return false;
+    if (scope.origin !== origin || scope.pathname !== "/") {
+      return false;
+    }
 
     return [registration.active, registration.waiting, registration.installing].some(
       (worker) => {
-        if (!worker) return false;
+        if (!worker) {
+          return false;
+        }
         const script = new URL(worker.scriptURL);
         return script.origin === origin && script.pathname === KOMARI_WORKER_PATH;
       },
@@ -67,7 +71,9 @@ async function getKomariRegistrations() {
 
 function consumeReloadGuard() {
   try {
-    if (sessionStorage.getItem(RELOAD_GUARD_KEY) !== "1") return false;
+    if (sessionStorage.getItem(RELOAD_GUARD_KEY) !== "1") {
+      return false;
+    }
     sessionStorage.removeItem(RELOAD_GUARD_KEY);
     return true;
   } catch {
@@ -86,7 +92,9 @@ async function requestKomariServiceWorkerUpdate(): Promise<WorkerUpdateResult> {
   } catch {
     return "failed";
   }
-  if (registrations.length === 0) return "missing";
+  if (registrations.length === 0) {
+    return "missing";
+  }
 
   const skipReload = consumeReloadGuard();
   const onControllerChange = () => {
@@ -131,7 +139,9 @@ export async function repairKomariServiceWorker() {
     registrations.map((registration) => registration.unregister()),
   );
 
-  if (typeof caches === "undefined") return;
+  if (typeof caches === "undefined") {
+    return;
+  }
   const cacheNames = await caches.keys();
   await Promise.allSettled(
     cacheNames

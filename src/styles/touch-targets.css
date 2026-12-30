@@ -13,7 +13,6 @@
   .instance-chip.ip-profile-trigger,
   .traffic-detail-toggle,
   .overview-card-action,
-  .home-alerts-trigger,
   .ip-profile-icon-btn,
   /* F026/F136：C 段刷新按钮（.ip-seg-retry 与画像页另一个 .ip-profile-text-btn）、
      图例项、浮层关闭；F135：C 段格子。只扩命中区，视觉大小不动。 */
@@ -45,7 +44,6 @@
 
   .instance-switcher-trigger::after,
   .instance-info-refresh::after,
-  .home-alerts-trigger::after,
   .home-search-clear::after,
   .route-icon-trigger::after {
     content: "";

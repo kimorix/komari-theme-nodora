@@ -30,7 +30,7 @@ for arg in "$@"; do
       exit 0
       ;;
     *)
-      echo "未知参数：$arg（只支持 --dry-run）" >&2
+      echo "未知参数：${arg}（只支持 --dry-run）" >&2
       exit 2
       ;;
   esac
@@ -69,7 +69,7 @@ trap 'rm -rf "$WORK"' EXIT
 umask 077
 printf 'Authorization: Bearer %s\n' "$KOMARI_API_KEY" > "$WORK/auth"
 
-# api <方法> <路径> [JSON 请求体]：响应体写到 $WORK/body，HTTP 状态码放进 $HTTP。网络失败时 HTTP=000。
+# api <方法> <路径> [JSON 请求体]：响应体写到 $WORK/body，HTTP 状态码放进 ${HTTP}。网络失败时 HTTP=000。
 HTTP=000
 api() {
   local method="$1" path="$2" data="${3:-}"
@@ -91,10 +91,10 @@ explain_auth_failure() {
   msg=$(api_message)
   case "$msg" in
     *2FA* | *2fa* | *two*factor* | *Two*Factor*)
-      log_error "$what 被拒绝：面板要求二次验证（$msg）。请用 API 密钥调用（当前 Komari 对 API Key 免 2FA）；若你的版本仍要求，只能升级 Komari 或关闭该账号的 2FA，定时任务无法输入动态码。"
+      log_error "$what 被拒绝：面板要求二次验证（${msg}）。请用 API 密钥调用（当前 Komari 对 API Key 免 2FA）；若你的版本仍要求，只能升级 Komari 或关闭该账号的 2FA，定时任务无法输入动态码。"
       ;;
     *)
-      log_error "$what 被拒绝（HTTP $HTTP）：API 密钥不对或未保存。请在 Komari 后台「设置 → API 密钥」生成后点保存，并确认 KOMARI_API_KEY 与之完全一致。"
+      log_error "$what 被拒绝（HTTP ${HTTP}）：API 密钥不对或未保存。请在 Komari 后台「设置 → API 密钥」生成后点保存，并确认 KOMARI_API_KEY 与之完全一致。"
       ;;
   esac
 }
@@ -113,7 +113,7 @@ VALID_FILTER='(.v == 1) and (.t | type == "number")
   and ([(.["4"] // {}), (.["6"] // {})] | all(type == "object" and (to_entries | all(.value | type == "string" and test("^[ynox](:[A-Z]{2})?$")))))
   and ((keys - ["v", "t", "4", "6"]) | length == 0)'
 
-# 换掉旧块（可能有多块，含历史两字母前缀），保留站长原来的备注，新块追加在末尾。与 src/utils/streamCheck.ts 的剥离规则一致。
+# 换掉旧块（可能有多块，含历史两字母前缀），保留站长原来的备注，新块追加在末尾。与 src/features/ip-profile/streamCheck.ts 的剥离规则一致。
 REMARK_FILTER='((. // "") | gsub("\\s*\\[(?:nodora|[a-z]{2})-stream:v1\\][\\s\\S]*?\\[/(?:nodora|[a-z]{2})-stream\\]"; ""))
   | if . == "" then $block else . + "\n" + $block end'
 
@@ -148,7 +148,7 @@ case "$HTTP" in
   200) ;;
   401 | 403) explain_auth_failure "读取节点列表"; exit 2 ;;
   000) log_error "连不上面板：$(sed -E 's#https?://[^ ]+#<KOMARI_URL>#g' "$WORK/curl-err" | head -n1)"; exit 2 ;;
-  *) log_error "读取节点列表失败（HTTP $HTTP）：$(api_message)"; exit 2 ;;
+  *) log_error "读取节点列表失败（HTTP ${HTTP}）：$(api_message)"; exit 2 ;;
 esac
 # 新版 list 直接返回数组；兼容个别版本包一层 {data:[…]}。
 if ! jq -e 'if type == "array" then . else .data end | type == "array"' "$WORK/body" > /dev/null 2>&1; then
@@ -165,10 +165,13 @@ jq -r --slurpfile clients "$WORK/clients" \
 jq -c --argjson want "$WANT" '
   map(select(($want | length) == 0 or (.uuid as $u | .name as $n | $want | index($u) != null or index($n) != null)))' \
   "$WORK/clients" > "$WORK/selected"
+# 数组逐行读入、空数组用 ${X[@]+…} 展开：macOS 自带的 bash 3.2 没有 mapfile，空数组也会触发 set -u。
 # Windows 节点的远程执行走 PowerShell，跑不了这个 sh 脚本，直接跳过。
-mapfile -t WINDOWS < <(jq -r '.[] | select((.os // "") | test("windows"; "i")) | .uuid' "$WORK/selected")
-mapfile -t TARGETS < <(jq -r '.[] | select((.os // "") | test("windows"; "i") | not) | .uuid' "$WORK/selected")
-for u in "${WINDOWS[@]}"; do echo "跳过 $(node_label "$u")：Windows 节点不支持"; done
+WINDOWS=()
+while IFS= read -r line; do WINDOWS+=("$line"); done < <(jq -r '.[] | select((.os // "") | test("windows"; "i")) | .uuid' "$WORK/selected")
+TARGETS=()
+while IFS= read -r line; do TARGETS+=("$line"); done < <(jq -r '.[] | select((.os // "") | test("windows"; "i") | not) | .uuid' "$WORK/selected")
+for u in ${WINDOWS[@]+"${WINDOWS[@]}"}; do echo "跳过 $(node_label "$u")：Windows 节点不支持"; done
 if [ "${#TARGETS[@]}" -eq 0 ]; then
   log_warn "没有可检测的节点"
   exit 0
@@ -190,24 +193,25 @@ case "$HTTP" in
     log_error "远程执行请求被拒绝：$msg"
     exit 2
     ;;
-  *) log_error "远程执行失败（HTTP $HTTP）：$(api_message)"; exit 2 ;;
+  *) log_error "远程执行失败（HTTP ${HTTP}）：$(api_message)"; exit 2 ;;
 esac
 TASK_ID=$(jq -r '.data.task_id // .task_id // empty' "$WORK/body")
 [ -n "$TASK_ID" ] || { log_error "远程执行没有返回 task_id"; exit 2; }
 # 在线（WebSocket 直连）+ 排队（agent 在线但走轮询通道）的节点会真正执行；其余面板直接记 “Client offline!”。
-mapfile -t DISPATCHED < <(jq -r '(.data // .) | ((.clients // []) + (.queued_clients // [])) | .[]' "$WORK/body")
+DISPATCHED=()
+while IFS= read -r line; do DISPATCHED+=("$line"); done < <(jq -r '(.data // .) | ((.clients // []) + (.queued_clients // [])) | .[]' "$WORK/body")
 OFFLINE=()
 for u in "${TARGETS[@]}"; do
-  printf '%s\n' "${DISPATCHED[@]}" | grep -qxF "$u" || OFFLINE+=("$u")
+  printf '%s\n' ${DISPATCHED[@]+"${DISPATCHED[@]}"} | grep -qxF "$u" || OFFLINE+=("$u")
 done
-for u in "${OFFLINE[@]}"; do echo "跳过 $(node_label "$u")：离线（旧数据保留）"; done
+for u in ${OFFLINE[@]+"${OFFLINE[@]}"}; do echo "跳过 $(node_label "$u")：离线（旧数据保留）"; done
 if [ "${#DISPATCHED[@]}" -eq 0 ]; then
   log_warn "没有节点接到任务，本次不更新"
   exit 0
 fi
 
 # ---------- 4. 轮询结果 ----------
-DISPATCHED_JSON=$(printf '%s\n' "${DISPATCHED[@]}" | jq -R . | jq -sc .)
+DISPATCHED_JSON=$(printf '%s\n' ${DISPATCHED[@]+"${DISPATCHED[@]}"} | jq -R . | jq -sc .)
 deadline=$(($(date +%s) + SYNC_TIMEOUT))
 echo '[]' > "$WORK/results"
 while :; do
@@ -230,11 +234,11 @@ done
 ok=0
 failed=0
 late_offline=0
-for u in "${DISPATCHED[@]}"; do
+for u in ${DISPATCHED[@]+"${DISPATCHED[@]}"}; do
   label=$(node_label "$u")
   row=$(jq -c --arg u "$u" 'map(select(.client == $u)) | first // empty' "$WORK/results")
   if [ -z "$row" ] || [ "$(jq -r '.finished_at // empty' <<< "$row")" = "" ]; then
-    log_error "$label：${SYNC_TIMEOUT}s 内没有交回结果（节点忙或检测超时），旧数据保留"
+    log_error "${label}：${SYNC_TIMEOUT}s 内没有交回结果（节点忙或检测超时），旧数据保留"
     failed=$((failed + 1))
     continue
   fi
@@ -242,19 +246,19 @@ for u in "${DISPATCHED[@]}"; do
   code=$(jq -r '.exit_code // "null"' <<< "$row")
   case "$output" in
     "Client offline!"*)
-      echo "跳过 $label：执行时离线（旧数据保留）"
+      echo "跳过 ${label}：执行时离线（旧数据保留）"
       late_offline=$((late_offline + 1))
       continue
       ;;
     "Remote control is disabled."*)
-      log_error "$label：agent 带了 --disable-web-ssh，远程执行被禁用。去掉该参数重启 agent 后才能检测"
+      log_error "${label}：agent 带了 --disable-web-ssh，远程执行被禁用。去掉该参数重启 agent 后才能检测"
       failed=$((failed + 1))
       continue
       ;;
   esac
   json=$(extract_json "$output")
   if [ -z "$json" ] || ! jq -e "$VALID_FILTER" <<< "$json" > /dev/null 2>&1; then
-    log_error "$label：输出里没有合格的检测结果（exit $code）：$(snippet "$output")"
+    log_error "${label}：输出里没有合格的检测结果（exit ${code}）：$(snippet "$output")"
     failed=$((failed + 1))
     continue
   fi
@@ -280,11 +284,11 @@ for u in "${DISPATCHED[@]}"; do
     echo "已写入 $label"
     ok=$((ok + 1))
   else
-    log_error "$label：写回失败（HTTP $HTTP）：$(api_message)"
+    log_error "${label}：写回失败（HTTP ${HTTP}）：$(api_message)"
     failed=$((failed + 1))
   fi
 done
 
 skipped=$((${#OFFLINE[@]} + ${#WINDOWS[@]} + late_offline))
-echo "完成：成功 $ok，失败 $failed，跳过 $skipped"
+echo "完成：成功 ${ok}，失败 ${failed}，跳过 $skipped"
 [ "$failed" -eq 0 ] || exit 1

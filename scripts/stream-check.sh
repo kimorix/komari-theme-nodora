@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Nodora 流媒体解锁检测：在【节点本机】运行，用 curl 分别走 IPv4 / IPv6 检测各服务，
-# 往标准输出打一行紧凑 JSON（格式见 src/utils/streamCheck.ts 与 docs/stream-check.md）：
+# 往标准输出打一行紧凑 JSON（格式见 src/features/ip-profile/streamCheck.ts 与 docs/stream-check.md）：
 #   {"v":1,"t":<Unix 秒>,"4":{"nf":"n:US","yt":"y:US",...},"6":{...}}
 # 状态码：y 解锁 / n 原生解锁 / o 仅自制剧 / x 不可用；某项测不出（超时、页面改版）就不写，主题显示“未检测”。
 # 只依赖 bash + curl + grep/sed，不需要 root，不写任何文件，不上传任何东西——

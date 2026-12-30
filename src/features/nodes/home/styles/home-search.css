@@ -1,0 +1,290 @@
+/* ───────────── 首页搜索 / 只看离线 ───────────── */
+
+.home-search {
+  position: relative;
+  display: inline-flex;
+  flex: 0 1 220px;
+  width: 220px;
+  min-width: 180px;
+  height: 38px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-sheen), var(--surface-a);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  padding: 0 7px 0 11px;
+  color: var(--text-tertiary);
+  transition:
+    flex-basis 220ms cubic-bezier(0.32, 0.72, 0, 1),
+    width 220ms cubic-bezier(0.32, 0.72, 0, 1),
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.home-search:hover {
+  border-color: var(--border-strong);
+}
+
+.home-search.is-focused,
+.home-search.has-value {
+  flex-basis: 280px;
+  width: 280px;
+}
+
+.home-search.is-focused {
+  border-color: color-mix(in srgb, var(--accent-500) 55%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-500) 14%, transparent);
+}
+
+.home-search-icon {
+  flex: none;
+  color: var(--text-tertiary);
+}
+
+.home-search.is-focused .home-search-icon,
+.home-search.has-value .home-search-icon {
+  color: var(--accent-500);
+}
+
+.home-search-input {
+  flex: 1 1 auto;
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+/* 焦点环画在外层容器上,输入框自身不再叠一圈全局 focus 描边。 */
+.home-search-input:focus,
+.home-search-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.home-search-input::placeholder {
+  color: var(--text-tertiary);
+  opacity: 0.85;
+  font-weight: 450;
+}
+
+.home-search-input::-webkit-search-cancel-button,
+.home-search-input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.home-search-kbd {
+  flex: none;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-xs);
+  background: var(--segment-track);
+  color: var(--text-tertiary);
+  padding: 1px 6px;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.home-search-count {
+  flex: none;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.home-search-clear {
+  display: inline-flex;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.home-search-clear:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+.home-search-toggle {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-sheen), var(--surface-a);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+
+.home-search-toggle:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+/* 有搜索词时:图标染强调色 + 右上角小圆点(描一圈底色,像 iOS 角标)。 */
+.home-search-toggle[data-active="true"] {
+  border-color: color-mix(in srgb, var(--accent-500) 38%, var(--border));
+  background: color-mix(in srgb, var(--accent-500) 8%, var(--surface-a));
+  color: var(--accent-500);
+}
+
+.home-search-toggle-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent-500);
+  box-shadow: 0 0 0 2px var(--surface-a);
+}
+
+.home-search-toggle:focus-visible,
+.home-offline-pill:focus-visible,
+.home-filter-empty-action:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent-500) 60%, transparent);
+  outline-offset: 2px;
+}
+
+/* 手机:分组分段控件与搜索图标同一行(图标 38px 与分段控件同高);点开后输入框在
+   该行就地展开、分段控件让位,右侧「取消」;收起后若有搜索词,图标亮起并带小圆点。 */
+@media (max-width: 980px) {
+  .home-search-sheet {
+    display: flex;
+    flex: 1 1 100%;
+    min-width: 0;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .home-search.is-collapsible {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    border-color: var(--border-subtle);
+    background: var(--segment-track);
+    box-shadow: inset 0 1px 1px rgba(15, 23, 42, 0.04);
+    padding: 0 6px 0 11px;
+    transform-origin: right center;
+    animation: home-search-expand 260ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .home-search.is-collapsible.is-focused {
+    border-color: color-mix(in srgb, var(--accent-500) 50%, transparent);
+    background: var(--surface-sheen), var(--surface-a);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-500) 13%, transparent);
+  }
+
+  .home-search.is-collapsible .home-search-input {
+    font-size: 16px; /* 低于 16px 时 iOS 聚焦会自动放大页面 */
+  }
+
+  .home-search.is-collapsible .home-search-count {
+    font-size: 12px;
+  }
+
+  .home-search.is-collapsible .home-search-clear {
+    width: 20px;
+    height: 20px;
+    margin-left: 2px;
+    background: color-mix(in srgb, var(--text-tertiary) 22%, transparent);
+    color: var(--surface-a);
+  }
+
+  [data-appearance="dark"] .home-search.is-collapsible .home-search-clear {
+    color: var(--text-primary);
+  }
+
+  .home-search-cancel {
+    flex: none;
+    height: 38px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--accent-500);
+    padding: 0 6px 0 8px;
+    font-size: 15px;
+    font-weight: 560;
+    white-space: nowrap;
+    cursor: pointer;
+    animation: home-search-cancel-in 260ms cubic-bezier(0.32, 0.72, 0, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .home-search-cancel:active {
+    opacity: 0.55;
+  }
+
+  .home-search-cancel:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--accent-500) 60%, transparent);
+    outline-offset: 1px;
+  }
+
+  .home-filter-empty {
+    min-height: 200px;
+  }
+}
+
+/* 从右侧图标位置向左铺开,视觉上是图标"长"成了输入框。 */
+@keyframes home-search-expand {
+  from {
+    opacity: 0.4;
+    clip-path: inset(0 0 0 calc(100% - 38px) round var(--radius-md));
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round var(--radius-md));
+  }
+}
+
+@keyframes home-search-cancel-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-search,
+  .home-search-toggle {
+    transition: none;
+  }
+
+  .home-search.is-collapsible,
+  .home-search-cancel {
+    animation: none;
+  }
+}

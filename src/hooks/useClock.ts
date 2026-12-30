@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from "react";
+import * as React from "react";
 
 interface ClockStore {
   subscribe: (listener: () => void) => () => void;
@@ -14,19 +14,25 @@ function createClockStore(intervalMs: number): ClockStore {
   const refresh = () => {
     const now = Date.now();
     const nextBucket = Math.floor(now / intervalMs);
-    if (nextBucket === bucket) return false;
+    if (nextBucket === bucket) {
+      return false;
+    }
     bucket = nextBucket;
     snapshot = now;
     return true;
   };
 
   const schedule = () => {
-    if (timer != null || listeners.size === 0) return;
+    if (timer != null || listeners.size === 0) {
+      return;
+    }
     const delay = intervalMs - (Date.now() % intervalMs) + 25;
     timer = globalThis.setTimeout(() => {
       timer = null;
       if (refresh()) {
-        for (const listener of listeners) listener();
+        for (const listener of listeners) {
+          listener();
+        }
       }
       schedule();
     }, delay);
@@ -38,7 +44,9 @@ function createClockStore(intervalMs: number): ClockStore {
       listeners.add(listener);
       if (changed) {
         queueMicrotask(() => {
-          for (const current of listeners) current();
+          for (const current of listeners) {
+            current();
+          }
         });
       }
       schedule();
@@ -61,11 +69,11 @@ const MINUTE_CLOCK = createClockStore(60_000);
 const HOUR_CLOCK = createClockStore(3_600_000);
 
 function useClock(store: ClockStore, enabled: boolean) {
-  const subscribe = useCallback(
+  const subscribe = React.useCallback(
     (listener: () => void) => (enabled ? store.subscribe(listener) : NOOP_SUBSCRIBE()),
     [enabled, store],
   );
-  return useSyncExternalStore(subscribe, store.getSnapshot, store.getSnapshot);
+  return React.useSyncExternalStore(subscribe, store.getSnapshot, store.getSnapshot);
 }
 
 export function useMinuteClock(enabled = true) {

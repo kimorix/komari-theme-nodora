@@ -61,18 +61,15 @@ Komari 面板 → 访客浏览器：主题解析标记块显示；所有展示�
 - 有失败节点时退出码为 1（Actions 里显示失败，便于发现），配置或接口错误为 2；日志里不出现密钥、面板地址和隐藏节点的名称。
 - 每次运行会在 Komari 审计日志里留下一条 “REC, task id: …” 与每个节点一条 “edit client:…”，任务记录里能看到下发的命令。
 
-### 本地运行与测试
+### 本地运行
 
 ```bash
 # 试运行（只打印新备注，不写面板）；去掉 --dry-run 即正式写入
 KOMARI_URL=https://panel.example.com KOMARI_API_KEY_FILE=~/.config/komari/api-key \
   scripts/stream-sync.sh --dry-run
-
-# 端到端测试：本地假 Komari（python http.server）跑试运行、写回、白名单、离线、密钥错误与 2FA
-bash scripts/stream-sync.test.sh
 ```
 
-需要 bash 4+、curl、jq（测试另需 python3）。可选环境变量：`STREAM_NODES`、`STREAM_SYNC_TIMEOUT`（默认 180 秒）、`STREAM_SYNC_POLL`（默认 5 秒）、`STREAM_CHECK_TIMEOUT`（默认 8 秒）。
+需要 bash 3.2+、curl、jq。可选环境变量：`STREAM_NODES`、`STREAM_SYNC_TIMEOUT`（默认 180 秒）、`STREAM_SYNC_POLL`（默认 5 秒）、`STREAM_CHECK_TIMEOUT`（默认 8 秒）。
 
 ## 备选：SSH 收集器
 

@@ -14,15 +14,21 @@ let switchLabel: HTMLLabelElement | null = null;
 let iosSwitchSupported: boolean | null = null;
 
 function isIosLike(): boolean {
-  if (typeof navigator === "undefined") return false;
+  if (typeof navigator === "undefined") {
+    return false;
+  }
   const ua = navigator.userAgent || "";
-  if (/iP(hone|ad|od)/.test(ua)) return true;
+  if (/iP(hone|ad|od)/.test(ua)) {
+    return true;
+  }
   // iPadOS 13+ 桌面版 UA 伪装成 Mac，靠触点数区分。
   return /Macintosh/.test(ua) && (navigator.maxTouchPoints ?? 0) > 1;
 }
 
 function supportsIosSwitch(): boolean {
-  if (iosSwitchSupported != null) return iosSwitchSupported;
+  if (iosSwitchSupported != null) {
+    return iosSwitchSupported;
+  }
   try {
     iosSwitchSupported =
       typeof document !== "undefined" &&
@@ -35,7 +41,9 @@ function supportsIosSwitch(): boolean {
 }
 
 function ensureSwitchLabel(): HTMLLabelElement | null {
-  if (switchLabel && switchLabel.isConnected) return switchLabel;
+  if (switchLabel && switchLabel.isConnected) {
+    return switchLabel;
+  }
   try {
     const label = document.createElement("label");
     label.setAttribute("aria-hidden", "true");
@@ -64,7 +72,9 @@ export function haptic(kind: HapticKind = "light"): void {
       navigator.vibrate(VIBRATE_MS[kind]);
       return;
     }
-    if (supportsIosSwitch()) ensureSwitchLabel()?.click();
+    if (supportsIosSwitch()) {
+      ensureSwitchLabel()?.click();
+    }
   } catch {
     // 触感只是锦上添花，任何异常都不影响交互本身。
   }

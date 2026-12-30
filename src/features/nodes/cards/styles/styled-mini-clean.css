@@ -1,0 +1,153 @@
+/* ---------- 迷你 · 清爽（MA） ---------- */
+.mc-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  container: mc-mini / inline-size;
+  contain-intrinsic-size: auto 210px;
+}
+
+.mc-hd {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.mc-hd .sc-name {
+  flex: 1;
+  font-size: 13.5px;
+}
+
+.mc-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+  margin-top: -3px;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: var(--scl-sub);
+  white-space: nowrap;
+}
+
+.mc-meta-it {
+  flex: none;
+}
+
+.mc-meta > * + .mc-meta-it::before {
+  margin-right: 6px;
+  color: var(--text-tertiary);
+  content: "·";
+}
+
+.mc-price {
+  color: var(--text-primary);
+  font-family: var(--font-numeric);
+  font-size: var(--scl-sub);
+  font-weight: 600;
+}
+
+.mc-meta .sc-tags {
+  flex: 1 1 0;
+}
+
+.mc-meta .sc-tag {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 20px;
+}
+
+.mc-res {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12px;
+  row-gap: 8px;
+}
+
+.mc-m {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  row-gap: 4px;
+  min-width: 0;
+}
+
+.mc-k {
+  color: var(--text-secondary);
+  font-size: var(--scl-label);
+}
+
+.mc-m .sc-bar {
+  grid-column: 1 / -1;
+  height: 3px;
+}
+
+.mc-flow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 6px;
+  row-gap: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+  white-space: nowrap;
+}
+
+.mc-flow .cc-up,
+.mc-flow .cc-dn {
+  font-size: var(--scl-label);
+  font-weight: 600;
+}
+
+.mc-t {
+  text-align: right;
+}
+
+.mc-mini .mc-t .sc-num {
+  color: var(--text-tertiary);
+  font-size: var(--scl-label);
+  font-weight: 500;
+}
+
+.mc-hl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  color: var(--text-secondary);
+  font-size: var(--scl-label);
+  white-space: nowrap;
+}
+
+.mc-sp {
+  flex: 1;
+}
+
+.mc-ls {
+  display: none;
+}
+
+.mc-hl .node-traffic-trigger {
+  width: 26px;
+  height: 26px;
+  margin: -2px -4px -2px 0;
+}
+
+/* 手机两列迷你卡（卡内约 150px）：延迟 / 丢包的文字标签让位，只留圆点与读数，按钮不再被挤出卡外。 */
+@container mc-mini (max-width: 200px) {
+  .mc-hl {
+    gap: 6px;
+  }
+
+  .mc-lw {
+    display: none;
+  }
+
+  .mc-ls {
+    display: inline;
+  }
+}

@@ -1,0 +1,392 @@
+/* ---------- C 段画像：16×16 网格 ---------- */
+.ip-seg {
+  /* G 版：全部浅色底 + 深色字母。
+     F031 返工：初版只加深底色（p #4ade80、R #fdba74），底对比达标了但 p/R 字母跌到 2.88/2.11；
+     本版双向拉开——p 底只加深到 #6ee7b7（emerald-300），clean 底改纯白 #ffffff（两绿底 1.52:1）；
+     A 底改 #fefce8（yellow-50）、R 底改 #fdc288（A/R 底 1.53:1）。字母对比全过 AA：p 4.68、A 6.85、R 4.61。
+     字母色取加深后的值（旧字母色下 A/R 在纯白底上最高也只有 3.19/3.56，AA 在数学上不可能达标）。
+     clean 纯白与卡底 #fbfbfd 对比 1.03:1（原 #dcfce7 是 1.06:1），光靠底色分不出干净格；
+     本批给全部格子加 1px 内嵌网格线（浅色 #b6c2cf，对 clean 底 1.81:1；深色 #64748b，
+     对 clean 底 2.65:1），干净格区域肉眼可见网格；clean 底色本身不动，F031 的底对比不变。 */
+  /* 干净格改浅绿、有 PTR 深一档绿（用户确认的草图色）；本机描边改主题蓝，免得绿上加绿看不出。
+     字母对比：p #0b4d2c / #55c58c 4.62（AA）；干净格对白卡 1.19、描边 #a9dcbd 对白卡 1.54；
+     本机环 #4f46e5 对干净格 5.28。 */
+  --seg-p-bg: #55c58c;
+  --seg-p-ink: #0b4d2c;
+  --seg-clean-bg: #d6f2e0;
+  --seg-b-bg: #fee2e2;
+  --seg-b-ink: #b91c1c;
+  --seg-a-bg: #fefce8;
+  --seg-a-ink: #92400e;
+  --seg-t-bg: #ede9fe;
+  --seg-t-ink: #7c3aed;
+  --seg-r-bg: #fdc288;
+  --seg-r-ink: #9a3412;
+  --seg-reserved-bg: #f3f4f6;
+  --seg-reserved-ink: #4b5563;
+  --seg-fail-bg: #fef3c7;
+  --seg-fail-ink: #92400e;
+  --seg-self-ring: #4f46e5;
+  --seg-active-ring: #4b5563;
+  --seg-grid-line: #a9dcbd;
+  position: relative;
+  display: grid;
+  gap: 10px;
+}
+
+:root[data-appearance="dark"] .ip-seg {
+  /* 深色不用 color-mix：--ipp-card 近乎透明，混出来的底和深色面板几乎融为一体、
+     绿格看不清、两绿也分不出。全部改实色深底 + 亮字；有 PTR 的格比干净格亮一档。 */
+  /* 草图 p 底 #2f8a5a 配 #d1fae5 只有 3.78:1、不过 AA，底色压暗到 #29794f（4.70:1），
+     与干净格 #16392a 仍有 2.39:1 的区分。 */
+  --seg-p-bg: #29794f;
+  --seg-p-ink: #d1fae5;
+  --seg-clean-bg: #16392a;
+  --seg-b-bg: #7f1d1d;
+  --seg-b-ink: #fca5a5;
+  --seg-a-bg: #92400e;
+  --seg-a-ink: #fcd34d;
+  --seg-t-bg: #5b21b6;
+  --seg-t-ink: #c4b5fd;
+  /* 深色 A/R 底对比 1.60:1（#92400e vs #6b2110，原 #7c2d12 只有 1.32:1）。 */
+  --seg-r-bg: #6b2110;
+  --seg-r-ink: #fdba74;
+  --seg-reserved-bg: #374151;
+  --seg-reserved-ink: #d1d5db;
+  --seg-fail-bg: #92400e;
+  --seg-fail-ink: #fcd34d;
+  --seg-self-ring: #a5b4fc;
+  --seg-active-ring: #e5e7eb;
+  --seg-grid-line: #21523b;
+}
+
+.ip-seg-grid {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 3px;
+  padding: 2px;
+  border-radius: 10px;
+  outline: none;
+  touch-action: manipulation;
+}
+
+.ip-seg-grid:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-500) 45%, transparent);
+}
+
+.ip-seg-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  border-radius: 4px;
+  background: var(--seg-clean-bg);
+  /* 干净格与卡底只差 1.03:1（浅色）/ 1.17:1（深色），光靠底色看不出网格：
+     每个格子描 1px 内嵌线，干净格区域也有可见分隔（有描边环的本机/选中/失败格用自己的环）。 */
+  box-shadow: inset 0 0 0 1px var(--seg-grid-line);
+  color: var(--seg-p-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  transition: background-color 260ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+/* 有 PTR 的格子印 p；风险格按字母着浅底深字。 */
+.ip-seg-cell[data-letter="p"] {
+  background: var(--seg-p-bg);
+  color: var(--seg-p-ink);
+}
+
+.ip-seg-cell[data-letter="B"] {
+  background: var(--seg-b-bg);
+  color: var(--seg-b-ink);
+}
+
+.ip-seg-cell[data-letter="A"] {
+  background: var(--seg-a-bg);
+  color: var(--seg-a-ink);
+}
+
+.ip-seg-cell[data-letter="T"] {
+  background: var(--seg-t-bg);
+  color: var(--seg-t-ink);
+}
+
+.ip-seg-cell[data-letter="R"] {
+  background: var(--seg-r-bg);
+  color: var(--seg-r-ink);
+}
+
+/* 网络 / 广播地址：浅灰底印 ×，读作“不可用”而不是“没数据”。 */
+.ip-seg-cell[data-kind="reserved"] {
+  background: var(--seg-reserved-bg);
+  color: var(--seg-reserved-ink);
+}
+
+.ip-seg-cell[data-kind="unknown"] {
+  background: var(--seg-fail-bg);
+  color: var(--seg-fail-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--seg-fail-ink) 55%, transparent);
+}
+
+.ip-seg-cell[data-kind="pending"] {
+  /* F029：待查格底色提到 22%（原 10% 在卡底上仅 1.12–1.15:1，几乎看不见）。
+     实算 vs 卡底：深色 1.45:1、浅色 1.32:1；与干净格区分：深色 1.55:1、浅色 1.24:1。 */
+  background: color-mix(in srgb, var(--text-tertiary) 22%, transparent);
+  animation: ipp-cell-pulse 1.1s ease-in-out infinite;
+}
+
+/* 任何格子都能点开详情（没数据的格子也显示 IP + 复制 + 状态）。 */
+.ip-seg-grid .ip-seg-cell {
+  cursor: pointer;
+}
+
+/* 本机：2px 主题蓝描边圆环 + 右下角同色小圆点。 */
+.ip-seg-cell[data-self="true"] {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 0 0 2px var(--seg-self-ring);
+}
+
+.ip-seg-cell[data-self="true"]::after {
+  content: "";
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--seg-self-ring);
+  box-shadow: 0 0 0 1px var(--ipp-card);
+}
+
+/* 深色下 --ipp-card 实色化后（#2e3849）描边在 p 格底 #166534 上对比只有 1.66:1、
+   基本看不见：改实色白描边，对比 7.13:1。 */
+:root[data-appearance="dark"] .ip-seg-cell[data-self="true"]::after {
+  box-shadow: 0 0 0 1px #fff;
+}
+
+/* 选中态：2px 深灰描边 + 轻微阴影，不用黑色填充。 */
+.ip-seg-cell[data-active="true"] {
+  box-shadow:
+    0 0 0 2px var(--seg-active-ring),
+    0 2px 6px rgba(15, 23, 42, 0.18);
+}
+
+/* 本机格被选中时：内圈自机绿环 + 外圈选中灰环，两层都不丢。 */
+.ip-seg-cell[data-self="true"][data-active="true"] {
+  box-shadow:
+    0 0 0 2px var(--seg-self-ring),
+    0 0 0 4px var(--seg-active-ring),
+    0 2px 6px rgba(15, 23, 42, 0.18);
+}
+
+/* 深色下描边已改亮色，阴影也改深色才看得出。 */
+:root[data-appearance="dark"] .ip-seg-cell[data-active="true"] {
+  box-shadow:
+    0 0 0 2px var(--seg-active-ring),
+    0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes ipp-cell-pulse {
+  50% {
+    /* F029：脉冲峰值提到 35%（原 22%）。实算 vs 卡底：深色 1.80:1、浅色 1.56:1。 */
+    background: color-mix(in srgb, var(--text-tertiary) 35%, transparent);
+  }
+}
+
+.ip-seg-info-tag {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-tertiary) 12%, transparent);
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.ip-seg-info-tag[data-kind="custom"],
+.ip-seg-info-tag[data-self="true"] {
+  background: color-mix(in srgb, var(--accent-500) 14%, transparent);
+  color: color-mix(in srgb, var(--accent-500) 85%, var(--text-primary));
+}
+
+.ip-seg-info-tag[data-kind="unknown"] {
+  background: color-mix(in srgb, var(--status-warning) 16%, transparent);
+  color: color-mix(in srgb, var(--status-warning) 70%, var(--text-primary));
+}
+
+.ip-seg-info-tag[data-letter="B"] {
+  background: var(--seg-b-bg);
+  color: var(--seg-b-ink);
+}
+
+.ip-seg-info-tag[data-letter="A"] {
+  background: var(--seg-a-bg);
+  color: var(--seg-a-ink);
+}
+
+.ip-seg-info-tag[data-letter="T"] {
+  background: var(--seg-t-bg);
+  color: var(--seg-t-ink);
+}
+
+.ip-seg-info-tag[data-letter="R"] {
+  background: var(--seg-r-bg);
+  color: var(--seg-r-ink);
+}
+
+/* C 段顶部操作行：扫描进度 / 刷新按钮。浮层锚在容器底部、盖住图例行，按钮放图例行里
+   浮层一开就点不到；放顶部浮层永远盖不到。进度和按钮同高，扫描完成时行高不变、页面不跳。 */
+.ip-seg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-height: 26px;
+}
+
+/* 重扫反馈：检测中 x/256 + 细进度条 + 取消；完成后短提示“已更新 · N 格有变化”与上次检测时间。 */
+.ip-seg-scan-label {
+  color: color-mix(in srgb, var(--accent-500) 85%, var(--text-primary));
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.ip-seg-scan-bar {
+  flex: 1 0 100%;
+  order: 9;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--progress-bg);
+}
+
+.ip-seg-scan-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent-500);
+  transition: width 200ms ease;
+}
+
+.ip-seg-last-scan {
+  margin-left: auto;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ip-seg-toast {
+  color: var(--status-success);
+  font-size: 11.5px;
+  font-weight: 650;
+}
+
+.ip-seg-head .ip-seg-last-scan + .ip-seg-retry,
+.ip-seg-head .ip-seg-risk-retry + .ip-seg-retry {
+  margin-left: 8px;
+}
+
+/* 计数器在图例行里时继承 .ip-seg-legend 的 11.5px；移到 head 行后 head 没设
+   font-size、继承下来变大显丑，这里显式定回 11.5px。 */
+.ip-seg-head .ip-seg-legend-progress {
+  font-size: 11.5px;
+}
+
+.ip-seg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+}
+
+.ip-seg-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ip-seg-legend-item:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent-500) 60%, transparent);
+  outline-offset: 2px;
+}
+
+/* 点中的图例项：小方块描一圈，提示是哪一个的解释。 */
+.ip-seg-legend-item[aria-pressed="true"] .ip-seg-cell {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text-primary) 55%, transparent);
+}
+
+/* 图例点开的解释行：跟图例同一字号，字母小方块与图例同色。 */
+.ip-seg-legend-tip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.ip-seg-legend-tip .ip-seg-cell {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 800;
+  animation: none;
+}
+
+.ip-seg-legend-tip b {
+  color: var(--text-primary);
+  font-weight: 650;
+}
+
+.ip-seg-legend-item .ip-seg-cell {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 800;
+  animation: none;
+}
+
+.ip-seg-legend-item b {
+  color: var(--text-primary);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.ip-seg-legend-progress {
+  margin-left: auto;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ip-seg-retry {
+  margin-left: auto;
+  font-size: 11.5px;
+}
+
+/* 扫描中的取消按钮跟在进度计数器后面，不用再推到最右；风险名单重试按钮在左、刷新图标在右。 */
+.ip-seg-head .ip-seg-cancel {
+  margin-left: 8px;
+}
+
+.ip-seg-risk-retry {
+  margin-left: auto;
+  font-size: 11.5px;
+}
+
+.ip-seg-risk-retry + .ip-seg-retry {
+  margin-left: 8px;
+}

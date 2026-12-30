@@ -1,0 +1,31 @@
+import { Link } from "react-router";
+
+interface ConfigLoadErrorProps {
+  error: unknown;
+  onRetry: () => void;
+}
+
+export function ConfigLoadError({ error, onRetry }: ConfigLoadErrorProps) {
+  return (
+    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
+      <div role="alert" className="space-y-2">
+        <div className="text-lead font-semibold text-primary">无法读取主题配置</div>
+        <p className="max-w-lg text-body text-secondary">
+          {error instanceof Error ? error.message : "请稍后重试。"}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <button
+          type="button"
+          onClick={onRetry}
+          className="control-button text-body font-medium"
+        >
+          重试
+        </button>
+        <Link to="/" className="control-button text-body font-medium">
+          返回首页
+        </Link>
+      </div>
+    </div>
+  );
+}

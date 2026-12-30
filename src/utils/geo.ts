@@ -138,13 +138,17 @@ const REGION_ALIASES: Record<string, string> = {
 /** 校验完整地区代码并统一别名，供地区解析和排序配置共用。 */
 export function normalizeRegionCode(value: string): string | null {
   const code = value.trim().toUpperCase();
-  if (code === "UK") return "GB";
+  if (code === "UK") {
+    return "GB";
+  }
   return REGION_CODES.has(code) ? code : null;
 }
 
 function countryCodeFromFlagEmoji(input: string): string | null {
   const chars = Array.from(input);
-  if (chars.length !== 2) return null;
+  if (chars.length !== 2) {
+    return null;
+  }
 
   const first = chars[0].codePointAt(0) ?? 0;
   const second = chars[1].codePointAt(0) ?? 0;
@@ -154,7 +158,9 @@ function countryCodeFromFlagEmoji(input: string): string | null {
     second >= REGIONAL_INDICATOR_MIN &&
     second <= REGIONAL_INDICATOR_MAX;
 
-  if (!valid) return null;
+  if (!valid) {
+    return null;
+  }
 
   return String.fromCodePoint(
     first - REGIONAL_INDICATOR_MIN + ASCII_ALPHA_START,
@@ -164,10 +170,14 @@ function countryCodeFromFlagEmoji(input: string): string | null {
 
 export function getCountryCodeFromRegion(region: string | null | undefined): string | null {
   const raw = region?.trim();
-  if (!raw) return null;
+  if (!raw) {
+    return null;
+  }
 
   const emoji = raw.match(FLAG_EMOJI_RE)?.[0];
-  if (emoji) return normalizeRegionCode(countryCodeFromFlagEmoji(emoji) ?? "");
+  if (emoji) {
+    return normalizeRegionCode(countryCodeFromFlagEmoji(emoji) ?? "");
+  }
 
   const normalized = raw
     .toLowerCase()
@@ -175,14 +185,20 @@ export function getCountryCodeFromRegion(region: string | null | undefined): str
     .replace(/\s+/g, " ")
     .trim();
   const aliased = REGION_ALIASES[normalized] ?? REGION_ALIASES[normalized.replace(/\s+/g, "")];
-  if (aliased) return aliased;
+  if (aliased) {
+    return aliased;
+  }
 
   const whole = normalizeRegionCode(raw);
-  if (whole) return whole;
+  if (whole) {
+    return whole;
+  }
 
   for (const match of raw.matchAll(ISO_CODE_RE)) {
     const code = normalizeRegionCode(match[0]);
-    if (code) return code;
+    if (code) {
+      return code;
+    }
   }
 
   return null;

@@ -16,9 +16,13 @@ function createTimeoutSignal(
   const listeners = new Map<AbortSignal, () => void>();
 
   const cleanup = () => {
-    if (cleaned) return;
+    if (cleaned) {
+      return;
+    }
     cleaned = true;
-    if (timer !== undefined) globalThis.clearTimeout(timer);
+    if (timer !== undefined) {
+      globalThis.clearTimeout(timer);
+    }
     for (const [upstream, listener] of listeners) {
       upstream.removeEventListener("abort", listener);
     }
@@ -27,7 +31,9 @@ function createTimeoutSignal(
 
   function onUpstreamAbort(upstream: AbortSignal) {
     cleanup();
-    if (!controller.signal.aborted) controller.abort(upstream.reason);
+    if (!controller.signal.aborted) {
+      controller.abort(upstream.reason);
+    }
   }
 
   const abortedSource = upstreams.find((upstream) => upstream.aborted);
@@ -36,7 +42,9 @@ function createTimeoutSignal(
   } else {
     timer = globalThis.setTimeout(() => {
       cleanup();
-      if (!controller.signal.aborted) controller.abort();
+      if (!controller.signal.aborted) {
+        controller.abort();
+      }
     }, delay);
     for (const upstream of upstreams) {
       // 不要用 event.currentTarget 取上游 signal：同一 signal 上挂多个
@@ -107,7 +115,9 @@ export function waitForSharedRequest<T>(
   signal?: AbortSignal,
   timeout?: number,
 ): Promise<T> {
-  if (!signal && timeout === undefined) return request;
+  if (!signal && timeout === undefined) {
+    return request;
+  }
   const expired = timeout !== undefined && timeout <= 0;
   if (signal?.aborted || expired) {
     // 自己不等了，但共享请求可能只有这一个消费者：接住它的失败，避免未处理的拒绝。
@@ -118,7 +128,9 @@ export function waitForSharedRequest<T>(
   return new Promise<T>((resolve, reject) => {
     let timer: ReturnType<typeof globalThis.setTimeout> | undefined;
     const cleanup = () => {
-      if (timer !== undefined) globalThis.clearTimeout(timer);
+      if (timer !== undefined) {
+        globalThis.clearTimeout(timer);
+      }
       signal?.removeEventListener("abort", onAbort);
     };
     const onAbort = () => {
@@ -148,5 +160,7 @@ export function waitForSharedRequest<T>(
 
 /** 已取消时原样重抛捕获到的错误，不让取消落进各处的降级/兜底分支。 */
 export function rethrowIfAborted(signal: AbortSignal | undefined, error: unknown): void {
-  if (signal?.aborted) throw error;
+  if (signal?.aborted) {
+    throw error;
+  }
 }

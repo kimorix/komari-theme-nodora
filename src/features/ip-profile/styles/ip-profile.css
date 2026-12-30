@@ -1,0 +1,317 @@
+/* IP 画像：详情页主信息卡入口 + 右侧悬浮抽屉（手机端底部弹出）。 */
+
+/* 带上 .instance-chip：画像页也能从首页打开，本文件可能先于详情页样式加载，不能靠先后顺序取胜。 */
+.instance-chip.ip-profile-trigger {
+  cursor: pointer;
+  border: 0;
+  background: color-mix(in srgb, var(--accent-500) 11%, transparent);
+  color: color-mix(in srgb, var(--accent-500) 82%, var(--text-primary));
+  font-family: inherit;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.instance-chip.ip-profile-trigger svg {
+  color: currentColor;
+}
+
+.instance-chip.ip-profile-trigger:hover {
+  background: color-mix(in srgb, var(--accent-500) 18%, transparent);
+}
+
+/* 黑夜下 11% 的靛蓝洗在深色卡上太暗，按钮看不清：底加深、字用亮靛蓝、V4/V6 小 pill 同步调亮。 */
+:root[data-appearance="dark"] .ip-profile-trigger {
+  background: color-mix(in srgb, var(--accent-500) 24%, transparent);
+  color: #a5b4fc;
+}
+
+:root[data-appearance="dark"] .ip-profile-trigger:hover {
+  background: color-mix(in srgb, var(--accent-500) 32%, transparent);
+}
+
+:root[data-appearance="dark"] .ip-profile-trigger-stack span {
+  background: color-mix(in srgb, var(--accent-500) 30%, transparent);
+}
+
+.ip-profile-trigger:active {
+  transform: scale(0.97);
+}
+
+.ip-profile-trigger:focus-visible {
+  outline: 2px solid var(--accent-500);
+  outline-offset: 2px;
+}
+
+.ip-profile-trigger-stack {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: 2px;
+}
+
+.ip-profile-trigger-stack span {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent-500) 14%, transparent);
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- 层 ---------- */
+.ip-profile-layer {
+  --ipp-panel: color-mix(in srgb, var(--surface-elev) 92%, transparent);
+  --ipp-card: color-mix(in srgb, var(--surface-elev) 70%, var(--surface-sunken, var(--surface)));
+  --ipp-line: var(--border-subtle);
+  --ipp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+}
+
+:root[data-appearance="dark"] .ip-profile-layer {
+  --ipp-panel: color-mix(in srgb, var(--surface-elev) 94%, transparent);
+  /* F023：卡底不用近透明实色 #2e3849，与面板 #1b2029 对比 1.38:1（原 rgba 白 3.5% 实算 #232830，仅 1.10:1），
+     卡片能从面板上分出来；浮层 #232a37 仍比卡底暗一档（1.22:1），盖在卡上仍有层次。 */
+  --ipp-card: #2e3849;
+  /* F024：三级字只在画像抽屉内提亮。#9aa5b5 在卡底 #2e3849 上 4.74:1、浮层 #232a37 上 5.78:1，均过 AA；
+     不改全局 --text-tertiary，主题别处不动。 */
+  --text-tertiary: #9aa5b5;
+}
+
+.ip-profile-scrim {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: rgba(15, 23, 42, 0.18);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  animation: ipp-fade 240ms ease both;
+  cursor: default;
+}
+
+:root[data-appearance="dark"] .ip-profile-scrim {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.ip-profile-panel {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--glass-border, var(--ipp-line));
+  background: var(--ipp-panel);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+  box-shadow:
+    0 24px 64px rgba(15, 23, 42, 0.18),
+    0 2px 8px rgba(15, 23, 42, 0.06);
+  color: var(--text-primary);
+  outline: none;
+}
+
+:root[data-appearance="dark"] .ip-profile-panel {
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.55),
+    0 0 0 0.5px rgba(255, 255, 255, 0.06) inset;
+}
+
+/* 桌面：右侧悬浮抽屉，四周留白、整块圆角，像检查器而不是整屏遮罩。 */
+.ip-profile-layer.is-drawer .ip-profile-panel {
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  width: min(440px, calc(100vw - 24px));
+  border-radius: 20px;
+  animation: ipp-drawer-in 360ms var(--ipp-ease) both;
+}
+
+/* 手机：底部弹出，拇指可达。 */
+.ip-profile-layer.is-sheet .ip-profile-panel {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-height: min(88dvh, 88vh);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  animation: ipp-sheet-in 380ms var(--ipp-ease) both;
+}
+
+.ip-profile-grabber {
+  align-self: center;
+  width: 36px;
+  height: 5px;
+  margin-top: 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-tertiary) 45%, transparent);
+}
+
+@keyframes ipp-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ipp-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px) scale(0.985);
+  }
+}
+
+@keyframes ipp-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ip-profile-scrim,
+  .ip-profile-layer .ip-profile-panel {
+    animation: none;
+  }
+  /* 减动效下过渡也关掉：触发按钮与展开按钮的 background/transform 过渡。 */
+  .instance-chip.ip-profile-trigger,
+  .ip-profile-action {
+    transition: none;
+  }
+}
+
+/* ---------- 头部 ---------- */
+.ip-profile-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 16px 10px 18px;
+}
+
+.ip-profile-layer.is-sheet .ip-profile-head {
+  padding-top: 10px;
+}
+
+.ip-profile-head-icon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 11px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent-500) 20%, transparent), color-mix(in srgb, var(--accent-500) 8%, transparent));
+  color: var(--accent-500);
+}
+
+.ip-profile-head-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.ip-profile-head-copy h2 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.ip-profile-head-copy p {
+  margin: 1px 0 0;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+}
+
+.ip-profile-icon-btn {
+  display: grid;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: var(--fill-tertiary, color-mix(in srgb, var(--text-tertiary) 10%, transparent));
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.ip-profile-icon-btn:hover:not(:disabled) {
+  background: var(--fill-secondary, color-mix(in srgb, var(--text-tertiary) 18%, transparent));
+  color: var(--text-primary);
+}
+
+.ip-profile-icon-btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.ip-profile-icon-btn.is-spinning svg {
+  animation: ipp-spin 900ms linear infinite;
+}
+
+@keyframes ipp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ip-profile-icon-btn:focus-visible,
+.ip-profile-action:focus-visible,
+.ip-profile-text-btn:focus-visible {
+  outline: 2px solid var(--accent-500);
+  outline-offset: 2px;
+}
+
+.ip-profile-layer .ip-profile-family {
+  display: flex;
+  width: auto;
+  max-width: none;
+  margin: 0 16px 8px;
+}
+
+/* 第三方查询说明与开关：默认开，关掉后不发任何第三方请求。 */
+.ip-profile-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 16px 8px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--fill-tertiary, color-mix(in srgb, var(--text-tertiary) 8%, transparent));
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ip-profile-consent input {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  accent-color: var(--accent-500);
+  cursor: pointer;
+}
+
+.ip-profile-consent span {
+  min-width: 0;
+}
+
+.ip-profile-consent small {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.ip-profile-family button {
+  flex: 1;
+}
+
+.ip-profile-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 14px 16px;
+  scrollbar-width: thin;
+}

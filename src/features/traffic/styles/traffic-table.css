@@ -1,0 +1,251 @@
+/* ── 明细表 ── */
+.traffic-table {
+  /* 721–920px 的窄桌面放不下五个两行数值列：保底宽度，外层 .assets-table-wrap 横向滚动，不挤压截断。 */
+  min-width: 920px;
+  table-layout: fixed;
+}
+
+.traffic-col-node {
+  width: 18%;
+}
+
+.traffic-col-action {
+  width: 104px;
+}
+
+.traffic-table th > span {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  color: var(--text-secondary);
+  padding: 11px 16px;
+  font-size: 11.5px;
+  font-weight: 680;
+  letter-spacing: 0.04em;
+}
+
+/* 右对齐的表头去掉末字后的字距，右缘与下面数值的右缘对齐。 */
+.traffic-table th[data-numeric] > span {
+  justify-content: flex-end;
+  margin-right: -0.04em;
+}
+
+.traffic-table th:first-child > span {
+  padding-left: 20px;
+}
+
+.traffic-table td {
+  height: 60px;
+  padding: 9px 16px;
+  overflow: hidden;
+}
+
+.traffic-table td:first-child {
+  padding-left: 20px;
+}
+
+.traffic-table th:last-child > span,
+.traffic-table td:last-child {
+  padding-right: 20px;
+}
+
+.traffic-table th[data-action] > span {
+  justify-content: flex-end;
+}
+
+.traffic-table td[data-action] {
+  text-align: right;
+}
+
+.traffic-node-cell .assets-node-link {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 680;
+}
+
+.traffic-node-cell .assets-node-link > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 数值单元统一两行：主值 18px 行高 + 次要行 16px 行高，所有列的两行基线落在同一高度。 */
+.traffic-cell {
+  display: inline-grid;
+  max-width: 100%;
+  grid-template-rows: 18px 16px;
+  justify-items: end;
+  align-items: center;
+  row-gap: 3px;
+  vertical-align: middle;
+}
+
+.traffic-cell:has(> :only-child) {
+  grid-template-rows: 18px;
+}
+
+.traffic-cell > strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-primary);
+  font-family: var(--font-numeric);
+  font-size: 13.5px;
+  font-weight: 720;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums slashed-zero;
+  white-space: nowrap;
+}
+
+.traffic-cell > small {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-family: var(--font-numeric);
+  font-size: 11px;
+  font-weight: 560;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.traffic-cell.is-yesterday > strong {
+  color: var(--text-secondary);
+  font-weight: 660;
+}
+
+.traffic-cell > strong.traffic-no-data {
+  color: var(--text-tertiary);
+  font-weight: 560;
+}
+
+.traffic-cell-compare,
+.traffic-cell-dirs {
+  gap: 8px;
+}
+
+/* 次要行的涨跌只用颜色和正负号，不再叠趋势图标，避免“↑ ↗ +2%”两个箭头挤在一起。 */
+.traffic-compare.is-mini svg {
+  display: none;
+}
+
+/* 表头里的提示按钮不要吃资产表 th button 的整宽与内边距。 */
+.traffic-table th .info-tip-trigger {
+  width: 20px;
+  padding: 0;
+  letter-spacing: 0;
+}
+
+.traffic-compare.is-cell {
+  font-size: 13px;
+  font-weight: 720;
+}
+
+.traffic-compare.is-mini {
+  height: 16px;
+  gap: 2px;
+  font-size: 11px;
+  font-weight: 620;
+}
+
+.traffic-compare.is-mini .traffic-compare-label {
+  margin-right: 1px;
+}
+
+.traffic-table .traffic-detail-toggle {
+  height: 30px;
+  gap: 4px;
+  padding: 0 10px 0 12px;
+  font-size: 12px;
+}
+
+.traffic-table tbody tr[data-expanded="true"] td {
+  background: color-mix(in srgb, var(--accent-500) 5%, transparent);
+}
+
+.traffic-table td .traffic-incomplete-mark:focus-visible {
+  border-radius: 999px;
+  outline: 2px solid var(--accent-500);
+  outline-offset: 1px;
+}
+
+.traffic-th-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.info-tip-trigger.traffic-th-tip-trigger {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+
+.info-tip-trigger.traffic-th-tip-trigger:hover {
+  color: var(--text-primary);
+}
+
+.traffic-th-tip .info-tip-bubble {
+  max-width: 300px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+
+/* 1024 级别窄桌面：节点列略收，数值次要行字号不变，靠省略号兜底。 */
+@media (max-width: 1100px) {
+  .traffic-col-node {
+    width: 19%;
+  }
+
+  .traffic-node-cell .assets-node-link {
+    gap: 7px;
+    font-size: 13px;
+  }
+
+  .traffic-col-action {
+    width: 92px;
+  }
+
+  .traffic-table th > span,
+  .traffic-table td {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .traffic-cell > small {
+    font-size: 10.5px;
+  }
+
+  .traffic-cell-compare,
+  .traffic-cell-dirs {
+    gap: 6px;
+  }
+
+  .traffic-sum-card {
+    column-gap: 16px;
+    padding: 18px 20px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .traffic-refresh.is-spinning svg {
+    animation: none;
+  }
+}
+
+/* 桌面“N 台不完整”胶囊：浅色下纯警示橙字在浅橙底上偏淡，压暗一点保证可读。 */
+.traffic-sum-incomplete .info-tip-trigger.traffic-incomplete-chip {
+  color: color-mix(in srgb, var(--status-warning) 72%, var(--text-primary));
+}

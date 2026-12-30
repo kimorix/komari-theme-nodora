@@ -1,6 +1,9 @@
 name: CI
 
-# 日常推送 / PR 的快速校验：类型检查 + Lint + 构建（发版打包仍由 Build theme package 负责）。
+# 日常推送 / PR 的校验：类型、Lint（含复杂度）、结构、构建、工作流自身。
+# 这里不跑自动测试：测试代码只在维护者本地的 test/，仓库里没有。通过不代表测试通过，
+# 完整测试由维护者在提交前和 `pnpm run release` 时在本地执行。
+# 发版打包仍由 Build theme package 负责。
 on:
   push:
     branches:
@@ -23,6 +26,7 @@ env:
 
 jobs:
   check:
+    name: Static checks and build (no tests)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -52,5 +56,24 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Structure
+        run: pnpm check:structure
+
       - name: Build
         run: pnpm build
+
+  # 工作流自身：不需要前端依赖，单独并行。
+  workflows:
+    name: Lint workflows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 预装的 shellcheck 会被 actionlint 用来检查工作流里的命令。
+      - name: Lint workflows
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+          "$(go env GOPATH)/bin/actionlint"

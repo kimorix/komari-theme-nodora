@@ -1,0 +1,345 @@
+/* 资源项单行头:标签 · 明细(弱化、可省略)· 数值右对齐。 */
+.metric-head {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.metric-label {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-self: center;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.metric-label svg {
+  color: var(--text-tertiary);
+}
+
+.metric-detail {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  font-weight: 520;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.metric-detail[data-empty="true"] {
+  visibility: hidden;
+}
+
+.metric-value {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--text-primary);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.metric-value-num {
+  font-weight: 650;
+}
+
+.metric-value-unit {
+  margin-left: 1px;
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+}
+
+.metric-track {
+  height: 6px;
+  min-width: 0;
+}
+
+.metric-track-canvas {
+  display: block;
+  width: 100%;
+  height: 6px;
+}
+
+/* 大卡分区使用一套连续节奏，避免每个数据块都变成小卡片。 */
+.server-card-stack > .card-metric-section + .card-metric-section {
+  margin-top: 11px;
+  padding-top: 11px;
+  border-top: 1px solid var(--hairline);
+}
+
+.server-traffic-section, .server-health-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.traffic-stat, .server-health-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 速率行:方向标签 | 实时点阵(吃掉中间剩余宽度) | 速率数字。 */
+.traffic-stat-head .traffic-dot-strip {
+  align-self: center;
+}
+
+.traffic-stat-label {
+  flex: 0 0 auto;
+}
+
+.traffic-stat-head,
+.traffic-stat-foot,
+.server-health-head,
+.server-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.traffic-stat-label,
+.server-health-label,
+.server-card-meta-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.traffic-stat-value {
+  flex: 0 0 auto;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+
+.traffic-dot-strip {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 10px;
+}
+
+/* 实时状态点:贴在方向标签后,有流量时呼吸,空闲时静止变淡,离线变红。 */
+.traffic-stat-live {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  margin-left: 1px;
+}
+
+.traffic-stat-live-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+}
+
+.traffic-stat-live[data-active="true"] .traffic-stat-live-dot {
+  animation: traffic-live-breathe 1.8s ease-in-out infinite;
+}
+
+.traffic-stat-live[data-live="true"][data-active="false"] .traffic-stat-live-dot {
+  opacity: 0.45;
+}
+
+@keyframes traffic-live-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .traffic-stat-live-dot {
+    animation: none !important;
+  }
+}
+
+.traffic-stat-live[data-live="false"] {
+  color: var(--status-offline);
+}
+
+.traffic-stat-live[data-live="false"] .traffic-stat-live-dot {
+  animation: none;
+  opacity: 0.6;
+  background: var(--status-offline) !important;
+}
+
+.traffic-stat-unit,
+.server-health-unit,
+.server-card-meta-unit {
+  margin-left: 2px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.server-health-empty {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.server-health-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 16px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface-elev) 56%, transparent);
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.traffic-stat-foot {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+}
+
+.traffic-stat-foot > .tabular {
+  color: var(--text-secondary);
+  font-weight: 560;
+}
+
+.traffic-stat-total-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 地球图标右下角叠一枚方向小箭头。 */
+.traffic-stat-globe {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+}
+.traffic-stat-globe > svg + svg {
+  position: absolute;
+  right: -2px;
+  bottom: -1px;
+}
+
+/* 流量配额:今日 · 剩余在左、used/limit · 重置在右,单行;下方为一条连续填充条,整条渐变由
+   trafficQuotaSegmentColor() 的位置色拼成,右侧遮罩按 litCount 盖掉未用部分。 */
+.traffic-quota, .multi-ping-metric-column {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.traffic-quota-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.traffic-quota-label {
+  display: inline-flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 7px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.traffic-quota-summary {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+/* 合并行："今日 x · 剩余 y"。数值按用户确认不加粗（正常字重），只用主文字色
+   与标签拉开层级；标签保持原来的次级色。 */
+.traffic-quota-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.traffic-quota-num {
+  color: var(--text-primary);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.traffic-quota-sep {
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+
+.traffic-quota-label svg {
+  flex: 0 0 auto;
+  align-self: center;
+  color: inherit;
+}
+
+/* 右侧 used/limit 与重置提示共用弱化字重和颜色，让整行不喧宾夺主,heat 配色只由进度条承载。 */
+.traffic-quota-reset,
+.traffic-quota-usage {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.traffic-quota-track {
+  position: relative;
+  height: 8px;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--progress-bg);
+}
+
+.traffic-quota-fill {
+  position: absolute;
+  inset: 0;
+}
+
+.traffic-quota-cover {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--progress-bg);
+}

@@ -1,0 +1,235 @@
+import "@/features/nodes/cards/styled-cards-entry";
+import * as React from "react";
+import { Link } from "react-router";
+import { clsx } from "clsx";
+import { Flag } from "@/components/ui/Flag";
+import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
+import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
+import {
+  Bar,
+  LossText,
+  Ms,
+  pingRowsOf,
+  QuotaBar,
+  StatusDot,
+  TagChips,
+  useStyledCard,
+  type PingRow,
+} from "@/features/nodes/cards/shared";
+import {
+  LatencyDot,
+  Rate,
+  Reading,
+  resourcesOf,
+  ResourceValue,
+  type ReadyCardModel,
+} from "@/features/nodes/cards/styledReadings";
+import { inkVar, uptimeInkTone } from "@/features/nodes/model/metricTone";
+import { formatUptimePercent, type UptimeSummary } from "@/features/nodes/model/uptime";
+import { formatBytes } from "@/utils/format";
+import { SCROLL_ANCHOR_ATTR } from "@/utils/scrollAnchor";
+import { rowTrafficView } from "./rowTraffic";
+import { styledRowLabel } from "./styledRowLabel";
+import {
+  useListTraffic,
+  type NodeListProps,
+  type NodeListRowProps,
+  type RowTraffic,
+} from "./useListTraffic";
+
+/**
+ * 列表 · 清爽风格（设计稿 LTA“稳健改良”）：保留经典列表的表格与列顺序
+ * 节点 | 系统 | CPU | 内存 | 磁盘 | 负载 | 实时 | 流量 | 延迟 | 在线 / 到期，
+ * 去掉系统图标与指标图标，固定列宽、数字右对齐、表头与数字同侧对齐。
+ * 整行是去详情页的链接（与经典列表一致），行内不放按钮；今日 / 昨日流量按整张列表批量查一次。
+ * 窄桌面按 系统 → 负载 的顺序让位，再窄则整表横向滚动、节点列吸附（styled-list-clean.css）。
+ */
+export function ListViewClean({ uuids, showCosts, hiddenUuids }: NodeListProps) {
+  const trafficOf = useListTraffic(uuids);
+  return (
+    <div className="sc-card lt-wrap">
+      <div className="lt-list">
+        <div className="lt-head" aria-hidden>
+          <span className="lt-c-node">节点</span>
+          <span className="lt-c-os">系统</span>
+          <span className="is-r">CPU</span>
+          <span className="is-r">内存</span>
+          <span className="is-r">磁盘</span>
+          <span className="is-r lt-c-load">负载</span>
+          <span>实时</span>
+          <span>流量</span>
+          <span>延迟 · 丢包</span>
+          <span className="is-r">在线 / 到期</span>
+        </div>
+        {uuids.map((uuid) => (
+          <ListRowClean
+            key={uuid}
+            uuid={uuid}
+            showCosts={showCosts}
+            dimmed={hiddenUuids.has(uuid)}
+            {...trafficOf(uuid)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const ListRowClean = React.memo(function ListRowClean({
+  uuid,
+  showCosts,
+  dimmed,
+  ...daily
+}: NodeListRowProps) {
+  // 列表视图首页 Ping 只按单任务拉取（resolveHomepagePingRequestMode），这里也只读单任务。
+  const { model, offline, uptime, cardRef } = useStyledCard(uuid, {
+    includeMultiPing: false,
+    todayTraffic: false,
+  });
+  if (!model.node) {
+    return <div className="lt-row is-loading" aria-busy />;
+  }
+  const { node, isOffline, osName } = model;
+  const ping = pingRowsOf(model)[0];
+  const price = showCosts && model.renewalPrice;
+
+  return (
+    <Link
+      ref={cardRef}
+      to={`/instance/${encodeURIComponent(uuid)}`}
+      {...{ [SCROLL_ANCHOR_ATTR]: uuid }}
+      className={clsx("lt-row", isOffline && "is-offline", dimmed && "is-dimmed")}
+      title={`${node.name} · ${osName}`}
+      aria-label={styledRowLabel({
+        model,
+        ping,
+        uptime,
+        offlineBadge: offline?.compactBadge,
+        withOs: true,
+      })}
+    >
+      <div className="lt-c-node lt-id">
+        <div className="lt-nm">
+          <Flag region={node.region} size={14} decorative />
+          <span className="lt-name" title={node.name}>
+            {node.name}
+          </span>
+          <StatusDot offline={isOffline} />
+        </div>
+        <div className="lt-sub">
+          {offline && <OfflineBadge display={offline} variant="compact" />}
+          {price && <span className="lt-price">{price}</span>}
+          {/* V4/V6 与经典一样进标签行（不进名字行，免得长节点名被截断）。整行是链接，只出静态胶囊，
+              不嵌按钮；有胶囊时节点列只够一枚标签，只露 1 枚 + “+N”（全部标签在 title 里）。 */}
+          <IpStackBadges ipv4={node.ipv4} ipv6={node.ipv6} interactive={false} />
+          <TagChips tags={model.footerTags} max={node.ipv4 || node.ipv6 ? 1 : 2} />
+        </div>
+      </div>
+
+      <span className="lt-c-os lt-os" title={osName}>
+        {osName}
+      </span>
+
+      {resourcesOf(model).map((metric) => (
+        <div key={metric.key} className={clsx("lt-g", metric.key === "load" && "lt-c-load")}>
+          <ResourceValue metric={metric} stale={isOffline} />
+          <Bar fraction={metric.fraction} color={metric.color} stale={isOffline} />
+        </div>
+      ))}
+
+      <div className="lt-two">
+        <span className="cc-up" aria-hidden>
+          ↑
+        </span>
+        <Rate rate={model.upRate} stale={isOffline} />
+        <span className="cc-dn" aria-hidden>
+          ↓
+        </span>
+        <Rate rate={model.downRate} stale={isOffline} />
+      </div>
+
+      <TrafficCell model={model} daily={daily} />
+      <div className="lt-ping">
+        <PingCell ping={ping} stale={isOffline} />
+      </div>
+      <LifeCell model={model} uptime={uptime} />
+    </Link>
+  );
+});
+
+function TrafficCell({ model, daily }: { model: ReadyCardModel; daily: RowTraffic }) {
+  const { node, traffic, trafficReset, isOffline } = model;
+  const { today, yesterday, compare } = rowTrafficView(daily);
+  const title = [
+    `本期额度 ${traffic.detail}`,
+    `剩余 ${traffic.remainingLabel}`,
+    trafficReset?.label,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <div className="lt-traffic" title={title}>
+      <div className="lt-two">
+        <span>累计</span>
+        <b className="sc-num is-l">
+          ↑{formatBytes(node.cumulativeUp)} ↓{formatBytes(node.cumulativeDown)}
+        </b>
+        <span>当期</span>
+        <b className="sc-num is-l">
+          ↑{formatBytes(node.trafficUp)} ↓{formatBytes(node.trafficDown)}
+        </b>
+        <span>今日</span>
+        <b className="sc-num">
+          {today.total} {compare}
+        </b>
+        <span>昨日</span>
+        <b className="sc-num is-l">{yesterday.total}</b>
+      </div>
+      <QuotaBar fraction={traffic.fraction} stale={isOffline} />
+    </div>
+  );
+}
+
+function PingCell({ ping, stale }: { ping: PingRow | undefined; stale: boolean }) {
+  if (!ping) {
+    return <span className="lt-muted">未绑定</span>;
+  }
+  return (
+    <>
+      <span className="lt-ping-r">
+        <LatencyDot latency={ping.latency} stale={stale} />
+        <span className="lt-muted">延迟</span>
+        <Ms value={ping.latency} stale={stale} />
+      </span>
+      <span className="lt-ping-r">
+        <span className="sc-lat-dot is-blank" aria-hidden />
+        <span className="lt-muted">丢包</span>
+        <LossText loss={stale ? null : ping.loss} />
+      </span>
+    </>
+  );
+}
+
+function LifeCell({ model, uptime }: { model: ReadyCardModel; uptime: UptimeSummary | null }) {
+  const { expire, expireColor, isOffline } = model;
+  return (
+    <div className="lt-two lt-life">
+      {/* 24h 胶囊开关关掉时 uptime 为 null，整行不显示（不留“— 24h”）。 */}
+      {uptime && (
+        <>
+          <span>24h</span>
+          <b className="sc-num" style={{ color: inkVar(uptimeInkTone(uptime.uptimePct)) }}>
+            {formatUptimePercent(uptime.uptimePct)}
+          </b>
+        </>
+      )}
+      <span>在线</span>
+      {isOffline ? <Reading value="—" unit="" /> : <Reading {...model.uptime} />}
+      <span>到期</span>
+      <b className="sc-num" style={{ color: expireColor }}>
+        {expire.value}
+        <small>{expire.unit}</small>
+      </b>
+    </div>
+  );
+}

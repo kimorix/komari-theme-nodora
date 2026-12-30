@@ -1,0 +1,278 @@
+/* 首页顶栏。底色与底边线横贯整个视口：用 border-image 向两侧铺开，不产生横向滚动，也不裁掉菜单。 */
+.hd {
+  --bar: 70px;
+  position: relative;
+  z-index: 20;
+  display: flex;
+  height: var(--bar);
+  align-items: center;
+  gap: 48px;
+  /* 抵掉页面顶部留白，让顶栏贴着安全区。 */
+  margin-top: -1.25rem;
+  --fill: color-mix(in srgb, var(--nav) calc(var(--surface-alpha) * 1%), transparent);
+  border-image: conic-gradient(var(--fill) 0 0) fill 0 / 0 / env(safe-area-inset-top, 0px) 100vmax 0;
+}
+.hd::after {
+  position: absolute;
+  height: 1px;
+  border-image: conic-gradient(var(--border) 0 0) fill 0 / 0 / 0 100vmax;
+  content: "";
+  inset: auto 0 0;
+  pointer-events: none;
+}
+.hd-brand,
+.hd-nav,
+.hd-quick,
+.hd-live {
+  display: flex;
+  align-items: center;
+}
+.hd-brand {
+  min-width: 0;
+  gap: 10px;
+}
+.hd-brand svg {
+  flex: none;
+  width: 26px;
+  height: auto;
+}
+.hd-brand h1 {
+  overflow: hidden;
+  font-size: 22px;
+  font-weight: 675;
+  letter-spacing: -0.8px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hd-nav {
+  height: 100%;
+  gap: 30px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 510;
+  white-space: nowrap;
+}
+.hd-nav a {
+  position: relative;
+  display: grid;
+  height: 100%;
+  place-items: center;
+}
+.hd-nav a:hover {
+  color: var(--lp-ink);
+}
+.hd-nav a[aria-current] {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.hd-nav a[aria-current]::after {
+  position: absolute;
+  z-index: 1;
+  height: 2px;
+  background: var(--lp-mint);
+  content: "";
+  inset: auto 0 0;
+}
+.hd-quick {
+  flex: none;
+  gap: 4px;
+  margin-left: auto;
+  color: var(--text-secondary);
+}
+.hd-live {
+  gap: 7px;
+  margin-right: 12px;
+  color: var(--lp-ink);
+  font-size: 12px;
+  font-weight: 520;
+  white-space: nowrap;
+}
+.hd-live::after {
+  width: 1px;
+  height: 18px;
+  margin-left: 9px;
+  background: var(--border-strong);
+  content: "";
+}
+.hd-live[data-stale="true"],
+.hd-warning {
+  color: var(--ink-warn);
+}
+.hd-warning {
+  margin: 14px 0 0;
+  font-size: 13px;
+}
+.hd-icon {
+  position: relative;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  place-items: center;
+}
+.hd-icon:hover,
+.hd-more[open] > .hd-icon {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+.hd-more {
+  position: relative;
+}
+.hd-more > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.hd-more > summary::-webkit-details-marker {
+  display: none;
+}
+.hd-narrow {
+  display: none;
+}
+.hd-menu,
+.hd-dialog {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-elev);
+  box-shadow: var(--shadow-float);
+  color: var(--text-primary);
+}
+.hd-menu {
+  position: absolute;
+  z-index: 85;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(334px, calc(100vw - 28px));
+  max-height: min(75dvh, 640px);
+  padding: 10px;
+  overflow-y: auto;
+  font-size: 14px;
+  font-weight: 500;
+  overscroll-behavior: contain;
+}
+/* 续费提醒的面板会伸出菜单，打开时不能裁掉。 */
+.hd-menu:has(.renewal-reminder-panel) {
+  overflow: visible;
+}
+.hd-menu > :is(a, button, .hd-menu-line) {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 10px;
+  border-radius: 8px;
+  text-align: left;
+}
+.hd-menu > :is(a:not(.hd-narrow), button, .hd-menu-line) {
+  display: flex;
+}
+.hd-menu > :is(a, button):hover {
+  background: var(--hover-bg);
+}
+.hd-menu > .hd-menu-line {
+  justify-content: space-between;
+}
+.hd-menu .overview-card-action {
+  display: grid;
+  min-width: 36px;
+  min-height: 36px;
+  place-items: center;
+}
+.hd-menu .renewal-reminder-dot {
+  top: 6px;
+  right: 6px;
+}
+.hd-menu .renewal-reminder-panel {
+  right: 0;
+  max-width: calc(100vw - 56px);
+}
+.hd-menu .yesterday-top {
+  margin-top: 6px;
+}
+.hd-menu .top-traffic-item {
+  gap: 4px;
+}
+.hd-dialog {
+  margin: auto;
+  padding: 12px;
+}
+.hd-dialog::backdrop {
+  background: color-mix(in srgb, black 40%, transparent);
+}
+.hd-dialog form {
+  display: flex;
+  justify-content: flex-end;
+}
+.hd-dialog form button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+}
+.hd-dialog .metric-color-picker {
+  width: min(380px, calc(100vw - 64px));
+  padding-top: 0;
+  border: 0;
+}
+
+@media (min-width: 1024px) {
+  .hd {
+    margin-top: -1.5rem;
+  }
+}
+@media (max-width: 980px) {
+  .hd {
+    --bar: 64px;
+    gap: 32px;
+  }
+  .hd-brand h1 {
+    font-size: 20px;
+  }
+  .hd-nav {
+    gap: 18px;
+  }
+  .hd-icon {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-width: 720px) {
+  .hd {
+    --bar: 60px;
+    gap: 8px;
+    border-image: none;
+  }
+  .hd::after,
+  .hd-nav,
+  .hd-live[data-stale="false"],
+  .hd-wide {
+    display: none;
+  }
+  .hd-narrow {
+    display: block;
+  }
+  .hd-menu > a.hd-narrow {
+    display: flex;
+  }
+  .hd-brand {
+    gap: 8px;
+  }
+  .hd-brand svg {
+    width: 23px;
+  }
+  .hd-brand h1 {
+    font-size: 19px;
+    letter-spacing: -0.65px;
+  }
+  .hd-live {
+    margin-right: 0;
+  }
+  .hd-live::after {
+    display: none;
+  }
+  .hd-quick {
+    gap: 0;
+    margin-right: -10px;
+  }
+}

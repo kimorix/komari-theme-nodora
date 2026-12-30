@@ -1,0 +1,60 @@
+/* CPU / 内存 / 磁盘读数：标签、百分比、细条。排成几列由所在区域决定。 */
+.gauge {
+  --bar: var(--progress-cpu);
+  display: grid;
+  min-width: 0;
+  align-items: center;
+  line-height: 1.3;
+}
+.gauge[data-tone="ram"] {
+  --bar: var(--progress-memory);
+}
+.gauge[data-tone="disk"] {
+  --bar: var(--progress-disk);
+}
+.gauge > span {
+  overflow: hidden;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gauge > b {
+  color: var(--text-primary);
+  font-weight: 620;
+  letter-spacing: -0.25px;
+  text-align: right;
+  white-space: nowrap;
+}
+.gauge small {
+  margin-left: 2px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 460;
+}
+.gauge > i {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--progress-bg);
+}
+.gauge > i::before {
+  display: block;
+  width: var(--fraction);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--bar);
+  content: "";
+}
+.gauge[data-level="warn"] {
+  --bar: var(--status-warning);
+}
+.gauge[data-level="crit"] {
+  --bar: var(--status-offline);
+}
+.gauge[data-level="warn"] :is(b, small) {
+  color: var(--ink-warn);
+}
+.gauge[data-level="crit"] :is(b, small) {
+  color: var(--ink-crit);
+}

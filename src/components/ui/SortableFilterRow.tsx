@@ -1,17 +1,7 @@
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
-} from "react";
+import * as React from "react";
+import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { REDUCED_MOTION_QUERY } from "@/utils/mediaQuery";
+import { prefersReducedMotion } from "@/utils/mediaQuery";
 
 const HOLD_DELAY_MS = 300;
 const MOVE_TOLERANCE_PX = 8;
@@ -65,29 +55,33 @@ export function SortableFilterRow({
   items, selected, className, itemClassName, label, canReorder,
   onSelect, onReorder, renderItem, leadingContent,
 }: SortableFilterRowProps) {
-  const rowRef = useRef<HTMLDivElement>(null);
-  const sessionRef = useRef<DragSession | null>(null);
-  const suppressClickRef = useRef(false);
-  const onReorderRef = useRef(onReorder);
-  const positionsRef = useRef<Map<string, DOMRect> | null>(null);
-  const [drag, setDrag] = useState<DragPreview | null>(null);
+  const rowRef = React.useRef<HTMLDivElement>(null);
+  const sessionRef = React.useRef<DragSession | null>(null);
+  const suppressClickRef = React.useRef(false);
+  const onReorderRef = React.useRef(onReorder);
+  const positionsRef = React.useRef<Map<string, DOMRect> | null>(null);
+  const [drag, setDrag] = React.useState<DragPreview | null>(null);
   const sourceKey = JSON.stringify(items);
-  const hintId = useId();
+  const hintId = React.useId();
   const previewOrder = drag?.sourceKey === sourceKey ? drag.order : items;
   const enabled = canReorder && items.length > 1;
 
   // 横向滚动到底时去掉右侧渐隐：固定 mask 会让最后一个芯片常态偏淡，
   // 看着像“还有更多”或“被截断”。无溢出时同样不渐隐。
-  const [atScrollEnd, setAtScrollEnd] = useState(true);
-  const updateScrollEdge = useCallback(() => {
+  const [atScrollEnd, setAtScrollEnd] = React.useState(true);
+  const updateScrollEdge = React.useCallback(() => {
     const row = rowRef.current;
-    if (!row) return;
+    if (!row) {
+      return;
+    }
     setAtScrollEnd(row.scrollWidth - row.clientWidth - row.scrollLeft <= 1);
   }, []);
-  useLayoutEffect(() => { updateScrollEdge(); }, [updateScrollEdge, previewOrder]);
-  useEffect(() => {
+  React.useLayoutEffect(() => { updateScrollEdge(); }, [updateScrollEdge, previewOrder]);
+  React.useEffect(() => {
     const row = rowRef.current;
-    if (!row) return;
+    if (!row) {
+      return;
+    }
     row.addEventListener("scroll", updateScrollEdge, { passive: true });
     window.addEventListener("resize", updateScrollEdge);
     const observer = new ResizeObserver(updateScrollEdge);
@@ -99,18 +93,24 @@ export function SortableFilterRow({
     };
   }, [updateScrollEdge]);
 
-  useEffect(() => { onReorderRef.current = onReorder; }, [onReorder]);
+  React.useEffect(() => { onReorderRef.current = onReorder; }, [onReorder]);
 
-  const finish = useCallback((commit: boolean) => {
+  const finish = React.useCallback((commit: boolean) => {
     const session = sessionRef.current;
-    if (!session) return;
+    if (!session) {
+      return;
+    }
     sessionRef.current = null;
     window.clearTimeout(session.timer);
-    if (session.frame !== undefined) window.cancelAnimationFrame(session.frame);
+    if (session.frame !== undefined) {
+      window.cancelAnimationFrame(session.frame);
+    }
     if (session.active) {
       document.documentElement.classList.remove("home-filter-sorting");
       const row = rowRef.current;
-      if (row?.hasPointerCapture(session.pointerId)) row.releasePointerCapture(session.pointerId);
+      if (row?.hasPointerCapture(session.pointerId)) {
+        row.releasePointerCapture(session.pointerId);
+      }
     }
     positionsRef.current = null;
     setDrag(null);
@@ -120,9 +120,11 @@ export function SortableFilterRow({
     }
   }, []);
 
-  const updatePreview = useCallback((session: DragSession, scroll = true) => {
+  const updatePreview = React.useCallback((session: DragSession, scroll = true) => {
     const row = rowRef.current;
-    if (!row) return;
+    if (!row) {
+      return;
+    }
     if (insideRow(row, session.x, session.y)) {
       const rect = row.getBoundingClientRect();
       if (scroll && row.scrollWidth > row.clientWidth) {
@@ -134,9 +136,13 @@ export function SortableFilterRow({
       const wrapped = buttons.length > 1 && buttons[0].offsetTop !== buttons[buttons.length-1].offsetTop;
       const targetIndex = buttons.filter((button) => {
         const bounds = button.getBoundingClientRect();
-        if (button.dataset.sortItem === session.id) return false;
+        if (button.dataset.sortItem === session.id) {
+          return false;
+        }
         // 地区按钮允许换行，前面整行都应算入插入位置。分组仍按单行横向拖动。
-        if (wrapped && session.y > bounds.bottom) return true;
+        if (wrapped && session.y > bounds.bottom) {
+          return true;
+        }
         return (!wrapped || session.y >= bounds.top) && session.x > bounds.left + bounds.width / 2;
       }).length;
       const currentIndex = session.order.indexOf(session.id);
@@ -161,48 +167,67 @@ export function SortableFilterRow({
     );
   }, []);
 
-  useLayoutEffect(() => {
+  React.useLayoutEffect(() => {
     const before = positionsRef.current;
     positionsRef.current = null;
-    if (!before || window.matchMedia(REDUCED_MOTION_QUERY).matches) return;
+    if (!before || prefersReducedMotion()) {
+      return;
+    }
     rowRef.current?.querySelectorAll<HTMLButtonElement>("[data-sort-item]").forEach((button) => {
       const previous = before.get(button.dataset.sortItem!);
-      if (!previous || button.dataset.sortItem === sessionRef.current?.id) return;
+      if (!previous || button.dataset.sortItem === sessionRef.current?.id) {
+        return;
+      }
       const dx = previous.left - button.getBoundingClientRect().left;
-      if (dx) button.animate([{ transform: `translateX(${dx}px)` }, { transform: "translateX(0)" }], {
-        duration: 140, easing: "ease-out",
-      });
+      if (dx) {
+        button.animate([{ transform: `translateX(${dx}px)` }, { transform: "translateX(0)" }], {
+          duration: 140, easing: "ease-out",
+        });
+      }
     });
   }, [previewOrder]);
 
   // 权限、分组或节点选项变化时取消手势，防止把旧列表写回新上下文。
-  useLayoutEffect(() => {
-    if (!enabled || sessionRef.current?.sourceKey !== sourceKey) finish(false);
+  React.useLayoutEffect(() => {
+    if (!enabled || sessionRef.current?.sourceKey !== sourceKey) {
+      finish(false);
+    }
   }, [enabled, sourceKey, finish]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     const onMove = (event: globalThis.PointerEvent) => {
       const session = sessionRef.current;
-      if (!session || session.pointerId !== event.pointerId) return;
-      if (!(event.buttons & 1)) { finish(false); return; }
+      if (!session || session.pointerId !== event.pointerId) {
+        return;
+      }
+      if (!(event.buttons & 1)) {
+        finish(false); return;
+      }
       session.x = event.clientX;
       session.y = event.clientY;
-      if (session.active) event.preventDefault();
-      else if (Math.hypot(session.x - session.startX, session.y - session.startY) > MOVE_TOLERANCE_PX) {
+      if (session.active) {
+        event.preventDefault();
+      } else if (Math.hypot(session.x - session.startX, session.y - session.startY) > MOVE_TOLERANCE_PX) {
         suppressClickRef.current = true;
         finish(false);
       }
     };
     const onUp = (event: globalThis.PointerEvent) => {
       const session = sessionRef.current;
-      if (!session || session.pointerId !== event.pointerId) return;
+      if (!session || session.pointerId !== event.pointerId) {
+        return;
+      }
       session.x = event.clientX;
       session.y = event.clientY;
-      if (session.active) updatePreview(session, false);
+      if (session.active) {
+        updatePreview(session, false);
+      }
       finish(!!rowRef.current && insideRow(rowRef.current, session.x, session.y));
     };
     const onCancel = (event: globalThis.PointerEvent) => {
-      if (sessionRef.current?.pointerId === event.pointerId) finish(false);
+      if (sessionRef.current?.pointerId === event.pointerId) {
+        finish(false);
+      }
     };
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape" && sessionRef.current) {
@@ -212,7 +237,9 @@ export function SortableFilterRow({
     };
     const onBlur = () => finish(false);
     const onVisibilityChange = () => {
-      if (document.hidden) finish(false);
+      if (document.hidden) {
+        finish(false);
+      }
     };
     window.addEventListener("pointermove", onMove, { passive: false });
     window.addEventListener("pointerup", onUp);
@@ -232,12 +259,18 @@ export function SortableFilterRow({
   }, [finish, updatePreview]);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 || !event.isPrimary) return;
+    if (event.button !== 0 || !event.isPrimary) {
+      return;
+    }
     suppressClickRef.current = false;
-    if (!enabled || event.pointerType !== "mouse") return;
+    if (!enabled || event.pointerType !== "mouse") {
+      return;
+    }
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-sort-item]");
     const id = button?.dataset.sortItem;
-    if (!button || id === undefined || !items.includes(id)) return;
+    if (!button || id === undefined || !items.includes(id)) {
+      return;
+    }
     finish(false);
     const rect = button.getBoundingClientRect();
     const session: DragSession = {
@@ -248,13 +281,17 @@ export function SortableFilterRow({
     };
     sessionRef.current = session;
     session.timer = window.setTimeout(() => {
-      if (sessionRef.current !== session) return;
+      if (sessionRef.current !== session) {
+        return;
+      }
       session.active = true;
       suppressClickRef.current = true;
       document.documentElement.classList.add("home-filter-sorting");
       rowRef.current?.setPointerCapture(session.pointerId);
       const tick = () => {
-        if (sessionRef.current !== session) return;
+        if (sessionRef.current !== session) {
+          return;
+        }
         updatePreview(session);
         session.frame = window.requestAnimationFrame(tick);
       };
@@ -263,21 +300,31 @@ export function SortableFilterRow({
   };
 
   const onClickCapture = (event: MouseEvent<HTMLDivElement>) => {
-    if (!suppressClickRef.current || event.detail === 0) return;
+    if (!suppressClickRef.current || event.detail === 0) {
+      return;
+    }
     suppressClickRef.current = false;
     event.preventDefault();
     event.stopPropagation();
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!enabled || !event.altKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    if (!enabled || !event.altKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) {
+      return;
+    }
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-sort-item]");
     const index = items.indexOf(button?.dataset.sortItem ?? "");
-    if (index < 0) return;
+    if (index < 0) {
+      return;
+    }
     event.preventDefault();
-    if (sessionRef.current) return;
+    if (sessionRef.current) {
+      return;
+    }
     const target = index + (event.key === "ArrowLeft" ? -1 : 1);
-    if (target < 0 || target >= items.length) return;
+    if (target < 0 || target >= items.length) {
+      return;
+    }
     const next = [...items];
     [next[index], next[target]] = [next[target], next[index]];
     onReorder(next);

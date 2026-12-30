@@ -15,6 +15,7 @@ Usage:
 Exit 0 on success, 1 on failure. Safe to run twice: output is overwritten.
 """
 import argparse
+import contextlib
 import datetime
 import json
 import os
@@ -57,62 +58,70 @@ def parse_args():
     return day
 
 
-def main():
-    day = parse_args()
+def read_only(path):
+    return sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+
+
+def load_clients():
+    with contextlib.closing(read_only(KOMARI_DB)) as db:
+        return {
+            uuid: {"name": name, "hidden": bool(hidden)}
+            for uuid, name, hidden in db.execute("SELECT uuid, name, hidden FROM clients")
+        }
+
+
+def load_day_buckets(start_ms, end_ms):
+    """{uuid: {metric: {bucket_milli: bytes}}}; nodes without samples keep empty dicts."""
+    usage = {}
+    with contextlib.closing(read_only(METRICS_DB)) as db:
+        series = db.execute(
+            "SELECT id, metric_name, entity_id FROM metric_series "
+            "WHERE metric_name IN ('traffic.up', 'traffic.down')"
+        ).fetchall()
+        for series_id, metric, uuid in series:
+            usage.setdefault(uuid, {})[metric] = dict(
+                db.execute(
+                    "SELECT bucket_milli, COALESCE(SUM(sum), 0) FROM metric_rollups "
+                    "WHERE series_id = ? AND resolution_id = ? "
+                    "AND bucket_milli >= ? AND bucket_milli < ? GROUP BY bucket_milli",
+                    (series_id, FIVE_MIN_RESOLUTION_ID, start_ms, end_ms),
+                ).fetchall()
+            )
+    return usage
+
+
+def node_entry(uuid, client, metrics):
+    up, down = metrics.get("traffic.up", {}), metrics.get("traffic.down", {})
+    buckets = up.keys() | down.keys()
+    return {
+        "uuid": uuid,
+        "name": client["name"],
+        "hidden": client["hidden"],
+        "trafficUp": int(round(sum(up.values()))),
+        "trafficDown": int(round(sum(down.values()))),
+        "sampleBuckets": len(buckets),
+        "coverage": round(len(buckets) / EXPECTED_BUCKETS_PER_DAY, 4),
+        "hasSamples": len(buckets) > 0,
+    }
+
+
+def total_bytes(node):
+    return node["trafficUp"] + node["trafficDown"]
+
+
+def build_payload(day):
     start = datetime.datetime(day.year, day.month, day.day, tzinfo=CST)
     end = start + datetime.timedelta(days=1)
-    s_ms, e_ms = int(start.timestamp() * 1000), int(end.timestamp() * 1000)
-
-    mcon = sqlite3.connect(f"file:{METRICS_DB}?mode=ro", uri=True)
-    kcon = sqlite3.connect(f"file:{KOMARI_DB}?mode=ro", uri=True)
-    clients = {
-        r[0]: {"name": r[1], "hidden": bool(r[2])}
-        for r in kcon.execute("SELECT uuid, name, hidden FROM clients")
-    }
-    series = {}
-    for sid, metric, eid in mcon.execute(
-        "SELECT id, metric_name, entity_id FROM metric_series "
-        "WHERE metric_name IN ('traffic.up', 'traffic.down')"
-    ):
-        series.setdefault(eid, {})[metric] = sid
-
-    nodes = []
-    for eid, ms in series.items():
-        if eid not in clients:
-            continue  # stale series of a deleted node
-        up = down = 0.0
-        buckets = set()
-        for metric, key in (("traffic.up", "up"), ("traffic.down", "down")):
-            sid = ms.get(metric)
-            if not sid:
-                continue
-            rows = mcon.execute(
-                "SELECT COALESCE(SUM(sum), 0), bucket_milli FROM metric_rollups "
-                "WHERE series_id = ? AND resolution_id = ? "
-                "AND bucket_milli >= ? AND bucket_milli < ? GROUP BY bucket_milli",
-                (sid, FIVE_MIN_RESOLUTION_ID, s_ms, e_ms),
-            ).fetchall()
-            subtotal = sum(r[0] for r in rows)
-            for r in rows:
-                buckets.add(r[1])
-            if key == "up":
-                up = subtotal
-            else:
-                down = subtotal
-        coverage = len(buckets) / EXPECTED_BUCKETS_PER_DAY if buckets else 0.0
-        nodes.append({
-            "uuid": eid,
-            "name": clients[eid]["name"],
-            "hidden": clients[eid]["hidden"],
-            "trafficUp": int(round(up)),
-            "trafficDown": int(round(down)),
-            "sampleBuckets": len(buckets),
-            "coverage": round(coverage, 4),
-            "hasSamples": len(buckets) > 0,
-        })
-
-    nodes.sort(key=lambda n: (n["trafficUp"] + n["trafficDown"]), reverse=True)
-    payload = {
+    clients = load_clients()
+    usage = load_day_buckets(int(start.timestamp() * 1000), int(end.timestamp() * 1000))
+    # Series of deleted nodes linger in the metrics database; skip them.
+    nodes = [
+        node_entry(uuid, clients[uuid], metrics)
+        for uuid, metrics in usage.items()
+        if uuid in clients
+    ]
+    nodes.sort(key=total_bytes, reverse=True)
+    return {
         "version": 1,
         "date": day.isoformat(),
         "generatedAtCst": datetime.datetime.now(CST).strftime("%Y-%m-%d %H:%M:%S"),
@@ -122,20 +131,29 @@ def main():
         "nodes": nodes,
     }
 
+
+def write_json(path, payload):
+    with open(path, "w") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=1)
+
+
+def main():
+    payload = build_payload(parse_args())
     os.makedirs(ARCHIVE_DIR, exist_ok=True)
-    with open(os.path.join(ARCHIVE_DIR, f"{day.isoformat()}.json"), "w") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=1)
+    write_json(os.path.join(ARCHIVE_DIR, f"{payload['date']}.json"), payload)
+    # Write aside then rename, so the panel never serves a half-written file.
     tmp = DIST_JSON + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=1)
+    write_json(tmp, payload)
     os.replace(tmp, DIST_JSON)
-    top = nodes[0] if nodes else None
-    print(
-        f"snapshot {day.isoformat()}: {len(nodes)} nodes, "
-        f"top={top['name'] if top else '-'} "
-        f"{((top['trafficUp'] + top['trafficDown']) / 1e9 if top else 0):.3f} GB, "
-        f"coverage top={top['coverage'] if top else 0}"
-    )
+
+    nodes = payload["nodes"]
+    summary = "no nodes"
+    if nodes:
+        top = nodes[0]
+        summary = (
+            f"top={top['name']} {total_bytes(top) / 1e9:.3f} GB, coverage top={top['coverage']}"
+        )
+    print(f"snapshot {payload['date']}: {len(nodes)} nodes, {summary}")
     return 0
 
 

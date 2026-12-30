@@ -1,0 +1,132 @@
+/* 分栏右侧的节点摘要(sheet,NodeSummary):读起来像一页摘要。圆角更大、留白更足、柔和投影,
+   标题放大,每个分区带一个小标题,分区之间用细线隔开。只作用于摘要,网格卡不受影响。 */
+.server-card.is-sheet {
+  border-radius: var(--radius-xl);
+  border-color: color-mix(in srgb, var(--border) 80%, transparent);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 32px rgba(15, 23, 42, 0.08);
+  /* 摘要只有一张,不需要离屏跳过渲染。 */
+  content-visibility: visible;
+}
+
+:root[data-appearance="dark"] .server-card.is-sheet {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 16px 40px rgba(0, 0, 0, 0.35),
+    var(--surface-highlight);
+}
+
+.server-card.is-sheet:hover {
+  background: var(--surface-sheen), var(--surface-a);
+  border-color: color-mix(in srgb, var(--border) 80%, transparent);
+}
+
+.server-card.is-sheet.is-offline,
+.server-card.is-sheet.is-offline:hover {
+  background:
+    linear-gradient(180deg, var(--offline-wash), transparent 160px),
+    var(--surface-a);
+  border-color: var(--offline-ring);
+  box-shadow:
+    0 12px 32px rgba(15, 23, 42, 0.08),
+    0 0 0 0.5px var(--offline-ring),
+    0 0 0 5px var(--offline-halo);
+}
+
+.server-card.is-sheet .server-card-content {
+  padding: 20px 24px 16px;
+  gap: 14px;
+}
+
+.server-card.is-sheet .server-card-title-link {
+  font-size: 20px;
+  letter-spacing: -0.025em;
+}
+
+.server-card.is-sheet .server-card-header {
+  row-gap: 8px;
+}
+
+.server-card.is-sheet .sheet-section + .sheet-section {
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px solid var(--hairline);
+}
+
+/* 分区里原来的 card-metric-section 已由外层 sheet-section 负责分隔,去掉它自带的间距与细线。 */
+.server-card.is-sheet .sheet-section > .card-metric-section {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.server-card.is-sheet .sheet-section-title {
+  margin: 0 0 9px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+}
+
+.server-card.is-sheet .server-card-footer {
+  padding-top: 13px;
+}
+
+/* 宽屏摘要:分区排成两列(资源|网络、流量额度|网络质量),中间一道竖向细线,
+   纵向长度约减半;每行之间仍用横向细线分隔。 */
+@media (min-width: 1100px) {
+  .server-card.is-sheet .server-card-content {
+    padding: 22px 28px 18px;
+  }
+
+  .server-card.is-sheet .server-card-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .server-card.is-sheet .sheet-section,
+  .server-card.is-sheet .sheet-section + .sheet-section {
+    margin-top: 0;
+    padding-top: 14px;
+    padding-bottom: 14px;
+    border-top: 0;
+  }
+
+  .server-card.is-sheet .sheet-section:nth-child(odd) {
+    padding-right: 28px;
+  }
+
+  .server-card.is-sheet .sheet-section:nth-child(even) {
+    padding-left: 28px;
+    border-left: 1px solid var(--hairline);
+  }
+
+  .server-card.is-sheet .sheet-section:nth-child(-n + 2) {
+    padding-top: 2px;
+  }
+
+  .server-card.is-sheet .sheet-section:nth-child(n + 3) {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .server-card.is-sheet .server-card-footer {
+    padding-top: 12px;
+  }
+}
+
+@media (max-width: 720px) {
+  .server-card.is-sheet {
+    border-radius: 20px;
+  }
+
+  .server-card.is-sheet .server-card-content {
+    padding: 18px 16px 14px;
+    gap: 12px;
+  }
+
+  .server-card.is-sheet .server-card-title-link {
+    font-size: 18px;
+  }
+}

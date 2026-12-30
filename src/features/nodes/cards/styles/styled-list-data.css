@@ -1,0 +1,289 @@
+/* ---------- 列表 · 数据（LTB） ---------- */
+.ld-list {
+  overflow: hidden;
+  content-visibility: visible;
+}
+
+.ld-head,
+.ld-row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 2.3fr) minmax(0, 2fr) minmax(0, 1.15fr) minmax(0, 2fr) minmax(0, 1fr)
+    minmax(0, 1.3fr);
+  align-items: center;
+  column-gap: 20px;
+  padding: 0 18px;
+}
+
+.ld-head {
+  height: 36px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.ld-head .is-r {
+  text-align: right;
+}
+
+.ld-row {
+  min-height: 62px;
+  padding-top: 9px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--text-primary);
+  font-size: 12px;
+  text-decoration: none;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+  transition: background-color 140ms ease;
+}
+
+.ld-row:last-child {
+  border-bottom: 0;
+}
+
+.ld-row:hover {
+  background: var(--hover-bg);
+}
+
+.ld-row:hover .ld-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ld-row:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.ld-row.is-offline {
+  background: color-mix(in srgb, var(--status-offline) 4%, transparent);
+}
+
+.ld-row.is-dimmed {
+  opacity: 0.55;
+}
+
+.ld-row.is-loading {
+  height: 62px;
+}
+
+.ld-id {
+  min-width: 0;
+}
+
+.ld-nm {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.ld-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.is-offline .ld-name {
+  color: var(--text-secondary);
+}
+
+.ld-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 4px;
+  padding-left: 14px;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+/* 三网路线胶囊与大卡 / 小卡同一组件（CarrierRouteBadge）：节点列放不下“系统 / V4 V6 + 三段路线”时，
+   整枚路线胶囊换到下一行完整显示（“电｜163 联｜9929 移｜CMNET”），不再被压成“电｜”“联｜纟”；
+   不缩不裁，只有路线名本身长到超过整列宽时才由各段自带的省略号收缩（max-width 兜底）。
+   高度与同行 V4/V6 胶囊、.sc-tag 一致取 20px。 */
+.ld-sub .carrier-route-badge {
+  flex: 0 0 auto;
+  max-width: 100%;
+  height: 20px;
+}
+
+/* 标签胶囊同理：整组换行，独占一行仍放不下时各枚带省略号收缩（完整内容在 title）。 */
+.ld-sub .sc-tags {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.ld-sub .sc-tag {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 20px;
+  text-overflow: ellipsis;
+}
+
+.ld-sep {
+  color: var(--border-strong);
+}
+
+.ld-res {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 12px;
+}
+
+.ld-g {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  row-gap: 5px;
+}
+
+.ld-g .sc-bar {
+  grid-column: 1 / -1;
+  height: 3px;
+}
+
+.ld-g .sc-num {
+  font-size: 12.5px;
+}
+
+.ld-gk {
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  font-size: 10.5px;
+}
+
+.ld-io {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  column-gap: 6px;
+  row-gap: 2px;
+  white-space: nowrap;
+}
+
+.ld-t {
+  color: var(--text-tertiary);
+  font-family: var(--font-numeric);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* 今日 · 本期额度列内容最长（今日 + 涨跌胶囊 + 已用 / 上限）：列宽按它给足，
+   万一再挤（自定义字体、超长额度）右段带省略号收缩，绝不压到右侧的延迟列上。 */
+.ld-qt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 5px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.ld-qh {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--text-tertiary);
+}
+
+.ld-qh > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ld-qh > span:first-child {
+  flex: none;
+}
+
+.ld-qh b {
+  color: var(--text-primary);
+  font-family: var(--font-numeric);
+  font-weight: 600;
+}
+
+.ld-qh.is-sub {
+  font-size: 10.5px;
+}
+
+.ld-qt .sc-bar {
+  height: 3px;
+}
+
+.ld-p3 {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ld-p3r {
+  display: flex;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.ld-p3r > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.ld-p3 > .ld-t {
+  text-align: left;
+}
+
+.ld-st {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  line-height: 1.6;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ld-st .sc-num {
+  color: var(--text-primary);
+}
+
+.ld-price {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 1180px) {
+  .ld-head,
+  .ld-row {
+    column-gap: 14px;
+    padding: 0 14px;
+  }
+
+  .ld-head > :nth-child(5),
+  .ld-row > .ld-p3 {
+    display: none;
+  }
+
+  .ld-head,
+  .ld-row {
+    grid-template-columns:
+      minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 2fr) minmax(0, 1.4fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-card,
+  .ld-row {
+    transition: none;
+  }
+}
