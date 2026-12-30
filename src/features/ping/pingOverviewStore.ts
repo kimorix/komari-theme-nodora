@@ -52,6 +52,11 @@ let target: PingOverviewTarget = {
 };
 /** 可见节点与任务绑定的签名；变了就得中止旧请求重来。 */
 let targetKey = "";
+/**
+ * 离开首页时留下的整站数据。详情页只取当前一台，其余节点继续读这一份；
+ * 否则丢包告警会先消失、回到首页等请求回来再出现，圆环跟着重排一次。
+ */
+let fleet: { key: string; data: OverviewData } | null = null;
 let refreshInFlight = false;
 let abortController: AbortController | null = null;
 let activeConsumers = 0;
@@ -234,6 +239,32 @@ function resumeIfIdle() {
   }
 }
 
+function readCachedData(assignmentKey: string): OverviewData | null {
+  const cached = readPingOverviewCache(assignmentKey);
+  return cached && {
+    assignmentKey,
+    intervalMs: cached.intervalMs,
+    singleItems: new Map(cached.singleItems),
+    multiLines: new Map(cached.multiLines),
+  };
+}
+
+/** 只看其中一台时先用整站数据垫着，等自己的请求回来再换。 */
+function seedFromFleet(assignmentKey: string, uuids: readonly string[]): OverviewData {
+  const data = createEmptyData(assignmentKey);
+  for (const uuid of uuids) {
+    const item = fleet?.data.singleItems.get(uuid);
+    const lines = fleet?.data.multiLines.get(uuid);
+    if (item) {
+      data.singleItems.set(uuid, item);
+    }
+    if (lines) {
+      data.multiLines.set(uuid, lines);
+    }
+  }
+  return data;
+}
+
 function setTarget(next: PingOverviewTarget) {
   const visibleUuids = normalizeVisibleUuids(next.visibleUuids);
   const assignmentKey = resolvePingAssignmentKey(
@@ -246,20 +277,20 @@ function setTarget(next: PingOverviewTarget) {
   if (nextKey === targetKey) {
     return;
   }
+  if (target.visibleUuids.length > 1 && hasOverviewData()) {
+    fleet = { key: targetKey, data: state };
+  }
   target = { ...next, visibleUuids };
   targetKey = nextKey;
   abortController?.abort();
   refreshTimeout.cancel();
-  const cached = readPingOverviewCache(assignmentKey);
-  const data: OverviewData = cached
-    ? {
-        assignmentKey,
-        intervalMs: cached.intervalMs,
-        singleItems: new Map(cached.singleItems),
-        multiLines: new Map(cached.multiLines),
-      }
-    : createEmptyData(assignmentKey);
-  commit(data, { status: cached ? "ready" : "loading", isRefreshing: true });
+  const known = fleet?.key === nextKey ? fleet.data : readCachedData(assignmentKey);
+  const fallback =
+    visibleUuids.length === 1 ? seedFromFleet(assignmentKey, visibleUuids) : createEmptyData(assignmentKey);
+  commit(known ?? fallback, {
+    status: known ? "ready" : "loading",
+    isRefreshing: true,
+  });
   void refresh();
 }
 
@@ -288,12 +319,17 @@ export function subscribeToPing(uuid: string, listener: Listener): () => void {
   };
 }
 
+/** 当前取数范围之外的节点沿用整站数据；范围内的以最新结果为准，没有就是没有。 */
+function dataFor(uuid: string): OverviewData {
+  return fleet && !target.visibleUuids.includes(uuid) ? fleet.data : state;
+}
+
 export function getPingItem(uuid: string): PingOverviewItem {
-  return state.singleItems.get(uuid) ?? EMPTY_PING;
+  return dataFor(uuid).singleItems.get(uuid) ?? EMPTY_PING;
 }
 
 export function getPingLines(uuid: string): HomepagePingLine[] {
-  return state.multiLines.get(uuid) ?? EMPTY_PING_LINES;
+  return dataFor(uuid).multiLines.get(uuid) ?? EMPTY_PING_LINES;
 }
 
 // 热更新时必须停掉模块级定时器与请求，否则新旧两个模块实例会并行轮询。
