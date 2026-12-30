@@ -6,6 +6,7 @@ import "@/features/settings/styles/theme-admin-controls.css";
 import "@/features/settings/styles/route-editor.css";
 import "@/features/settings/styles/route-line-select.css";
 import "@/features/settings/styles/theme-manage.css";
+import "@/features/settings/styles/node-settings.css";
 import { Spinner } from "@/components/feedback/Spinner";
 import { matchCarrierPingTasks } from "@/features/ping/pingTasks";
 import { AppearanceToggle } from "@/features/settings/manage/AppearanceToggle";
@@ -174,9 +175,9 @@ export function ThemeManage() {
     ),
     traffic: () => (
       <TrafficResetPanel
-        {...saveProps}
         clients={admin.clients}
-        disabled={admin.clientsLoading || admin.clientsFailed}
+        loading={admin.clientsLoading}
+        failed={admin.clientsFailed}
         days={draft.trafficResetDays}
         now={now}
         patch={patch}

@@ -9,7 +9,7 @@ import { pingRowsOf, useStyledCard, type PingRow } from "@/features/nodes/cards/
 import { HealthBucketTooltip } from "@/features/ping/HealthBucketTooltip";
 import { LatencyBars } from "@/features/ping/LatencyBars";
 import { formatHealthBucketTooltip } from "@/features/ping/pingBucketText";
-import { useMetricColorsVersion } from "@/features/nodes/hooks/appliedPalette";
+import { useDarkDepthVersion } from "@/features/nodes/hooks/darkDepth";
 import { useAppearance } from "@/hooks/useAppearance";
 import { useHomepagePingOverview } from "@/features/ping/usePingOverview";
 import { useHomeNodeSummaries } from "@/hooks/useNode";
@@ -122,14 +122,14 @@ function NodePicker({ uuid, nodes, onSelect }: FocusProps) {
 function FocusLatency({ row }: { row: PingRow }) {
   const [index, setIndex] = React.useState<number | null>(null);
   const bucket = index == null ? null : row.buckets[index];
-  const palette = useMetricColorsVersion();
+  const depthVersion = useDarkDepthVersion();
   const theme = useAppearance();
   return (
     <span className="focus-samples">
       <LatencyBars
         buckets={row.buckets}
         height={32}
-        redrawKey={`${palette}:${theme}`}
+        redrawKey={`${depthVersion}:${theme}`}
         keyboardAccessible
         onHoverIndex={setIndex}
       />

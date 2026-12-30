@@ -1,0 +1,283 @@
+/* 设置页里“一台服务器一行”的列表：流量重置日、收购溢价共用。 */
+.ns {
+  display: grid;
+  gap: 12px;
+}
+.ns-list {
+  border-block: 1px solid var(--hairline);
+}
+.ns-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+.ns-row + .ns-row {
+  border-top: 1px solid var(--hairline);
+}
+.ns-name {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 3px;
+}
+.ns-name strong {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ns-name > span {
+  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.ns-name em {
+  color: var(--text-secondary);
+  font-style: normal;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ns-name em[data-tone="over"] {
+  color: var(--ink-crit);
+}
+.ns-name em[data-tone="under"] {
+  color: var(--ink-ok);
+}
+
+/* 输入控件统一：白底细框，聚焦时描边换成品牌色。 */
+.ns-search,
+.ns-select,
+.ns-fields {
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.ns-search:focus-within,
+.ns-select:focus-within,
+.ns-fields:focus-within {
+  border-color: var(--accent-500);
+  box-shadow: 0 0 0 1px var(--accent-500);
+}
+.ns :is(input, select) {
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+}
+.ns input::placeholder {
+  color: var(--text-tertiary);
+  opacity: 1;
+}
+.ns-search {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  color: var(--text-tertiary);
+  font-size: 14px;
+}
+.ns-search input {
+  height: 100%;
+  flex: 1;
+}
+
+.ns-select {
+  position: relative;
+  flex: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.ns-select select {
+  width: 132px;
+  height: 38px;
+  padding: 0 30px 0 12px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  appearance: none;
+  cursor: pointer;
+}
+.ns-select option {
+  background: var(--surface);
+  color: var(--text-primary);
+}
+.ns-select > svg {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+.ns-select[data-custom="true"] select {
+  color: var(--lp-ink);
+  font-weight: 600;
+}
+
+/* 收购价与日期合成一个输入框，中间一条竖线。 */
+.ns-fields {
+  display: grid;
+  width: 310px;
+  height: 40px;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  font-size: 14px;
+}
+.ns-paid {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 12px;
+  color: var(--text-tertiary);
+}
+.ns-paid input {
+  width: 100%;
+  height: 100%;
+  appearance: textfield;
+}
+.ns-paid input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.ns-date {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+.ns-date::after {
+  position: absolute;
+  width: 1px;
+  background: var(--border);
+  content: "";
+  inset: 9px auto 9px 0;
+}
+.ns-date input {
+  width: 100%;
+  height: 100%;
+  padding: 0 10px 0 13px;
+}
+.ns-fields input:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+}
+/* 空日期在 iOS 上一片空白，在别处是一串格式占位；统一换成提示文字。 */
+.ns-date[data-empty="true"]:not(:focus-within) input {
+  color: transparent;
+}
+.ns-date[data-empty="true"]:not(:focus-within)::before {
+  position: absolute;
+  color: var(--text-tertiary);
+  content: attr(data-hint);
+  inset: 0 auto 0 13px;
+  line-height: 38px;
+  pointer-events: none;
+}
+.ns-date[data-empty="true"]:has(input:disabled) input::-webkit-calendar-picker-indicator {
+  visibility: hidden;
+}
+
+.ns-batch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.ns-text-button {
+  min-height: 32px;
+  color: var(--lp-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.ns-empty {
+  padding: 28px 0;
+  color: var(--text-tertiary);
+  font-size: 13px;
+  text-align: center;
+}
+.ns-foot {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+.ns-help summary {
+  width: fit-content;
+  color: var(--lp-ink);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+.ns-help ul {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  padding-left: 16px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+  list-style: disc;
+}
+
+@media (max-width: 720px) {
+  /* 16px 防止 iOS 聚焦时放大页面；控件不低于 44px 高。 */
+  .ns-search,
+  .ns-select,
+  .ns-fields {
+    font-size: 16px;
+  }
+  .ns-search,
+  .ns-fields {
+    height: 46px;
+  }
+  .ns-select select {
+    width: 140px;
+    height: 44px;
+  }
+  .ns-name strong {
+    font-size: 15px;
+  }
+  .ns-row.is-stacked {
+    flex-wrap: wrap;
+    padding: 14px 0;
+  }
+  .ns-row.is-stacked .ns-fields {
+    width: 100%;
+  }
+  .ns-date input {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .ns-date input::-webkit-date-and-time-value {
+    text-align: left;
+  }
+  .ns-date[data-empty="true"]:not(:focus-within)::before {
+    line-height: 44px;
+  }
+  .ns-batch .theme-manage-button {
+    min-height: 44px;
+  }
+  .ns-batch > span:first-child {
+    width: 100%;
+  }
+  .ns-batch .ns-select {
+    flex: 1;
+  }
+  .ns-batch .ns-select select {
+    width: 100%;
+  }
+  .ns-text-button {
+    min-height: 44px;
+    margin-block: -12px;
+  }
+  .ns-help summary {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+}

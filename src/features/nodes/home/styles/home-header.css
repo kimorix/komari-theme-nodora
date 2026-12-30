@@ -164,8 +164,7 @@
 .hd-narrow {
   display: none;
 }
-.hd-menu,
-.hd-dialog {
+.hd-menu {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface-elev);
@@ -200,54 +199,6 @@
 }
 .hd-menu > :is(a, button):hover {
   background: var(--hover-bg);
-}
-.hd-dialog {
-  width: min(400px, calc(100vw - 24px));
-  max-height: min(640px, calc(100dvh - 48px));
-  margin: auto;
-  padding: 0;
-  outline: none;
-}
-.hd-dialog[open] {
-  display: flex;
-  overflow: hidden;
-  flex-direction: column;
-}
-.hd-dialog::backdrop {
-  background: color-mix(in srgb, black 40%, transparent);
-}
-.hd-dialog-head {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 6px 6px 18px;
-  border-bottom: 1px solid var(--hairline);
-}
-.hd-dialog-head h2 {
-  font-size: 15px;
-  font-weight: 600;
-}
-.hd-dialog-head button {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  color: var(--text-secondary);
-  place-items: center;
-}
-.hd-dialog-head button:hover {
-  background: var(--hover-bg);
-  color: var(--text-primary);
-}
-.hd-dialog-head button:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
-}
-.hd-dialog-loading {
-  padding: 18px;
-  color: var(--text-tertiary);
-  font-size: 13px;
 }
 
 @media (min-width: 1024px) {

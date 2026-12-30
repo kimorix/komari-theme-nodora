@@ -1,6 +1,6 @@
 import * as React from "react";
 import { clsx } from "clsx";
-import { useMetricColorsVersion } from "@/features/nodes/hooks/appliedPalette";
+import { useDarkDepthVersion } from "@/features/nodes/hooks/darkDepth";
 import { usePreferences } from "@/hooks/usePreferences";
 import type { HomepagePingDisplayLine } from "@/types/komari";
 import { latencyInk, lossInk } from "@/features/nodes/model/metricTone";
@@ -146,7 +146,7 @@ export const MultiPingStatus = React.memo(function MultiPingStatus({
   className?: string;
 }) {
   const { resolvedAppearance } = usePreferences();
-  const colorsVersion = useMetricColorsVersion();
+  const colorsVersion = useDarkDepthVersion();
   const redrawKey = `${resolvedAppearance}:${colorsVersion}`;
 
   return (

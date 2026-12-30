@@ -1,7 +1,6 @@
 // 清爽 / 数据风格卡片共用的小部件（DESIGN.md §4.1–§4.3）。
 // 数据与格式化一律来自 useNodeCardModel / format.ts / offlineStatus.ts，与经典卡同源；这里只管“皮肤”：
-// - 条、柱用纯 DOM（宽 / 高百分比），没有 canvas，不需要 redrawKey；颜色走 CSS 变量，单色指标与
-//   自定义指标色（改的都是 --progress-*）自动生效；
+// - 条、柱用纯 DOM（宽 / 高百分比），没有 canvas，不需要 redrawKey；颜色走 CSS 变量；
 // - 可点的东西（24h 按钮、今日流量、V4/V6、路线）直接复用经典卡的同一个组件，入口与弹层全站一致。
 import { HOMEPAGE_MULTI_PING_TASK_COUNT } from "@/features/ping/pingTasks";
 import * as React from "react";

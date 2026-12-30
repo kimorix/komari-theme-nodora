@@ -20,11 +20,11 @@ function remainingValueLabel(detail: PremiumDetail | undefined): string {
 }
 
 /** 多付为红、捡漏为绿。 */
-function premiumColor(amount: number): string {
+function premiumTone(amount: number): "over" | "under" | undefined {
   if (amount === 0) {
-    return "var(--text-tertiary)";
+    return undefined;
   }
-  return amount > 0 ? "var(--status-error)" : "var(--status-success)";
+  return amount > 0 ? "over" : "under";
 }
 
 // 溢价录入列表。memo:编辑其他设置的击键不重渲整表——引用变化只来自
@@ -47,72 +47,62 @@ export const PremiumList = React.memo(function PremiumList({
   onPatchAcquiredAt: (uuid: string, rawValue: string) => void;
 }) {
   return (
-    <div className="surface-inset max-h-80 overflow-y-auto">
+    <ul className="ns-list" aria-label="服务器收购价">
       {clients.map((client) => {
         const entry = costPremiums[client.uuid];
         const detail = detailByUuid.get(client.uuid);
-        const referenceLabel = rateLoading ? "计算中" : remainingValueLabel(detail);
         const canCompute = detail != null && (detail.counted || detail.note === "免费");
+        const blockedHint = canCompute ? undefined : "该节点已忽略或汇率缺失，无法折算剩余价值";
         return (
-          <div
-            key={client.uuid}
-            className="premium-row"
-          >
-            <div className="premium-node">
-              <Flag region={client.region ?? ""} size={13} />
-              <span
-                className="truncate text-body text-primary"
-                title={client.name}
-              >
-                {client.name}
+          <li key={client.uuid} className="ns-row is-stacked">
+            <Flag region={client.region ?? ""} size={18} />
+            <div className="ns-name">
+              <strong title={client.name}>{client.name}</strong>
+              <span title="按账单周期折算的当前剩余价值，不含溢价">
+                剩余价值 {rateLoading ? "计算中" : remainingValueLabel(detail)}
+                {entry && (
+                  <>
+                    {" · "}
+                    <em
+                      data-tone={premiumTone(entry.amount)}
+                      title={
+                        entry.paidCny != null
+                          ? "溢价 = 收购价 − 收购日剩余价值；该折算基准已经固化"
+                          : "旧格式：直接记录的溢价，填写收购价后自动升级"
+                      }
+                    >
+                      溢价 {formatSignedCny(entry.amount)}
+                    </em>
+                  </>
+                )}
               </span>
-              <span
-                className="shrink-0 text-caption text-tertiary"
-                title="该节点当前剩余价值（按账单周期折算，不含溢价）"
-              >
-                {referenceLabel}
-              </span>
-              {entry && (
-                <span
-                  className="shrink-0 text-caption font-medium"
-                  style={{
-                    color: premiumColor(entry.amount),
-                  }}
-                  title={
-                    entry.paidCny != null
-                      ? "溢价 = 收购价 − 收购日剩余价值；该折算基准已经固化"
-                      : "旧格式：直接记录的溢价，填写收购价后自动升级"
-                  }
-                >
-                  溢价 {formatSignedCny(entry.amount)}
-                </span>
-              )}
             </div>
-            <div className="premium-fields">
-              <input
-                type="number"
-                inputMode="decimal"
-                step="any"
-                min="0"
-                value={entry?.paidCny ?? ""}
-                onChange={(event) => {
-                  // 键入 `-`/`e` 等非法中间态时 value 为空串,不能误当"留空即清除"删掉记录。
-                  if (event.target.validity.badInput) {
-                    return;
-                  }
-                  onPatchPaid(client.uuid, event.target.value);
-                }}
-                placeholder="收购价"
-                disabled={!canCompute}
-                aria-label={`${client.name} 的收购价`}
-                title={
-                  canCompute
-                    ? "实际收购价（人民币），留空即清除记录"
-                    : "该节点已忽略或汇率缺失，无法折算剩余价值"
-                }
-                className="surface-inset premium-paid"
-              />
-              <span className="premium-date" data-empty={!entry?.acquiredAt}>
+            <div className="ns-fields" title={blockedHint}>
+              <label className="ns-paid">
+                <span aria-hidden>¥</span>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  step="any"
+                  min="0"
+                  value={entry?.paidCny ?? ""}
+                  onChange={(event) => {
+                    // 键入 `-`/`e` 等非法中间态时 value 为空串,不能误当"留空即清除"删掉记录。
+                    if (event.target.validity.badInput) {
+                      return;
+                    }
+                    onPatchPaid(client.uuid, event.target.value);
+                  }}
+                  placeholder={canCompute ? "收购价" : "无法折算"}
+                  disabled={!canCompute}
+                  aria-label={`${client.name} 的收购价`}
+                />
+              </label>
+              <span
+                className="ns-date"
+                data-empty={!entry?.acquiredAt}
+                data-hint={entry ? "选收购日期" : "先填收购价"}
+              >
                 <input
                   type="date"
                   max={acquiredAtMax}
@@ -122,18 +112,12 @@ export const PremiumList = React.memo(function PremiumList({
                   // 放开输入只会被静默丢弃(受控值弹回旧日期)。
                   disabled={!entry || !canCompute}
                   aria-label={`${client.name} 的收购日期`}
-                  title={
-                    canCompute
-                      ? "收购日期：修改后会按当前价格、周期、到期日和汇率回算该日剩余价值，重新计算并固化溢价"
-                      : "该节点已忽略或汇率缺失，无法折算剩余价值"
-                  }
-                  className="surface-inset"
                 />
               </span>
             </div>
-          </div>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 });

@@ -12,7 +12,7 @@ import { useLatched } from "@/hooks/useLatched";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { usePublicConfig } from "@/features/settings/usePublicConfig";
 import { useSiteMetadata } from "./useSiteMetadata";
-import { useMetricColorsSync } from "@/features/nodes/hooks/useMetricColors";
+import { useDarkDepthSync } from "@/features/nodes/hooks/darkDepth";
 import { useNodeStoreStatus } from "@/hooks/useNode";
 import { useViewMode } from "@/features/nodes/hooks/useViewMode";
 import { cardStyleViewOf } from "@/features/nodes/hooks/useViewStyleSwitch";
@@ -85,7 +85,7 @@ function useHomeViewPreload(isHome: boolean) {
 export function AppShell() {
   useAppearance();
   useSiteMetadata();
-  useMetricColorsSync();
+  useDarkDepthSync();
   useDetailOriginTracker();
   const { isInstance, isHome, isDataRoute, canPullRefresh } = useRouteKind();
   const { access, retry } = useSiteAccess(isDataRoute);

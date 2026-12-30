@@ -1,6 +1,7 @@
 import { flushSync } from "react-dom";
 import { prefersReducedMotion } from "@/utils/mediaQuery";
 import { SCROLL_ANCHOR_ATTR } from "@/utils/scrollAnchor";
+import { fadeAppearance } from "./appearanceFade";
 import "./styles/home-motion.css";
 
 // 只截取可见区域，限制迷你视图下同时分配的快照数量。
@@ -57,6 +58,10 @@ function interrupt(update: () => void): boolean {
 }
 
 export function revealAppearance(current: "light" | "dark", update: () => void) {
+  if (typeof document.startViewTransition !== "function" && !prefersReducedMotion() && !document.hidden) {
+    fadeAppearance(update);
+    return;
+  }
   if (!canTransition()) {
     update();
     return;

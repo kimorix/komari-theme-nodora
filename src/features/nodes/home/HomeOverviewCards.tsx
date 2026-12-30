@@ -159,11 +159,11 @@ function FleetTotals({ bytes }: { bytes: number }) {
   return (
     <>
       <Link to="/traffic">
-        累计 <b>{formatBytes(bytes)}</b>
+        累计<span className="ov-narrow">流量</span> <b>{formatBytes(bytes)}</b>
       </Link>
       {showConnections && (
         <span>
-          连接 <b>{resources.count ? resources.tcp + resources.udp : "—"}</b>
+          连接<span className="ov-narrow">数</span> <b>{resources.count ? resources.tcp + resources.udp : "—"}</b>
         </span>
       )}
     </>
@@ -233,9 +233,14 @@ function FleetResources({ id, regionCount, children }: FleetResourcesProps) {
       <div className="ov-gauges">
         <Gauge
           tone="cpu"
-          label="平均 CPU"
+          label={
+            <>
+              <span className="ov-roomy">平均 </span>CPU
+            </>
+          }
           value={r.count ? r.cpu : null}
           detail={`${r.onlineCores} 核在线`}
+          showDetail
           digits={1}
           alarm={false}
         />
@@ -244,6 +249,7 @@ function FleetResources({ id, regionCount, children }: FleetResourcesProps) {
           label="内存"
           value={percentage(r.ram, r.ramTotal)}
           detail={resourceLabel(r.ram, r.ramTotal)}
+          showDetail
           digits={1}
           alarm={false}
         />
@@ -252,6 +258,7 @@ function FleetResources({ id, regionCount, children }: FleetResourcesProps) {
           label="磁盘"
           value={percentage(r.disk, r.diskTotal)}
           detail={resourceLabel(r.disk, r.diskTotal)}
+          showDetail
           digits={1}
           alarm={false}
         />

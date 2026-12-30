@@ -1,7 +1,7 @@
 import * as React from "react";
 import { clsx } from "clsx";
 import { Unplug, WifiOff } from "lucide-react";
-import { useMetricColorsVersion } from "@/features/nodes/hooks/appliedPalette";
+import { useDarkDepthVersion } from "@/features/nodes/hooks/darkDepth";
 import { latencyInkTone, lossInkTone } from "@/features/nodes/model/metricTone";
 import { HealthBucketTooltip } from "@/features/ping/HealthBucketTooltip";
 import { LatencyBars } from "@/features/ping/LatencyBars";
@@ -149,7 +149,7 @@ function PingCell({
   children,
 }: PingCellProps) {
   const { resolvedAppearance } = usePreferences();
-  const redrawKey = `${resolvedAppearance}:${useMetricColorsVersion()}`;
+  const redrawKey = `${resolvedAppearance}:${useDarkDepthVersion()}`;
   const [index, setIndex] = React.useState<number | null>(null);
   const bucket = index == null ? null : buckets[index];
   const Bars = kind === "latency" ? LatencyBars : QualityBars;
