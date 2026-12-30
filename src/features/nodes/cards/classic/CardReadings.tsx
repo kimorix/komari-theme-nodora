@@ -77,10 +77,14 @@ function RateLine({ rate, up = false }: { rate: ByteRateDisplay | null; up?: boo
   );
 }
 
-/** 有历史记录时画带时间的近 1 小时，否则画本次打开后的实时点。 */
+/** 有历史记录时画带时间的近 1 小时，否则画本次打开后的实时点；加载中只画底线，不拿补零的点冒充走势。 */
 function RateTrend({ model }: { model: ReadyCardModel }) {
   const { node, trafficTrend } = model;
-  const history = React.useContext(RateHistory)[node.uuid];
+  const samples = React.useContext(RateHistory);
+  if (!samples) {
+    return <div className="lp-plot is-idle" aria-hidden />;
+  }
+  const history = samples[node.uuid];
   if (history != null && history.length > 1) {
     return <RatePlot points={history} />;
   }

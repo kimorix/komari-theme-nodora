@@ -12,7 +12,7 @@ import {
 } from "@/features/nodes/model/nodeHealth";
 import type { OfflineDisplay } from "@/features/nodes/model/offlineStatus";
 import { formatCompactCapacity } from "@/features/nodes/model/capacity";
-import { pingRowsOf, worstLoss } from "../shared";
+import { carrierName, pingRowsOf, worstLoss } from "../shared";
 import type { ReadyCardModel } from "../styledReadings";
 
 interface CardIdentityProps {
@@ -82,7 +82,7 @@ export function NodeStatus({ model, offline }: CardIdentityProps) {
     return (
       <span className="nc-status" data-state={state} title={worst?.label}>
         <TriangleAlert size={14} aria-hidden />
-        {describeAlert(reading, hot)}
+        {describeAlert(reading, hot, carrierName(worst?.label ?? ""))}
       </span>
     );
   }

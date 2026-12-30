@@ -100,11 +100,45 @@ function PlotReading({ point, x, up, down, large, timed }: ReadingProps) {
   );
 }
 
+const LARGE_WIDTH = 690;
+const LARGE_HEIGHT = 138;
+
+/** 大图的四条横向虚线。 */
+function GridLines() {
+  return [0, 1 / 3, 2 / 3, 1].map((f) => (
+    <line
+      key={f}
+      y1={f * LARGE_HEIGHT}
+      y2={f * LARGE_HEIGHT}
+      x2={LARGE_WIDTH}
+      stroke="var(--border)"
+      strokeDasharray="3 4"
+      vectorEffect="non-scaling-stroke"
+    />
+  ));
+}
+
+/** 大图加载中：先画出同尺寸的网格，底线上走一道光，曲线到了直接落在原位。 */
+export function RatePlotLoading() {
+  return (
+    <div className="lp-plot is-loading" role="status" aria-label="正在加载流量趋势">
+      <svg
+        viewBox={`0 0 ${LARGE_WIDTH} ${LARGE_HEIGHT}`}
+        preserveAspectRatio="none"
+        aria-hidden
+      >
+        <GridLines />
+      </svg>
+      <span className="lp-plot-sweep" aria-hidden />
+    </div>
+  );
+}
+
 export const RatePlot = React.memo(function RatePlot({ points, end, timed = true }: PlotProps) {
   const { ref, at, setAt, handlers } = usePlotCursor();
   const uid = React.useId();
-  const height = end ? 138 : 38;
-  const width = end ? 690 : 300;
+  const height = end ? LARGE_HEIGHT : 38;
+  const width = end ? LARGE_WIDTH : 300;
   const peak = points.reduce((max, p) => Math.max(max, p.up, p.down), 1);
   const x = (time: number, index: number) =>
     end ? width * (1 - (end - time) / HOUR_MS) : (width * index) / Math.max(1, points.length - 1);
@@ -141,16 +175,7 @@ export const RatePlot = React.memo(function RatePlot({ points, end, timed = true
   return (
     <div ref={ref} className="lp-plot" {...handlers} {...keyboard}>
       <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden>
-        {(end ? [0, 1 / 3, 2 / 3, 1] : [0, 1]).map((f) => (
-          <line
-            key={f}
-            y1={f * height}
-            y2={f * height}
-            x2={width}
-            stroke="var(--border)" strokeDasharray="3 4" opacity={end ? 1 : 0}
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
+        {end && <GridLines />}
         {(["down", "up"] as const).map((key) => {
           const id = uid + key;
           const coordinates = points.map((p, i) => [

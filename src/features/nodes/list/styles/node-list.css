@@ -72,10 +72,14 @@
 .nl .nc-usage > :last-child:not(:first-child) {
   margin-left: 0;
 }
-.nl .nc-ping > div {
+.nl .nc-ping > div:first-child {
   align-items: flex-start;
   flex-direction: column;
   gap: 0;
+}
+.nl .nc-ping > .nc-loss {
+  margin-top: 3px;
+  font-size: 11px;
 }
 .nl .nc-ping > div > span {
   max-width: 100%;

@@ -28,22 +28,12 @@
   align-items: center;
 }
 .hd-brand {
-  min-width: 0;
-  gap: 10px;
+  flex: none;
 }
 .hd-brand svg {
   flex: none;
   width: 26px;
   height: auto;
-}
-.hd-brand h1 {
-  overflow: hidden;
-  font-size: 22px;
-  font-weight: 675;
-  letter-spacing: -0.8px;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .hd-nav {
   height: 100%;
@@ -75,15 +65,52 @@
   inset: auto 0 0;
 }
 .hd-quick {
-  flex: none;
+  min-width: 0;
+  flex: 0 1 auto;
   gap: 4px;
   margin-left: auto;
   color: var(--text-secondary);
 }
+.hd-assets {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: 44px;
+  align-items: center;
+  gap: 7px;
+  margin-right: 8px;
+  padding: 0 14px;
+  border-radius: 8px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.hd-assets:hover {
+  background: var(--hover-bg);
+}
+.hd-assets b {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 580;
+  text-overflow: ellipsis;
+}
+/* 紧接排行时并成一组，用同样的竖线隔开。 */
+.tn.is-header + .hd-quick > .hd-assets {
+  margin-left: -18px;
+}
+.tn.is-header + .hd-quick > .hd-assets::before {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  width: 1px;
+  height: 16px;
+  background: var(--border-strong);
+  content: "";
+}
 .hd-live {
   gap: 7px;
   margin-right: 12px;
-  color: var(--lp-ink);
   font-size: 12px;
   font-weight: 520;
   white-space: nowrap;
@@ -95,7 +122,7 @@
   background: var(--border-strong);
   content: "";
 }
-.hd-live[data-stale="true"],
+.hd-live,
 .hd-warning {
   color: var(--ink-warn);
 }
@@ -106,6 +133,7 @@
 .hd-icon {
   position: relative;
   display: grid;
+  flex: none;
   width: 40px;
   height: 40px;
   border-radius: 8px;
@@ -187,12 +215,6 @@
   right: 0;
   max-width: calc(100vw - 56px);
 }
-.hd-menu .yesterday-top {
-  margin-top: 6px;
-}
-.hd-menu .top-traffic-item {
-  gap: 4px;
-}
 .hd-dialog {
   margin: auto;
   padding: 12px;
@@ -226,9 +248,6 @@
     --bar: 64px;
     gap: 32px;
   }
-  .hd-brand h1 {
-    font-size: 20px;
-  }
   .hd-nav {
     gap: 18px;
   }
@@ -245,7 +264,6 @@
   }
   .hd::after,
   .hd-nav,
-  .hd-live[data-stale="false"],
   .hd-wide {
     display: none;
   }
@@ -255,15 +273,8 @@
   .hd-menu > a.hd-narrow {
     display: flex;
   }
-  .hd-brand {
-    gap: 8px;
-  }
   .hd-brand svg {
     width: 23px;
-  }
-  .hd-brand h1 {
-    font-size: 19px;
-    letter-spacing: -0.65px;
   }
   .hd-live {
     margin-right: 0;
@@ -271,8 +282,18 @@
   .hd-live::after {
     display: none;
   }
+  .hd-assets {
+    margin-right: 0;
+    padding-inline: 8px;
+  }
   .hd-quick {
     gap: 0;
     margin-right: -10px;
+  }
+}
+@media (max-width: 374px) {
+  .hd-assets {
+    gap: 4px;
+    padding-inline: 4px;
   }
 }

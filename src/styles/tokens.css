@@ -77,6 +77,11 @@
     oklch(0.6 0.22 27) 100%
   );
 
+  /* 经典卡片的月流量条：同色系渐变，用量到 75% 换橙、90% 换红。 */
+  --quota-ok: linear-gradient(90deg, #0f7f84, #17a081 60%, #6fcf8f);
+  --quota-warn: linear-gradient(90deg, #c9762b, #ed9b37);
+  --quota-crit: linear-gradient(90deg, #d9643a, #e45962);
+
   --status-success: #17a081;
   --status-warning: #ed9b37;
   --status-error: #c93a46;
@@ -204,6 +209,10 @@
   --progress-network: #57ab5a;
   --progress-load: #e275ad;
   /* --traffic-heat-spectrum 不重定义,继承 :root 的 OKLCH heat 曲线(dark 轨道上同样清晰)。 */
+
+  --quota-ok: linear-gradient(90deg, #23938f, #48d4b4 60%, #9cf0b4);
+  --quota-warn: linear-gradient(90deg, #c9762b, #f4b45a);
+  --quota-crit: linear-gradient(90deg, #d9643a, #fa777e);
 
   --status-success: #48d4b4;
   --status-warning: #f4b45a;

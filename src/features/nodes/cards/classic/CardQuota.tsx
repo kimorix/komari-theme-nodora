@@ -12,10 +12,17 @@ interface CardQuotaProps {
   model: ReadyCardModel;
   /** 已用量当按钮：点开今日 / 昨日的分时统计。 */
   withPopover: boolean;
+  /** 在剩余量后面写几天后重置；别处已有重置日时不用。 */
+  showReset?: boolean;
 }
 
 /** 当期流量：已用 / 上限、剩余与进度条；children 是条下面的补充读数。 */
-export function CardQuota({ model, withPopover, children }: PropsWithChildren<CardQuotaProps>) {
+export function CardQuota({
+  model,
+  withPopover,
+  showReset = false,
+  children,
+}: PropsWithChildren<CardQuotaProps>) {
   const { node, traffic, trafficReset, monthly, isOffline } = model;
   const { used, limit: rawLimit } = quotaParts(traffic);
   const limit = rawLimit.replace(TRAILING_ZEROS, "");
@@ -49,6 +56,7 @@ export function CardQuota({ model, withPopover, children }: PropsWithChildren<Ca
         )}
         <span>
           剩余 <b>{traffic.remainingLabel}</b>
+          {showReset && trafficReset && <span className="nc-reset">{trafficReset.label}</span>}
         </span>
       </div>
       <i

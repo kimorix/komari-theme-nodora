@@ -74,16 +74,6 @@
   transform: scale(0.94);
 }
 
-/* 实时最忙入口:仪表盘图标用香槟金描边(流量统计已用柱状图语义,这里不用柱状图)。
-   浅色版用深金保证对比度,深色版用设计稿的香槟金。 */
-.overview-card-action.busiest-trigger {
-  color: #8a5a12;
-}
-
-:root[data-appearance="dark"] .overview-card-action.busiest-trigger {
-  color: #d8bc82;
-}
-
 /* 续费提醒复用资产入口，不另占首页内容流。平时只露一个轻量角标，弹层覆盖展开，
    因此不会把概览、筛选或节点卡向下推。 */
 .renewal-reminder {

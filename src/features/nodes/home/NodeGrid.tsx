@@ -4,7 +4,7 @@ import { formatCnyMoney } from "@/features/billing/cost";
 import { HOME_SORT_NATURAL_DIRECTION } from "@/features/nodes/filters/homeSort";
 import { useHomeSort } from "@/features/nodes/filters/useHomeSort";
 import { useCardStyle } from "@/features/nodes/hooks/useCardStyle";
-import { EMPTY_RATES, RateHistory, useRateHistory } from "@/features/nodes/hooks/useDashboard";
+import { RateHistory, rateSamples, useRateHistory } from "@/features/nodes/hooks/useDashboard";
 import { useHomeNodeOrder } from "@/features/nodes/hooks/useHomeNodeOrder";
 import { NodeHealthContext, useNodeHealth } from "@/features/nodes/hooks/useNodeHealth";
 import { useViewMode } from "@/features/nodes/hooks/useViewMode";
@@ -25,13 +25,12 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useNodeStoreStatus } from "@/hooks/useNode";
 import { runWhenIdle } from "@/utils/idle";
 import { COMPACT_TOOLBAR_QUERY, MOBILE_VIEWPORT_QUERY } from "@/utils/mediaQuery";
-import { BusiestPopover } from "./BusiestPopover";
 import { HomeFilterBar } from "./HomeFilterBar";
 import { HomeNodeView } from "./HomeNodeView";
 import { HomeOverviewCards } from "./HomeOverviewCards";
 import { HomeFilterEmpty, HomeLoading, HomeNoNodes } from "./HomeStates";
 import { NodeListLoadError } from "./NodeListLoadError";
-import { YesterdayTopNode } from "./YesterdayTopNode";
+import { TopNodes } from "./TopNodes";
 import { homeGridLayout } from "./homeGridLayout";
 import { preloadAllHomeViews } from "./homeViews";
 import { useHomeCosts } from "./useHomeCosts";
@@ -49,7 +48,7 @@ function useStableUuids(nodes: { uuid: string }[]): string[] {
   return React.useMemo(() => (key ? key.split(UUID_KEY_SEPARATOR) : []), [key]);
 }
 
-/** 当日上行 + 下行；与详情页、昨日最多轮播共用同一份“summary”查询，不新增请求。 */
+/** 当日上行 + 下行；与详情页、用量排行共用同一份“summary”查询，不新增请求。 */
 function useTodayTrafficByUuid(uuids: string[], now: number) {
   const { data } = useTodayTrafficStats(uuids, now, "summary");
   const rows = data?.rows;
@@ -60,6 +59,11 @@ function useTodayTrafficByUuid(uuids: string[], now: number) {
       ),
     [rows],
   );
+}
+
+/** 汇率还没到或读取失败时先写“—”，入口照常可点。 */
+function assetsLabel(remainingCny: number | null): string {
+  return remainingCny == null ? "—" : formatCnyMoney(remainingCny);
 }
 
 interface NodeGridProps {
@@ -119,7 +123,6 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
 
   const showOverview = settings.isReady && settings.showHomeOverview;
   const history = useRateHistory(trafficUuids, hydrated);
-  const samples = history.data?.samples ?? EMPTY_RATES;
   const warmTrafficPage = React.useCallback(() => {
     void preloadTodayTrafficStats(queryClient, trafficUuids, Date.now());
   }, [queryClient, trafficUuids]);
@@ -132,10 +135,13 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
     );
   }
 
+  const topNodes = (placement: "header" | "toolbar") =>
+    hasNodes && <TopNodes nodes={nodes.topNodeSources} placement={placement} />;
+
   return (
     <>
       <HomeHeader
-        assets={costs.showAssets}
+        assets={costs.showAssets ? assetsLabel(costs.remainingCny) : null}
         warm={warmTrafficPage}
         alerts={
           <HomeAlerts
@@ -143,13 +149,14 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
             renewalNodes={costs.costsVisible ? renewalNodes : EMPTY_RENEWAL_NODES}
           />
         }
+        highlights={!compactToolbar && topNodes("header")}
       >
-        <HomeMenuItems
-          showAssets={costs.showAssets}
-          remainingCny={costs.remainingCny}
-          renewalNodes={renewalNodes}
-          topNodeSources={hasNodes ? nodes.topNodeSources : null}
-        />
+        {costs.showAssets && (
+          <div className="hd-menu-line">
+            资产与续费
+            <RenewalReminder nodes={renewalNodes} />
+          </div>
+        )}
       </HomeHeader>
       {showOverview && hasNodes && (
         <HomeOverviewCards
@@ -175,6 +182,7 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
             overviewVisible={showOverview}
             compact={compactToolbar}
             isMobile={isMobile}
+            highlights={compactToolbar && topNodes("toolbar")}
           />
           {shownHiddenCount > 0 && (
             <div className="home-hidden-notice" role="status">
@@ -182,7 +190,7 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
             </div>
           )}
           <NodeHealthContext.Provider value={verdicts}>
-            <RateHistory.Provider value={samples}>
+            <RateHistory.Provider value={rateSamples(history)}>
               <HomeNodeView
                 uuids={orderedUuids}
                 mode={mode}
@@ -200,37 +208,6 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
               />
             </RateHistory.Provider>
           </NodeHealthContext.Provider>
-        </>
-      )}
-    </>
-  );
-}
-
-interface HomeMenuItemsProps {
-  showAssets: boolean;
-  remainingCny: number | null;
-  renewalNodes: RenewalReminderSource[];
-  /** 没有节点时传 null，流量排行类条目不出现。 */
-  topNodeSources: React.ComponentProps<typeof YesterdayTopNode>["nodes"] | null;
-}
-
-/** “更多操作”菜单里随数据变化的条目。 */
-function HomeMenuItems(props: HomeMenuItemsProps) {
-  const { showAssets, remainingCny, renewalNodes, topNodeSources } = props;
-  return (
-    <>
-      {showAssets && (
-        <div className="hd-menu-line">
-          资产概览 {remainingCny == null ? "—" : formatCnyMoney(remainingCny)}
-          <RenewalReminder nodes={renewalNodes} />
-        </div>
-      )}
-      {topNodeSources && (
-        <>
-          <div className="hd-menu-line">
-            实时最忙 <BusiestPopover />
-          </div>
-          <YesterdayTopNode nodes={topNodeSources} />
         </>
       )}
     </>

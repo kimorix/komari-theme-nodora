@@ -52,10 +52,14 @@ export function sameVerdict(a: HealthVerdict | undefined, b: HealthVerdict | und
   return a?.state === b?.state && a?.hot.join() === b?.hot.join();
 }
 
-/** 告警原因：丢包优先，其次是正在告警的资源里占用最高的一项。 */
-export function describeAlert(reading: HealthReading, hot: HealthVerdict["hot"]): string {
+/** 告警原因：丢包优先，其次是正在告警的资源里占用最高的一项。carrier 是丢包最重的线路，认不出时不写。 */
+export function describeAlert(
+  reading: HealthReading,
+  hot: HealthVerdict["hot"],
+  carrier = "",
+): string {
   if (isLossy(reading.loss)) {
-    return `丢包 ${reading.loss.toFixed(1)}%`;
+    return `${carrier}丢包 ${reading.loss.toFixed(1)}%`;
   }
   const worst = (hot.length > 0 ? hot : RESOURCE_KEYS).reduce((top, key) =>
     reading[key] > reading[top] ? key : top,

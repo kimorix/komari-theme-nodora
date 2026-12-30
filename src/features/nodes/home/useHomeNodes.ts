@@ -13,7 +13,7 @@ import { resolvePeriodTraffic } from "@/features/traffic/model/trafficBaseline";
 import { getTrafficResetDisplay } from "@/features/traffic/model/trafficReset";
 import { useHomeNodeSummaries, useNodeOnlineSummaries } from "@/hooks/useNode";
 import type { HomeOverview } from "./HomeOverviewCards";
-import type { YesterdayTopNodeSource } from "./YesterdayTopNode";
+import type { TopNodeSource } from "./useTopTraffic";
 
 /**
  * 首页用到的节点数据。摘要不含名称，统一按完整 meta 得出的可见节点来过滤，
@@ -76,8 +76,8 @@ export function useHomeNodes(now: number) {
     [visibleMeta],
   );
 
-  // “昨日用量最多”的名称与地区只依赖静态 meta，不随 2 秒实时流量跳动重算。
-  const topNodeSources = React.useMemo<YesterdayTopNodeSource[]>(
+  // 用量排行的名称与地区只依赖静态 meta，不随 2 秒实时流量跳动重算。
+  const topNodeSources = React.useMemo<TopNodeSource[]>(
     () =>
       visibleMeta.map((meta) => ({
         uuid: meta.uuid,

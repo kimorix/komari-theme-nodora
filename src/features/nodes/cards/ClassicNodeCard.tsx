@@ -43,7 +43,7 @@ export const ClassicNodeCard = React.memo(function ClassicNodeCard({
       {large && <CardNotes model={model} />}
       <CardMeters model={model} />
       <CardRates model={model} offline={offline} />
-      <CardQuota model={model} withPopover={showTodayTraffic}>
+      <CardQuota model={model} withPopover={showTodayTraffic} showReset={!large}>
         <DailyUsage
           today={showTodayTraffic ? todayLabel : null}
           yesterday={showTodayTraffic ? yesterdayUsage(yesterday) : null}

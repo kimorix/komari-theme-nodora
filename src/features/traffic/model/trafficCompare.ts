@@ -72,7 +72,7 @@ export function describeTrafficCompare(
   return `${base}：较昨日 ${formatTrafficCompare(result)}`;
 }
 
-interface DayTrafficEntry extends NodeTrafficTotals {
+export interface DayTrafficEntry extends NodeTrafficTotals {
   hasSamples: boolean;
   incomplete?: boolean;
 }

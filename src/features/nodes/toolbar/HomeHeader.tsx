@@ -2,7 +2,6 @@ import * as React from "react";
 import type { PropsWithChildren, ReactNode } from "react";
 import { Link } from "react-router";
 import {
-  Activity,
   ChartColumn,
   Eye,
   LogIn,
@@ -13,7 +12,6 @@ import {
   SlidersHorizontal,
   Sun,
   TriangleAlert,
-  WalletCards,
 } from "lucide-react";
 import { useDisclosure } from "@/features/nodes/hooks/useDisclosure";
 import { useShowHiddenNodes } from "@/features/nodes/hooks/useShowHiddenNodes";
@@ -32,19 +30,23 @@ import "@/features/nodes/home/styles/home-header.css";
 const STALE_FAILURES = 2;
 
 interface HomeHeaderProps {
-  assets: boolean;
+  /** 资产剩余价值，如“¥ 1,234.00”；费用不公开时为 null，不出现入口。 */
+  assets: string | null;
   /** 指到“流量统计”时预取数据。 */
   warm: () => void;
   /** 铃铛：离线、流量与到期提醒；没有事项时不占位。 */
   alerts?: ReactNode;
+  /** 导航右侧的实时最忙与昨日最多；放不下的窄屏由工具行显示。 */
+  highlights?: ReactNode;
 }
 
-/** 首页顶栏：站名、主导航、同步状态、明暗、提醒与更多操作。 */
+/** 首页顶栏：标志、主导航、用量排行、同步异常、明暗、提醒与更多操作。 */
 export function HomeHeader({
   children,
   assets,
   warm,
   alerts,
+  highlights,
 }: PropsWithChildren<HomeHeaderProps>) {
   const { data: config } = usePublicConfig();
   const { failureStreak, nodeInfoError } = useNodeStoreStatus();
@@ -54,7 +56,8 @@ export function HomeHeader({
       <header className="hd">
         <div className="hd-brand">
           <Logo />
-          <h1>{config?.sitename?.trim() || "Nodora"}</h1>
+          {/* 站名不显示，只留给读屏；标签页标题仍用站名。 */}
+          <h1 className="sr-only">{config?.sitename?.trim() || "Nodora"}</h1>
         </div>
         <nav className="hd-nav" aria-label="主导航">
           <Link to="/" aria-current="page">
@@ -63,16 +66,23 @@ export function HomeHeader({
           <Link to="/traffic" onPointerEnter={warm} onFocus={warm}>
             流量统计
           </Link>
-          {assets && <Link to="/assets">资产</Link>}
         </nav>
+        {highlights}
         <div className="hd-quick">
-          <span className="hd-live" data-stale={stale}>
-            {stale ? <TriangleAlert size={16} aria-hidden /> : <Activity size={16} aria-hidden />}
-            {stale ? "同步异常" : "实时同步"}
-          </span>
+          {assets && (
+            <Link className="hd-assets" to="/assets" title="剩余价值合计，点击查看资产页">
+              资产 <b className="tabular">{assets}</b>
+            </Link>
+          )}
+          {stale && (
+            <span className="hd-live">
+              <TriangleAlert size={16} aria-hidden />
+              同步异常
+            </span>
+          )}
           <AppearanceButton />
           {alerts}
-          <MoreMenu assets={assets}>{children}</MoreMenu>
+          <MoreMenu>{children}</MoreMenu>
         </div>
       </header>
       {stale && !nodeInfoError && (
@@ -113,14 +123,14 @@ function AppearanceButton() {
   );
 }
 
-function MoreMenu({ assets, children }: PropsWithChildren<{ assets: boolean }>) {
+function MoreMenu({ children }: PropsWithChildren) {
   const { data: me } = useAuth();
   const settings = useThemeSettings();
   const admin = useAdminEntryPath();
   const hidden = useHiddenNodeUuids();
   const { showHidden, toggleShowHidden } = useShowHiddenNodes();
   const [palette, setPalette] = React.useState(false);
-  // 内容首次展开才挂载：里面的用量统计会发请求。
+  // 内容首次展开才挂载。
   const [visited, setVisited] = React.useState(false);
   const menu = useDisclosure();
   const loggedIn = !!me?.logged_in;
@@ -154,12 +164,6 @@ function MoreMenu({ assets, children }: PropsWithChildren<{ assets: boolean }>) 
             <ChartColumn size={17} aria-hidden />
             流量统计
           </Link>
-          {assets && (
-            <Link className="hd-narrow" to="/assets">
-              <WalletCards size={17} aria-hidden />
-              资产
-            </Link>
-          )}
           {loggedIn && (
             <Link to="/?view=theme-manage">
               <Settings2 size={17} aria-hidden />

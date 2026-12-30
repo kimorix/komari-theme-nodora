@@ -11,7 +11,7 @@ import { CardQuota } from "@/features/nodes/cards/classic/CardQuota";
 import { CardMeters, CardRates } from "@/features/nodes/cards/classic/CardReadings";
 import { useStyledCard } from "@/features/nodes/cards/shared";
 import type { ReadyCardModel } from "@/features/nodes/cards/styledReadings";
-import { EMPTY_RATES, RateHistory, useRateHistory } from "@/features/nodes/hooks/useDashboard";
+import { RateHistory, rateSamples, useRateHistory } from "@/features/nodes/hooks/useDashboard";
 import { formatCompactCapacity } from "@/features/nodes/model/capacity";
 import { useHomepagePingOverview } from "@/features/ping/usePingOverview";
 import { canViewCosts } from "@/features/settings/themeSettings";
@@ -113,7 +113,7 @@ function MobileSummary({ uuid, children }: { uuid: string; children: ReactNode }
       </dl>
       <CardMeters model={model} />
       <SectionTitle title="实时流量" note="近 1 小时" />
-      <RateHistory.Provider value={history.data?.samples ?? EMPTY_RATES}>
+      <RateHistory.Provider value={rateSamples(history)}>
         <CardRates model={model} offline={offline} />
       </RateHistory.Provider>
       <SectionTitle title="线路延迟" />

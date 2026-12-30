@@ -6,7 +6,7 @@ import { latencyInkTone, lossInkTone } from "@/features/nodes/model/metricTone";
 import { HealthBucketTooltip } from "@/features/ping/HealthBucketTooltip";
 import { LatencyBars } from "@/features/ping/LatencyBars";
 import { formatHealthBucketTooltip } from "@/features/ping/pingBucketText";
-import { describeLine, describeMissing } from "@/features/ping/pingLineText";
+import { describeLine, describeMissing, formatMetric } from "@/features/ping/pingLineText";
 import { HOMEPAGE_MULTI_PING_TASK_COUNT } from "@/features/ping/pingTasks";
 import { QualityBars } from "@/features/ping/QualityBars";
 import { usePreferences } from "@/hooks/usePreferences";
@@ -22,8 +22,6 @@ import {
 import type { ReadyCardModel } from "../styledReadings";
 
 const BAR_HEIGHT = 9;
-/** 丢包到这个比例，延迟数字用提醒色；具体丢包率在标题提示与状态文字里。 */
-const LOUD_LOSS_PCT = 1;
 
 /** 线路延迟：配了三网时三列，否则是单条线路的延迟与丢包。 */
 export function CardPings({ model }: { model: ReadyCardModel }) {
@@ -38,7 +36,7 @@ export function CardPings({ model }: { model: ReadyCardModel }) {
   const lines = model.homepagePingLines;
   if (lines.length === HOMEPAGE_MULTI_PING_TASK_COUNT) {
     return (
-      <div className="nc-pings" role="group" aria-label="三网延迟">
+      <div className="nc-pings" role="group" aria-label="三网延迟与丢包">
         {lines.map((line) => (
           <CarrierCell key={line.taskId} line={line} />
         ))}
@@ -62,7 +60,6 @@ function PingNote({ children }: { children: React.ReactNode }) {
 
 const CarrierCell = React.memo(function CarrierCell({ line }: { line: HomepagePingDisplayLine }) {
   const { lastValue, loss } = line;
-  const lossy = loss != null && loss >= LOUD_LOSS_PCT;
   const missing =
     line.isAssigned === false ? "未绑定" : describeMissing(line.loadState, "full", "无样本");
   return (
@@ -71,11 +68,21 @@ const CarrierCell = React.memo(function CarrierCell({ line }: { line: HomepagePi
       label={line.taskName}
       value={lastValue == null ? null : String(Math.round(lastValue))}
       unit="ms"
-      missing={missing}
-      loud={lossy || (lastValue != null && latencyInkTone(lastValue) !== "ok")}
+      missing="—"
+      loud={lastValue != null && latencyInkTone(lastValue) !== "ok"}
       buckets={line.buckets}
       title={describeLine(line)}
-    />
+    >
+      <div className="nc-loss" data-tone={lossInkTone(loss)}>
+        {loss == null ? (
+          missing
+        ) : (
+          <>
+            丢包 <b>{formatMetric(loss, "loss")}%</b>
+          </>
+        )}
+      </div>
+    </PingCell>
   );
 });
 
@@ -120,11 +127,13 @@ interface PingCellProps {
   unit: string;
   /** 没有数值时的说明。 */
   missing: string;
-  /** 偏高或有丢包：数字用提醒色。 */
+  /** 偏高：数字用提醒色。 */
   loud: boolean;
   buckets: PingOverviewBucket[];
   title?: string;
   keyboardAccessible?: boolean;
+  /** 历史条下面的补充读数。 */
+  children?: React.ReactNode;
 }
 
 function PingCell({
@@ -137,6 +146,7 @@ function PingCell({
   buckets,
   title,
   keyboardAccessible,
+  children,
 }: PingCellProps) {
   const { resolvedAppearance } = usePreferences();
   const redrawKey = `${resolvedAppearance}:${useMetricColorsVersion()}`;
@@ -166,6 +176,7 @@ function PingCell({
           count={buckets.length}
         />
       </span>
+      {children}
     </div>
   );
 }
