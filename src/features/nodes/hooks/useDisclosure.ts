@@ -29,6 +29,7 @@ export function useDisclosure() {
     document.addEventListener("focusin", dismiss);
     document.addEventListener("keydown", escape);
     return () => {
+      el.open = false;
       document.removeEventListener("pointerdown", dismiss);
       document.removeEventListener("focusin", dismiss);
       document.removeEventListener("keydown", escape);

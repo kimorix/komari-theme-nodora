@@ -176,6 +176,22 @@
   @keyframes nodora-meter {
     from { transform: scaleX(0); }
   }
+  /* 首页藏起来再显示时浏览器会重播 CSS 动画；回到首页时内容直接就位。 */
+  .home-dashboard[data-revisited] .ov-ring::after,
+  .home-dashboard[data-revisited] .gauge > i::before,
+  .home-dashboard[data-revisited] .home-search.is-collapsible,
+  .home-dashboard[data-revisited] .home-search-cancel,
+  .home-dashboard[data-revisited] .tn-reading[data-live="true"] :is(b, .tabular) {
+    animation: none;
+  }
+  .home-dashboard[data-revisited] .ov-ring circle { animation-name: none; }
+  .home-dashboard[data-revisited] .ov-ring [data-picking="false"] circle:is([data-state="alert"], [data-state="offline"]) {
+    animation-name: none, ov-ring-breathe;
+  }
+  /* 图标只在真的切换明暗时转。 */
+  :root:not([data-home-motion="theme"]) .home-dashboard[data-revisited] .hd-icon > :is(.lucide-moon, .lucide-sun) {
+    animation: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {

@@ -21,6 +21,7 @@ import {
   useTodayTrafficStats,
 } from "@/features/traffic/hooks/useTodayTrafficStats";
 import { useHourlyClock } from "@/hooks/useClock";
+import { useLatched } from "@/hooks/useLatched";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useNodeStoreStatus } from "@/hooks/useNode";
 import { runWhenIdle } from "@/utils/idle";
@@ -76,7 +77,9 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
   const now = useHourlyClock();
   const queryClient = useQueryClient();
   const settings = useThemeSettings();
-  const { hydrated, nodeInfoError } = useNodeStoreStatus();
+  const { hydrated: storeReady, nodeInfoError } = useNodeStoreStatus();
+  // 从别的页面回来时仓库正在重新启动，先用留着的数据，不退回骨架屏。
+  const hydrated = useLatched(storeReady);
   const { mode } = useViewMode();
   const { styleFor } = useCardStyle();
   const styleView = cardStyleViewOf(mode);

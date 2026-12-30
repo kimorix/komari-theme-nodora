@@ -7,6 +7,7 @@ import { NodeStatus } from "@/features/nodes/cards/classic/CardIdentity";
 import { useNodeCardModel } from "@/features/nodes/hooks/useNodeCardModel";
 import { useOfflineDisplay } from "@/features/nodes/hooks/useOfflineDisplay";
 import { arcAt, firstArcToShow, ringArcs, type RingArc } from "@/features/nodes/model/healthRing";
+import { useResetOnHide } from "@/hooks/useResetOnHide";
 import type { NodeHealth } from "@/features/nodes/model/nodeHealth";
 import "@/features/nodes/cards/styles/classic-card.css";
 import "@/features/nodes/home/styles/health-ring.css";
@@ -35,6 +36,7 @@ function pointerAngle(event: React.MouseEvent<HTMLElement>): number {
 function usePickedArc(arcs: readonly RingArc[]) {
   const [key, setKey] = React.useState<string | null>(null);
   const rootRef = React.useRef<HTMLDivElement>(null);
+  useResetOnHide(React.useCallback(() => setKey(null), []));
   const index = arcs.findIndex((arc) => arc.key === key);
   const open = index >= 0;
   React.useEffect(() => {

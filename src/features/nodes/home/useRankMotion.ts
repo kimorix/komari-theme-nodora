@@ -61,6 +61,8 @@ function relayPath(svg: SVGSVGElement, uuid: string) {
 export function useRankRelay(open: boolean, uuid?: string) {
   const ref = React.useRef<SVGSVGElement>(null);
   const wasOpen = React.useRef(false);
+  // 离开首页时榜单会一并收起，不算用户主动收起，回来不播放。
+  React.useLayoutEffect(() => () => { wasOpen.current = false; }, []);
   React.useLayoutEffect(() => {
     const closed = wasOpen.current && !open;
     wasOpen.current = open;

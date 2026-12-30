@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useResetOnHide } from "./useResetOnHide";
 
 /** 鼠标停留这么久才展开，只是路过时不闪。 */
 const OPEN_DELAY_MS = 100;
@@ -24,7 +25,7 @@ export function useHoverCard<Root extends HTMLElement>() {
     setOpen(next);
   }, []);
 
-  React.useEffect(() => () => window.clearTimeout(timerRef.current), []);
+  useResetOnHide(React.useCallback(() => show(false), [show]));
 
   React.useEffect(() => {
     if (!open) {

@@ -8,6 +8,7 @@ import { preloadHomeView } from "@/features/nodes/home/homeViews";
 import { useAppearance } from "@/hooks/useAppearance";
 import { useAuth } from "@/hooks/useAuth";
 import { useCardStyle } from "@/features/nodes/hooks/useCardStyle";
+import { useLatched } from "@/hooks/useLatched";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { usePublicConfig } from "@/features/settings/usePublicConfig";
 import { useSiteMetadata } from "./useSiteMetadata";
@@ -16,6 +17,7 @@ import { useNodeStoreStatus } from "@/hooks/useNode";
 import { useViewMode } from "@/features/nodes/hooks/useViewMode";
 import { cardStyleViewOf } from "@/features/nodes/hooks/useViewStyleSwitch";
 import { COMPACT_TOOLBAR_QUERY } from "@/utils/mediaQuery";
+import { HomeKeepAlive } from "./HomeKeepAlive";
 import { PwaPullToRefresh } from "./PwaPullToRefresh";
 import { useDetailOriginTracker } from "@/features/instance/detailOrigin";
 
@@ -90,7 +92,9 @@ export function AppShell() {
   useHomeViewPreload(isHome);
   const canHydrateHome = isHome && access === "granted";
   const nodeStore = useNodeStoreStatus(canHydrateHome);
-  const isWaitingForNodes = canHydrateHome && !nodeStore.hydrated && !nodeStore.nodeInfoError;
+  // 离开首页后节点仓库会停用并清掉就绪标记，数据还在：回来直接显示上次的内容，不再等一轮。
+  const nodesSeen = useLatched(nodeStore.hydrated);
+  const isWaitingForNodes = canHydrateHome && !nodesSeen && !nodeStore.nodeInfoError;
 
   return (
     <div className="relative flex min-h-screen flex-col">
@@ -103,6 +107,7 @@ export function AppShell() {
           <ShellContent
             access={isWaitingForNodes ? "checking" : access}
             isInstance={isInstance}
+            isHome={isHome}
             onRetry={retry}
           />
         </div>
@@ -114,10 +119,11 @@ export function AppShell() {
 interface ShellContentProps {
   access: SiteAccess;
   isInstance: boolean;
+  isHome: boolean;
   onRetry: () => void;
 }
 
-function ShellContent({ access, isInstance, onRetry }: ShellContentProps) {
+function ShellContent({ access, isInstance, isHome, onRetry }: ShellContentProps) {
   if (access === "error") {
     return <AccessError onRetry={onRetry} />;
   }
@@ -125,7 +131,12 @@ function ShellContent({ access, isInstance, onRetry }: ShellContentProps) {
     return <PrivateSiteGate />;
   }
   if (access === "granted") {
-    return <Outlet />;
+    return (
+      <>
+        <HomeKeepAlive active={isHome} />
+        <Outlet />
+      </>
+    );
   }
   return isInstance ? (
     <InstanceSkeleton />

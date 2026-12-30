@@ -272,7 +272,8 @@
   .hd {
     --bar: 60px;
     gap: 8px;
-    border-image: none;
+    /* 手机不画底色，让画布淡光透上来。别写 border-image: none，打包压缩后会变成空值而失效。 */
+    --fill: transparent;
   }
   .hd::after,
   .hd-nav,

@@ -2,6 +2,7 @@ import * as React from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { clsx } from "clsx";
+import { useResetOnHide } from "@/hooks/useResetOnHide";
 import { computePopoverPosition } from "@/utils/popoverPosition";
 
 /**
@@ -40,6 +41,7 @@ export function NodePopover({
   const popoverId = React.useId();
 
   const close = React.useCallback(() => setOpen(false), []);
+  useResetOnHide(close);
   const toggle = React.useCallback(() => setOpen((prev) => !prev), []);
 
   // 触发按钮暴露展开状态：aria-expanded / aria-haspopup / aria-controls 挂在真正的
