@@ -23,16 +23,15 @@ function transition(kind: string, update: () => void, cleanup: () => void, ready
   void animation.finished.then(finish, finish);
 }
 
-export function revealAppearance(button: HTMLElement, update: () => void) {
+export function revealAppearance(current: "light" | "dark", update: () => void) {
   if (!canTransition()) {
     update();
     return;
   }
-  const box = button.getBoundingClientRect();
-  const x = box.left + box.width / 2;
-  const y = box.top + box.height / 2;
-  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  document.documentElement.style.setProperty("--wave-origin", `${x}px ${y}px`);
+  // 依据切换前实际显示的配色选择对角起点，跟随系统时也保持同一方向。
+  const origin = current === "dark" ? "100% 0%" : "0% 100%";
+  const radius = Math.hypot(innerWidth, innerHeight);
+  document.documentElement.style.setProperty("--wave-origin", origin);
   document.documentElement.style.setProperty("--wave-radius", `${Math.ceil(radius)}px`);
   transition("theme", () => flushSync(update), () => {
     document.documentElement.style.removeProperty("--wave-origin");

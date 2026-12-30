@@ -114,7 +114,7 @@ function AppearanceButton() {
       className="hd-icon"
       aria-label={label}
       title={label}
-      onClick={(event) => revealAppearance(event.currentTarget, () => {
+      onClick={() => revealAppearance(resolvedAppearance, () => {
         setAppearance(getNextAppearance(appearance, resolvedAppearance));
       })}
     >
