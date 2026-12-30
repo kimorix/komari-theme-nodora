@@ -1,49 +1,41 @@
 import * as React from "react";
-import { TriangleAlert } from "lucide-react";
-import type {
-  BooleanDraftKey,
-} from "./model";
+import type { ReactNode } from "react";
+import type { BooleanDraftKey } from "./model";
 
-// 统一的「标题 + 说明 + 开关」行。memo + 稳定的 patch 引用:编辑无关字段的击键不再重渲这些行。
-export const ToggleRow = React.memo(function ToggleRow({
-  field,
-  title,
-  desc,
-  checked,
-  onPatch,
-  warning,
-}: {
+interface SwitchRowProps {
+  title: string;
+  desc?: ReactNode;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}
+
+/** 标题 + 说明 + 开关，整行可点。 */
+export function SwitchRow({ title, desc, checked, onChange }: SwitchRowProps) {
+  return (
+    <label className="tm-switch">
+      <span>
+        <span className="tm-switch-title">{title}</span>
+        {desc && <span className="tm-switch-desc">{desc}</span>}
+      </span>
+      <input
+        type="checkbox"
+        className="tm-toggle"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+    </label>
+  );
+}
+
+interface ToggleRowProps {
   field: BooleanDraftKey;
   title: string;
   desc: string;
   checked: boolean;
   onPatch: (key: BooleanDraftKey, value: boolean) => void;
-  /** 琥珀色警示说明：用于会影响访客判断的设置（如模拟数据）。 */
-  warning?: string;
-}) {
-  const warningId = React.useId();
-  return (
-    <label
-      className="surface-inset flex items-center justify-between gap-3 px-4 py-3"
-      data-warning={warning && (checked ? "active" : "idle")}
-    >
-      <span className="min-w-0">
-        <span className="block text-body font-medium text-primary">{title}</span>
-        <span className="mt-1 block text-caption text-tertiary">{desc}</span>
-        {warning && (
-          <span id={warningId} className="theme-manage-toggle-warning" role="note">
-            <TriangleAlert size={13} strokeWidth={2.2} aria-hidden />
-            <span>{warning}</span>
-          </span>
-        )}
-      </span>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onPatch(field, event.target.checked)}
-        aria-describedby={warning ? warningId : undefined}
-        className="h-4 w-4 shrink-0 accent-brand"
-      />
-    </label>
-  );
+}
+
+/** 对应一项布尔设置的开关。memo + 稳定的 onPatch：编辑无关字段时不重渲这些行。 */
+export const ToggleRow = React.memo(function ToggleRow({ field, onPatch, ...row }: ToggleRowProps) {
+  return <SwitchRow {...row} onChange={(value) => onPatch(field, value)} />;
 });

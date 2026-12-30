@@ -16,6 +16,9 @@ function getCachedResolvedThemeSettings(raw: RawThemeSettings): ResolvedThemeSet
   return cachedResolvedThemeSettings;
 }
 
+/** 设置页的卡片预览用：子树里改读这份还没保存的设置。 */
+export const ThemeSettingsPreview = React.createContext<ResolvedThemeSettings | null>(null);
+
 type ThemeSettingsState = ResolvedThemeSettings & {
   /**
    * 服务端 config 到达后为 true。config 请求失败时它也会变 true，
@@ -27,16 +30,17 @@ type ThemeSettingsState = ResolvedThemeSettings & {
 };
 
 export function useThemeSettings(): ThemeSettingsState {
+  const preview = React.useContext(ThemeSettingsPreview);
   const { data: config, isError, isLoading } = usePublicConfig();
   const hasConfig = config != null;
   const isReady = hasConfig || isError;
   return React.useMemo(
     () => ({
-      ...getCachedResolvedThemeSettings(config?.theme_settings),
+      ...(preview ?? getCachedResolvedThemeSettings(config?.theme_settings)),
       isReady,
       isLoading: isLoading && !hasConfig,
       isError,
     }),
-    [config?.theme_settings, hasConfig, isError, isLoading, isReady],
+    [preview, config?.theme_settings, hasConfig, isError, isLoading, isReady],
   );
 }

@@ -1,193 +1,293 @@
-import type { ReactNode } from "react";
+import * as React from "react";
 import { Link } from "react-router";
-import { ChevronRight } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Ban,
+  ChevronDown,
+  ChevronRight,
+  CircleCheck,
+  TriangleAlert,
+  type LucideIcon,
+} from "lucide-react";
+import { RatePlot } from "@/features/charts/RatePlot";
+import type { HomeStatusFilter } from "@/features/nodes/filters/homeFilters";
 import { useResources, type useRateHistory } from "@/features/nodes/hooks/useDashboard";
 import { useVisibleNodes } from "@/features/nodes/hooks/useVisibleNodes";
-import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import { percentage, resourceLabel } from "@/features/nodes/model/dashboard";
-import { formatBytes, formatByteRate, formatClockTime } from "@/utils/format";
+import { ringArcs } from "@/features/nodes/model/healthRing";
 import type { OverviewNodeSummary } from "@/features/nodes/model/homeOverview";
+import type { HealthCounts } from "@/features/nodes/model/nodeHealth";
+import { useThemeSettings } from "@/features/settings/useThemeSettings";
+import { formatByteRate, formatBytes, formatClockTime } from "@/utils/format";
 import { HOUR_MS } from "@/utils/time";
-import { RateArrow, RatePlot } from "@/features/charts/RatePlot";
-import "@/features/nodes/home/styles/dashboard-base.css";
+import { Gauge } from "./Gauge";
+import "@/features/nodes/home/styles/home-overview-panel.css";
 
 export interface HomeOverview extends OverviewNodeSummary {
   trafficUp: number;
   trafficDown: number;
 }
 
+type RateHistoryQuery = ReturnType<typeof useRateHistory>;
+
 interface OverviewProps {
   overview: HomeOverview;
-  history: ReturnType<typeof useRateHistory>;
+  health: HealthCounts;
+  history: RateHistoryQuery;
   regionCount: number;
-  onShowOffline: () => void;
-  alerts: ReactNode;
+  status: HomeStatusFilter;
+  onSelectStatus: (status: HomeStatusFilter) => void;
+  /** 窄屏：累计流量与连接数收进展开区。 */
+  compact: boolean;
 }
 
-// 每圈 48 个刻度，未上报的节点只占灰色轨道。
-const TICKS = 48;
-function Ring({ online, total }: { online: number; total: number }) {
+/** 首页总览：在线与告警、近 1 小时流量、资源使用率。窄屏的资源收在展开按钮里。 */
+export function HomeOverviewCards({
+  overview,
+  health,
+  history,
+  regionCount,
+  status,
+  onSelectStatus,
+  compact,
+}: OverviewProps) {
+  const [expanded, setExpanded] = React.useState(false);
+  const resourcesId = React.useId();
+  const totals = <FleetTotals bytes={overview.trafficUp + overview.trafficDown} />;
   return (
-    <div className="lp-ring">
-      <svg viewBox="0 0 100 100" aria-hidden>
-        {Array.from({ length: TICKS }, (_, i) => (
-          <path
-            key={i}
-            d="M50 2v8"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            stroke={i < Math.round((TICKS * online) / total) ? "var(--lp-mint)" : "var(--progress-bg)"}
-            transform={`rotate(${(360 * i) / TICKS} 50 50)`}
-          />
-        ))}
-      </svg>
-      <b>
-        {online}
-        <small> / {total}</small>
-      </b>
-    </div>
-  );
-}
-
-function Speed({ rate, up = false }: { rate: number | null; up?: boolean }) {
-  const speed = rate == null ? null : formatByteRate(rate);
-  return (
-    <div className="lp-rate">
-      <RateArrow up={up} />
-      <span>{up ? "上传" : "下载"}</span>
-      <b>
-        {speed?.value ?? "—"}
-        <small>{speed?.unit}</small>
-      </b>
-    </div>
-  );
-}
-
-interface ChartProps {
-  history: OverviewProps["history"];
-  netUp: number | null;
-  netDown: number | null;
-}
-
-export function TrafficChart({ history, netUp, netDown }: ChartProps) {
-  const data = history.data;
-  const live = netUp != null && netDown != null;
-  return (
-    <section className="lp-chart">
-      <h2>
-        实时流量 <small>近 1 小时</small>
-      </h2>
-      <div className="lp-rates">
-        <Speed rate={netUp} up />
-        <Speed rate={netDown} />
+    <section className="ov" aria-label="首页总览" data-expanded={expanded}>
+      <div className="ov-health">
+        <HealthRing overview={overview} health={health} onShowAll={() => onSelectStatus("all")} />
+        <StatusButtons health={health} status={status} onSelect={onSelectStatus} />
       </div>
-      {data && data.points.length > 1 ? (
-        <>
-          <RatePlot
-            points={live ? [...data.points, { timeMs: data.end, up: netUp, down: netDown }] : data.points}
-            end={data.end}
-          />
-          <div className="lp-axis">
-            {[4, 3, 2, 1, 0].map((i) => (
-              <span key={i}>{formatClockTime(data.end - (i * HOUR_MS) / 4)}</span>
-            ))}
-          </div>
-        </>
-      ) : (
-        <div className="lp-no-history">
-          {history.isPending && <div className="home-skeleton-line" aria-label="正在加载流量趋势" />}
-          {history.isError && <button onClick={() => void history.refetch()}>趋势加载失败，重试</button>}
-          {history.isSuccess && "暂无历史采样"}
+      <div className="ov-net">
+        <div className="ov-net-head">
+          <Rate rate={overview.netUp} up />
+          <Rate rate={overview.netDown} />
+          {!compact && (
+            <div className="ov-net-meta">
+              {totals}
+              <span>近 1 小时</span>
+            </div>
+          )}
         </div>
-      )}
+        <TrafficTrend history={history} netUp={overview.netUp} netDown={overview.netDown} />
+        <button
+          type="button"
+          className="ov-toggle"
+          aria-expanded={expanded}
+          aria-controls={resourcesId}
+          aria-label={expanded ? "收起资源概览" : "展开资源概览"}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          <ChevronDown size={17} aria-hidden />
+        </button>
+      </div>
+      <FleetResources id={resourcesId} regionCount={regionCount}>
+        {compact && <div className="ov-net-meta">{totals}</div>}
+      </FleetResources>
     </section>
   );
 }
 
-interface ResourceProps {
-  label: string;
-  value: number | null;
-  detail: string;
-  tone: "cpu" | "ram" | "disk";
+const RING_RADIUS = 53;
+const RING_SIZE = 120;
+/** 三位数的台数改用小一号字。 */
+const WIDE_COUNT = 99;
+
+interface HealthRingProps {
+  overview: HomeOverview;
+  health: HealthCounts;
+  onShowAll: () => void;
 }
 
-export function Resource({ label, value, detail, tone }: ResourceProps) {
+/** 每台一格的状态圆环，点一下看全部节点。 */
+function HealthRing({ overview, health, onShowAll }: HealthRingProps) {
+  const { onlineNodes, totalNodes } = overview;
   return (
-    <div className={`lp-tile lp-${tone}`} title={detail}>
-      <span>{label}</span>
-      <b>
-        {value == null ? "—" : value.toFixed(1).replace(/\.0$/, "")}
-        {value != null && <small>%</small>}
-      </b>
-      <div className="lp-bar" aria-hidden>
-        <i style={{ width: `${Math.max(0, Math.min(100, value ?? 0))}%` }} />
-      </div>
+    <button
+      type="button"
+      className="ov-ring"
+      data-wide={totalNodes > WIDE_COUNT}
+      aria-label={`共 ${totalNodes} 台，${onlineNodes} 台在线，显示全部节点`}
+      onClick={onShowAll}
+    >
+      <svg viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`} aria-hidden>
+        {ringArcs(health).map((arc) => (
+          <circle
+            key={arc.start}
+            data-state={arc.state}
+            cx={RING_SIZE / 2}
+            cy={RING_SIZE / 2}
+            r={RING_RADIUS}
+            pathLength={360}
+            strokeDasharray={`${arc.length} ${360 - arc.length}`}
+            strokeDashoffset={-arc.start}
+          />
+        ))}
+      </svg>
+      <span>
+        <b>
+          {onlineNodes}
+          <small> / {totalNodes}</small>
+        </b>
+        在线节点
+      </span>
+    </button>
+  );
+}
+
+const STATUS_BUTTONS: readonly {
+  status: Exclude<HomeStatusFilter, "all">;
+  label: string;
+  Icon: LucideIcon;
+}[] = [
+  { status: "ok", label: "正常", Icon: CircleCheck },
+  { status: "alert", label: "告警", Icon: TriangleAlert },
+  { status: "offline", label: "离线", Icon: Ban },
+];
+
+interface StatusButtonsProps {
+  health: HealthCounts;
+  status: HomeStatusFilter;
+  onSelect: (status: HomeStatusFilter) => void;
+}
+
+function StatusButtons({ health, status, onSelect }: StatusButtonsProps) {
+  return (
+    <div className="ov-states" role="group" aria-label="按状态筛选">
+      {STATUS_BUTTONS.map(({ status: value, label, Icon }) => (
+        <button
+          key={value}
+          type="button"
+          data-state={value}
+          aria-pressed={status === value}
+          aria-label={`${label} ${health[value]} 台`}
+          onClick={() => onSelect(value)}
+        >
+          <Icon size={16} aria-hidden />
+          <span>{label}</span>
+          <b>{health[value]}</b>
+          <ChevronRight className="ov-next" size={14} aria-hidden />
+        </button>
+      ))}
     </div>
   );
 }
 
-export function HomeOverviewCards({
-  overview: o,
-  history,
-  regionCount,
-  onShowOffline,
-  alerts,
-}: OverviewProps) {
-  const r = useResources(useVisibleNodes());
-  const settings = useThemeSettings();
+function Rate({ rate, up = false }: { rate: number; up?: boolean }) {
+  const { value, unit } = formatByteRate(rate);
+  const Icon = up ? ArrowUp : ArrowDown;
   return (
-    <section className="lp-top lp-panel" aria-label="首页总览">
-      <div className="lp-health">
-        <h2>
-          <span>节点健康度</span>
-          {alerts}
-        </h2>
-        <Ring online={o.onlineNodes} total={o.totalNodes} />
-        <div className="lp-count">
-          <b>{o.onlineNodes} 台在线</b>
-          {o.offlineNodes > 0 ? (
-            <button className="lp-offline" onClick={onShowOffline}>
-              {o.offlineNodes} 台离线 <ChevronRight size={13} />
-            </button>
-          ) : (
-            <span>{o.onlineNodes === o.totalNodes ? "全部正常" : "等待上报"}</span>
-          )}
-        </div>
-        <div className="lp-fleet">
-          <span>
-            地区 <b>{regionCount}</b>
-          </span>
-          <span>
-            核心 <b>{r.cores}</b>
-          </span>
-        </div>
+    <span className="ov-rate">
+      <Icon size={16} className={up ? "lp-up" : "lp-down"} aria-hidden />
+      <span className="ov-rate-label">{up ? "上传" : "下载"}</span>
+      <strong>{value}</strong>
+      <small>{unit}</small>
+    </span>
+  );
+}
+
+/** 全站累计流量（进流量统计页）与当前连接数。 */
+function FleetTotals({ bytes }: { bytes: number }) {
+  const { showConnections } = useThemeSettings();
+  const resources = useResources(useVisibleNodes());
+  return (
+    <>
+      <Link to="/traffic">
+        累计 <b>{formatBytes(bytes)}</b>
+      </Link>
+      {showConnections && (
+        <span>
+          连接 <b>{resources.count ? resources.tcp + resources.udp : "—"}</b>
+        </span>
+      )}
+    </>
+  );
+}
+
+interface TrafficTrendProps {
+  history: RateHistoryQuery;
+  netUp: number;
+  netDown: number;
+}
+
+const AXIS_TICKS = [4, 3, 2, 1, 0];
+
+function TrafficTrend({ history, netUp, netDown }: TrafficTrendProps) {
+  const { data } = history;
+  if (!data || data.points.length < 2) {
+    return (
+      <div className="ov-no-history">
+        {history.isPending && <span className="home-skeleton-line" aria-label="正在加载流量趋势" />}
+        {history.isError && (
+          <button type="button" onClick={() => void history.refetch()}>
+            趋势加载失败，重试
+          </button>
+        )}
+        {history.isSuccess && "暂无历史采样"}
       </div>
-      <TrafficChart history={history} netUp={o.netUp} netDown={o.netDown} />
-      <div className="lp-resources">
+    );
+  }
+  return (
+    <>
+      <RatePlot
+        points={[...data.points, { timeMs: data.end, up: netUp, down: netDown }]}
+        end={data.end}
+      />
+      <div className="ov-axis" aria-hidden>
+        {AXIS_TICKS.map((tick) => (
+          <span key={tick}>{formatClockTime(data.end - (tick * HOUR_MS) / 4)}</span>
+        ))}
+      </div>
+    </>
+  );
+}
+
+interface FleetResourcesProps {
+  id: string;
+  regionCount: number;
+  children: React.ReactNode;
+}
+
+function FleetResources({ id, regionCount, children }: FleetResourcesProps) {
+  const r = useResources(useVisibleNodes());
+  return (
+    <div className="ov-resources" id={id}>
+      <div className="ov-resources-head">
         <h2>资源使用率</h2>
-        <Resource
+        <span>
+          {regionCount} 个地区 / {r.cores} 核
+        </span>
+      </div>
+      <div className="ov-gauges">
+        <Gauge
           tone="cpu"
           label="平均 CPU"
           value={r.count ? r.cpu : null}
           detail={`${r.onlineCores} 核在线`}
+          digits={1}
+          alarm={false}
         />
-        <Resource
+        <Gauge
           tone="ram"
           label="内存"
           value={percentage(r.ram, r.ramTotal)}
           detail={resourceLabel(r.ram, r.ramTotal)}
+          digits={1}
+          alarm={false}
         />
-        <Resource
+        <Gauge
           tone="disk"
           label="磁盘"
           value={percentage(r.disk, r.diskTotal)}
           detail={resourceLabel(r.disk, r.diskTotal)}
+          digits={1}
+          alarm={false}
         />
       </div>
-      <div className="lp-totals">
-        <Link to="/traffic">累计 {formatBytes(o.trafficUp + o.trafficDown)}</Link>
-        {settings.showConnections && <span>连接 {r.count ? r.tcp + r.udp : "—"}</span>}
-      </div>
-    </section>
+      {children}
+    </div>
   );
 }

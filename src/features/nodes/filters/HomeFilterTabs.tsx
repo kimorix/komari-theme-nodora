@@ -1,23 +1,6 @@
 import * as React from "react";
 import { Globe, ChevronDown } from "lucide-react";
-
-const names =
-  typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(["zh-CN"], { type: "region" }) : null;
-
-function regionLabel(code: string) {
-  if (code === "UN") {
-    return "未知";
-  }
-  if (code === "HK") {
-    return "香港";
-  }
-  if (code === "MO") {
-    return "澳门";
-  }
-  return names?.of(code) || code;
-}
-
-import { useDisclosure } from "@/features/nodes/toolbar/HomeControls";
+import { useDisclosure } from "@/features/nodes/hooks/useDisclosure";
 import { Flag } from "@/components/ui/Flag";
 import { SortableFilterRow } from "@/components/ui/SortableFilterRow";
 import {
@@ -25,6 +8,7 @@ import {
   HOME_ALL_REGION,
   type HomeRegionOption,
 } from "@/features/nodes/model/homeNodes";
+import { regionLabel } from "./regionLabel";
 
 export const GroupTabs = React.memo(function GroupTabs({
   groups,
@@ -87,13 +71,13 @@ export const RegionTabs = React.memo(function RegionTabs({
   const menu = useDisclosure();
   const counts = new Map(regions.map(({ code, count }) => [code, count]));
   return (
-    <details ref={menu} className="lp-layout lp-region-menu">
-      <summary className="lp-tab" aria-label="地区筛选">
+    <details ref={menu} className="tb-pop">
+      <summary className="tb-button" aria-label="地区筛选">
         <Globe size={16} />
-        {selectedRegion === HOME_ALL_REGION ? "地区" : selectedRegion}
+        {selectedRegion === HOME_ALL_REGION ? "地区" : regionLabel(selectedRegion)}
         <ChevronDown size={14} />
       </summary>
-      <section className="lp-region-box" aria-label="地区筛选">
+      <section className="tb-panel tb-region" aria-label="地区筛选">
         <SortableFilterRow
           items={regions.map(({ code }) => code)}
           selected={selectedRegion}
@@ -104,14 +88,14 @@ export const RegionTabs = React.memo(function RegionTabs({
               menu.current.querySelector("summary")?.focus();
             }
           }}
-          className="lp-areas"
-          itemClassName="lp-area"
+          className="tb-areas"
+          itemClassName="tb-area"
           label="节点地区"
           canReorder={canReorder}
           onReorder={onReorder}
           renderItem={(code) => (
             <>
-              <span className="lp-flag">
+              <span className="tb-flag">
                 <Flag region={code} size={18} decorative />
               </span>
               <span title={regionLabel(code)}>{regionLabel(code)}</span>
@@ -132,9 +116,9 @@ interface RegionSelectProps {
 
 export function RegionSelect({ regions, selected, onChange }: RegionSelectProps) {
   return (
-    <label className="lp-tab lp-select">
+    <label className="tb-button tb-select">
       <Globe size={16} />
-      {selected === HOME_ALL_REGION ? "地区" : selected}
+      {selected === HOME_ALL_REGION ? "地区" : regionLabel(selected)}
       <ChevronDown size={14} />
       <select aria-label="地区筛选" value={selected} onChange={(event) => onChange(event.target.value)}>
         <option value={HOME_ALL_REGION}>全部地区</option>

@@ -18,11 +18,11 @@ export function ConfigLoadError({ error, onRetry }: ConfigLoadErrorProps) {
         <button
           type="button"
           onClick={onRetry}
-          className="control-button px-4 py-2 text-body font-medium"
+          className="control-button text-body font-medium"
         >
           重试
         </button>
-        <Link to="/" className="control-button px-4 py-2 text-body font-medium">
+        <Link to="/" className="control-button text-body font-medium">
           返回首页
         </Link>
       </div>

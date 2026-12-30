@@ -1,7 +1,4 @@
 import {
-  Wallpaper,
-} from "lucide-react";
-import {
   InstancePanel,
 } from "@/components/layout/InstancePanel";
 import {
@@ -38,10 +35,8 @@ export function BackgroundPanel({
     );
   return (
     <InstancePanel
-      kicker={<><span className="instance-panel-kicker-num">02</span>背景</>}
       title="背景与透明度"
       description="为站点设置自定义背景图，并调节卡片不透明度。"
-      aside={<Wallpaper size={16} />}
     >
       <div className="flex flex-col gap-4">
         <ToggleRow

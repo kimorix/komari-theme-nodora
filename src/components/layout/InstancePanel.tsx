@@ -4,7 +4,6 @@ import { Spinner } from "@/components/feedback/Spinner";
 
 export function InstancePanel({
   title,
-  kicker,
   titleAction,
   description,
   aside,
@@ -12,7 +11,6 @@ export function InstancePanel({
   className,
 }: {
   title: string;
-  kicker?: ReactNode;
   titleAction?: ReactNode;
   description?: ReactNode;
   aside?: ReactNode;
@@ -20,10 +18,9 @@ export function InstancePanel({
   className?: string;
 }) {
   return (
-    <section className={clsx("instance-panel", kicker != null && "has-kicker", className)}>
+    <section className={clsx("instance-panel", className)}>
       <header className="instance-panel-header">
         <div className="instance-panel-headings">
-          {kicker != null && <span className="instance-panel-kicker">{kicker}</span>}
           <div className="instance-panel-title-row">
             <h2 className="instance-panel-title">{title}</h2>
             {titleAction}

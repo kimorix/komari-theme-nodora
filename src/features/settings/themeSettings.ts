@@ -65,7 +65,7 @@ export function getNextAppearance(
 }
 export type NodeViewMode = "large" | "compact" | "mini" | "list" | "split";
 /** 只在桌面提供的视图：手机端不出现在选择器里，存过的值回退到小卡。想在手机恢复某个视图，从这里去掉即可。 */
-export const DESKTOP_ONLY_VIEW_MODES: readonly NodeViewMode[] = ["list", "split"];
+export const DESKTOP_ONLY_VIEW_MODES: readonly NodeViewMode[] = ["split"];
 
 export interface ResolvedThemeSettings {
   desktopNodeViewMode: NodeViewMode;

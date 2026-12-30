@@ -78,6 +78,8 @@ export interface OfflineDisplay {
   /** 小卡标题旁:离线 3h12m / 刚刚离线。 */
   compactBadge: string;
   lastSeenLabel: string | null;
+  /** 走势位置的说明：最后上报 3 小时 12 分前。 */
+  sinceLabel: string;
   title: string;
 }
 
@@ -89,6 +91,7 @@ export function buildOfflineDisplay(lastSeenAt: number | null, now: number): Off
       shortBadge: "离线",
       compactBadge: "离线",
       lastSeenLabel: null,
+      sinceLabel: "没有上报记录",
       title: "节点离线",
     };
   }
@@ -102,6 +105,7 @@ export function buildOfflineDisplay(lastSeenAt: number | null, now: number): Off
     shortBadge,
     compactBadge: elapsed < MINUTE_MS ? "刚刚离线" : `离线 ${shortBadge}`,
     lastSeenLabel,
+    sinceLabel: elapsed < MINUTE_MS ? "刚刚停止上报" : `最后上报 ${badge.replace("离线 ", "")}前`,
     title: `${badge} · 最后上报 ${lastSeenLabel}`,
   };
 }

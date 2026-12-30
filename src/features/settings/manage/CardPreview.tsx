@@ -1,0 +1,62 @@
+import * as React from "react";
+import { InstancePanel } from "@/components/layout/InstancePanel";
+import { isGridView } from "@/features/nodes/home/homeGridLayout";
+import { NodeCardPreview } from "@/features/nodes/home/HomeNodeView";
+import { EMPTY_RATES, RateHistory, useRateHistory } from "@/features/nodes/hooks/useDashboard";
+import { useVisibleNodes } from "@/features/nodes/hooks/useVisibleNodes";
+import { siteCardStyleFor } from "@/features/nodes/model/cardStyle";
+import { useHomepagePingOverview } from "@/features/ping/usePingOverview";
+import { normalizeThemeSettings } from "@/features/settings/themeSettings";
+import { ThemeSettingsPreview } from "@/features/settings/useThemeSettings";
+import type { ThemeSettings } from "@/types/komari";
+import { draftToSettings, type ThemeDraft } from "./model";
+
+interface CardPreviewProps {
+  draft: ThemeDraft;
+  /** 已保存的整份设置；表单不管的项（如流量基线）从这里取。 */
+  saved: ThemeSettings | undefined;
+}
+
+/** 用第一台节点的实时数据，按还没保存的选择画一张卡。 */
+export function CardPreview({ draft, saved }: CardPreviewProps) {
+  const uuid = useVisibleNodes()[0]?.uuid;
+  const settings = React.useMemo(
+    () => normalizeThemeSettings({ ...saved, ...draftToSettings(draft) }),
+    [draft, saved],
+  );
+  if (!uuid) {
+    return null;
+  }
+  return (
+    <InstancePanel title="卡片预览" description="按当前选择显示第一台节点，保存后才对访客生效。">
+      <ThemeSettingsPreview.Provider value={settings}>
+        <PreviewCard uuid={uuid} draft={draft} />
+      </ThemeSettingsPreview.Provider>
+    </InstancePanel>
+  );
+}
+
+function PreviewCard({ uuid, draft }: { uuid: string; draft: ThemeDraft }) {
+  const view = draft.desktopNodeViewMode;
+  // 列表和分栏放不进预览区，改看小卡。
+  const mode = isGridView(view) ? view : "compact";
+  const ids = React.useMemo(() => [uuid], [uuid]);
+  const history = useRateHistory(ids, true);
+  useHomepagePingOverview("compact", uuid);
+  return (
+    // inert：预览里的链接与按钮不可点，免得点进详情丢掉没保存的修改。
+    <div className="tm-preview" inert>
+      <RateHistory.Provider value={history.data?.samples ?? EMPTY_RATES}>
+        <React.Suspense fallback={null}>
+          <NodeCardPreview
+            uuid={uuid}
+            mode={mode}
+            cardStyle={siteCardStyleFor(mode, draft)}
+            showTodayTraffic={draft.showTodayTrafficPopover}
+            showCosts
+          />
+        </React.Suspense>
+      </RateHistory.Provider>
+    </div>
+  );
+}

@@ -1,5 +1,5 @@
 import * as React from "react";
-import type { FocusEvent } from "react";
+import type { FocusEvent, PropsWithChildren } from "react";
 import { createPortal } from "react-dom";
 import { BarChart3 } from "lucide-react";
 import {
@@ -20,19 +20,28 @@ import {
 
 const HOVER_CLOSE_DELAY_MS = 160;
 
+interface NodeTodayTrafficPopoverProps {
+  uuid: string;
+  size?: number;
+  /** 按钮的读屏名称。 */
+  label?: string;
+  className?: string;
+}
+
 /**
  * 卡片上的「流量统计」入口：桌面悬浮、触屏点按，都通过 portal 渲染到
  * document.body，避免被卡片的 overflow:hidden 裁剪。今日只在弹层实际打开时查询
  * （useNodeTodayTraffic 的 enabled 传 open，与昨日钩子同一用法），
  * 卡片本身的今日行另有自己的查询、同一查询键共享缓存。
+ * 默认是一个柱状图标；传 children 时用现成的读数当按钮。
  */
 export function NodeTodayTrafficPopover({
   uuid,
   size = 15,
-}: {
-  uuid: string;
-  size?: number;
-}) {
+  label = "流量统计",
+  className = "node-traffic-trigger",
+  children,
+}: PropsWithChildren<NodeTodayTrafficPopoverProps>) {
   const fineHover = useFineHover();
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const popoverRef = React.useRef<HTMLDivElement>(null);
@@ -169,8 +178,8 @@ export function NodeTodayTrafficPopover({
       <button
         ref={triggerRef}
         type="button"
-        className="node-traffic-trigger"
-        aria-label="流量统计"
+        className={className}
+        aria-label={label}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={handleClick}
@@ -179,7 +188,7 @@ export function NodeTodayTrafficPopover({
         onFocus={handleTriggerFocus}
         onBlur={scheduleFocusCheck}
       >
-        <BarChart3 size={size} strokeWidth={2.1} />
+        {children ?? <BarChart3 size={size} strokeWidth={2.1} />}
       </button>
       {open &&
         createPortal(

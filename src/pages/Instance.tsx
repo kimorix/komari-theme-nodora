@@ -11,6 +11,7 @@ import "@/features/instance/styles/instance-detail-body.css";
 import "@/features/instance/styles/instance-ping-lines.css";
 import "@/features/instance/styles/instance-body-mobile.css";
 import { usePageTitle } from "@/app/shell/useSiteMetadata";
+import { clearCssColorCache } from "@/features/charts/canvasColors";
 import { InstanceSkeleton } from "@/components/feedback/PageSkeleton";
 import { InstanceCharts } from "@/features/instance/InstanceCharts";
 import { InstanceDetails } from "@/features/instance/InstanceDetails";
@@ -19,6 +20,7 @@ import { InstanceHero } from "@/features/instance/InstanceHero";
 import { InstanceKpis } from "@/features/instance/InstanceKpis";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import { useNodeMeta, useNodeStoreStatus } from "@/hooks/useNode";
+import { MOBILE_VIEWPORT_QUERY } from "@/utils/mediaQuery";
 
 /** 切换节点时页面回顶部：从旧节点底部切过来，新节点的主信息卡不能落在视口外。首次打开不触发。 */
 function useScrollTopOnChange(uuid: string) {
@@ -29,6 +31,22 @@ function useScrollTopOnChange(uuid: string) {
       window.scrollTo(0, 0);
     }
   }, [uuid]);
+}
+
+/**
+ * 桌面详情页用自己的一套配色（tokens-instance.css），进出页面与跨过手机断点时画布颜色要重新取。
+ * 用 insertion effect：它先于所有画布的 layout effect 执行，首次绘制就是对的颜色。
+ */
+function useInstancePalette() {
+  React.useInsertionEffect(() => {
+    clearCssColorCache();
+    const viewport = window.matchMedia(MOBILE_VIEWPORT_QUERY);
+    viewport.addEventListener("change", clearCssColorCache);
+    return () => {
+      viewport.removeEventListener("change", clearCssColorCache);
+      clearCssColorCache();
+    };
+  }, []);
 }
 
 /** 没有节点资料时的页面主体：确认不存在、加载失败，或仍在加载。 */
@@ -81,6 +99,7 @@ function InstanceView({ uuid }: { uuid: string }) {
 }
 
 export function Instance() {
+  useInstancePalette();
   const { uuid } = useParams<{ uuid: string }>();
   return uuid ? <InstanceView uuid={uuid} /> : null;
 }

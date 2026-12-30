@@ -165,60 +165,6 @@
   box-shadow: 0 0 0 2px var(--surface-a);
 }
 
-/* 结果行里的搜索词标签:收起后仍能看见在搜什么,点一下清除。 */
-.home-filters-meta-info {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 8px;
-}
-
-.home-search-token {
-  display: inline-flex;
-  min-width: 0;
-  max-width: 9.5em;
-  height: 26px;
-  flex: 0 1 auto;
-  align-items: center;
-  gap: 4px;
-  border: 1px solid color-mix(in srgb, var(--accent-500) 30%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--accent-500) 9%, transparent);
-  color: var(--accent-500);
-  padding: 0 7px 0 8px;
-  font-size: 12px;
-  font-weight: 620;
-  line-height: 1;
-  cursor: pointer;
-  transition: background 140ms ease;
-}
-
-.home-search-token:hover {
-  background: color-mix(in srgb, var(--accent-500) 15%, transparent);
-}
-
-.home-search-token[data-tone="offline"] {
-  border-color: color-mix(in srgb, var(--status-offline) 32%, transparent);
-  background: color-mix(in srgb, var(--status-offline) 9%, transparent);
-  color: var(--status-offline);
-}
-
-.home-search-token:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--accent-500) 60%, transparent);
-  outline-offset: 2px;
-}
-
-.home-search-token > svg {
-  flex: none;
-}
-
-.home-search-token-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .home-search-toggle:focus-visible,
 .home-offline-pill:focus-visible,
 .home-filter-empty-action:focus-visible {
@@ -227,25 +173,14 @@
 }
 
 /* 手机:分组分段控件与搜索图标同一行(图标 38px 与分段控件同高);点开后输入框在
-   该行就地展开、分段控件让位,右侧「取消」;收起后若有搜索词,图标亮起并带小圆点,
-   结果行出现可一键清除的搜索词标签。 */
-@media (max-width: 720px) {
-  .home-group-tabs {
-    flex: 1 1 0;
-    width: auto;
-  }
-
-  .home-search-toggle {
-    order: 0;
-  }
-
+   该行就地展开、分段控件让位,右侧「取消」;收起后若有搜索词,图标亮起并带小圆点。 */
+@media (max-width: 980px) {
   .home-search-sheet {
     display: flex;
     flex: 1 1 100%;
     min-width: 0;
     align-items: center;
     gap: 4px;
-    order: 0;
   }
 
   .home-search.is-collapsible {
@@ -344,8 +279,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .home-search,
-  .home-search-toggle,
-  .home-search-token {
+  .home-search-toggle {
     transition: none;
   }
 

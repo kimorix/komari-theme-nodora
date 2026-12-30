@@ -16,7 +16,7 @@ interface PremiumPanelProps
   clientsLoading: boolean;
 }
 
-/** 07 溢价：按收购价与收购日固化每台的溢价。 */
+/** 溢价：按收购价与收购日固化每台的溢价。 */
 export function PremiumPanel({
   clients,
   clientsLoading,
@@ -31,7 +31,6 @@ export function PremiumPanel({
 
   return (
     <InstancePanel
-      kicker={<><span className="instance-panel-kicker-num">07</span>溢价</>}
       title="收购溢价"
       description="填写实际收购价（人民币），系统使用当前价格、周期、到期日和汇率回算收购日的剩余价值，再固化溢价（收购价 − 收购日剩余价值，可正可负）。后续续费和汇率变化不会自动改写；主动修改收购日期时会重新计算并固化。收购日期同时用于溢价月摊与尚未摊销价值；免费节点的收购价全额记为溢价，留空即清除记录。"
       aside={

@@ -1,0 +1,627 @@
+/* 经典大卡 / 小卡，以及经典列表与手机详情共用的分区。 */
+.nc {
+  --inset: 20px;
+  position: relative;
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  flex-direction: column;
+  padding: var(--inset) var(--inset) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-a);
+  box-shadow: var(--lp-shadow);
+  color: var(--text-primary);
+  container: node-card / inline-size;
+}
+.nc.is-loading {
+  min-height: 337px;
+}
+.nc:hover {
+  border-color: var(--border-strong);
+}
+.nc:has(.nc-namer a:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.nc[data-offline="true"] {
+  border-color: color-mix(in srgb, var(--status-offline) 36%, var(--border));
+}
+
+/* —— 身份 —— */
+.nc-id,
+.nc-spec,
+.nc-state,
+.nc-status,
+.nc-rates,
+.nc-lost,
+.nc-quota-text,
+.nc-usage,
+.nc-ping > div,
+.nc-foot,
+.nc-foot > div,
+.nc-billing,
+.nc-notes,
+.nc-pings.is-empty {
+  display: flex;
+  align-items: center;
+}
+.nc-id {
+  min-width: 0;
+  align-items: flex-start;
+  gap: 12px;
+}
+.nc-flag {
+  flex: none;
+  overflow: hidden;
+  border-radius: 4px;
+}
+/* 旗帜图形上下自带留白，按宽度铺满后裁掉。组件内联写死了 contain，只能用 !important。 */
+.nc-flag img {
+  object-fit: cover !important;
+}
+.nc-namer {
+  min-width: 0;
+  flex: 1;
+}
+.nc-namer h2 {
+  font-size: 17px;
+  font-weight: 630;
+  letter-spacing: -0.45px;
+  line-height: 1.24;
+}
+.nc-namer a {
+  display: block;
+  overflow: hidden;
+  outline: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 名称的链接铺满整张卡：点空白处就进详情。 */
+.nc-namer a::after {
+  position: absolute;
+  border-radius: inherit;
+  content: "";
+  inset: 0;
+}
+/* 能单独操作的读数叠在整卡链接上面。 */
+.nc :is(button, .lp-plot, .nc-bars, .nc-notes a) {
+  position: relative;
+  z-index: 1;
+}
+.nc-spec {
+  margin-top: 5px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.nc-spec > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nc-spec > span + span:not(.route-icon-trigger-wrap)::before,
+.nc-billing > span + span::before {
+  display: inline-block;
+  width: 1px;
+  height: 0.8em;
+  margin-inline: 8px;
+  background: var(--border-strong);
+  content: "";
+  vertical-align: middle;
+}
+/* V4 / V6 写成“V4 / V6”，不用胶囊；开了 IP 画像时仍可点。 */
+.nc-stack {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+}
+.nc-stack .ip-stack-badge {
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+}
+.nc-stack .ip-stack-badge.is-action:hover {
+  color: var(--lp-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nc-stack .ip-stack-badge + .ip-stack-badge::before {
+  margin-inline: 4px;
+  content: "/";
+}
+.nc-spec .route-icon-trigger-wrap {
+  display: inline-flex;
+  height: 14px;
+  align-items: center;
+  margin-left: 8px;
+}
+/* 大卡下面另有整行路线。 */
+.nc.is-large .nc-spec .route-icon-trigger-wrap {
+  display: none;
+}
+.nc .nc-spec .route-icon-trigger {
+  width: 18px;
+  height: 14px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text-tertiary);
+}
+.nc .nc-spec .route-icon-trigger:hover {
+  color: var(--lp-ink);
+}
+.nc-state {
+  height: 22px;
+  flex: none;
+  gap: 10px;
+}
+.nc-status {
+  gap: 5px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 535;
+  white-space: nowrap;
+}
+.nc-status > i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.nc-status[data-state="ok"] {
+  color: var(--ink-ok);
+}
+.nc-status[data-state="ok"] > i {
+  background: var(--status-success);
+}
+.nc-status[data-state="alert"] {
+  color: var(--ink-warn);
+}
+.nc-status[data-state="offline"] {
+  color: var(--ink-crit);
+}
+.nc-go {
+  flex: none;
+  color: var(--text-faint);
+}
+.nc-notes {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+.nc-notes > span:last-child:not(.sc-tags) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* —— 资源与速率 —— */
+.nc-meters,
+.nc-pings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+.nc-meters {
+  margin-top: 20px;
+}
+.nc .gauge {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px;
+}
+.nc .gauge > span {
+  font-size: 12px;
+}
+.nc .gauge > b {
+  font-size: 16px;
+}
+.nc .gauge > i {
+  grid-column: 1 / -1;
+}
+.nc-rates {
+  height: 54px;
+  justify-content: space-between;
+  gap: 22px;
+  margin-top: 18px;
+}
+.nc-rate-pair {
+  display: grid;
+  min-width: 93px;
+  flex: none;
+  gap: 8px;
+}
+.nc-rate {
+  display: grid;
+  grid-template-columns: 16px minmax(34px, 1fr) 31px;
+  align-items: baseline;
+  gap: 4px;
+  line-height: 1.25;
+}
+.nc-rate > svg {
+  align-self: center;
+}
+.nc-rate strong {
+  font-size: 15px;
+  font-weight: 625;
+  letter-spacing: -0.3px;
+  text-align: right;
+}
+.nc-rate small {
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+.nc-rates .lp-plot {
+  height: 52px;
+  min-width: 0;
+  flex: 1;
+}
+.nc-lost {
+  min-width: 0;
+  flex: 1;
+  justify-content: flex-end;
+  gap: 10px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+.nc-lost > i {
+  flex: 1;
+  border-top: 1px dashed var(--border-strong);
+}
+
+/* —— 月流量 —— */
+.nc-quota {
+  margin-top: 16px;
+}
+.nc-quota-text,
+.nc-usage,
+.nc-ping,
+.nc-foot {
+  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.nc-quota-text {
+  justify-content: space-between;
+  gap: 10px;
+}
+.nc-quota b {
+  color: var(--text-secondary);
+  font-weight: 555;
+}
+.nc-quota-text > :first-child b {
+  margin-left: 2px;
+  color: var(--text-primary);
+}
+.nc-quota-trigger {
+  color: inherit;
+}
+.nc-quota-trigger::after {
+  position: absolute;
+  content: "";
+  inset: -8px -6px;
+}
+.nc-quota-trigger:hover b {
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 4px;
+}
+.nc-line {
+  display: block;
+  height: 4px;
+  margin-top: 7px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--progress-bg);
+}
+.nc-line::before {
+  display: block;
+  width: var(--fraction);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--status-success);
+  content: "";
+}
+.nc-quota[data-level="warn"] .nc-line::before {
+  background: var(--status-warning);
+}
+.nc-quota[data-level="crit"] .nc-line::before {
+  background: var(--status-offline);
+}
+.nc-quota[data-level="warn"] .nc-quota-text > :first-child b {
+  color: var(--ink-warn);
+}
+.nc-quota[data-level="crit"] .nc-quota-text > :first-child b {
+  color: var(--ink-crit);
+}
+.nc-usage {
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 8px;
+  font-size: 11.5px;
+}
+.nc-usage:empty {
+  display: none;
+}
+.nc-usage > :last-child:not(:first-child) {
+  margin-left: auto;
+}
+
+/* —— 线路延迟 —— */
+.nc-pings {
+  margin-top: 16px;
+}
+.nc-pings.is-single {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.nc-pings.is-empty {
+  height: 31px;
+  gap: 6px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+.nc-ping {
+  min-width: 0;
+}
+.nc-ping > div {
+  justify-content: space-between;
+  gap: 4px;
+}
+.nc-ping > div > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nc-ping b {
+  flex: none;
+  color: var(--text-primary);
+  font-weight: 555;
+}
+.nc-ping small {
+  margin-left: 3px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 460;
+}
+.nc-ping.is-loud :is(b, small) {
+  color: var(--ink-warn);
+}
+.nc-bars {
+  display: block;
+  height: 9px;
+  margin-top: 6px;
+}
+
+/* —— 底部 —— */
+.nc-foot {
+  min-height: 44px;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  border-top: 1px solid var(--hairline);
+}
+.nc-foot > div:first-child {
+  gap: 12px;
+}
+.nc-pings + .nc-foot {
+  position: relative;
+}
+.nc-pings {
+  padding-bottom: 18px;
+}
+.nc-foot b {
+  color: var(--text-secondary);
+  font-weight: 590;
+}
+.nc-foot .uptime-badge.is-compact {
+  height: auto;
+  min-height: 0;
+  margin-left: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+}
+.nc-foot .uptime-badge.is-compact .uptime-badge-main {
+  padding: 0 2px;
+}
+/* 可用率只在明显偏低时上色，其余保持安静。 */
+.nc-foot .uptime-badge:not([data-tone="bad"]) {
+  color: var(--text-secondary);
+}
+.nc-billing {
+  margin-left: auto;
+}
+.nc-billing [data-urgent="true"] {
+  color: var(--ink-crit);
+}
+/* 放不下时先收“已接入”，可用率与续费优先。 */
+@container node-card (width < 360px) {
+  .nc-foot > div:first-child > :not(:first-child) {
+    display: none;
+  }
+}
+
+/* —— 离线：保留最后的读数，但不再用彩色 —— */
+.nc[data-offline="true"] :is(.nc-namer a, .gauge b, .nc-rate strong, .nc-quota b) {
+  color: var(--text-tertiary);
+}
+.nc[data-offline="true"] .nc-rate > svg {
+  color: var(--text-tertiary);
+}
+.nc[data-offline="true"] :is(.gauge > i, .nc-line)::before {
+  background: var(--text-tertiary);
+}
+.nc[data-offline="true"] .nc-flag {
+  filter: grayscale(0.65);
+}
+
+@media (max-width: 1160px) and (min-width: 981px) {
+  .nc {
+    --inset: 16px;
+  }
+}
+@media (max-width: 1160px) {
+  .nc-meters,
+  .nc-pings {
+    gap: 16px;
+  }
+  .nc-id {
+    gap: 9px;
+  }
+  .nc-namer h2 {
+    font-size: 16px;
+  }
+  .nc-state {
+    gap: 5px;
+  }
+}
+@media (max-width: 980px) {
+  .nc {
+    --inset: 18px;
+  }
+}
+@media (max-width: 720px) {
+  .nc {
+    --inset: 16px;
+    border-radius: 14px;
+  }
+  .nc-flag > span {
+    transform: scale(0.9);
+    transform-origin: 0 0;
+  }
+  .nc-spec {
+    margin-top: 3px;
+    font-size: 11px;
+  }
+  .nc-state {
+    height: 20px;
+    gap: 7px;
+  }
+  .nc-meters {
+    margin-top: 13px;
+  }
+  .nc-meters,
+  .nc-pings {
+    gap: 18px;
+  }
+  .nc .gauge {
+    gap: 4px;
+  }
+  .nc .gauge > b,
+  .nc-rate strong {
+    font-size: 14px;
+  }
+  .nc-rates {
+    height: 44px;
+    gap: 16px;
+    margin-top: 11px;
+  }
+  .nc-rates .lp-plot {
+    height: 44px;
+  }
+  .nc-rate-pair {
+    gap: 5px;
+  }
+  .nc-quota,
+  .nc-pings {
+    margin-top: 13px;
+  }
+  .nc-line {
+    margin-top: 5px;
+  }
+  /* 一屏要放下两台：今日、昨日与累计在大卡，或点已用量查看。 */
+  .nc:not(.is-large) .nc-usage {
+    display: none;
+  }
+  .nc-bars {
+    height: 8px;
+    margin-top: 4px;
+  }
+  .nc-pings {
+    padding-bottom: 12px;
+  }
+  .nc-pings.is-empty {
+    height: 27px;
+    box-sizing: content-box;
+    font-size: 11px;
+  }
+  .nc-lost {
+    font-size: 11px;
+  }
+  .nc-foot {
+    min-height: 38px;
+  }
+}
+/* 名称旁的配置按剩余宽度逐项收起。 */
+.nc-namer {
+  container: node-info / inline-size;
+}
+@container node-info (width < 197px) {
+  .nc-spec .nc-stack {
+    display: none;
+  }
+}
+@container node-info (width < 165px) {
+  .nc-spec > span + span:not(.route-icon-trigger-wrap)::before {
+    margin-inline: 4px;
+  }
+}
+@container node-info (width < 134px) {
+  .nc-spec > span:nth-child(3) {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  .nc-meters,
+  .nc-pings {
+    gap: 14px;
+  }
+  .nc-quota-text,
+  .nc-ping,
+  .nc-foot {
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 374px) {
+  .nc {
+    --inset: 12px;
+  }
+  .nc-go {
+    display: none;
+  }
+  .nc-namer h2 {
+    font-size: 15px;
+  }
+  .nc-rates {
+    gap: 8px;
+  }
+  .nc-rate-pair {
+    min-width: 84px;
+  }
+  .nc-quota-text,
+  .nc-ping,
+  .nc-foot {
+    font-size: 11px;
+  }
+  .nc-billing > span + span::before {
+    margin-inline: 5px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nc {
+    transition: border-color 140ms ease;
+  }
+}

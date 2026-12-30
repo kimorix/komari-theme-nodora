@@ -2,7 +2,7 @@ import * as React from "react";
 import { Outlet, ScrollRestoration, useLocation } from "react-router";
 import { Lock } from "lucide-react";
 import { BackgroundLayer } from "./BackgroundLayer";
-import { MobileCardStyleSheet } from "@/features/nodes/toolbar/controlPanels";
+import { FilterSheet } from "@/features/nodes/toolbar/controlPanels";
 import { Spinner } from "@/components/feedback/Spinner";
 import { InstanceSkeleton } from "@/components/feedback/PageSkeleton";
 import { preloadHomeView } from "@/features/nodes/home/homeViews";
@@ -16,7 +16,7 @@ import { useMetricColorsSync } from "@/features/nodes/hooks/useMetricColors";
 import { useNodeStoreStatus } from "@/hooks/useNode";
 import { useViewMode } from "@/features/nodes/hooks/useViewMode";
 import { cardStyleViewOf } from "@/features/nodes/hooks/useViewStyleSwitch";
-import { MOBILE_VIEWPORT_QUERY } from "@/utils/mediaQuery";
+import { COMPACT_TOOLBAR_QUERY } from "@/utils/mediaQuery";
 import { PwaPullToRefresh } from "./PwaPullToRefresh";
 import { useDetailOriginTracker } from "@/features/instance/detailOrigin";
 
@@ -61,13 +61,13 @@ function useSiteAccess(isDataRoute: boolean) {
 }
 
 /**
- * 等站点配置与节点列表的这段时间里，把当前视图和手机布局抽屉的分包一并下载，
+ * 等站点配置与节点列表的这段时间里，把当前视图和窄屏筛选抽屉的分包一并下载，
  * 数据到了就能直接渲染，不用再等一轮网络。
  */
 function useHomeViewPreload(isHome: boolean) {
   const { mode } = useViewMode();
   const cardStyle = useCardStyle();
-  const isMobileViewport = useMediaQuery(MOBILE_VIEWPORT_QUERY);
+  const isCompact = useMediaQuery(COMPACT_TOOLBAR_QUERY);
   const styleView = cardStyleViewOf(mode);
   const activeStyle = styleView ? cardStyle.styleFor(styleView) : "classic";
   React.useEffect(() => {
@@ -75,10 +75,10 @@ function useHomeViewPreload(isHome: boolean) {
       return;
     }
     preloadHomeView(mode, activeStyle);
-    if (isMobileViewport) {
-      MobileCardStyleSheet.preload();
+    if (isCompact) {
+      FilterSheet.preload();
     }
-  }, [isHome, mode, activeStyle, isMobileViewport]);
+  }, [isHome, mode, activeStyle, isCompact]);
 }
 
 export function AppShell() {
@@ -147,7 +147,7 @@ function AccessError({ onRetry }: { onRetry: () => void }) {
         </div>
         <p className="text-body text-secondary">请检查网络后重试。</p>
       </div>
-      <button type="button" onClick={onRetry} className="control-button px-4 py-2 text-body font-medium">
+      <button type="button" onClick={onRetry} className="control-button text-body font-medium">
         重试
       </button>
     </div>
@@ -170,7 +170,7 @@ function PrivateSiteGate() {
         href="/admin"
         target="_blank"
         rel="noopener noreferrer"
-        className="control-button px-4 py-2 text-body font-medium"
+        className="control-button text-body font-medium"
       >
         前往登录
       </a>

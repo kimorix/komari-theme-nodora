@@ -161,7 +161,7 @@ export const TaskBindingSection = React.memo(function TaskBindingSection({
                         applyClientAssignment(prev, task.id, client.uuid, nextChecked),
                       );
                     }}
-                    className="mt-1 h-4 w-4 shrink-0 accent-brand"
+                    className="tm-toggle"
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">

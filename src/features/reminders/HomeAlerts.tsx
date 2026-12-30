@@ -41,8 +41,8 @@ function summarize(items: HomeAlertItem[]): string {
 }
 
 /**
- * 首页总览“在线节点”卡右上角的小铃铛：汇总离线、流量即将用尽/超额、即将到期三类事项，
- * 有事项才出现（带计数），点开是一张小列表，点某项进节点详情。没有事项时什么都不渲染。
+ * 首页顶栏的铃铛：汇总离线、流量即将用尽/超额、即将到期三类事项，
+ * 有事项才出现（带小红点，数量写在读屏名称里），点开是一张小列表，点某项进节点详情。没有事项时什么都不渲染。
  * 到期沿用续费提醒的“稍后提醒 / 本周期不再提醒”，已开自动续费的不算；费用不公开时不含到期。
  */
 export function HomeAlerts({
@@ -136,8 +136,7 @@ export function HomeAlerts({
         title={`提醒：${summary}`}
         onClick={() => setOpen((value) => !value)}
       >
-        <Bell size={13} strokeWidth={2.3} aria-hidden />
-        <span className="home-alerts-count tabular">{items.length}</span>
+        <Bell size={19} strokeWidth={1.8} aria-hidden />
       </button>
 
       {open && (

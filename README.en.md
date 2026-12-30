@@ -30,11 +30,12 @@ Calm light / dark UI · multi-view node overview · traffic and uptime insights 
 
 ### Overview and filtering
 
-- **Overview board**: online health, the last hour of upload and download, average CPU, memory, disk, total traffic and connections. Click the offline count to filter nodes, or total traffic for details.
+- **Overview board**: a ring shows whether each node is healthy, alerting or offline, next to the last hour of upload and download, average CPU, memory, disk, total traffic and connections. Click a status count to see only those nodes, or total traffic for details.
+- **Alerts**: nodes at 90% CPU, memory or disk, or with 1% packet loss, count as alerting, and the card says why.
 - **Readable traffic charts**: hover or tap to see upload and download speed at any moment; large charts also respond to the arrow keys.
-- **Alerts at a glance**: when nodes are offline, close to or over their traffic quota, or about to expire, a small bell with a count appears on the online card. Tap it for a list that links straight to each node. It stays hidden when there is nothing to report.
-- **Search and filters**: search by name, tag, group or region (<kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>/</kbd> to focus), with an "offline only" filter. Filters live in the URL, so they survive refreshes, sharing and coming back from a detail page.
-- **Five views**: large cards, compact cards, mini cards, list and split view (list on the left, summary on the right); the last two are desktop only. Sort by name, live speed, total traffic, price and more.
+- **Alerts at a glance**: when nodes are offline, close to or over their traffic quota, or about to expire, the bell in the top bar gets a red dot. Tap it for a list that links straight to each node. It stays hidden when there is nothing to report.
+- **Search and filters**: search by name, tag, group or region (<kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>/</kbd> to focus), and show only healthy, alerting or offline nodes. Filters live in the URL, so they survive refreshes, sharing and coming back from a detail page.
+- **Five views**: large cards, compact cards, mini cards, list and split view (list on the left, summary on the right); split view is desktop only. Sort by name, live speed, total traffic, price and more.
 
 ### Node insights
 
@@ -42,7 +43,7 @@ Calm light / dark UI · multi-view node overview · traffic and uptime insights 
 - **Traffic statistics**: today's and yesterday's upload/download with a day-over-day comparison, today's peak rate and when it happened, and a dedicated traffic page with totals and per-node details.
 - **China carrier latency and return routes**: latency and loss bars for China Telecom, Unicom and Mobile. Return routes (such as CN2 GIA, 9929, CMIN2) are colour-coded by tier and detected from node tags or public remarks, or set manually in the theme settings.
 - **Offline awareness**: offline cards show how long the node has been down and when it last reported; metrics keep their last known values, greyed out.
-- **Node detail page**: searchable node list, single-node board, info card, and load, ping (coloured per route, with loss marked) and IP charts. Tabs and time range are kept in the URL; <kbd>J</kbd> / <kbd>K</kbd> jump to the previous / next node.
+- **Node detail page**: searchable node list, single-node board, info card, and load, ping (coloured per route, with loss marked) and IP charts. Tabs and time range are kept in the URL; <kbd>J</kbd> / <kbd>K</kbd> jump to the previous / next node. On phones, one card covers resources, traffic, latency and billing, with previous / next and a node picker at the bottom.
 - **IP profile**: the "IP 画像" chip on the summary card opens an inspector (a bottom sheet on phones) with native / broadcast type, ASN and operator, announced prefix, RIR and registered country, multi-source geolocation and a sampled PTR scan of the /24; switch between IPv4 and IPv6. It only uses free, key-less public sources (RIPEstat, ipinfo, ipwho.is, ipapi.co, Cloudflare DNS), queries only when opened and caches locally for 24 hours; the entry is hidden when no IP is available and can be turned off in theme settings. The V4 / V6 badges on the home page link straight to it.
 
 - **Streaming unlock** (optional): GitHub Actions periodically asks each node to run the check itself, and the result appears in the IP profile. Setup guide (Chinese): [docs/stream-check.md](docs/stream-check.md).
@@ -50,7 +51,7 @@ Calm light / dark UI · multi-view node overview · traffic and uptime insights 
 ### Look and feel
 
 - **Dark by default**, with a light theme one click away that is remembered. Colour or monochrome metrics, custom metric colours, background images and card opacity.
-- **Home controls** sit beside the site name and in the filter row. The top-right menu holds assets, busiest nodes and traffic rankings, plus theme settings and card colours once signed in. On phones, "布局" (Layout) opens the view and card-style sheet.
+- **Home controls** sit in the top bar and the filter row. The top-right menu holds busiest nodes and traffic rankings, plus theme settings and card colours once signed in. On phones, "筛选与布局" (Filters and layout) opens one sheet for region, sorting, views and card styles.
 - **Performance and accessibility**: polling pauses when the page is hidden; requests are batched and cached. The theme honours "reduce motion" and has full keyboard support and ARIA semantics.
 
 ## Screenshots
@@ -77,9 +78,11 @@ Calm light / dark UI · multi-view node overview · traffic and uptime insights 
 <p align="center">
   <img src="docs/images/readme-mobile.png" alt="Mobile home" width="30%">
   &nbsp;&nbsp;
-  <img src="docs/images/readme-mobile-drawer.png" alt="Mobile display settings" width="30%">
+  <img src="docs/images/readme-mobile-drawer.png" alt="Mobile filters and layout" width="30%">
+  &nbsp;&nbsp;
+  <img src="docs/images/readme-mobile-detail.png" alt="Mobile node detail" width="30%">
 </p>
-<p align="center">Mobile home · layout and card styles</p>
+<p align="center">Mobile home · filters and layout · node detail</p>
 
 ## Installation
 
@@ -99,18 +102,17 @@ Sign in as an administrator and open "主题设置" (Theme settings) from the to
 
 | Section | What it covers |
 | --- | --- |
-| 默认卡片视图 (Default view) | Default view on desktop and mobile, card style per view, whether visitors may choose their own |
-| 背景与透明度 (Background) | Desktop and mobile background images, alignment, card opacity |
-| 首页巡检 (Home) | Overview board, group and region filters, hiding the admin entry from guests |
-| 隐藏节点 (Hidden nodes) | Remove nodes from the home page and all statistics |
-| 卡片显示项 (Card fields) | Today's and yesterday's traffic, 24-hour uptime, connections, compact-card content |
-| 节点详情 (Node detail) | IP profile entry |
-| 流量重置日 (Traffic reset day) | Monthly reset day per server; falls back to the billing day |
-| 服务器花费 (Costs) | Public visibility, assets page, exchange-rate source, ignored nodes |
-| 收购溢价 (Acquisition premium) | Price paid and purchase date per node |
-| 主页延迟检测 (Home latency) | One ping task per node, or three-carrier mode with global tasks and per-server overrides (names and return routes) |
+| 外观 (Appearance) | Light and dark, default view on desktop and mobile, card style per view, whether visitors may choose their own, card preview, background images and opacity |
+| 首页 (Home) | Overview board, group and region filters, hiding the admin entry from guests |
+| 节点展示 (Nodes) | Today's and yesterday's traffic, 24-hour uptime, connections, compact-card content, IP profile entry |
+| 网络监控 (Network) | One ping task per node, or three-carrier mode with global tasks and per-server overrides (names and return routes) |
+| 流量管理 (Traffic) | Monthly reset day per server; falls back to the billing day |
+| 资产管理 (Assets) | Public visibility of costs, assets page, exchange-rate source, ignored nodes, price paid and purchase date |
+| 高级设置 (Advanced) | Hidden nodes (removed from the home page and all statistics), site information |
 
-**Writing return routes**: put keywords such as `CN2 GIA`, `CN2 GT`, `9929`, `4837`, `CMIN2`, `CMI` or `163` in a node's tags or public remark and they are detected automatically. You can also fill them in per carrier in the per-server overrides under 主页延迟检测; use `-` to hide a carrier.
+Changes in every section are saved together; a section with an invalid field gets a red dot in the navigation.
+
+**Writing return routes**: put keywords such as `CN2 GIA`, `CN2 GT`, `9929`, `4837`, `CMIN2`, `CMI` or `163` in a node's tags or public remark and they are detected automatically. You can also fill them in per carrier in the per-server overrides under 网络监控; use `-` to hide a carrier.
 
 ## Local development
 

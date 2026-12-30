@@ -3,12 +3,9 @@ import * as React from "react";
 import { Search } from "lucide-react";
 import { Flag } from "@/components/ui/Flag";
 import { resolveOsInfo } from "@/utils/osInfo";
-import { NodeResources, NodeState, UsageMeter } from "@/features/nodes/home/NodeReadings";
-import { TrafficChart } from "@/features/nodes/home/HomeOverviewCards";
 import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
 import { UptimeBadge } from "@/features/nodes/badges/UptimeBadge";
 import { PingBars, pingRowsOf, useStyledCard } from "@/features/nodes/cards/shared";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useHomepagePingOverview } from "@/features/ping/usePingOverview";
 import { useHomeNodeSummaries } from "@/hooks/useNode";
 import { useRateHistory, useResources } from "@/features/nodes/hooks/useDashboard";
@@ -16,8 +13,9 @@ import { useVisibleNodes } from "@/features/nodes/hooks/useVisibleNodes";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import { formatBytes, formatByteRateLabel } from "@/utils/format";
 import { percentage } from "@/features/nodes/model/dashboard";
-import { MOBILE_VIEWPORT_QUERY } from "@/utils/mediaQuery";
 import { summarizeOverviewNodes } from "@/features/nodes/model/homeOverview";
+import { NodeResources, NodeState, UsageMeter } from "./NodeReadings";
+import { TrafficChart } from "./TrafficChart";
 import type { SwitchableNode } from "./useSwitchableNodes";
 import "@/features/instance/styles/instance-focus.css";
 
@@ -197,13 +195,12 @@ function FocusBoard({ uuid }: { uuid: string }) {
   );
 }
 
+/** 桌面详情的首屏：全部节点概况、节点栏与当前节点。 */
 export function InstanceFocus(props: FocusProps) {
   const settings = useThemeSettings();
-  // 手机首屏留给当前节点；全部节点的概况在首页看。
-  const isMobile = useMediaQuery(MOBILE_VIEWPORT_QUERY);
   return (
     <>
-      {settings.showHomeOverview && !isMobile && <FleetStrip />}
+      {settings.showHomeOverview && <FleetStrip />}
       <div className="focus-layout" data-single={!props.nodes.length}>
         {props.nodes.length > 0 && <NodePicker {...props} />}
         <FocusBoard uuid={props.uuid} />

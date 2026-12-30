@@ -1,46 +1,268 @@
-/* 主题管理页局部样式（只随 ThemeManage 加载）。 */
-
-/* 琥珀色警示说明：会误导访客的设置项（模拟延迟等）。开关打开时整行加琥珀描边强调。 */
-.theme-manage-toggle-warning {
+/* 主题管理页（只随 ThemeManage 加载）：标题栏 + 左侧分类 + 右侧内容，合成一块面板。 */
+.theme-manage {
+  display: grid;
+  max-width: 1100px;
+  grid-template-columns: 194px minmax(0, 1fr);
+  margin: 8px auto 24px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface-a);
+  box-shadow: var(--lp-shadow);
+}
+.tm-bar {
+  position: sticky;
+  z-index: 20;
+  top: 0;
   display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin-top: 8px;
-  padding: 6px 9px;
-  border: 1px solid color-mix(in srgb, var(--status-warning) 34%, transparent);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--status-warning) 10%, transparent);
-  color: color-mix(in srgb, var(--status-warning) 62%, var(--text-primary));
-  font-size: 11.5px;
+  min-height: 61px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px 0 12px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 18px 18px 0 0;
+  background: var(--surface);
+  grid-column: 1 / -1;
+}
+.tm-bar h1 {
+  flex: none;
+  font-size: 17px;
+  font-weight: 640;
+}
+.tm-back {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 9px;
+  color: var(--text-secondary);
+  place-items: center;
+}
+.tm-back:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+.tm-dirty {
+  margin-left: auto;
+  margin-right: 6px;
+  color: var(--ink-warn);
+  font-size: 12px;
+}
+
+.tm-nav {
+  position: sticky;
+  top: 62px;
+  display: grid;
+  align-self: start;
+  gap: 4px;
+  padding: 20px;
+}
+.tm-nav button {
+  position: relative;
+  display: flex;
+  height: 42px;
+  align-items: center;
+  gap: 11px;
+  padding: 0 12px;
+  border-radius: 9px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 520;
+  white-space: nowrap;
+}
+.tm-nav button:hover {
+  background: var(--hover-bg);
+}
+.tm-nav button[aria-current] {
+  background: var(--tint);
+  color: var(--lp-ink);
   font-weight: 600;
+}
+.tm-nav-alert {
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--status-offline);
+}
+
+.tm-body {
+  display: grid;
+  min-width: 0;
+  min-height: 420px;
+  align-content: start;
+  gap: 30px;
+  margin: 12px 0;
+  padding: 12px 24px 20px;
+  border-left: 1px solid var(--border);
+}
+/* 分区已经在同一块面板里，不再各自套框。 */
+.tm-body > .instance-panel {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.tm-body .instance-panel-aside {
+  flex: none;
+  white-space: nowrap;
+}
+.tm-body .instance-panel-title {
+  font-size: 16px;
+}
+.tm-body .instance-panel-description {
+  max-width: 68ch;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.tm-switch {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 9px 0;
+  cursor: pointer;
+}
+.tm-rows > .tm-switch + .tm-switch {
+  border-top: 1px solid var(--hairline);
+}
+.tm-switch-title,
+.tm-switch-desc {
+  display: block;
+}
+.tm-switch-title {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+}
+.tm-switch-desc {
+  margin-top: 3px;
+  color: var(--text-tertiary);
+  font-size: 12px;
   line-height: 1.5;
 }
-
-.theme-manage-toggle-warning svg {
-  flex: 0 0 auto;
-  margin-top: 2px;
-  color: var(--status-warning);
+.tm-toggle {
+  position: relative;
+  width: 37px;
+  height: 22px;
+  flex: none;
+  border: 1px solid var(--field);
+  border-radius: 11px;
+  background: var(--progress-bg);
+  appearance: none;
+  cursor: pointer;
+}
+.tm-toggle::before {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  content: "";
+}
+.tm-toggle:checked {
+  border-color: var(--lp-mint);
+  background: var(--lp-mint);
+}
+.tm-toggle:checked::before {
+  background: #fff;
+  transform: translateX(15px);
+}
+.tm-toggle:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
-[data-appearance="dark"] .theme-manage-toggle-warning {
-  color: color-mix(in srgb, var(--status-warning) 82%, white);
+.tm-preview {
+  max-width: 430px;
+}
+/* 预览卡要和所在面板分得开。 */
+.tm-preview > .nc {
+  background: var(--bg-0);
+}
+.tm-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+  font-size: 13px;
+}
+.tm-info dt {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+.tm-info dd {
+  margin-top: 3px;
+  color: var(--text-primary);
+  font-weight: 560;
 }
 
-label[data-warning="active"] {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--status-warning) 45%, transparent);
-}
-
-/* 窄屏：分段选项换行显示，不再横向滚动把“列表 / 分栏”藏到视线外。 */
 @media (max-width: 720px) {
-  .theme-manage .instance-segmented.is-scrollable {
-    display: flex;
-    flex-wrap: wrap;
-    overflow-x: visible;
+  .theme-manage {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0 0 20px;
+    border-radius: 14px;
   }
+  .tm-bar {
+    gap: 6px;
+    padding: 0 10px 0 4px;
+    border-radius: 14px 14px 0 0;
+  }
+  .tm-bar .theme-manage-button {
+    min-height: 40px;
+    padding-inline: 12px;
+  }
+  .tm-dirty {
+    overflow: hidden;
+    max-width: 0;
+    margin-right: 0;
+  }
+  .tm-nav {
+    z-index: 15;
+    display: flex;
+    gap: 2px;
+    padding: 12px 14px 8px;
+    overflow-x: auto;
+    border-radius: 0;
+    background: var(--surface);
+    scrollbar-width: none;
+  }
+  .tm-nav button {
+    height: 44px;
+    flex: none;
+    gap: 8px;
+  }
+  .tm-body {
+    margin: 0;
+    padding: 12px 16px 20px;
+    border-left: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tm-toggle,
+  .tm-toggle::before {
+    transition:
+      background 140ms ease,
+      transform 140ms ease;
+  }
+}
 
-  .theme-manage .instance-segmented.is-scrollable button {
-    flex: 1 1 auto;
-    min-height: 36px;
+/* 分段选项换行显示，不横向滚动，免得把“列表 / 分栏”藏到视线外。 */
+.theme-manage .instance-segmented.is-scrollable {
+  display: flex;
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+.theme-manage .instance-segmented.is-scrollable button {
+  min-height: 36px;
+  flex: 1 1 auto;
+}
+@media (max-width: 374px) {
+  .tm-bar .theme-manage-button svg {
+    display: none;
   }
 }
 

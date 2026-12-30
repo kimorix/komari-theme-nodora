@@ -5,21 +5,36 @@ import {
   HOME_ALL_GROUP,
   HOME_ALL_REGION,
 } from "@/features/nodes/model/homeNodes";
+import type { NodeHealth } from "@/features/nodes/model/nodeHealth";
 
-/** 首页筛选状态:分组 / 地区 / 搜索词 / 只看离线。全部写进 URL 查询参数,刷新、返回都能恢复。 */
+/** 按巡检状态筛选；all 不限。 */
+export type HomeStatusFilter = "all" | "ok" | "alert" | "offline";
+
+/** 首页筛选状态:分组 / 地区 / 搜索词 / 巡检状态。全部写进 URL 查询参数,刷新、返回都能恢复。 */
 export interface HomeFilterState {
   group: string;
   region: string;
   query: string;
-  offlineOnly: boolean;
+  status: HomeStatusFilter;
 }
 
 const HOME_FILTER_PARAM_KEYS = {
   group: "group",
   region: "region",
   query: "q",
-  offlineOnly: "offline",
+  status: "status",
+  /** 旧链接里的“只看离线”（offline=1），读取时当作 status=offline。 */
+  legacyOffline: "offline",
 } as const;
+
+function parseStatus(params: URLSearchParams): HomeStatusFilter {
+  const status = params.get(HOME_FILTER_PARAM_KEYS.status);
+  if (status === "ok" || status === "alert" || status === "offline") {
+    return status;
+  }
+  const offline = params.get(HOME_FILTER_PARAM_KEYS.legacyOffline);
+  return offline === "1" || offline === "true" ? "offline" : "all";
+}
 
 /** 搜索词上限:URL 与匹配都不需要更长的输入,也避免粘贴超长文本拖慢每次渲染。 */
 export const HOME_SEARCH_MAX_LENGTH = 64;
@@ -28,17 +43,16 @@ export function parseHomeFilterParams(params: URLSearchParams): HomeFilterState 
   const group = params.get(HOME_FILTER_PARAM_KEYS.group)?.trim();
   const region = params.get(HOME_FILTER_PARAM_KEYS.region)?.trim().toUpperCase();
   const query = params.get(HOME_FILTER_PARAM_KEYS.query) ?? "";
-  const offline = params.get(HOME_FILTER_PARAM_KEYS.offlineOnly);
   return {
     group: group || HOME_ALL_GROUP,
     region: region || HOME_ALL_REGION,
     query: query.slice(0, HOME_SEARCH_MAX_LENGTH),
-    offlineOnly: offline === "1" || offline === "true",
+    status: parseStatus(params),
   };
 }
 
 /**
- * 把筛选状态合并进已有查询参数:只改动 group/region/q/offline 四个键,
+ * 把筛选状态合并进已有查询参数:只改动 group/region/q/status（及旧的 offline）,
  * 其它参数(?view=theme-manage、?mock=1 等)原样保留,顺序也不动。默认值不写入 URL。
  */
 export function applyHomeFilterParams(
@@ -56,7 +70,8 @@ export function applyHomeFilterParams(
   set(HOME_FILTER_PARAM_KEYS.group, state.group === HOME_ALL_GROUP ? null : state.group);
   set(HOME_FILTER_PARAM_KEYS.region, state.region === HOME_ALL_REGION ? null : state.region);
   set(HOME_FILTER_PARAM_KEYS.query, state.query.trim() ? state.query : null);
-  set(HOME_FILTER_PARAM_KEYS.offlineOnly, state.offlineOnly ? "1" : null);
+  set(HOME_FILTER_PARAM_KEYS.status, state.status === "all" ? null : state.status);
+  set(HOME_FILTER_PARAM_KEYS.legacyOffline, null);
   return next;
 }
 
@@ -190,7 +205,6 @@ interface HomeFilterNode {
   uuid: string;
   group: string;
   region: string;
-  online: boolean | null;
 }
 
 /** 预先为每个节点构建搜索索引,名称/标签取自 meta(摘要不含名称),分组/地区取自摘要。 */
@@ -207,13 +221,14 @@ export function buildHomeSearchIndex(
 }
 
 /**
- * 首页筛选的纯函数:分组 → 地区 → 只看离线 → 搜索,保持输入顺序。
+ * 首页筛选的纯函数:分组 → 地区 → 巡检状态 → 搜索,保持输入顺序。
  * `searchIndex` 缺某个节点时现场按分组/地区构建,不会因为 meta 未到而整批过滤掉。
  */
 export function filterHomeNodes<T extends HomeFilterNode>(
   nodes: readonly T[],
   state: HomeFilterState,
   searchIndex?: ReadonlyMap<string, HomeSearchIndexEntry>,
+  health?: ReadonlyMap<string, NodeHealth>,
 ): T[] {
   const tokens = tokenizeHomeSearch(state.query);
   return nodes.filter((node) => {
@@ -223,7 +238,7 @@ export function filterHomeNodes<T extends HomeFilterNode>(
     if (state.region !== HOME_ALL_REGION && getDisplayRegionCode(node.region) !== state.region) {
       return false;
     }
-    if (state.offlineOnly && node.online !== false) {
+    if (state.status !== "all" && health?.get(node.uuid) !== state.status) {
       return false;
     }
     if (tokens.length === 0) {
@@ -233,14 +248,4 @@ export function filterHomeNodes<T extends HomeFilterNode>(
       searchIndex?.get(node.uuid) ?? buildHomeSearchEntry({ group: node.group, region: node.region });
     return matchHomeSearch(entry, tokens) !== null;
   });
-}
-
-export function countOfflineNodes(nodes: ReadonlyArray<Pick<HomeFilterNode, "online">>): number {
-  let count = 0;
-  for (const node of nodes) {
-    if (node.online === false) {
-      count += 1;
-    }
-  }
-  return count;
 }

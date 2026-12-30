@@ -1,4 +1,3 @@
-import { ListFilter } from "lucide-react";
 import { InstancePanel } from "@/components/layout/InstancePanel";
 import type { ThemeDraft, PatchDraft } from "./model";
 import { ToggleRow } from "./ToggleRow";
@@ -6,16 +5,10 @@ import { ToggleRow } from "./ToggleRow";
 export function HomeBehaviorPanel({ draft, patch }: { draft: ThemeDraft; patch: PatchDraft }) {
   return (
     <InstancePanel
-      kicker={
-        <>
-          <span className="instance-panel-kicker-num">03</span>首页
-        </>
-      }
       title="首页巡检"
       description="选择首页可见的内容与入口。"
-      aside={<ListFilter size={16} />}
     >
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="tm-rows">
         <ToggleRow
           field="showHomeOverview"
           title="显示顶部总览"

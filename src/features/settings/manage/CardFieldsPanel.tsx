@@ -1,5 +1,4 @@
 // 由 ThemeManage.tsx 拆出的设置分区。
-import { Rows3 } from "lucide-react";
 import { InstancePanel } from "@/components/layout/InstancePanel";
 import type { ThemeDraft, PatchDraft } from "./model";
 import { ToggleRow } from "./ToggleRow";
@@ -7,20 +6,14 @@ import { ToggleRow } from "./ToggleRow";
 export function CardFieldsPanel({ draft, patch }: { draft: ThemeDraft; patch: PatchDraft }) {
   return (
     <InstancePanel
-      kicker={
-        <>
-          <span className="instance-panel-kicker-num">05</span>卡片
-        </>
-      }
       title="卡片显示项"
       description="选择要在节点卡片上显示的信息。"
-      aside={<Rows3 size={16} />}
     >
-      <div className="grid gap-3 lg:grid-cols-3">
+      <div className="tm-rows">
         <ToggleRow
           field="showTodayTrafficPopover"
           title="今日与昨日流量"
-          desc="显示今日、昨日用量；点按流量图标查看分时与峰值。"
+          desc="显示今日、昨日用量；点按流量读数查看分时与峰值。"
           checked={draft.showTodayTrafficPopover}
           onPatch={patch}
         />
@@ -47,7 +40,7 @@ export function CardFieldsPanel({ draft, patch }: { draft: ThemeDraft; patch: Pa
             仅影响小卡，大卡始终全部显示
           </span>
         </legend>
-        <div className="mt-2 grid gap-3 lg:grid-cols-3">
+        <div className="tm-rows">
           <ToggleRow
             field="compactShowTrafficTotal"
             title="累计流量"

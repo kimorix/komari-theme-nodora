@@ -1,0 +1,202 @@
+/* 单机详情的读数，图形与文字分别配色。 */
+.lp-panel {
+  min-width: 0;
+  background: var(--surface-a, var(--surface));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--lp-shadow);
+  font-variant-numeric: tabular-nums;
+}
+.lp-panel h2,
+.lp-split,
+.lp-tiles,
+.lp-rates,
+.lp-rate,
+.lp-axis,
+.lp-logo,
+.lp-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lp-panel h2,
+.lp-split,
+.lp-axis {
+  justify-content: space-between;
+}
+.lp-panel h2 {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 22px;
+}
+.lp-panel small,
+.lp-axis,
+.lp-tile,
+.lp-rate,
+.lp-usage,
+.lp-meta {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+.lp-panel b {
+  font-weight: 650;
+}
+.lp-tile b,
+.lp-rate b,
+.lp-usage b {
+  color: var(--text-primary);
+}
+.lp-panel .offline-badge.is-compact {
+  font-size: 11px;
+}
+.lp-dot {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lp-mint);
+}
+.lp-chart {
+  min-width: 0;
+}
+.lp-rates {
+  gap: clamp(24px, 3vw, 44px);
+  margin: 12px 0;
+}
+.lp-rate {
+  font-size: 13px;
+  white-space: nowrap;
+}
+.lp-rate b {
+  margin-left: 5px;
+  font-size: 29px;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.lp-rate small {
+  margin-left: 3px;
+  font-size: 14px;
+  letter-spacing: normal;
+}
+.lp-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+.lp-plot {
+  display: block;
+  width: 100%;
+  height: 100px;
+}
+.lp-axis {
+  font-size: 11px;
+  margin-top: 7px;
+}
+.lp-no-history {
+  min-height: 120px;
+  display: grid;
+  place-items: center;
+  color: var(--text-tertiary);
+}
+.lp-no-history .home-skeleton-line {
+  width: 90%;
+  height: 60px;
+}
+.lp-tile {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 7px 4px;
+}
+.lp-tile b {
+  font-size: 17px;
+  text-align: right;
+}
+.lp-tile small {
+  margin-left: 2px;
+}
+.lp-bar {
+  grid-column: 1/-1;
+  height: 5px;
+  background: var(--progress-bg);
+  border-radius: var(--radius-xs);
+}
+.lp-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lp-c, var(--lp-mint));
+}
+.lp-bar[data-level="warn"] {
+  --lp-c: var(--status-warning);
+}
+.lp-bar[data-level="crit"] {
+  --lp-c: var(--status-offline);
+}
+.lp-tiles {
+  gap: 6%;
+}
+.lp-usage .lp-bar {
+  margin-top: 9px;
+}
+.lp-split {
+  flex-wrap: wrap;
+}
+.lp-usage b {
+  font-size: 13px;
+}
+.lp-status {
+  color: var(--lp-ink);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.lp-status.is-loss {
+  color: var(--ink-warn);
+}
+.lp-logo {
+  gap: 12px;
+}
+.lp-identity {
+  min-width: 0;
+  flex: 1;
+}
+.lp-meta {
+  display: block;
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lp-flag {
+  display: flex;
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+}
+[data-offline="true"] :is(.lp-tile, .lp-usage, .lp-rate),
+[data-offline="true"] :is(.lp-tile, .lp-usage, .lp-rate) * {
+  color: var(--stale-fg) !important;
+}
+[data-offline="true"] .lp-bar i {
+  background: var(--stale-fg);
+  opacity: 0.35;
+}
+@media (min-width: 1001px) and (max-width: 1210px) {
+  .lp-rate b {
+    font-size: 23px;
+  }
+}
+@media (max-width: 1000px) {
+  .lp-rate b {
+    font-size: 21px;
+  }
+  .lp-rate small {
+    font-size: 11px;
+  }
+  .lp-rate {
+    gap: 3px;
+    font-size: 12px;
+  }
+}

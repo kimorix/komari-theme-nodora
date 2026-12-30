@@ -1,5 +1,5 @@
 import * as React from "react";
-import type { KeyboardEvent, ReactNode } from "react";
+import type { KeyboardEvent } from "react";
 import { clsx } from "clsx";
 import { Check, RotateCcw } from "lucide-react";
 import "@/features/nodes/toolbar/styles/view-style.css";
@@ -113,12 +113,9 @@ function StyleThumb({ style }: { style: CardStyle }) {
 export function ViewStylePanel({
   ctl,
   variant,
-  footer,
 }: {
   ctl: ViewStyleSwitch;
   variant: "popover" | "sheet";
-  /** 抽屉底部的“完成”等按钮。 */
-  footer?: ReactNode;
 }) {
   const { views, mode, cardStyle } = ctl;
   const viewGroupId = React.useId();
@@ -132,13 +129,16 @@ export function ViewStylePanel({
   const overrides = countVisitorOverrides(cardStyle.visitorMap, styleViews);
   const viewLabel = NODE_VIEW_LABELS[mode];
 
-  // 打开时焦点落在当前视图上（DESIGN.md §8）。
+  // 桌面弹层打开时焦点落在当前视图上；抽屉里它排在地区、排序之后，焦点先留在抽屉头部。
   React.useEffect(() => {
+    if (variant !== "popover") {
+      return undefined;
+    }
     const raf = window.requestAnimationFrame(() => {
       viewGroupRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus({ preventScroll: true });
     });
     return () => window.cancelAnimationFrame(raf);
-  }, []);
+  }, [variant]);
 
   const pickView = (next: NodeViewMode) => {
     if (variant === "sheet") {
@@ -316,7 +316,6 @@ export function ViewStylePanel({
           </div>
         </>
       )}
-      {footer}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import * as React from "react";
+import type { ReactNode } from "react";
 import { Navigate } from "react-router";
 import "@/styles/subpage-panel.css";
 import "@/features/settings/styles/theme-admin-controls.css";
@@ -7,8 +8,10 @@ import "@/features/settings/styles/route-line-select.css";
 import "@/features/settings/styles/theme-manage.css";
 import { Spinner } from "@/components/feedback/Spinner";
 import { matchCarrierPingTasks } from "@/features/ping/pingTasks";
+import { AppearanceToggle } from "@/features/settings/manage/AppearanceToggle";
 import { BackgroundPanel } from "@/features/settings/manage/BackgroundPanel";
 import { CardFieldsPanel } from "@/features/settings/manage/CardFieldsPanel";
+import { CardPreview } from "@/features/settings/manage/CardPreview";
 import { ConfigLoadError } from "@/features/settings/manage/ConfigLoadError";
 import { CostPanel } from "@/features/settings/manage/CostPanel";
 import { DefaultViewPanel } from "@/features/settings/manage/DefaultViewPanel";
@@ -23,6 +26,9 @@ import {
   editPremiumPaid,
 } from "@/features/settings/manage/premiumEditing";
 import { PremiumPanel } from "@/features/settings/manage/PremiumPanel";
+import { SectionNav, useManageSection } from "@/features/settings/manage/SectionNav";
+import type { ManageSection } from "@/features/settings/manage/sections";
+import { SiteInfoPanel } from "@/features/settings/manage/SiteInfoPanel";
 import { TrafficResetPanel } from "@/features/settings/manage/TrafficResetPanel";
 import { useAdminPingData } from "@/features/settings/manage/useAdminPingData";
 import { useCostPremiumBasis } from "@/features/settings/manage/useCostPremiumBasis";
@@ -34,7 +40,23 @@ import { useHourlyClock } from "@/hooks/useClock";
 
 const FALLBACK_THEME_NAME = "Komari-Theme-Nodora";
 
+/** 填错会挡住保存的项在哪一类；在别的分类时靠导航上的红点找到它。 */
+function invalidSections(form: {
+  costRateApiUrlInvalid: boolean;
+  multiPingInvalid: boolean;
+}): ReadonlySet<ManageSection> {
+  const invalid = new Set<ManageSection>();
+  if (form.costRateApiUrlInvalid) {
+    invalid.add("assets");
+  }
+  if (form.multiPingInvalid) {
+    invalid.add("network");
+  }
+  return invalid;
+}
+
 export function ThemeManage() {
+  const { section, selectSection } = useManageSection();
   const now = useHourlyClock();
   const adminEntryPath = useAdminEntryPath();
   const {
@@ -119,48 +141,24 @@ export function ThemeManage() {
     onSave: form.save,
   };
 
-  return (
-    <div className="theme-manage flex flex-col gap-5 py-2">
-      <ManageHeader
-        themeName={config.theme || FALLBACK_THEME_NAME}
-        bindingSummary={
-          draft.enableHomepageMultiPing ? `三网覆盖 ${configuredNodeCount} 台` : bindingRatio
-        }
-        saving={form.saving}
-        isDirty={form.isDirty}
-        saveDisabled={form.saveDisabled}
-        onReset={form.reset}
-        onSave={() => void form.save()}
-      />
-      <ManageNotices message={form.message} error={form.error} adminError={admin.errorMessage} />
-      <DefaultViewPanel draft={draft} patch={patch} />
-      <BackgroundPanel draft={draft} patch={patch} />
-      <HomeBehaviorPanel draft={draft} patch={patch} />
-      <HiddenNodesPanel draft={draft} patch={patch} />
-      <CardFieldsPanel draft={draft} patch={patch} />
-      <DetailPanel draft={draft} patch={patch} />
-      <TrafficResetPanel
-        {...saveProps}
-        clients={admin.clients}
-        disabled={admin.clientsLoading || admin.clientsFailed}
-        days={draft.trafficResetDays}
-        now={now}
-        patch={patch}
-      />
-      <CostPanel
-        draft={draft}
-        patch={patch}
-        draftCostRateApiUrlInvalid={form.costRateApiUrlInvalid}
-      />
-      <PremiumPanel
-        clients={admin.clients}
-        clientsLoading={admin.clientsLoading}
-        costPremiums={draft.costPremiums}
-        detailByUuid={premiumDetailByUuid}
-        rateLoading={premiumRateLoading}
-        onPatchPaid={patchPremiumPaid}
-        onPatchAcquiredAt={patchPremiumAcquiredAt}
-      />
+  const panels: Record<ManageSection, () => ReactNode> = {
+    appearance: () => (
+      <>
+        <AppearanceToggle />
+        <DefaultViewPanel draft={draft} patch={patch} />
+        <CardPreview draft={draft} saved={config.theme_settings} />
+        <BackgroundPanel draft={draft} patch={patch} />
+      </>
+    ),
+    home: () => <HomeBehaviorPanel draft={draft} patch={patch} />,
+    nodes: () => (
+      <>
+        <CardFieldsPanel draft={draft} patch={patch} />
+        <CardPreview draft={draft} saved={config.theme_settings} />
+        <DetailPanel draft={draft} patch={patch} />
+      </>
+    ),
+    network: () => (
       <LatencyPanel
         {...saveProps}
         draft={draft}
@@ -175,6 +173,66 @@ export function ThemeManage() {
         }
         multiPingInvalid={form.multiPingInvalid}
       />
+    ),
+    traffic: () => (
+      <TrafficResetPanel
+        {...saveProps}
+        clients={admin.clients}
+        disabled={admin.clientsLoading || admin.clientsFailed}
+        days={draft.trafficResetDays}
+        now={now}
+        patch={patch}
+      />
+    ),
+    assets: () => (
+      <>
+        <CostPanel
+          draft={draft}
+          patch={patch}
+          draftCostRateApiUrlInvalid={form.costRateApiUrlInvalid}
+        />
+        <PremiumPanel
+          clients={admin.clients}
+          clientsLoading={admin.clientsLoading}
+          costPremiums={draft.costPremiums}
+          detailByUuid={premiumDetailByUuid}
+          rateLoading={premiumRateLoading}
+          onPatchPaid={patchPremiumPaid}
+          onPatchAcquiredAt={patchPremiumAcquiredAt}
+        />
+      </>
+    ),
+    advanced: () => (
+      <>
+        <HiddenNodesPanel draft={draft} patch={patch} />
+        <SiteInfoPanel
+          themeName={config.theme || FALLBACK_THEME_NAME}
+          bindings={
+            draft.enableHomepageMultiPing ? `三网覆盖 ${configuredNodeCount} 台` : bindingRatio
+          }
+        />
+      </>
+    ),
+  };
+
+  return (
+    <div className="theme-manage">
+      <ManageHeader
+        saving={form.saving}
+        isDirty={form.isDirty}
+        saveDisabled={form.saveDisabled}
+        onReset={form.reset}
+        onSave={() => void form.save()}
+      />
+      <SectionNav
+        section={section}
+        invalid={invalidSections(form)}
+        onSelect={selectSection}
+      />
+      <div className="tm-body" key={section}>
+        <ManageNotices message={form.message} error={form.error} adminError={admin.errorMessage} />
+        {panels[section]()}
+      </div>
     </div>
   );
 }

@@ -1,11 +1,3 @@
-.home-filters-meta {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
 /* 已隐藏节点被临时显示时:整张卡淡化 + 虚线描边,与正常卡一眼区分;提示条说明数量与关闭方式。 */
 .node-grid-hidden-wrap {
   opacity: 0.62;
@@ -55,21 +47,14 @@
   }
 }
 
-/* 分组:Apple 式分段控件。凹陷轨道 + 浮起的白色滑块,宽度随内容,不再拉成长条。 */
+/* 分组：文字标签，选中项用淡底。放不下时横向滚动。 */
 .home-group-tabs {
-  display: inline-flex;
-  flex: 0 1 auto;
+  display: flex;
   min-width: 0;
   max-width: 100%;
-  align-items: center;
-  gap: 2px;
+  gap: 4px;
   overflow-x: auto;
   scrollbar-width: none;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  background: var(--segment-track);
-  box-shadow: inset 0 1px 1px rgba(15, 23, 42, 0.04);
-  padding: 3px;
 }
 
 .home-group-tabs::-webkit-scrollbar {
@@ -77,54 +62,40 @@
 }
 
 .home-group-tabs button {
-  position: relative;
-  display: inline-flex;
-  flex: 0 0 auto;
-  min-width: 64px;
-  min-height: 30px;
+  display: flex;
+  height: 36px;
   max-width: 220px;
+  flex: none;
   align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border: 0;
-  border-radius: var(--radius-sm);
+  gap: 7px;
+  padding: 0 13px;
+  border-radius: 9px;
   color: var(--text-secondary);
-  padding: 0 14px;
-  font-size: 13px;
-  font-weight: 560;
-  line-height: 1;
-  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.1;
   white-space: nowrap;
-  transition:
-    background 180ms ease,
-    color 160ms ease,
-    box-shadow 180ms ease;
+}
+
+.home-group-tabs button b {
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .home-group-tabs button:hover {
+  background-color: var(--hover-bg);
   color: var(--text-primary);
-  background: color-mix(in srgb, var(--segment-thumb) 45%, transparent);
 }
 
 .home-group-tabs button[data-active="true"] {
-  background: var(--segment-thumb);
-  color: var(--text-primary);
-  font-weight: 650;
-  box-shadow:
-    0 0 0 0.5px rgba(15, 23, 42, 0.08),
-    0 1px 2px rgba(15, 23, 42, 0.08),
-    0 3px 8px -4px rgba(15, 23, 42, 0.12);
+  background-color: var(--tint);
+  color: var(--lp-ink);
+  font-weight: 600;
 }
 
-[data-appearance="dark"] .home-group-tabs {
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-
-[data-appearance="dark"] .home-group-tabs button[data-active="true"] {
-  box-shadow:
-    0 0 0 0.5px rgba(255, 255, 255, 0.08),
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+.home-group-tabs button[data-active="true"] b {
+  color: inherit;
 }
 
 /* 费用抽屉排序 tab 的激活态(cost-summary.css 只定义背景与文字色)。 */
@@ -140,29 +111,46 @@
   border-color: rgba(255, 255, 255, 0.12);
 }
 
-@media (max-width: 560px) {
+@media (max-width: 1160px) {
+  .home-group-tabs button {
+    padding-inline: 10px;
+  }
+}
+
+/* 窄屏多为触屏：点按区 44px，底色仍画 36px。 */
+@media (max-width: 980px) {
+  .home-group-tabs button {
+    height: 44px;
+    border-block: 4px solid transparent;
+    border-radius: 9px / 13px;
+    background-clip: padding-box;
+  }
+}
+
+@media (max-width: 720px) {
   .home-group-tabs {
-    width: 100%;
+    flex: 1;
+    gap: 0;
   }
 
   .home-group-tabs button {
-    flex: 1 0 auto;
-    min-width: 56px;
-    min-height: 30px;
-    max-width: 200px;
-    padding: 0 10px;
-    font-size: 12.5px;
+    padding-inline: 11px;
+    font-size: 13px;
+  }
+
+  .home-group-tabs button b {
+    font-size: 11px;
   }
 }
 
 .home-group-tabs[data-reorderable="true"] [data-sort-item],
-.lp-areas[data-reorderable="true"] [data-sort-item] {
+.tb-areas[data-reorderable="true"] [data-sort-item] {
   cursor: grab;
   user-select: none;
 }
 
 .home-group-tabs [data-sort-dragging="true"],
-.lp-areas [data-sort-dragging="true"] {
+.tb-areas [data-sort-dragging="true"] {
   opacity: 0.3;
   border-style: dashed;
   border-color: var(--border-strong);

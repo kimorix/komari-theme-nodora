@@ -34,11 +34,6 @@
     line-height: 1.5;
     word-break: keep-all;
   }
-
-  .instance-hero-m .instance-hero-remark {
-    margin-top: 4px;
-  }
-
   .instance-hero-m-actions {
     display: flex;
     flex-wrap: wrap;
@@ -183,35 +178,6 @@
 }
 
 @media (max-width: 640px) {
-  .instance-headbar {
-    gap: 8px;
-  }
-
-  .instance-back-button {
-    height: 34px;
-    padding: 0 10px 0 8px;
-    gap: 6px;
-  }
-
-  .instance-back-filters-hint {
-    display: none;
-  }
-
-  .instance-back-chip {
-    max-width: 5.5rem;
-  }
-
-  /* 手机端胶囊只留箭头与序号，名称收起，避免和返回按钮挤成两行 */
-  .instance-stepper-copy {
-    display: none;
-  }
-
-  .instance-stepper-button {
-    width: 30px;
-    padding: 0;
-    justify-content: center;
-  }
-
   .instance-chart-controls {
     flex-direction: column;
     align-items: stretch;
@@ -234,12 +200,6 @@
   }
 
   .instance-share-link span {
-    display: none;
-  }
-}
-
-@media (max-width: 380px) {
-  .instance-back-filters {
     display: none;
   }
 }

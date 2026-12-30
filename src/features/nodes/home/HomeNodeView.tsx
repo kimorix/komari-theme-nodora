@@ -1,7 +1,7 @@
 import * as React from "react";
 import type { ComponentType, ReactNode, RefObject } from "react";
 import { clsx } from "clsx";
-import { CompactNodeCard } from "@/features/nodes/cards/CompactNodeCard";
+import { ClassicNodeCard } from "@/features/nodes/cards/ClassicNodeCard";
 import { HomeCardsSkeleton } from "@/features/nodes/cards/HomeCardsSkeleton";
 import type { CardStyle } from "@/features/nodes/model/cardStyle";
 import type { NodeViewMode } from "@/features/settings/themeSettings";
@@ -35,7 +35,7 @@ interface NodeListProps {
 }
 
 function ClassicLargeCard(props: NodeCardProps) {
-  return <CompactNodeCard large {...props} />;
+  return <ClassicNodeCard large {...props} />;
 }
 
 /**
@@ -44,9 +44,20 @@ function ClassicLargeCard(props: NodeCardProps) {
  */
 const CARD_COMPONENTS: Record<GridViewMode, Record<CardStyle, ComponentType<NodeCardProps>>> = {
   large: { classic: ClassicLargeCard, clean: LargeCardClean, data: LargeCardData },
-  compact: { classic: CompactNodeCard, clean: CompactCardClean, data: CompactCardData },
+  compact: { classic: ClassicNodeCard, clean: CompactCardClean, data: CompactCardData },
   mini: { classic: MiniNodeCard, clean: MiniCardClean, data: MiniCardData },
 };
+
+interface NodeCardPreviewProps extends NodeCardProps {
+  mode: GridViewMode;
+  cardStyle: CardStyle;
+}
+
+/** 单张卡，给设置页预览用；与首页同一套组件。 */
+export function NodeCardPreview({ mode, cardStyle, ...props }: NodeCardPreviewProps) {
+  const Card = CARD_COMPONENTS[mode][cardStyle];
+  return <Card {...props} />;
+}
 
 const LIST_COMPONENTS: Record<CardStyle, ComponentType<NodeListProps>> = {
   classic: NodeListView,

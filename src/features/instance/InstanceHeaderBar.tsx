@@ -1,7 +1,10 @@
 import * as React from "react";
 import { useLocation, useNavigate } from "react-router";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { MOBILE_VIEWPORT_QUERY } from "@/utils/mediaQuery";
 import { InstanceFocus } from "./InstanceFocus";
+import { MobileDetail } from "./MobileDetail";
 import { readHistoryIdx, useDetailOrigin } from "./detailOrigin";
 import { formatRegionLabel, readHomeFilters } from "./instanceUrlState";
 import { resolveSiblings, useSwitchableNodes, type SwitchableNode } from "./useSwitchableNodes";
@@ -24,12 +27,13 @@ function isTypingTarget(target: EventTarget | null) {
   return Boolean(target.closest("[role='textbox'], [role='combobox'], [role='listbox']"));
 }
 
-/** 「← 返回全部节点」+ 保留的首页筛选 + 上一台 / 下一台玻璃胶囊。 */
+/** 「← 返回全部节点」+ 保留的首页筛选 + 上一台 / 下一台玻璃胶囊；手机端换成 MobileDetail。 */
 export function InstanceHeaderBar({ uuid, nodeName }: { uuid: string; nodeName?: string }) {
   const navigate = useNavigate();
   const { search } = useLocation();
   const origin = useDetailOrigin();
   const nodes = useSwitchableNodes();
+  const isMobile = useMediaQuery(MOBILE_VIEWPORT_QUERY);
 
   // 只有当前这条 history 紧跟在记录下的首页之后，才能放心 -1；否则直接去 "/"。
   const canPopToHome = origin != null && origin.idx != null && readHistoryIdx() === origin.idx + 1;
@@ -97,6 +101,19 @@ export function InstanceHeaderBar({ uuid, nodeName }: { uuid: string; nodeName?:
   }, [goTo, next, prev]);
 
   const groupCrumb = filters?.group ?? null;
+  const backLabel = filterLabels.length
+    ? `返回全部节点，保留筛选：${filterLabels.join("、")}`
+    : "返回全部节点";
+
+  if (isMobile) {
+    return (
+      <MobileDetail
+        uuid={uuid}
+        ready={nodeName != null}
+        navigation={{ list, index, prev, next, goTo, goBack, backLabel }}
+      />
+    );
+  }
 
   return (
     <>
@@ -106,9 +123,7 @@ export function InstanceHeaderBar({ uuid, nodeName }: { uuid: string; nodeName?:
             type="button"
             className="instance-back-button"
             onClick={goBack}
-            aria-label={
-              filterLabels.length ? `返回全部节点，保留筛选：${filterLabels.join("、")}` : "返回全部节点"
-            }
+            aria-label={backLabel}
           >
             <ArrowLeft size={15} strokeWidth={2} aria-hidden />
             <span className="instance-back-label">返回全部节点</span>

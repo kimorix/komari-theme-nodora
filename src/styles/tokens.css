@@ -1,63 +1,63 @@
-/* Nodora 配色 tokens。整体调成更克制的“高级灰”:浅色是带一点冷调的
-   珍珠灰画布 + 纯白卡片,深色是近黑石墨 + 微亮卡面,强调色统一为靛蓝。 */
+/* Nodora 配色 tokens：青绿强调色 + 冷调中性面。桌面详情页沿用改版前的一套，
+   见 tokens-instance.css。 */
 
 /* token 只声明在根元素上：用 :root 限定，避免卡片等带 data-appearance 的元素
    重新声明 token、把写在 <html> 上的自定义配色覆盖给“盖住”（大卡文字/图标曾因此不生效）。 */
 :root,
 :root[data-appearance="light"] {
-  --lp-mint: #30d3b1;
-  --lp-line: #10b69e;
-  --lp-blue: #507dff;
-  --lp-ink: #097867;
+  --lp-mint: #11b494;
+  --lp-line: #0eae91;
+  --lp-blue: #527deb;
+  --lp-ink: #006c59;
   --lp-orange: #eb803d;
   --lp-orange-ink: #ab4916;
-  --lp-shadow: 0 3px 10px rgb(32 52 80 / 3%);
-  --bg-0: #f5f7fa;
+  --lp-shadow: 0 2px 5px rgb(36 48 60 / 2%);
+  --bg-0: #f3f6f8;
 
-  --surface: #ffffff;
-  --surface-elev: #ffffff;
-  --surface-sunken: #f6f7f9;
+  --surface: #fefefe;
+  --surface-elev: #fefefe;
+  --surface-sunken: #f1f4f7;
 
-  --border: #dfe3ea;
+  --border: #dce3ea;
   --border-subtle: rgba(15, 23, 42, 0.06);
-  --border-strong: rgba(15, 23, 42, 0.16);
-  --hairline: #eaecf0;
+  --border-strong: #c9d4dd;
+  --hairline: #e4e9ee;
 
-  --text-primary: #172134;
-  --text-secondary: #556378;
+  --text-primary: #172433;
+  --text-secondary: #475968;
   /* #64748b 在画布与选中浅紫底上只有 4.3:1，加深到 #5b6779（≥5:1）。 */
-  --text-tertiary: #606d80;
+  --text-tertiary: #58697b;
   --text-on-strong: #ffffff;
 
   /* 状态墨色：状态用“文字”表达时只用这三个（图形仍用 --status-* / --latency-*）。
      原来直接拿图形色当文字，橙 #e97b35 只有 2.86:1、黄绿 #9fe339 只有 1.55:1。 */
   --ink-ok: var(--lp-ink);
-  --ink-warn: #a15c07;
-  --ink-crit: #c81e1e;
+  --ink-warn: #995100;
+  --ink-crit: #ba333d;
   /* 速率数字的四档文字色：--speed-* 加深一档，保留“慢绿 → 快红”的语义且 ≥4.5:1。 */
   --ink-speed-idle: #1e7a4d;
   --ink-speed-low: #8f5d0a;
   --ink-speed-high: #b1470f;
   --ink-speed-max: #b42318;
   /* ↑↓ 方向箭头作为文字时用（--traffic-up/down 在浅色底只有 3.0–3.7:1）。 */
-  --ink-traffic-up: #0a756b;
-  --ink-traffic-down: #1d58d8;
+  --ink-traffic-up: #09705c;
+  --ink-traffic-down: #325ece;
 
   --fill-secondary: rgba(24, 24, 27, 0.1);
   --fill-tertiary: rgba(24, 24, 27, 0.05);
 
-  --hover-bg: #f1f3f9;
+  --hover-bg: #e9eff4;
 
   /* 点按提示框（InfoTip）：深底浅字，名字用琥珀高亮。 */
   --tip-bg: #1f2937;
   --tip-fg: #f8fafc;
   --tip-accent: #fcd34d;
 
-  --progress-bg: #e6e9ef;
-  --progress-cpu: #8a76e7;
-  --progress-memory: #dc618c;
-  --progress-swap: #6366f1;
-  --progress-disk: #dc9938;
+  --progress-bg: #e7ecf1;
+  --progress-cpu: #8973d8;
+  --progress-memory: #5f8be4;
+  --progress-swap: #b06fc4;
+  --progress-disk: #36aaa5;
   --progress-network: #10b981;
   --progress-load: #ec4899;
   /* compact 卡分段流量条的 heat 曲线 —— 与大卡 OKLCH trafficQuotaSegmentColor()
@@ -77,39 +77,39 @@
     oklch(0.6 0.22 27) 100%
   );
 
-  --status-success: #2f9e65;
-  --status-warning: #e9a23b;
-  --status-error: #dc2626;
-  --status-info: #3b82f6;
+  --status-success: #17a081;
+  --status-warning: #ed9b37;
+  --status-error: #c93a46;
+  --status-info: #527deb;
   /* 延迟状态阶梯：薄荷青 → 浅青绿 → 琥珀 → 橙 → 珊瑚红(与主题薄荷青、磁盘琥珀同源)，避免高延迟档突兀跳橙。 */
-  --latency-excellent: #25bfa2;
-  --latency-good: #86cfa0;
-  --latency-moderate: #e3b04b;
-  --latency-elevated: #e58a45;
-  --latency-critical: #e05252;
+  --latency-excellent: #34b59c;
+  --latency-good: #89d6c7;
+  --latency-moderate: #f1b86c;
+  --latency-elevated: #ed9b37;
+  --latency-critical: #e45962;
   /* 品牌强调色,Spinner 转动弧、ThemeManage 复选框等引用。 */
-  --accent-500: #5b6cf9;
+  --accent-500: #006c59;
   /* 品牌深调:比 --accent-500 更沉、微偏靛,只用于主 CTA / 报头 / 激活态渐变的暗端,
      让品牌蓝有「azure→indigo」的体积感而非一块平涂色。数据色(--progress-cpu 等)不受影响。 */
-  --accent-strong: #4338ca;
+  --accent-strong: #006c59;
   /* 速率热力四档(现实可见区间):B/s 超低速绿 → KB/s 低速琥珀 → MB/s 高速橙 → GB/s 及以上 急速红。 */
   --speed-idle: #3aa76a;
   --speed-low: #d9992b;
   --speed-high: #e07a35;
   --speed-max: #d6463d;
   /* 流量上/下行方向色（图标、出站/入站箭头） */
-  --traffic-up: #0b8a7e;
-  --traffic-down: #2563eb;
+  --traffic-up: #0e9c82;
+  --traffic-down: #325ece;
   /* 在线绿:加深一档,浅色底上不再发灰发淡;深色档的 #57ab5a 在深底上本来就够亮,不动。 */
-  --status-online: #1e7a4d;
-  --status-offline: #dc2626;
+  --status-online: #00715b;
+  --status-offline: #c93a46;
 
   --tag-red-bg: #fee2e2;
   --tag-red-fg: #b91c1c;
   --tag-gray-bg: #e5e5e5;
   --tag-gray-fg: #3f3f46;
 
-  --ring: rgba(91, 108, 249, 0.35);
+  --ring: rgba(0, 108, 89, 0.5);
 
   /* 统一圆角与分层阴影(v1.4.1 高级感打磨)。阴影一律「贴地细影 + 远处柔影」两层,
      浅色几乎只靠描边与 1px 细影立体,不出现脏灰大阴影。 */
@@ -139,37 +139,45 @@
 
   /* 画布氛围层(只在纯色模式可见——透明模式的 body::before 图片会盖住 <html> 背景)。
      顶部一道极淡的品牌冷光,给平铺画布一点「顶光」的纵深;亮色下几乎不可察,仅去掉死板。 */
-  --canvas-glow: radial-gradient(1200px 420px at 50% -120px, rgba(255, 255, 255, 0.88), transparent 72%);
+  --canvas-glow: none;
+
+  /* 巡检首页的界面色：导航底、输入框描边、选中底、最弱文字、总览虚线。 */
+  --nav: #fdfefe;
+  --field: #82919f;
+  --tint: #d9f5eb;
+  --soft: #edf1f5;
+  --text-faint: #5d6c7c;
 }
+
 
 :root[data-appearance="dark"] {
   /* --dark-depth 只加深画布，卡片与边框仍保留层级。 */
-  --lp-mint: #66edcf;
-  --lp-line: #53e4cc;
-  --lp-blue: #80abff;
-  --lp-ink: #77f0d5;
+  --lp-mint: #56e0c0;
+  --lp-line: #50d7bc;
+  --lp-blue: #81aaff;
+  --lp-ink: #6be4c9;
   --lp-orange: #ffad70;
   --lp-orange-ink: #ffba85;
   --lp-shadow: none;
-  --bg-0: color-mix(in srgb, #0e1117, #000 calc(var(--dark-depth, 0) * 1%));
+  --bg-0: color-mix(in srgb, #0e1217, #000 calc(var(--dark-depth, 0) * 1%));
 
-  --surface: color-mix(in srgb, #191e26, #000 calc(var(--dark-depth, 0) * 0.36%));
-  --surface-elev: color-mix(in srgb, #1c1c20, #000 calc(var(--dark-depth, 0) * 0.36%));
-  --surface-sunken: color-mix(in srgb, #19191c, #000 calc(var(--dark-depth, 0) * 0.36%));
+  --surface: color-mix(in srgb, #171d24, #000 calc(var(--dark-depth, 0) * 0.36%));
+  --surface-elev: color-mix(in srgb, #1b222a, #000 calc(var(--dark-depth, 0) * 0.36%));
+  --surface-sunken: color-mix(in srgb, #131920, #000 calc(var(--dark-depth, 0) * 0.36%));
 
-  --border: color-mix(in srgb, #2e3642, #000 calc(var(--dark-depth, 0) * 0.36%));
+  --border: color-mix(in srgb, #2a343f, #000 calc(var(--dark-depth, 0) * 0.36%));
   --border-subtle: color-mix(in srgb, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.05) calc(var(--dark-depth, 0) * 1%));
-  --border-strong: color-mix(in srgb, #3a4250, #2e3440 calc(var(--dark-depth, 0) * 1%));
-  --hairline: #252529;
+  --border-strong: color-mix(in srgb, #384450, #2e3440 calc(var(--dark-depth, 0) * 1%));
+  --hairline: #2b3540;
 
-  --text-primary: #f6f6f7;
-  --text-secondary: #b5b5bf;
-  --text-tertiary: #9999a4;
+  --text-primary: #f0f4f8;
+  --text-secondary: #b9c4cf;
+  --text-tertiary: #95a4b6;
   --text-on-strong: #0d1015;
 
-  --ink-ok: var(--lp-line);
-  --ink-warn: #e0b24a;
-  --ink-crit: #ff8a80;
+  --ink-ok: #67debd;
+  --ink-warn: #ffbf6e;
+  --ink-crit: #ff8483;
   /* 深色底上 --speed-* 本身已 ≥5.7:1，直接沿用。 */
   --ink-speed-idle: var(--speed-idle);
   --ink-speed-low: var(--speed-low);
@@ -181,49 +189,49 @@
   --fill-secondary: rgba(101, 108, 118, 0.2);
   --fill-tertiary: rgba(101, 108, 118, 0.12);
 
-  --hover-bg: color-mix(in srgb, #20262f, #171a1f calc(var(--dark-depth, 0) * 1%));
+  --hover-bg: color-mix(in srgb, #222d37, #171a1f calc(var(--dark-depth, 0) * 1%));
 
   /* 深色下提示框比卡面亮一档，才浮得起来。 */
   --tip-bg: #2b3240;
   --tip-fg: #e8ecf3;
   --tip-accent: #fcd34d;
 
-  --progress-bg: color-mix(in srgb, #2d3744, #000 calc(var(--dark-depth, 0) * 0.36%));
-  --progress-cpu: #b19afa;
-  --progress-memory: #fa86b1;
-  --progress-swap: #986ee2;
-  --progress-disk: #ffc05e;
+  --progress-bg: color-mix(in srgb, #2e3843, #000 calc(var(--dark-depth, 0) * 0.36%));
+  --progress-cpu: #ab98f6;
+  --progress-memory: #81aaf1;
+  --progress-swap: #c892e0;
+  --progress-disk: #72c9c1;
   --progress-network: #57ab5a;
   --progress-load: #e275ad;
   /* --traffic-heat-spectrum 不重定义,继承 :root 的 OKLCH heat 曲线(dark 轨道上同样清晰)。 */
 
-  --status-success: #57ab5a;
-  --status-warning: #daaa3f;
-  --status-error: #f47067;
-  --status-info: #539bf5;
-  --latency-excellent: #46d3ba;
-  --latency-good: #9bdcae;
-  --latency-moderate: #f2c56b;
-  --latency-elevated: #f5a062;
-  --latency-critical: #f47067;
-  --accent-500: #7c8cff;
-  --accent-strong: #5b6cf9;
+  --status-success: #48d4b4;
+  --status-warning: #f4b45a;
+  --status-error: #ff8483;
+  --status-info: #81aaff;
+  --latency-excellent: #4fbda4;
+  --latency-good: #398e80;
+  --latency-moderate: #b98c50;
+  --latency-elevated: #f4b45a;
+  --latency-critical: #fa777e;
+  --accent-500: #6be4c9;
+  --accent-strong: #0d7a66;
   --speed-idle: #57ab5a;
   --speed-low: #daaa3f;
   --speed-high: #e0823d;
   --speed-max: #f47067;
   /* 流量上/下行方向色（图标、出站/入站箭头） */
-  --traffic-up: #34cec0;
-  --traffic-down: #75b5ff;
-  --status-online: #57ab5a;
-  --status-offline: #f47067;
+  --traffic-up: #66ddc9;
+  --traffic-down: #89b5ff;
+  --status-online: #67debd;
+  --status-offline: #ff8483;
 
   --tag-red-bg: rgba(244, 112, 103, 0.16);
   --tag-red-fg: #ffb8b0;
   --tag-gray-bg: rgba(145, 152, 161, 0.18);
   --tag-gray-fg: #d1d7e0;
 
-  --ring: rgba(124, 140, 255, 0.5);
+  --ring: rgba(107, 228, 201, 0.6);
 
   --shadow-card: 0 4px 12px #0001;
   --shadow-card-hover:
@@ -240,7 +248,14 @@
   --segment-thumb: color-mix(in srgb, var(--surface-elev), white 6%);
 
   --canvas-glow: none;
+
+  --nav: color-mix(in srgb, #10151b, #000 calc(var(--dark-depth, 0) * 1%));
+  --field: #616c79;
+  --tint: #193a35;
+  --soft: #202832;
+  --text-faint: #8797a9;
 }
+
 
 /* 单色指标:只改写 CPU/内存/交换/磁盘/负载条的填充色,统一为品牌色。延迟、丢包、
    速度、流量方向色与状态色一概不动,绿/黄/红继续只表达状态。放在深色块之后、与浅色块

@@ -2,9 +2,10 @@ import * as React from "react";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import {
   buildHomeSearchIndex,
-  countOfflineNodes,
   filterHomeNodes,
+  type HomeFilterState,
   type HomeSearchSource,
+  type HomeStatusFilter,
 } from "@/features/nodes/filters/homeFilters";
 import { useHomeFilters } from "@/features/nodes/filters/useHomeFilters";
 import {
@@ -15,6 +16,7 @@ import {
   HOME_ALL_REGION,
   sortHomeGroupOptions,
 } from "@/features/nodes/model/homeNodes";
+import type { NodeHealth } from "@/features/nodes/model/nodeHealth";
 import type { NodeInfo } from "@/types/komari";
 import { getDisplayRegionCode } from "@/utils/geo";
 import type { HomeNodes } from "./useHomeNodes";
@@ -88,15 +90,21 @@ function useFilterCorrection(
   }, [groupInvalid, ready, regionInvalid, setGroup, setRegion]);
 }
 
-const CLEARED_FILTERS = { query: "", group: HOME_ALL_GROUP, region: HOME_ALL_REGION };
+const CLEARED_FILTERS: HomeFilterState = {
+  query: "",
+  group: HOME_ALL_GROUP,
+  region: HOME_ALL_REGION,
+  status: "all",
+};
 
-/** 首页筛选：分组/地区/搜索词/只看离线都存在网址参数里，刷新或从详情页返回都能恢复。 */
+/** 首页筛选：分组/地区/搜索词/巡检状态都存在网址参数里，刷新或从详情页返回都能恢复。 */
 export function useHomeFiltering(
   { visibleMeta, visibleNodes }: Pick<HomeNodes, "visibleMeta" | "visibleNodes">,
+  health: ReadonlyMap<string, NodeHealth>,
   ready: boolean,
 ) {
   const filters = useHomeFilters();
-  const { state, query, setQuery, setOfflineOnly, patch } = filters;
+  const { state, query, setQuery, patch } = filters;
   const options = useFilterOptions(visibleMeta, state.group);
   useFilterCorrection(filters, options, ready);
 
@@ -110,8 +118,6 @@ export function useHomeFiltering(
       ),
     [state.group, state.region, visibleNodes],
   );
-  // 「只看离线」角标统计当前分组 + 地区范围内的离线数，与地区计数口径一致。
-  const offlineCount = React.useMemo(() => countOfflineNodes(scopedNodes), [scopedNodes]);
   // 搜索索引（名称/标签/分组/地区）仅在 meta 变更时构建一次。
   const searchIndex = React.useMemo(() => {
     const sources = new Map<string, HomeSearchSource>(
@@ -125,29 +131,27 @@ export function useHomeFiltering(
         scopedNodes,
         { ...state, group: HOME_ALL_GROUP, region: HOME_ALL_REGION },
         searchIndex,
+        health,
       ),
-    [scopedNodes, searchIndex, state],
+    [health, scopedNodes, searchIndex, state],
   );
 
   const clearSearch = React.useCallback(() => setQuery(""), [setQuery]);
-  const clearAll = React.useCallback(() => patch({ ...CLEARED_FILTERS, offlineOnly: false }), [patch]);
-  // 概览卡「N 台离线」：清掉其它条件只看离线，保证点进来一定能看到那几台。
-  const showOfflineOnly = React.useCallback(
-    () => patch({ ...CLEARED_FILTERS, offlineOnly: true }),
-    [patch],
+  const clearAll = React.useCallback(() => patch(CLEARED_FILTERS), [patch]);
+  // 总览里的计数是全部节点的：点状态时清掉其它条件，保证看到的台数对得上；再点一次取消。
+  const selectStatus = React.useCallback(
+    (status: HomeStatusFilter) =>
+      patch(status === state.status ? { status: "all" } : { ...CLEARED_FILTERS, status }),
+    [patch, state.status],
   );
-  const toggleOfflineOnly = React.useCallback(
-    () => setOfflineOnly(!state.offlineOnly),
-    [setOfflineOnly, state.offlineOnly],
-  );
+  const clearStatus = React.useCallback(() => patch({ status: "all" }), [patch]);
 
   return {
     ...options,
     filteredNodes,
-    offlineCount,
     selectedGroup: state.group,
     selectedRegion: state.region,
-    offlineOnly: state.offlineOnly,
+    status: state.status,
     query,
     searchText: query.trim(),
     setQuery,
@@ -155,8 +159,8 @@ export function useHomeFiltering(
     setRegion: filters.setRegion,
     clearSearch,
     clearAll,
-    showOfflineOnly,
-    toggleOfflineOnly,
+    selectStatus,
+    clearStatus,
   };
 }
 

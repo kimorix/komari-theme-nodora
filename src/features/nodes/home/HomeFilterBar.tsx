@@ -1,38 +1,59 @@
 import * as React from "react";
-import { Search, X } from "lucide-react";
+import type { ReactNode } from "react";
+import { X } from "lucide-react";
 import { GroupTabs, RegionSelect, RegionTabs } from "@/features/nodes/filters/HomeFilterTabs";
 import { HomeSearch } from "@/features/nodes/filters/HomeSearch";
-import { OfflineFilterPill } from "@/features/nodes/filters/OfflineFilterPill";
+import type { HomeStatusFilter } from "@/features/nodes/filters/homeFilters";
 import { HomeSortControl } from "@/features/nodes/filters/HomeSortControl";
+import { OfflineFilterPill } from "@/features/nodes/filters/OfflineFilterPill";
+import { regionLabel } from "@/features/nodes/filters/regionLabel";
 import { useHomeFilterOrder } from "@/features/nodes/filters/useHomeFilterOrder";
 import type { useHomeSort } from "@/features/nodes/filters/useHomeSort";
-import { LayoutControls } from "@/features/nodes/toolbar/HomeControls";
+import { useViewStyleSwitch } from "@/features/nodes/hooks/useViewStyleSwitch";
+import { HOME_ALL_REGION } from "@/features/nodes/model/homeNodes";
+import { CompactFilterButton } from "@/features/nodes/toolbar/CompactFilterButton";
+import { LayoutControls } from "@/features/nodes/toolbar/LayoutControls";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import type { HomeFiltering } from "./useHomeFiltering";
+import "@/features/nodes/home/styles/home-toolbar.css";
+
+const STATUS_LABELS: Record<Exclude<HomeStatusFilter, "all">, string> = {
+  ok: "正常节点",
+  alert: "告警节点",
+  offline: "离线节点",
+};
 
 interface HomeFilterBarProps {
   filtering: HomeFiltering;
   sort: ReturnType<typeof useHomeSort>;
   resultCount: number;
   showPriceSort: boolean;
-  /** 总览里已有离线入口时，筛选行只在正处于“只看离线”时才显示胶囊。 */
+  /** 全部节点里离线的台数。 */
+  offlineCount: number;
+  /** 总览里已有离线入口；关掉总览时由工具行补一个“只看离线”。 */
   overviewVisible: boolean;
+  /** 搜索、地区、排序放不下时收成图标与抽屉。 */
+  compact: boolean;
   isMobile: boolean;
 }
 
-/** 首页工具行：分组、搜索、只看离线、地区、排序、布局。 */
+/** 首页工具行：分组、搜索、地区、排序、布局，以及当前生效的筛选。 */
 export function HomeFilterBar({
   filtering,
   sort,
   resultCount,
   showPriceSort,
+  offlineCount,
   overviewVisible,
+  compact,
   isMobile,
 }: HomeFilterBarProps) {
   const settings = useThemeSettings();
+  const ctl = useViewStyleSwitch();
   const { canReorder, reorder, status, errorMessage } = useHomeFilterOrder();
-  const { groupOptions, regionOptions, availableRegions, offlineOnly, offlineCount } = filtering;
-  const reorderable = canReorder && !isMobile;
+  const { groupOptions, regionOptions, availableRegions } = filtering;
+  const reorderable = canReorder && !compact;
+  const showRegions = settings.showRegionBar && regionOptions.length > 0;
   const reorderGroups = React.useCallback(
     (visibleOrder: string[]) =>
       reorder({ field: "homeGroupOrder", visibleOrder, availableOrder: groupOptions }),
@@ -43,7 +64,6 @@ export function HomeFilterBar({
       reorder({ field: "homeRegionOrder", visibleOrder, availableOrder: availableRegions }),
     [availableRegions, reorder],
   );
-  const showOfflinePill = !isMobile && (offlineOnly || (offlineCount > 0 && !overviewVisible));
 
   return (
     <>
@@ -55,7 +75,7 @@ export function HomeFilterBar({
           {errorMessage}
         </div>
       )}
-      <div className="lp-tools">
+      <div className="tb">
         {settings.showGroupTabs && groupOptions.length > 0 && (
           <GroupTabs
             groups={groupOptions}
@@ -66,35 +86,39 @@ export function HomeFilterBar({
             onReorder={reorderGroups}
           />
         )}
-        <div className="lp-actions">
+        <div className="tb-actions">
           <HomeSearch
             value={filtering.query}
             onChange={filtering.setQuery}
             resultCount={resultCount}
-            collapsible={isMobile}
+            collapsible={compact}
           />
-          {showOfflinePill && (
-            <OfflineFilterPill
-              count={offlineCount}
-              active={offlineOnly}
-              onToggle={filtering.toggleOfflineOnly}
-            />
-          )}
-          {settings.showRegionBar && regionOptions.length > 0 && (
+          {!compact && showRegions && (
             <RegionFilter
               filtering={filtering}
               reorderable={reorderable}
               onReorder={reorderRegions}
             />
           )}
-          <HomeSortControl state={sort} showPrice={showPriceSort} />
-          <LayoutControls />
+          {!compact && <HomeSortControl state={sort} showPrice={showPriceSort} />}
+          {!isMobile && <LayoutControls ctl={ctl} withPanel={!compact} />}
+          {compact && (
+            <CompactFilterButton
+              filtering={filtering}
+              sort={sort}
+              showPrice={showPriceSort}
+              showRegions={showRegions}
+              ctl={ctl}
+            />
+          )}
         </div>
-        {/* 搜索中也保留筛选标签，避免失焦时插入新行，导致首次点击的节点移出触点。 */}
-        {isMobile && (filtering.searchText || offlineOnly) && (
-          <MobileFilterTokens filtering={filtering} />
-        )}
       </div>
+      <FilterTokens
+        filtering={filtering}
+        resultCount={resultCount}
+        compact={compact}
+        offlineCount={overviewVisible || isMobile ? 0 : offlineCount}
+      />
     </>
   );
 }
@@ -121,42 +145,66 @@ function RegionFilter({ filtering, reorderable, onReorder }: RegionFilterProps) 
   );
 }
 
-/**
- * 手机上正在生效的搜索 / 只看离线，点一下即清除。
- * 手机端不显示“N 台节点”计数和“只看离线”入口，但从总览进来的只看离线要能一键退出。
- */
-function MobileFilterTokens({ filtering }: { filtering: HomeFiltering }) {
-  const { searchText, offlineOnly, clearSearch, toggleOfflineOnly } = filtering;
+interface FilterTokensProps {
+  filtering: HomeFiltering;
+  resultCount: number;
+  compact: boolean;
+  /** 大于 0 时显示“只看离线”入口。 */
+  offlineCount: number;
+}
+
+/** 看不见但正在生效的筛选，点一下即清除。宽屏的搜索词与地区在工具行里已经看得到。 */
+function FilterTokens({ filtering, resultCount, compact, offlineCount }: FilterTokensProps) {
+  const { status, searchText, selectedRegion } = filtering;
+  const showOfflinePill = offlineCount > 0 && status === "all";
+  const showRegion = compact && selectedRegion !== HOME_ALL_REGION;
+  const showSearch = compact && searchText !== "";
+  if (status === "all" && !showRegion && !showSearch && !showOfflinePill) {
+    return null;
+  }
   return (
-    <div className="home-filters-meta">
-      <div className="home-filters-meta-info">
-        {searchText && (
-          <button
-            type="button"
-            className="home-search-token"
-            onClick={clearSearch}
-            aria-label={`清除搜索:${searchText}`}
-            title="清除搜索"
-          >
-            <Search size={12} strokeWidth={2.4} aria-hidden />
-            <span className="home-search-token-text">{searchText}</span>
-            <X size={12} strokeWidth={2.4} aria-hidden />
-          </button>
-        )}
-        {offlineOnly && (
-          <button
-            type="button"
-            className="home-search-token"
-            data-tone="offline"
-            onClick={toggleOfflineOnly}
-            aria-label="退出只看离线"
-            title="显示全部节点"
-          >
-            <span className="home-search-token-text">只看离线</span>
-            <X size={12} strokeWidth={2.4} aria-hidden />
-          </button>
-        )}
-      </div>
+    <div className="tb-tokens">
+      {showOfflinePill && (
+        <OfflineFilterPill
+          count={offlineCount}
+          active={false}
+          onToggle={() => filtering.selectStatus("offline")}
+        />
+      )}
+      {status !== "all" && (
+        <FilterToken label={`退出只看${STATUS_LABELS[status]}`} onClear={filtering.clearStatus}>
+          {STATUS_LABELS[status]}
+        </FilterToken>
+      )}
+      {showRegion && (
+        <FilterToken
+          label={`清除地区:${regionLabel(selectedRegion)}`}
+          onClear={() => filtering.setRegion(HOME_ALL_REGION)}
+        >
+          {regionLabel(selectedRegion)}
+        </FilterToken>
+      )}
+      {showSearch && (
+        <FilterToken label={`清除搜索:${searchText}`} onClear={filtering.clearSearch}>
+          {searchText}
+        </FilterToken>
+      )}
+      {!showOfflinePill && <span role="status">{resultCount} 台节点</span>}
     </div>
+  );
+}
+
+interface FilterTokenProps {
+  label: string;
+  onClear: () => void;
+  children: ReactNode;
+}
+
+function FilterToken({ label, onClear, children }: FilterTokenProps) {
+  return (
+    <button type="button" className="tb-token" aria-label={label} title={label} onClick={onClear}>
+      <span>{children}</span>
+      <X size={14} strokeWidth={2.2} aria-hidden />
+    </button>
   );
 }

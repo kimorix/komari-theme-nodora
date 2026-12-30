@@ -6,7 +6,7 @@ import type { HomeGridLayout } from "./homeGridLayout";
 export function HomeLoading({ layout }: { layout: HomeGridLayout }) {
   return (
     <div aria-busy="true" aria-label="正在加载节点数据">
-      <section className="lp-panel lp-loading home-skeleton-card" aria-hidden="true">
+      <section className="home-loading-panel home-skeleton-card" aria-hidden="true">
         <span className="home-skeleton-line home-skeleton-line-label" />
         <span className="home-skeleton-line home-skeleton-line-value" />
         <span className="home-skeleton-line home-skeleton-line-sub" />
@@ -41,7 +41,7 @@ export function HomeFilterEmpty({ searchText, onClearSearch, onClearAll }: HomeF
       }
     : {
         title: "当前筛选下没有节点",
-        hint: "试试切换分组、地区或关闭只看离线",
+        hint: "试试切换分组、地区或节点状态",
         action: "清除筛选",
         onClick: onClearAll,
       };

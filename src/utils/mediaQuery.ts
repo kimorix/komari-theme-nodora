@@ -1,5 +1,7 @@
 // 手机断点：与 traffic-stats.css 的表格/卡片切换断点保持一致。
 export const MOBILE_VIEWPORT_QUERY = "(max-width: 720px)";
+/** 首页工具行放不下搜索、地区、排序时，收成图标与抽屉。 */
+export const COMPACT_TOOLBAR_QUERY = "(max-width: 980px)";
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 export function prefersReducedMotion(): boolean {

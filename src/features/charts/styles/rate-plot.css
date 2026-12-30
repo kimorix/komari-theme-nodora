@@ -15,6 +15,13 @@
   outline-offset: 4px;
   border-radius: 4px;
 }
+/* 上传青、下载蓝，曲线、箭头与圆点同色。 */
+.lp-up {
+  color: var(--lp-line);
+}
+.lp-down {
+  color: var(--lp-blue);
+}
 .lp-plot-line,
 .lp-plot-dot,
 .lp-plot-tip {

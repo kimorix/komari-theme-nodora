@@ -2,7 +2,7 @@ import { TriangleAlert } from "lucide-react";
 import { percentage, resourceLabel } from "@/features/nodes/model/dashboard";
 import { usageInkTone } from "@/features/nodes/model/metricTone";
 import type { YesterdayUsage } from "@/features/traffic/model/yesterdayUsage";
-import { Resource } from "./HomeOverviewCards";
+import { Resource } from "./TrafficChart";
 import { worstLoss, type PingRow, type StyledCardModel } from "@/features/nodes/cards/shared";
 
 interface Readings {

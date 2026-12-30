@@ -20,7 +20,7 @@ export function NodeListLoadError() {
       <span className="text-note">正在自动重试，也可以立即再试一次</span>
       <button
         type="button"
-        className="control-button mt-2 inline-flex min-h-11 items-center px-5 text-body font-medium"
+        className="control-button mt-2 inline-flex min-h-11 items-center text-body font-medium"
         onClick={retry}
         disabled={retrying}
         aria-busy={retrying || undefined}

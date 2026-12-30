@@ -108,17 +108,6 @@
   background: var(--accent-strong);
   color: #fff;
 }
-
-/* 手机菜单分段里的角标挂在右上角，不挤占两行文字。 */
-.vsp-badge.is-corner {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 16px;
-  height: 16px;
-  font-size: 10px;
-}
-
 .vsp-styles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

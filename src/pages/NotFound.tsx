@@ -11,7 +11,7 @@ export function NotFound() {
       </p>
       <Link
         to="/"
-        className="control-button mt-3 inline-flex min-h-11 items-center gap-1.5 px-5 text-body font-medium"
+        className="control-button mt-3 inline-flex min-h-11 items-center gap-1.5 text-body font-medium"
       >
         <ArrowLeft size={14} strokeWidth={2.2} aria-hidden />
         返回全部节点

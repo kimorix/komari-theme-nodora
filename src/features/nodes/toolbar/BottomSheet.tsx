@@ -1,31 +1,35 @@
 import * as React from "react";
+import type { PropsWithChildren, RefObject } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { clsx } from "clsx";
 import { lockBodyScroll } from "@/utils/scrollLock";
-import "@/features/nodes/toolbar/styles/view-style.css";
-import "@/features/nodes/toolbar/styles/view-style-previews.css";
-import "@/features/nodes/toolbar/styles/view-style-sheet.css";
-import type { ViewStyleSwitch } from "@/features/nodes/hooks/useViewStyleSwitch";
-import { ViewStylePanel } from "./ViewStylePanel";
+import "@/features/nodes/toolbar/styles/bottom-sheet.css";
 
-const HISTORY_FLAG = "nodoraCardStyleSheet";
+const HISTORY_FLAG = "nodoraBottomSheet";
 const CLOSE_ANIMATION_MS = 200;
+const FOCUSABLE =
+  'button:not([disabled]):not([tabindex="-1"]), a[href], input:not([disabled]), [tabindex="0"]';
 
-/**
- * 手机端“视图与卡片风格”底部抽屉（DESIGN.md §4.5）：内容与桌面弹层是同一个 ViewStylePanel，
- * 只是装在模态抽屉里。打开时压一条历史记录，系统返回键 / 遮罩 / × / 完成 / Esc 都走同一条关闭路径；
- * 焦点圈在抽屉内，关闭后还给布局按钮。
- */
-export function MobileCardStyleSheet({
-  open,
-  onClose,
-  ctl,
-}: {
+interface BottomSheetProps {
   open: boolean;
   onClose: () => void;
-  ctl: ViewStyleSwitch;
-}) {
+  title: string;
+  /** 打开抽屉的按钮，关闭后焦点还给它。 */
+  triggerRef: RefObject<HTMLElement | null>;
+}
+
+/**
+ * 窄屏底部模态抽屉。打开时压一条历史记录，系统返回键 / 遮罩 / × / 完成 / Esc 都走同一条关闭路径；
+ * 焦点圈在抽屉内，关闭后还给触发按钮。
+ */
+export function BottomSheet({
+  open,
+  onClose,
+  title,
+  triggerRef,
+  children,
+}: PropsWithChildren<BottomSheetProps>) {
   const [rendered, setRendered] = React.useState(open);
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const pushedRef = React.useRef(false);
@@ -87,6 +91,7 @@ export function MobileCardStyleSheet({
     if (!open) {
       return undefined;
     }
+    const trigger = triggerRef.current;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -97,9 +102,7 @@ export function MobileCardStyleSheet({
         return;
       }
       const focusables = [
-        ...panelRef.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]):not([tabindex="-1"]), a[href], [tabindex="0"]',
-        ),
+        ...panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE),
       ];
       if (focusables.length === 0) {
         return;
@@ -120,44 +123,42 @@ export function MobileCardStyleSheet({
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
-      document.querySelector<HTMLElement>(".lp-layout-trigger")?.focus({ preventScroll: true });
+      trigger?.focus({ preventScroll: true });
     };
-  }, [open, requestClose]);
+  }, [open, requestClose, triggerRef]);
 
   if (!rendered || typeof document === "undefined") {
     return null;
   }
   return createPortal(
-    <div className={clsx("m-style-sheet", open ? "is-open" : "is-closing")}>
-      <div className="m-style-sheet-scrim" aria-hidden onClick={requestClose} />
+    <div className={clsx("sheet", open ? "is-open" : "is-closing")}>
+      <div className="sheet-scrim" aria-hidden onClick={requestClose} />
       <div
         ref={panelRef}
-        className="m-style-sheet-panel"
+        className="sheet-panel"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
       >
-        <span className="m-style-sheet-grabber" aria-hidden />
-        <div className="m-style-sheet-head">
-          <div>
-            <h2 className="m-style-sheet-title" id={titleId}>
-              视图与卡片风格
-            </h2>
-            <p className="m-style-sheet-sub">选视图会直接切换首页；风格只作用于选中的视图。</p>
-          </div>
-          <button type="button" className="m-style-sheet-close" aria-label="关闭" onClick={requestClose}>
+        <span className="sheet-grabber" aria-hidden />
+        <div className="sheet-head">
+          <h2 className="sheet-title" id={titleId}>
+            {title}
+          </h2>
+          <button
+            type="button"
+            className="sheet-close"
+            aria-label="关闭"
+            autoFocus
+            onClick={requestClose}
+          >
             <X size={18} strokeWidth={2.4} />
           </button>
         </div>
-        <ViewStylePanel
-          ctl={ctl}
-          variant="sheet"
-          footer={
-            <button type="button" className="m-style-sheet-done" onClick={requestClose}>
-              完成
-            </button>
-          }
-        />
+        {children}
+        <button type="button" className="sheet-done" onClick={requestClose}>
+          完成
+        </button>
       </div>
     </div>,
     document.body,

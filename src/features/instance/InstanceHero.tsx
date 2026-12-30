@@ -123,12 +123,11 @@ function DesktopHero({ hero, meta, ipProfile }: HeroLayoutProps) {
   );
 }
 
-/** 手机端：名称、状态与到期已在顶部面板，这里只放那边没有的信息。 */
+/** 手机端：名称、状态、备注与到期已在 MobileDetail，这里只放那边没有的信息。 */
 function MobileHero({ hero, ipProfile }: HeroLayoutProps) {
   return (
     <div className="instance-hero-m">
       <p className="instance-hero-m-meta">{joinDisplayParts([hero.os, hero.detailedSpec])}</p>
-      {hero.remark && <p className="instance-hero-remark">{hero.remark}</p>}
       <InstanceHeroRoutes routes={hero.routes} />
       <div className="instance-hero-m-actions">
         <span className="instance-hero-m-updated tabular">

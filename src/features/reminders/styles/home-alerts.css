@@ -1,4 +1,4 @@
-/* 首页提醒汇总：总览“在线节点”卡右上角一枚小铃铛胶囊 + 计数；无事项不渲染。
+/* 首页提醒汇总：顶栏一枚铃铛加小圆点；无事项不渲染。
    严重（离线/已超额/已过期/3 天内到期）用离线色，其余用警示色；弹层是一张小列表，点项进详情。 */
 
 .home-alerts {
@@ -8,52 +8,48 @@
 }
 
 .home-alerts-trigger {
-  display: inline-flex;
-  height: 22px;
-  align-items: center;
-  gap: 3px;
-  padding: 0 7px 0 6px;
-  border: 0;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--status-warning) 13%, transparent);
-  color: var(--status-warning);
-  font-family: var(--font-numeric);
-  font-size: 11.5px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: background-color 160ms ease, transform 160ms ease;
+  position: relative;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  color: inherit;
+  place-items: center;
 }
 
-.home-alerts-trigger[data-tone="critical"] {
-  background: color-mix(in srgb, var(--status-offline) 12%, transparent);
-  color: var(--status-offline);
+.home-alerts-trigger::before {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--nav);
+  border-radius: 50%;
+  background: var(--status-warning);
+  box-sizing: content-box;
+  content: "";
 }
 
-.home-alerts-trigger:hover {
-  background: color-mix(in srgb, currentColor 18%, transparent);
+.home-alerts-trigger[data-tone="critical"]::before {
+  background: var(--status-offline);
 }
 
-.home-alerts-trigger:active {
-  transform: scale(0.94);
+.home-alerts-trigger:hover,
+.home-alerts-trigger[aria-expanded="true"] {
+  background: var(--hover-bg);
+  color: var(--text-primary);
 }
 
-.home-alerts-trigger:focus-visible,
 .home-alerts-row:focus-visible,
 .home-alerts-close:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--accent-500) 60%, transparent);
   outline-offset: 2px;
 }
 
-.home-alerts-count {
-  font-variant-numeric: tabular-nums;
-}
-
 .home-alerts-panel {
   position: absolute;
   top: calc(100% + 10px);
-  left: -8px;
+  right: 0;
   z-index: 80;
   display: flex;
   width: min(340px, calc(100vw - 32px));
@@ -204,19 +200,9 @@
   }
 }
 
-/* 铃铛跟在在线卡底部状态小字后面（左列），不挤标签、不压右侧圆环。 */
-
-@media (max-width: 720px) {
-
+@media (max-width: 980px) {
   .home-alerts-trigger {
-    height: 18px;
-    gap: 2px;
-    padding: 0 5px 0 4px;
-    font-size: 10.5px;
-  }
-
-  .home-alerts-trigger svg {
-    width: 11px;
-    height: 11px;
+    width: 44px;
+    height: 44px;
   }
 }

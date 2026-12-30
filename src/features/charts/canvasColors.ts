@@ -21,7 +21,7 @@ function fallbackCanvasColor(varName: string | null): string {
   ] ?? "#000000";
 }
 
-// 自定义配色不改变 appearance，需要显式失效。
+// 自定义配色、进出桌面详情页（两套配色）都不改变 appearance，需要显式失效。
 export function clearCssColorCache() {
   cssColorCache.clear();
   resolvedCanvasColorCache.clear();

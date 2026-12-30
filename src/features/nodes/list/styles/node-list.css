@@ -1,453 +1,148 @@
-/* 列表档(桌面专属)。所有节点收进一个连续数据面板，减少重复卡片轮廓，强化横向比较。 */
-.node-list-scroll {
-  width: 100%;
-  overflow-x: auto;
-  border-radius: var(--radius-lg);
-  /* 阴影画在滚动容器上(内部 .node-list 有 overflow:hidden 会裁掉自己的外阴影)。 */
-  box-shadow: var(--shadow-card);
-}
-
-.node-list {
-  display: flex;
-  min-width: 1184px;
-  flex-direction: column;
-  gap: 0;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-sheen), var(--surface-a);
-}
-
-.node-list-row {
+/* 列表 · 经典风格：分区沿用 classic-card.css，这里只把它们横过来，并按宽度逐列收起。 */
+.nl {
   display: grid;
-  /* 流量列是四列小表,固定 212px 不参与伸缩;其余列按比例分剩余宽度。 */
+  gap: 8px;
+}
+.nl .nc {
+  display: grid;
+  height: auto;
   grid-template-columns:
-    minmax(180px, 2.4fr)
-    minmax(96px, 1.1fr)
-    minmax(76px, 1fr)
-    minmax(76px, 1fr)
-    minmax(76px, 1fr)
-    minmax(64px, 0.78fr)
-    minmax(88px, 1fr)
-    212px
-    minmax(82px, 0.9fr)
-    minmax(96px, 1fr);
+    minmax(0, 1.25fr) minmax(0, 0.95fr) minmax(0, 0.9fr) minmax(0, 0.85fr) minmax(0, 1.05fr)
+    auto;
   align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 10px 14px;
-  border: 0;
-  border-bottom: 1px solid var(--hairline);
-  border-radius: 0;
-  background: transparent;
-  color: var(--text-primary);
-  transition:
-    border-color 160ms ease,
-    background 160ms ease;
+  gap: 24px;
+  padding: 16px 18px;
 }
-
-.node-list-row:not(.node-list-head):hover {
-  background: color-mix(in srgb, var(--hover-bg-a) 72%, var(--surface-a));
+.nl .nc.is-loading {
+  min-height: 78px;
 }
-
-.node-list-row:not(.node-list-head):focus-visible {
-  position: relative;
-  z-index: 1;
-  outline: 2px solid var(--ring);
-  outline-offset: -2px;
-}
-
-.node-list-row:last-child {
-  border-bottom: 0;
-}
-
-.node-list-row.is-offline {
-  background: color-mix(in srgb, var(--status-offline) 5%, var(--surface-a));
-}
-
-/* 列表档里被临时显示的已隐藏节点:与网格档的淡化 + 虚线描边同一语义。 */
-.node-list-row.is-hidden-node {
-  opacity: 0.62;
+.nl .nc.is-dimmed {
   outline: 1px dashed color-mix(in srgb, var(--text-tertiary) 55%, transparent);
   outline-offset: -1px;
+  opacity: 0.62;
 }
-
-.node-list-row.is-loading {
-  display: block;
-  min-height: 46px;
-  opacity: 0.5;
-}
-
-.node-list-head {
-  min-height: 38px;
-  border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--segment-track) 70%, var(--surface-a));
-  padding-top: 9px;
-  padding-bottom: 9px;
-  color: var(--text-tertiary);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.node-list-cell {
-  min-width: 0;
-}
-
-/* 除节点列外都居中,与格内内容(gauge / 堆叠)对齐。 */
-.col-metric,
-.col-load,
-.col-live,
-.col-net,
-.col-life {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-/* ── 节点列:[旗+名/标签 文本块] + OS 图标(钉右缘、竖直居中,与卡片一样) ── */
-.node-list-node {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
+.nl :is(.nc-meters, .nc-rates, .nc-quota, .nc-pings, .nc-foot) {
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
   gap: 10px;
-  min-width: 0;
-  text-align: left;
 }
-
-.node-list-node-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+.nl .nc-namer h2 {
+  font-size: 14px;
 }
-
-.node-list-node-head {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 7px;
+.nl .nc-id {
+  gap: 8px;
 }
-
-.node-list-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--text-primary);
-  font-size: 13.5px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+.nl .nc-id .nc-go,
+.nl .nc-lost,
+.nl .nc-spec > span:not(:first-child),
+.nl .nc-spec .route-icon-trigger-wrap {
+  display: none;
 }
-
-/* 名称紧跟离线徽标:名称先省略,徽标保持完整。 */
-.node-list-row.is-offline .node-list-name {
-  flex: 0 1 auto;
-  color: color-mix(in srgb, var(--status-offline) 70%, var(--text-primary) 30%);
-}
-
-.node-list-node-head .offline-badge {
-  flex: 0 0 auto;
-}
-
-.col-os {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  text-align: left;
-}
-
-.node-list-os-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--text-secondary);
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.node-list-row.is-offline .node-list-os-name {
-  color: color-mix(in srgb, var(--status-offline) 60%, var(--text-secondary) 40%);
-}
-
-.node-list-chips {
-  display: flex;
-  min-width: 0;
-  width: 100%;
-  max-height: 20px;
-  align-items: center;
-  gap: 5px;
-  overflow: hidden;
-}
-
-/* 列表档标签比卡片略小,一行密集排列更耐看。 */
-.node-list-chips .dstatus-tag-chip,
-.node-list-chips .dstatus-price-chip {
-  font-size: 10px;
-  padding: 2px 6px;
-  border-radius: 6px;
-}
-
-/* ── 指标格:数值 + 细 canvas 条 ── */
-.node-list-gauge {
-  display: flex;
-  min-width: 0;
-  width: 100%;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.node-list-gauge-value {
-  font-size: 12.5px;
-  font-weight: 680;
-  letter-spacing: -0.02em;
-}
-
-.node-list-gauge-value small {
-  margin-left: 1px;
-  color: var(--text-tertiary);
-  font-size: 10px;
-  font-weight: 500;
-}
-
-.node-list-gauge-track {
-  display: block;
-  width: 100%;
-  max-width: 120px;
-  height: 8px;
-}
-
-/* ── 堆叠格(实时/流量/网络/在线到期):每行一个值 ── */
-/* 离线:最后已知值置灰(条色在 ListGauge 里换成 --stale-bar)。 */
-.node-list-gauge.is-stale .node-list-gauge-value,
-.node-list-gauge.is-stale .node-list-gauge-value small {
-  color: var(--stale-fg);
-}
-
-.node-list-row.is-offline .col-live .node-list-line-value {
-  font-weight: 560;
-}
-
-.node-list-stack {
-  gap: 2px;
-}
-
-.node-list-line {
-  display: inline-flex;
-  min-width: 0;
-  align-items: center;
-  gap: 4px;
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-
-.node-list-line-icon {
-  flex: 0 0 auto;
-  display: inline-flex;
-  opacity: 0.85;
-}
-
-.node-list-line-value {
-  font-weight: 620;
-  letter-spacing: -0.02em;
-}
-
-.node-list-line-value small, .node-list-latency-value small {
-  margin-left: 1px;
-  color: var(--text-tertiary);
-  font-size: 9.5px;
-  font-weight: 500;
-}
-
-/* 网络列:当前延迟在上,聚合延迟柱状图在下。 */
-.node-list-latency {
-  display: flex;
-  width: 100%;
-  max-width: 132px;
-  flex-direction: column;
-  align-items: center;
+.nl .gauge {
+  grid-template-columns: 1fr;
   gap: 3px;
 }
-
-.node-list-latency-value {
-  font-size: 12.5px;
-  font-weight: 660;
-  letter-spacing: -0.02em;
+.nl .gauge > b {
+  font-size: 14px;
+  text-align: left;
 }
-
-.node-list-latency .health-bar-row {
-  display: block;
-  width: 100%;
-  height: 14px;
+.nl .nc-rate-pair {
+  gap: 4px;
 }
-
-.node-list-latency-bars {
-  position: relative;
-  display: block;
-  width: 100%;
+.nl .nc-rate strong {
+  font-size: 13px;
 }
-
-/* 流量列:累计 / 今日 / 昨日 × 标签 · 上行 · 下行 · 附注 的四列小表。列宽固定,表头与每行逐列对齐,
-   数字 tabular-nums 单行不换行;附注列放配额占比(累计行)与较昨日对比(今日行)。 */
-.col-traffic {
-  --list-traffic-cols: 26px 60px 60px 48px;
-  justify-content: center;
+.nl .nc-rates .lp-plot {
+  height: 40px;
 }
-
-.node-list-traffic-head,
-.node-list-traffic-table {
-  display: grid;
-  grid-template-columns: var(--list-traffic-cols);
-  column-gap: 6px;
-  align-items: center;
+.nl .nc-quota-text > :nth-child(2) {
+  display: none;
 }
-
-.node-list-traffic-head {
-  white-space: nowrap;
-  letter-spacing: 0;
+.nl .nc-line {
+  height: 3px;
+  margin-top: 5px;
 }
-
-.node-list-traffic-head .is-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 2px;
-}
-
-.node-list-traffic-table {
-  row-gap: 1px;
+.nl .nc-usage {
+  gap: 0 10px;
+  margin-top: 5px;
   font-size: 11px;
-  line-height: 15px;
-  white-space: nowrap;
 }
-
-.node-list-traffic-label {
-  display: inline-flex;
-  align-items: center;
+.nl .nc-usage > :last-child:not(:first-child) {
+  margin-left: 0;
+}
+.nl .nc-ping > div {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0;
+}
+.nl .nc-ping > div > span {
+  max-width: 100%;
+}
+.nl .nc-foot {
+  min-width: 118px;
+  align-items: flex-end;
+  flex-direction: column;
   gap: 2px;
-  color: var(--text-tertiary);
-  font-size: 10.5px;
-  font-weight: 600;
-}
-
-.node-list-traffic-num {
-  overflow: hidden;
-  color: var(--text-primary);
-  font-family: var(--font-numeric);
-  font-weight: 620;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
-  text-align: right;
-  text-overflow: clip;
-}
-
-.node-list-traffic-num.is-muted {
-  color: var(--text-secondary);
-  font-weight: 560;
-}
-
-.node-list-traffic-extra {
-  display: inline-flex;
-  justify-content: flex-end;
+  border: 0;
   font-size: 11px;
-  font-weight: 720;
-  letter-spacing: 0.02em;
+}
+.nl .nc-foot .uptime-badge.is-compact {
+  font-size: 11px;
+}
+.nl .nc-foot > div:first-child > :not(:first-child),
+.nl .nc-billing > span:first-child:not(:only-child),
+.nl .nc-billing > span::before {
+  display: none;
 }
 
-.node-list-traffic-extra .traffic-compare {
-  height: 15px;
-  padding: 0 4px;
-  font-size: 10px;
-  gap: 2px;
-}
-
-.node-list-traffic-warn {
-  display: inline-flex;
-  color: var(--status-warning);
-  cursor: help;
-}
-
-/* ── 响应式收窄:内容宽 = 视口 - 64px。按优先级让位 网络 → 系统 → 负载,并同步收缩列模板(否则空轨道错位);
-   流量小表始终 212px 不挤。断点按 iPad 横屏 1180 / 1024 实测:各档都放得下,不出现内部横向滚动。 */
-@media (max-width: 1280px) {
-  .node-list {
-    min-width: 1036px;
+@media (max-width: 1160px) {
+  .nl .nc {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 20px;
   }
-
-  .node-list-row {
-    column-gap: 10px;
-    grid-template-columns:
-      minmax(172px, 2.4fr)
-      minmax(88px, 1.1fr)
-      minmax(72px, 1fr)
-      minmax(72px, 1fr)
-      minmax(72px, 1fr)
-      minmax(60px, 0.78fr)
-      minmax(86px, 1fr)
-      212px
-      minmax(92px, 1fr);
-  }
-
-  .col-net {
+  .nl :is(.nc-quota, .nc-foot) {
     display: none;
   }
 }
-
-@media (max-width: 1100px) {
-  .node-list {
-    min-width: 938px;
+@media (max-width: 980px) {
+  .nl .nc {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 0.75fr);
   }
-
-  .node-list-row {
-    grid-template-columns:
-      minmax(172px, 2.4fr)
-      minmax(72px, 1fr)
-      minmax(72px, 1fr)
-      minmax(72px, 1fr)
-      minmax(60px, 0.78fr)
-      minmax(86px, 1fr)
-      212px
-      minmax(92px, 1fr);
-  }
-
-  .col-os {
+  .nl .nc-pings {
     display: none;
   }
 }
-
-@media (max-width: 1000px) {
-  .node-list {
-    min-width: 868px;
+@media (max-width: 720px) {
+  .nl .nc {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px;
   }
-
-  .node-list-row {
-    grid-template-columns:
-      minmax(172px, 2.4fr)
-      minmax(72px, 1fr)
-      minmax(72px, 1fr)
-      minmax(72px, 1fr)
-      minmax(86px, 1fr)
-      212px
-      minmax(92px, 1fr);
-  }
-
-  .col-load {
+  .nl .nc-rates {
     display: none;
   }
+  .nl .nc-meters {
+    gap: 18px;
+  }
+  .nl .gauge {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px;
+  }
+  .nl .gauge > b {
+    text-align: right;
+  }
+  .nl .nc-id .nc-go {
+    display: block;
+  }
+  .nl .nc-spec > span:not(:first-child) {
+    display: inline;
+  }
 }
-
-/* 减动效:行 hover 的边框/背景过渡在 reduce 下直接关掉(与全仓其他文件同款)。 */
-@media (prefers-reduced-motion: reduce) {
-  .node-list-row {
-    transition: none;
+@media (max-width: 374px) {
+  .nl .nc-id .nc-go {
+    display: none;
   }
 }

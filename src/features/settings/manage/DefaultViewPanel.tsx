@@ -1,4 +1,3 @@
-import { LayoutGrid } from "lucide-react";
 import { InstancePanel } from "@/components/layout/InstancePanel";
 import type { NodeViewMode } from "@/features/settings/themeSettings";
 import {
@@ -43,14 +42,12 @@ function ViewModeField({ label, hint, options, value, onChange }: ViewModeFieldP
   );
 }
 
-/** 01 视图：桌面 / 移动端的默认卡片视图与卡片风格。 */
+/** 视图：桌面 / 移动端的默认卡片视图与卡片风格。 */
 export function DefaultViewPanel({ draft, patch }: { draft: ThemeDraft; patch: PatchDraft }) {
   return (
     <InstancePanel
-      kicker={<><span className="instance-panel-kicker-num">01</span>视图</>}
       title="默认卡片视图"
-      description="分别设置桌面端与移动端的默认卡片视图；首页「布局」里的切换只影响当前设备。列表与分栏仅桌面端提供；分栏左边是节点列表、右边是选中节点的摘要，适合节点多时逐台巡检。"
-      aside={<LayoutGrid size={16} />}
+      description="分别设置桌面端与移动端的默认卡片视图；首页「布局」里的切换只影响当前设备。分栏仅桌面端提供，左边是节点列表、右边是选中节点的摘要，适合节点多时逐台巡检。"
     >
       <div className="grid gap-4 md:grid-cols-2">
         <ViewModeField

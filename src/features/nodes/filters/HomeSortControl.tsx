@@ -10,8 +10,8 @@ import {
 } from "./homeSort";
 import type { HomeSortControlState } from "./useHomeSort";
 
-// 单个图标同时表达排序与方向。
-function SortIcon({ direction, size = 14 }: { direction: HomeSortDirection; size?: number }) {
+/** 单个图标同时表达排序与方向。 */
+export function SortIcon({ direction, size = 14 }: { direction: HomeSortDirection; size?: number }) {
   return direction === "asc" ? (
     <ArrowUpNarrowWide size={size} aria-hidden />
   ) : (
@@ -77,7 +77,7 @@ export function HomeSortControl({
       <button
         ref={triggerRef}
         type="button"
-        className={`lp-tab${open ? " is-active" : ""}`}
+        className="tb-button"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         aria-label={`排序方式，当前${HOME_SORT_FIELD_LABELS[visibleField]}${visibleDirection === "asc" ? "升序" : "降序"}`}
@@ -85,7 +85,9 @@ export function HomeSortControl({
         onClick={() => setOpen((value) => !value)}
       >
         <SortIcon direction={visibleDirection} size={16} />
-        <span>{HOME_SORT_FIELD_LABELS[visibleField]}</span>
+        <span>
+          {visibleField === "default" ? "默认排序" : HOME_SORT_FIELD_LABELS[visibleField]}
+        </span>
         <ChevronDown size={14} />
       </button>
       {open && (

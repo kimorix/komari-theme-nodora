@@ -58,7 +58,7 @@ export function AdminRecovery() {
         {state !== "updating" && state !== "repairing" && (
           <button
             type="button"
-            className="control-button px-5 py-2 text-body font-medium"
+            className="control-button text-body font-medium"
             onClick={() => void repair()}
           >
             修复并进入后台

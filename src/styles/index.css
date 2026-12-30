@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./tokens-instance.css";
 @import "./surface.css";
 @import "../features/nodes/home/styles/home-overview.css";
 @import "../features/nodes/home/styles/home.css";

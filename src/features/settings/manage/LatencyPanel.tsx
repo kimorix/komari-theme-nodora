@@ -37,7 +37,7 @@ function SwitchField({ title, description, checked, disabled, onChange }: Switch
         checked={checked}
         disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
-        className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
+        className="tm-toggle"
       />
     </label>
   );
@@ -67,7 +67,7 @@ interface LatencyPanelProps {
   onSave: () => Promise<boolean>;
 }
 
-/** 08 延迟：三网模式、线路胶囊与单线路绑定。 */
+/** 延迟：三网模式、线路胶囊与单线路绑定。 */
 export function LatencyPanel({
   draft,
   patch,
@@ -123,15 +123,10 @@ export function LatencyPanel({
 
   return (
     <InstancePanel
-      kicker={
-        <>
-          <span className="instance-panel-kicker-num">08</span>延迟
-        </>
-      }
       title="主页延迟检测"
       description={
         <>
-          单线路模式为每个节点绑定一项 Ping 任务；开启三网模式后，大卡片和小卡片默认展示三项全局任务，也可以为每台服务器单独覆盖探测点。线路名称默认用 Ping 任务名，也可以在按服务器覆盖里为某台服务器单独改名（留空则继续用任务名）。迷你卡片与列表仍显示节点的单线路绑定。{" "}
+          单线路模式为每个节点绑定一项 Ping 任务；开启三网模式后，大卡片和小卡片默认展示三项全局任务，也可以为每台服务器单独覆盖探测点。线路名称默认用 Ping 任务名，也可以在按服务器覆盖里为某台服务器单独改名（留空则继续用任务名）。迷你卡片，以及清爽、数据风格的列表仍显示单线路绑定。{" "}
           如果当前还没有可用任务，请先前往{" "}
           <a href={adminPingHref} className="theme-manage-inline-link">
             后台 Ping 管理
@@ -198,7 +193,7 @@ export function LatencyPanel({
 
         {multiPing && (
           <div className="text-caption text-tertiary">
-            下方单线路绑定继续用于迷你卡片和列表；大卡片与小卡片使用上方三项任务。
+            下方单线路绑定继续用于迷你卡片，以及清爽、数据风格的列表；大卡片与小卡片使用上方三项任务。
           </div>
         )}
 

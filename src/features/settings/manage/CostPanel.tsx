@@ -1,7 +1,4 @@
 import {
-  CircleDollarSign,
-} from "lucide-react";
-import {
   InstancePanel,
 } from "@/components/layout/InstancePanel";
 import {
@@ -24,10 +21,8 @@ export function CostPanel({
 }) {
   return (
     <InstancePanel
-      kicker={<><span className="instance-panel-kicker-num">06</span>花费</>}
       title="服务器花费"
       description="资产统计页（/assets）使用实时汇率计算年化总支出、月均支出与剩余价值；忽略列表中的节点不会计入费用。资产页入口关闭时，直接访问资产页也会跳回首页。"
-      aside={<CircleDollarSign size={16} />}
     >
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)]">
         <div className="flex flex-col gap-3">

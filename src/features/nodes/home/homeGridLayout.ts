@@ -33,7 +33,7 @@ export function homeGridLayout(mode: NodeViewMode, style: CardStyle): HomeGridLa
     };
   }
   if (style === "classic") {
-    return { className };
+    return { className: "node-grid-classic" };
   }
   return {
     className,
