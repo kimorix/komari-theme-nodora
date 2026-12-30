@@ -30,7 +30,6 @@ coverage/
 
 # Local reference checkouts
 komari-main/
-komari-theme-purcarte-main/
 
 # 内部开发文档只留本地；README 用到的图片与面向使用者的教程除外
 /docs/*

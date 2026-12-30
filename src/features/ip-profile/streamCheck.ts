@@ -4,7 +4,7 @@ import { HOUR_MS } from "@/utils/time";
 /**
  * 流媒体解锁：结果必须由节点自己测（浏览器测到的是访客 IP），数据通道是
  * scripts/stream-check.sh 在节点上用 curl 检测 → GitHub Actions 每 6 小时用 scripts/stream-sync.sh
- * 经 Komari 远程执行下发并收回→ 写进节点
+ * 经 Komari 远程执行下发并收回 → 写进节点
  * public_remark 末尾的标记块（详见 docs/stream-check.md）。public_remark 访客可读、无需新接口，代价是
  * 其他主题会把标记块当原文显示，所以本主题所有展示 public_remark 的地方都先 stripStreamCheck。
  *
