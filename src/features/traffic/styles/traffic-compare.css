@@ -1,6 +1,6 @@
 /* 今日 vs 昨日对比胶囊：增长暖色、减少冷色，持平/不可比中性；不用红绿，避免“好/坏”暗示。 */
 :root {
-  --traffic-compare-up: #b45309;
+  --traffic-compare-up: #a34a06;
   --traffic-compare-down: #0e7490;
 }
 

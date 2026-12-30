@@ -445,7 +445,7 @@
 }
 
 .multi-ping-config-status.is-warning {
-  color: color-mix(in srgb, var(--status-warning) 84%, var(--text-primary));
+  color: color-mix(in srgb, var(--ink-amber) 84%, var(--text-primary));
 }
 
 .multi-ping-config-editor {
@@ -479,7 +479,7 @@
   border: 1px solid color-mix(in srgb, var(--status-warning) 28%, var(--hairline));
   border-radius: 8px;
   background: color-mix(in srgb, var(--status-warning) 8%, var(--surface));
-  color: color-mix(in srgb, var(--status-warning) 82%, var(--text-primary));
+  color: color-mix(in srgb, var(--ink-amber) 82%, var(--text-primary));
   font-size: 11px;
   line-height: 1.55;
 }

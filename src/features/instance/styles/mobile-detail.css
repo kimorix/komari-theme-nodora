@@ -1,4 +1,9 @@
 /* 手机详情首屏。读数分区沿用 classic-card.css，这里只管标题栏、分段与底部切换。 */
+/* .instance-page 会裁掉横向溢出，先把它放宽到屏幕边缘，标题栏才能铺满。 */
+.instance-page:has(> .md-bar) {
+  margin-inline: calc(var(--app-gutter) * -1);
+  padding-inline: var(--app-gutter);
+}
 .md-bar {
   position: sticky;
   z-index: 20;
@@ -7,8 +12,15 @@
   height: 56px;
   align-items: center;
   justify-content: space-between;
-  margin: -14px 0 -8px;
-  background: var(--bg-0);
+  /* 向两侧铺满：滚动后带淡光的底色才不会缺边。 */
+  margin: -14px calc(var(--app-gutter) * -1) -8px;
+  padding-inline: var(--app-gutter);
+  /* 底色之上再画一份画布淡光，尺寸与位置对齐 <html>，停在顶部时和画布连成一片。 */
+  background-color: var(--bg-0);
+  background-image: var(--canvas-glow);
+  background-repeat: no-repeat;
+  background-position: 0 -6px;
+  background-size: 100vw 100vh;
   font-size: 17px;
   font-weight: 630;
 }

@@ -233,7 +233,7 @@
 }
 .uptime-popover-detail[data-status="degraded"] {
   background: color-mix(in srgb, var(--status-warning) 12%, transparent);
-  color: color-mix(in srgb, var(--status-warning) 55%, var(--text-primary));
+  color: color-mix(in srgb, var(--ink-amber) 55%, var(--text-primary));
 }
 .uptime-popover-detail-main {
   display: flex;

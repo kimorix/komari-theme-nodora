@@ -213,7 +213,7 @@
 
 .ip-seg-info-tag[data-kind="unknown"] {
   background: color-mix(in srgb, var(--status-warning) 16%, transparent);
-  color: color-mix(in srgb, var(--status-warning) 70%, var(--text-primary));
+  color: color-mix(in srgb, var(--ink-amber) 70%, var(--text-primary));
 }
 
 .ip-seg-info-tag[data-letter="B"] {
@@ -278,7 +278,7 @@
 }
 
 .ip-seg-toast {
-  color: var(--status-success);
+  color: var(--ink-good);
   font-size: 11.5px;
   font-weight: 650;
 }

@@ -247,5 +247,5 @@
 
 /* 桌面“N 台不完整”胶囊：浅色下纯警示橙字在浅橙底上偏淡，压暗一点保证可读。 */
 .traffic-sum-incomplete .info-tip-trigger.traffic-incomplete-chip {
-  color: color-mix(in srgb, var(--status-warning) 72%, var(--text-primary));
+  color: color-mix(in srgb, var(--ink-amber) 72%, var(--text-primary));
 }

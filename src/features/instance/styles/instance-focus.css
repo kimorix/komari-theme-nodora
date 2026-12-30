@@ -76,8 +76,8 @@
   outline: none;
 }
 .focus-picker label:has(input:focus-visible) {
-  border-color: var(--lp-orange-ink);
-  box-shadow: 0 0 0 1px var(--lp-orange-ink);
+  border-color: var(--focus-ink);
+  box-shadow: 0 0 0 1px var(--focus-ink);
 }
 .focus-picker > div {
   position: relative;
@@ -98,8 +98,8 @@
   background: var(--surface-sunken);
 }
 .focus-picker button[aria-current] {
-  color: var(--lp-orange-ink);
-  background: color-mix(in srgb, var(--lp-orange) 11%, transparent);
+  color: var(--focus-ink);
+  background: var(--focus-tint);
 }
 .focus-picker button > span:nth-child(2),
 .focus-picker small,
@@ -171,7 +171,25 @@
   font-size: 23px;
 }
 .focus-board .lp-bar:not([data-level]) i {
-  background: var(--lp-orange);
+  background: var(--tone, var(--focus-accent));
+}
+/* 浅色按资源分色，与首页一致；深色统一用强调色。 */
+:root[data-appearance="light"] .focus-board {
+  & .lp-cpu {
+    --tone: var(--progress-cpu);
+  }
+  & .lp-ram {
+    --tone: var(--progress-memory);
+  }
+  & .lp-disk {
+    --tone: var(--progress-disk);
+  }
+  & .lp-tile .lp-bar {
+    background: color-mix(in srgb, var(--tone) var(--track-tint), var(--surface));
+  }
+}
+:root[data-appearance="light"] .focus-board[data-offline="true"] .lp-tile {
+  --tone: var(--stale-fg);
 }
 .focus-board .lp-chart {
   margin-top: 25px;
@@ -180,7 +198,7 @@
   height: 140px;
 }
 .focus-board .lp-up {
-  color: var(--lp-orange);
+  color: var(--focus-accent);
 }
 .focus-board .lp-down {
   color: var(--lp-blue);
@@ -269,7 +287,7 @@
     background: var(--surface);
   }
   .focus-picker button[aria-current] {
-    border-color: var(--lp-orange);
+    border-color: var(--focus-accent);
   }
   .focus-strip dd {
     font-size: 20px;

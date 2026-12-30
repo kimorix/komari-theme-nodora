@@ -13,7 +13,7 @@
 }
 
 .info-tip-trigger.traffic-incomplete-mark {
-  color: var(--status-warning);
+  color: var(--ink-amber);
   min-width: 24px;
   min-height: 24px;
   justify-content: center;

@@ -1,52 +1,7 @@
-/* 桌面详情页的配色：保持改版前的外观，只列与 tokens.css 不同的值。
-   详情页打开时在根元素上换回，弹层、骨架、图表都跟着走；手机详情用新配色。
+/* 深色桌面详情页的配色：只列与 tokens.css 不同的值，浅色与全站一致。
+   详情页打开时在根元素上换回，弹层、骨架、图表都跟着走；手机详情用全站配色。
    自定义指标色写在 <html> 的内联样式上，优先级更高，照常生效。 */
 @media (min-width: 721px) {
-  :root:has(.instance-page, .page-skel) {
-    --lp-mint: #30d3b1;
-    --lp-line: #10b69e;
-    --lp-blue: #507dff;
-    --lp-ink: #097867;
-    --lp-shadow: 0 3px 10px rgb(32 52 80 / 3%);
-    --bg-0: #f5f7fa;
-    --surface: #ffffff;
-    --surface-elev: #ffffff;
-    --surface-sunken: #f6f7f9;
-    --border: #dfe3ea;
-    --border-strong: rgba(15, 23, 42, 0.16);
-    --hairline: #eaecf0;
-    --text-primary: #172134;
-    --text-secondary: #556378;
-    --text-tertiary: #606d80;
-    --ink-warn: #a15c07;
-    --ink-crit: #c81e1e;
-    --ink-traffic-up: #0a756b;
-    --ink-traffic-down: #1d58d8;
-    --hover-bg: #f1f3f9;
-    --progress-bg: #e6e9ef;
-    --progress-cpu: #8a76e7;
-    --progress-memory: #dc618c;
-    --progress-swap: #6366f1;
-    --progress-disk: #dc9938;
-    --status-success: #2f9e65;
-    --status-warning: #e9a23b;
-    --status-error: #dc2626;
-    --status-info: #3b82f6;
-    --latency-excellent: #25bfa2;
-    --latency-good: #86cfa0;
-    --latency-moderate: #e3b04b;
-    --latency-elevated: #e58a45;
-    --latency-critical: #e05252;
-    --accent-500: #5b6cf9;
-    --accent-strong: #4338ca;
-    --traffic-up: #0b8a7e;
-    --traffic-down: #2563eb;
-    --status-online: #1e7a4d;
-    --status-offline: #dc2626;
-    --ring: rgba(91, 108, 249, 0.35);
-    --canvas-glow: radial-gradient(1200px 420px at 50% -120px, rgba(255, 255, 255, 0.88), transparent 72%);
-  }
-
   :root[data-appearance="dark"]:has(.instance-page, .page-skel) {
     --lp-mint: #66edcf;
     --lp-line: #53e4cc;

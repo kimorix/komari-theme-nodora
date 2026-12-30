@@ -110,11 +110,11 @@
 }
 
 .assets-table tbody tr[data-renewal-tone="critical"] {
-  --assets-renewal-color: var(--status-error);
+  --assets-renewal-color: var(--ink-crit);
 }
 
 .assets-table tbody tr[data-renewal-tone="warning"] {
-  --assets-renewal-color: var(--status-warning);
+  --assets-renewal-color: var(--ink-amber);
 }
 
 .assets-table tbody tr[data-renewal-tone] td {
@@ -126,7 +126,7 @@
 }
 
 .assets-expiry-reminder {
-  --assets-renewal-color: var(--status-warning);
+  --assets-renewal-color: var(--ink-amber);
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
@@ -140,7 +140,7 @@
 }
 
 .assets-expiry-reminder[data-tone="critical"] {
-  --assets-renewal-color: var(--status-error);
+  --assets-renewal-color: var(--ink-crit);
 }
 
 .assets-expiry-reminder small {

@@ -331,7 +331,7 @@
 }
 
 .instance-share-link[data-copied="true"] {
-  color: var(--status-success);
+  color: var(--ink-good);
 }
 
 /* =========================================================
