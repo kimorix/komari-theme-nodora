@@ -6,14 +6,24 @@
  * 必须在用户手势（pointer/click）调用栈里触发才会生效；不支持的环境什么也不做。
  */
 
-import { isIosLike } from "./platform";
-
 type HapticKind = "light" | "medium";
 
 const VIBRATE_MS: Record<HapticKind, number> = { light: 8, medium: 10 };
 
 let switchLabel: HTMLLabelElement | null = null;
 let iosSwitchSupported: boolean | null = null;
+
+function isIosLike(): boolean {
+  if (typeof navigator === "undefined") {
+    return false;
+  }
+  const ua = navigator.userAgent || "";
+  if (/iP(hone|ad|od)/.test(ua)) {
+    return true;
+  }
+  // iPadOS 13+ 桌面版 UA 伪装成 Mac，靠触点数区分。
+  return /Macintosh/.test(ua) && (navigator.maxTouchPoints ?? 0) > 1;
+}
 
 function supportsIosSwitch(): boolean {
   if (iosSwitchSupported != null) {

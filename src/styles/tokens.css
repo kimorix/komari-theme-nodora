@@ -150,12 +150,9 @@
 
   /* 画布顶部的淡光：左薄荷、右天蓝，画在 <html> 上，随页面滚走。 */
   --canvas-glow: var(--glow-spots);
-  --glow-mint: #c4f5e6;
-  --glow-sky: #d3e6ff;
-  --glow-veil: var(--bg-0);
   --glow-spots:
-    radial-gradient(1100px 460px at 12% -80px, var(--glow-mint) 0%, transparent 70%),
-    radial-gradient(1000px 420px at 88% -100px, var(--glow-sky) 0%, transparent 70%);
+    radial-gradient(1100px 460px at 12% -80px, #c4f5e6 0%, transparent 70%),
+    radial-gradient(1000px 420px at 88% -100px, #d3e6ff 0%, transparent 70%);
   /* 资源条底轨带一点自身颜色的比例；速率曲线下方填充的起始不透明度。 */
   --track-tint: 15%;
   --plot-fill: 0.3;
@@ -362,7 +359,7 @@
 /* 手机状态栏区域是平的画布色，淡光从顶边慢慢显出来，才不会在页头上方留一条分界线。 */
 @media (max-width: 720px) {
   :root[data-appearance="light"] {
-    --canvas-glow: linear-gradient(var(--glow-veil), transparent 120px), var(--glow-spots);
+    --canvas-glow: linear-gradient(var(--bg-0), transparent 120px), var(--glow-spots);
   }
 }
 

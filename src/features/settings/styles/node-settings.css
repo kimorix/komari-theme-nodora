@@ -92,7 +92,7 @@
   position: relative;
   flex: none;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: 13px;
 }
 .ns-select select {
   width: 132px;
@@ -126,7 +126,7 @@
   height: 40px;
   flex: none;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  font-size: 14px;
+  font-size: 13px;
 }
 .ns-paid {
   display: flex;
@@ -226,19 +226,41 @@
 }
 
 @media (max-width: 720px) {
-  /* 16px 防止 iOS 聚焦时放大页面；控件不低于 44px 高。 */
-  .ns-search,
+  /* iOS 聚焦字号小于 16px 的控件会放大页面：控件本身保持 16px，再整体缩到 14px 显示。 */
+  .ns-search {
+    font-size: 16px;
+  }
   .ns-select,
   .ns-fields {
+    --fit: 0.875;
+    font-size: 14px;
+  }
+  .ns-select,
+  .ns-paid,
+  .ns-date {
+    overflow: clip;
+  }
+  .ns-select select,
+  .ns-paid input,
+  .ns-date input {
+    width: calc(100% / var(--fit));
+    height: calc(100% / var(--fit));
+    flex: none;
     font-size: 16px;
+    transform: scale(var(--fit));
+    transform-origin: left center;
+  }
+  .ns-select select,
+  .ns-date input {
+    transform-origin: left top;
   }
   .ns-search,
   .ns-fields {
     height: 46px;
   }
-  .ns-select select {
-    width: 140px;
-    height: 44px;
+  .ns-select {
+    width: 128px;
+    height: 46px;
   }
   .ns-name strong {
     font-size: 15px;
@@ -268,9 +290,6 @@
   }
   .ns-batch .ns-select {
     flex: 1;
-  }
-  .ns-batch .ns-select select {
-    width: 100%;
   }
   .ns-text-button {
     min-height: 44px;
