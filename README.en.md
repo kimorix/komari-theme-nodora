@@ -68,7 +68,7 @@ Calm light / dark UI · multi-view node overview · traffic and uptime insights 
 | Locate the leader on a phone | Close the ranking. If the leader’s name is visible on a classic card, a light trail points to it without scrolling the page. |
 | Inspect a node | Select its name to open details. On desktop, hover over a latency bar or focus the chart and use the arrow keys to inspect latency and packet loss. |
 
-On first load, the status ring lights up and the traffic lines draw across the charts. Supported browsers animate the switch between cards and lists, expand a node into its detail view and reveal the new colour scheme from the theme button. Enable **Reduce Motion** in your system settings to skip these effects. Navigation and theme switching also work without the View Transition API.
+On first load, the status ring lights up and the traffic lines draw across the charts. Supported browsers animate the switch between cards and lists, expand a node into its detail view and reveal the new colour scheme diagonally. Light mode spreads from the upper right to the lower left. Dark mode travels in the opposite direction. Enable **Reduce Motion** in your system settings to skip these effects. Navigation and theme switching also work without the View Transition API.
 
 ## Screenshots
 

@@ -140,9 +140,14 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.nc-stack .ip-stack-badge + .ip-stack-badge::before {
+/* 双栈的斜线由容器绘制，放在两个按钮中间，避开按钮的高亮和焦点框。 */
+.nc-stack:has(> .ip-stack-badge + .ip-stack-badge)::after {
+  order: 1;
   margin-inline: 4px;
   content: "/";
+}
+.nc-stack > .ip-stack-badge + .ip-stack-badge {
+  order: 2;
 }
 .nc-spec .route-icon-trigger-wrap {
   display: inline-flex;
