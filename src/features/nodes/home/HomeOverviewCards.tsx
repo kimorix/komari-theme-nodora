@@ -13,7 +13,7 @@ import {
 import { useLinkedRate, useRateSeries } from "@/features/charts/linkedRates";
 import { RatePlot, RatePlotLoading } from "@/features/charts/RatePlot";
 import type { HomeStatusFilter } from "@/features/nodes/filters/homeFilters";
-import { useResources, type useRateHistory } from "@/features/nodes/hooks/useDashboard";
+import { useResources, type RateHistoryQuery } from "@/features/nodes/hooks/useDashboard";
 import { useVisibleNodes } from "@/features/nodes/hooks/useVisibleNodes";
 import { percentage, resourceLabel } from "@/features/nodes/model/dashboard";
 import type { OverviewNodeSummary } from "@/features/nodes/model/homeOverview";
@@ -30,7 +30,6 @@ export interface HomeOverview extends OverviewNodeSummary {
   trafficDown: number;
 }
 
-type RateHistoryQuery = ReturnType<typeof useRateHistory>;
 
 interface OverviewProps {
   overview: HomeOverview;

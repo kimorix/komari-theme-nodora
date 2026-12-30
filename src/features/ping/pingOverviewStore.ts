@@ -54,7 +54,7 @@ let target: PingOverviewTarget = {
 let targetKey = "";
 /**
  * 离开首页时留下的整站数据。详情页只取当前一台，其余节点继续读这一份；
- * 否则丢包告警会先消失、回到首页等请求回来再出现，圆环跟着重排一次。
+ * 否则线路读数会先消失、回到首页等请求回来再出现，圆环跟着重排一次。
  */
 let fleet: { key: string; data: OverviewData } | null = null;
 let refreshInFlight = false;

@@ -21,12 +21,13 @@ function parseTime(value: string | undefined, fallback: number) {
   return Number.isFinite(time) ? time : fallback;
 }
 
-/** 首页近一小时速率图：只查上下行速率两项。 */
+const HOME_HISTORY_METRICS = ["net.out.rate", "net.in.rate", "cpu.usage"];
+
+/** 首页近一小时曲线：上下行速率，以及巡检判定用的 CPU。 */
 export function isRateOnlyQuery(metricKeys: string[]) {
   return (
-    metricKeys.length === 2 &&
     metricKeys.includes("net.out.rate") &&
-    metricKeys.includes("net.in.rate")
+    metricKeys.every((key) => HOME_HISTORY_METRICS.includes(key))
   );
 }
 
@@ -57,6 +58,15 @@ function trafficSample(metricKey: string, index: number, pointIndex: number) {
   }
 }
 
+function homeSample(metricKey: string, index: number, pointIndex: number, rateOnly: boolean) {
+  if (metricKey === "cpu.usage") {
+    return statusProfiles[index][0];
+  }
+  return rateOnly
+    ? burstRate(index, pointIndex, metricKey === "net.out.rate")
+    : trafficSample(metricKey, index, pointIndex);
+}
+
 export function trafficMetricPayload(params: TrafficParams) {
   const start = parseTime(params.start, todayStart());
   const end = parseTime(params.end, Date.now());
@@ -84,9 +94,7 @@ export function trafficMetricPayload(params: TrafficParams) {
         interval_seconds: intervalMs / 1000,
         points: Array.from({ length: pointCount - skipPoints }, (_, offset) => {
           const pointIndex = offset + skipPoints;
-          const sample = rateOnly
-            ? burstRate(index, pointIndex, metricKey === "net.out.rate")
-            : trafficSample(metricKey, index, pointIndex);
+          const sample = homeSample(metricKey, index, pointIndex, rateOnly);
           cumulative += Math.max(0, sample);
           return {
             time: new Date(start + pointIndex * intervalMs).toISOString(),

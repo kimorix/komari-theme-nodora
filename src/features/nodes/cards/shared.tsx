@@ -222,7 +222,7 @@ const CARRIERS: readonly (readonly [RegExp, string])[] = [
 ];
 
 /** 线路名里的运营商；认不出时为空串。 */
-export function carrierName(label: string): string {
+function carrierName(label: string): string {
   return CARRIERS.find(([pattern]) => pattern.test(label))?.[1] ?? "";
 }
 

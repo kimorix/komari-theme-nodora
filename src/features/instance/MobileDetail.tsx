@@ -13,6 +13,7 @@ import { CardMeters, CardRates } from "@/features/nodes/cards/classic/CardReadin
 import { useStyledCard } from "@/features/nodes/cards/shared";
 import type { ReadyCardModel } from "@/features/nodes/cards/styledReadings";
 import { RateHistory, rateSamples, useRateHistory } from "@/features/nodes/hooks/useDashboard";
+import { NodeHealthContext, useNodeHealth } from "@/features/nodes/hooks/useNodeHealth";
 import { formatCompactCapacity } from "@/features/nodes/model/capacity";
 import { useHomepagePingOverview } from "@/features/ping/usePingOverview";
 import { canViewCosts } from "@/features/settings/themeSettings";
@@ -72,6 +73,7 @@ function MobileSummary({ uuid, children }: { uuid: string; children: ReactNode }
   const { model, offline, uptime, cardRef, todayLabel } = useStyledCard(uuid);
   const ids = React.useMemo(() => [uuid], [uuid]);
   const history = useRateHistory(ids, !!model.node);
+  const verdicts = useNodeHealth(ids, history);
   if (!model.node) {
     return (
       <section className="md nc" aria-busy>
@@ -96,7 +98,9 @@ function MobileSummary({ uuid, children }: { uuid: string; children: ReactNode }
           </p>
         </div>
         <span className="nc-state">
-          <NodeStatus model={model} offline={offline} />
+          <NodeHealthContext.Provider value={verdicts}>
+            <NodeStatus model={model} offline={offline} />
+          </NodeHealthContext.Provider>
         </span>
       </header>
       {isOffline && <p className="md-note">以下为最后已知值</p>}
