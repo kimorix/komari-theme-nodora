@@ -53,7 +53,7 @@ Calm light / dark UI · multi-view node overview · traffic and uptime insights 
 ### Look and feel
 
 - **Appearance** defaults to dark mode and remembers your choice. Switch to light mode in the header. Administrators can customise metric colours and adjust the dark background shade.
-- **Mobile controls** group region, sorting, view and card style in the “筛选与布局” (Filters and layout) drawer.
+- **Mobile controls**: switch between large, compact, mini and list views right above the nodes (a single icon when groups are shown). Region, sorting and card style live in the “筛选与风格” (Filters and style) drawer.
 - **Data updates** use batched requests and caching. Polling pauses while the page is hidden.
 
 ## Charts, rankings and motion
@@ -94,11 +94,11 @@ On first load, the status ring lights up and the traffic lines draw across the c
 <p align="center">
   <img src="docs/images/readme-mobile.png" alt="Mobile home" width="30%">
   &nbsp;&nbsp;
-  <img src="docs/images/readme-mobile-drawer.png" alt="Mobile filters and layout" width="30%">
+  <img src="docs/images/readme-mobile-drawer.png" alt="Mobile filters and style" width="30%">
   &nbsp;&nbsp;
   <img src="docs/images/readme-mobile-detail.png" alt="Mobile node detail" width="30%">
 </p>
-<p align="center">Mobile home · filters and layout · node detail</p>
+<p align="center">Mobile home · filters and style · node detail</p>
 
 ## Installation
 

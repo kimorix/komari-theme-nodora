@@ -5,6 +5,7 @@ import type { HomeFiltering } from "@/features/nodes/home/useHomeFiltering";
 import type { ViewStyleSwitch } from "@/features/nodes/hooks/useViewStyleSwitch";
 import { runWhenIdle } from "@/utils/idle";
 import { FilterSheet } from "./controlPanels";
+import { filterSheetTitle } from "./filterSheetTitle";
 
 interface CompactFilterButtonProps {
   filtering: HomeFiltering;
@@ -12,18 +13,22 @@ interface CompactFilterButtonProps {
   showPrice: boolean;
   showRegions: boolean;
   ctl: ViewStyleSwitch;
+  /** 手机的视图切换在工具行里，抽屉不再重复。 */
+  showViews: boolean;
 }
 
-/** 窄屏工具行末尾的“筛选与布局”按钮。 */
+/** 窄屏工具行末尾打开筛选抽屉的按钮。 */
 export function CompactFilterButton({
   filtering,
   sort,
   showPrice,
   showRegions,
   ctl,
+  showViews,
 }: CompactFilterButtonProps) {
   const ref = React.useRef<HTMLButtonElement>(null);
   const [open, setOpen] = React.useState(false);
+  const title = filterSheetTitle(showViews, ctl.cardStyle.allowVisitor);
   const close = React.useCallback(() => setOpen(false), []);
   React.useEffect(() => runWhenIdle(FilterSheet.preload), []);
   return (
@@ -32,8 +37,8 @@ export function CompactFilterButton({
         ref={ref}
         type="button"
         className="tb-icon"
-        aria-label="筛选与布局"
-        title="筛选与布局"
+        aria-label={title}
+        title={title}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
@@ -51,6 +56,8 @@ export function CompactFilterButton({
           sort={sort}
           showPrice={showPrice}
           ctl={ctl}
+          title={title}
+          showViews={showViews}
         />
       </React.Suspense>
     </>

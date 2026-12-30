@@ -281,18 +281,12 @@ li.tn-row .tn-dirs { flex-wrap: wrap; column-gap: 16px; }
   background: var(--lp-line);
 }
 @media (max-width: 720px) {
-  /* 无论分组是否显示，排行都占单独一行，触控范围不挤占筛选按钮。 */
-  .tb:has(> .tn) {
-    position: relative;
-    flex-wrap: wrap;
-    padding-top: 0;
-  }
+  /* 排行始终单独一行，接在总览下沿。 */
   .tn-line {
     margin: 0;
   }
   .tn.is-toolbar {
     --rank-inset: 16px;
-    flex: 0 0 100%;
     padding-inline: var(--rank-inset);
     border: 1px solid var(--border);
     border-radius: 14px;
@@ -310,15 +304,15 @@ li.tn-row .tn-dirs { flex-wrap: wrap; column-gap: 16px; }
     padding: 16px;
     box-shadow: var(--shadow-float), 0 0 0 100vmax rgb(0 0 0 / 32%);
   }
-  .ov:has(~ :is(.tn-line, .tb) > .tn) {
+  .ov:has(~ .tn-line > .tn) {
     border-radius: 14px 14px 0 0;
     border-bottom: 0;
   }
-  .ov ~ :is(.tn-line, .tb) > .tn {
+  .ov ~ .tn-line > .tn {
     border-radius: 0 0 14px 14px;
     border-top: 0;
   }
-  .ov ~ :is(.tn-line, .tb) > .tn .tn-trigger {
+  .ov ~ .tn-line > .tn .tn-trigger {
     border-top: 1px solid var(--hairline);
     border-radius: 0;
   }

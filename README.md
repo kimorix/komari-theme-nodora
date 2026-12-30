@@ -51,7 +51,7 @@
 ### 体验与外观
 
 - **外观**默认使用深色，可在顶栏切换浅色，主题会记住选择。管理员还可调整指标配色与深色背景深度。
-- **手机端**把地区、排序、视图与卡片风格集中在「筛选与布局」抽屉里。
+- **手机端**可在节点列表上方直接切换大卡、小卡、迷你与列表；设了分组时收成一个图标。地区、排序与卡片风格集中在「筛选与风格」抽屉里。
 - **数据刷新**采用批量请求和缓存，页面隐藏时暂停轮询。
 
 ## 图表、排行与动效
@@ -92,11 +92,11 @@
 <p align="center">
   <img src="docs/images/readme-mobile.png" alt="移动端首页" width="30%">
   &nbsp;&nbsp;
-  <img src="docs/images/readme-mobile-drawer.png" alt="移动端筛选与布局" width="30%">
+  <img src="docs/images/readme-mobile-drawer.png" alt="移动端筛选与风格" width="30%">
   &nbsp;&nbsp;
   <img src="docs/images/readme-mobile-detail.png" alt="移动端节点详情" width="30%">
 </p>
-<p align="center">移动端首页 · 筛选与布局 · 节点详情</p>
+<p align="center">移动端首页 · 筛选与风格 · 节点详情</p>
 
 ## 安装
 
