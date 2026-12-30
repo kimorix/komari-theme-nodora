@@ -61,6 +61,10 @@ export function usePlotTrace(
     if (!ready || !host?.animate || document.hidden || prefersReducedMotion()) {
       return;
     }
+    // 换视图、换风格会重建卡片，曲线直接画好，不再从头描一遍。
+    if (document.documentElement.dataset.homeMotion === "layout") {
+      return;
+    }
     const bounds = host.getBoundingClientRect();
     if (bounds.top >= innerHeight || bounds.bottom <= 0) {
       return;

@@ -13,7 +13,12 @@ import { useViewStyleSwitch } from "@/features/nodes/hooks/useViewStyleSwitch";
 import { HOME_ALL_REGION } from "@/features/nodes/model/homeNodes";
 import { CompactFilterButton } from "@/features/nodes/toolbar/CompactFilterButton";
 import { LayoutControls } from "@/features/nodes/toolbar/LayoutControls";
-import { MobileViewMenu, MobileViewTabs } from "@/features/nodes/toolbar/MobileViewSwitch";
+import {
+  MobileViewButton,
+  MobileViewPanel,
+  MobileViewTabs,
+  useMobileViewPicker,
+} from "@/features/nodes/toolbar/MobileViewSwitch";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import type { HomeFiltering } from "./useHomeFiltering";
 import "@/features/nodes/home/styles/home-toolbar.css";
@@ -54,6 +59,7 @@ export function HomeFilterBar({
 }: HomeFilterBarProps) {
   const settings = useThemeSettings();
   const ctl = useViewStyleSwitch();
+  const picker = useMobileViewPicker(ctl);
   const { canReorder, reorder, status, errorMessage } = useHomeFilterOrder();
   const { groupOptions, regionOptions, availableRegions } = filtering;
   const showGroups = settings.showGroupTabs && groupOptions.length > 0;
@@ -85,7 +91,7 @@ export function HomeFilterBar({
       {highlightsApart && highlights && <div className="tn-line">{highlights}</div>}
       <div className="tb">
         {!highlightsApart && highlights}
-        {isMobile && !showGroups && <MobileViewTabs ctl={ctl} />}
+        {isMobile && !showGroups && <MobileViewTabs picker={picker} expandable />}
         {showGroups && (
           <GroupTabs
             groups={groupOptions}
@@ -97,7 +103,7 @@ export function HomeFilterBar({
           />
         )}
         <div className="tb-actions">
-          {isMobile && showGroups && <MobileViewMenu ctl={ctl} />}
+          {isMobile && showGroups && <MobileViewButton picker={picker} />}
           <HomeSearch
             value={filtering.query}
             onChange={filtering.setQuery}
@@ -124,6 +130,7 @@ export function HomeFilterBar({
             />
           )}
         </div>
+        {isMobile && <MobileViewPanel picker={picker} withViews={showGroups} />}
       </div>
       <FilterTokens
         filtering={filtering}

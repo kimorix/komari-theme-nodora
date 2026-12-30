@@ -24,29 +24,72 @@
     object-position: top left;
     mix-blend-mode: normal;
   }
+  /* 换视图、换风格：卡片外框连续变形，内容交叠淡换；工具行单独成层，底色滑动不受影响。 */
+  :root[data-home-motion="layout"] .tb {
+    view-transition-name: nodora-toolbar;
+  }
+  :root[data-home-motion="layout"] .undo-toast-region {
+    view-transition-name: nodora-toast;
+  }
+  :root[data-home-motion="layout"]::view-transition {
+    pointer-events: none;
+  }
   :root[data-home-motion="layout"]::view-transition-group(*) {
-    animation-duration: 570ms;
-    animation-timing-function: cubic-bezier(.22,.78,.17,1);
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(.3,.9,.25,1);
+  }
+  /* 桌面的视图与风格弹层在工具行里，要一直压在卡片上面。 */
+  :root[data-home-motion="layout"]::view-transition-group(nodora-toolbar) {
+    z-index: 1;
+  }
+  :root[data-home-motion="layout"]::view-transition-group(nodora-toast) {
+    z-index: 2;
+  }
+  :root[data-home-motion="layout"]::view-transition-old(root),
+  :root[data-home-motion="layout"]::view-transition-old(nodora-toolbar) {
+    display: none;
+  }
+  :root[data-home-motion="layout"]::view-transition-new(root),
+  :root[data-home-motion="layout"]::view-transition-new(nodora-toolbar) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  :root[data-home-motion="layout"]::view-transition-group(.nodora-row) {
     overflow: clip;
-    border-radius: var(--radius-lg);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--border);
   }
-  :root[data-home-motion="layout"]::view-transition-group(root) {
-    border-radius: 0;
-  }
-  :root[data-home-motion="layout"]::view-transition-old(*),
-  :root[data-home-motion="layout"]::view-transition-new(*) {
+  :root[data-home-motion="layout"]::view-transition-old(.nodora-row),
+  :root[data-home-motion="layout"]::view-transition-new(.nodora-row) {
     height: 100%;
     object-fit: none;
     object-position: left top;
-  }
-  /* 新旧快照保持实际字号，待收拢后再擦除旧内容，避免文字重影。 */
-  :root[data-home-motion="layout"]::view-transition-old(.nodora-row) {
     mix-blend-mode: normal;
-    animation: nodora-wipe-out 120ms ease-in-out 270ms both;
+  }
+  :root[data-home-motion="layout"]::view-transition-old(.nodora-row) {
+    animation: nodora-fade-out 100ms linear 180ms both;
   }
   :root[data-home-motion="layout"]::view-transition-new(.nodora-row) {
-    mix-blend-mode: normal;
-    animation: nodora-wipe-in 120ms ease-in-out 270ms both;
+    animation: nodora-fade-in 200ms ease-out both;
+  }
+  :root[data-home-motion="layout"]::view-transition-old(.nodora-leave) {
+    animation: nodora-leave 110ms ease-in both;
+  }
+  :root[data-home-motion="layout"]::view-transition-new(.nodora-enter) {
+    animation: nodora-enter 280ms cubic-bezier(.2,.8,.2,1) 60ms both;
+  }
+  @keyframes nodora-fade-out {
+    to { opacity: 0; }
+  }
+  @keyframes nodora-fade-in {
+    from { opacity: 0; }
+  }
+  @keyframes nodora-leave {
+    to { opacity: 0; transform: translateY(14px); }
+  }
+  @keyframes nodora-enter {
+    from { opacity: 0; transform: translateY(22px); }
   }
   ::view-transition-old(nodora-detail) {
     animation: nodora-detail-out 220ms ease-in-out both;
@@ -61,18 +104,6 @@
   @keyframes nodora-detail-in {
     from { clip-path: inset(0 0 100%); }
     to { clip-path: inset(0); }
-  }
-  @keyframes nodora-wipe-out {
-    from { clip-path: inset(0); }
-    to { clip-path: inset(0 0 0 100%); }
-  }
-  @keyframes nodora-wipe-in {
-    from { clip-path: inset(0 100% 0 0); }
-    to { clip-path: inset(0); }
-  }
-  :root[data-home-motion="layout"]::view-transition-group(.nodora-row) {
-    background: var(--surface);
-    box-shadow: inset 0 0 0 1px var(--border);
   }
   :root[data-home-motion="theme"]::view-transition-old(root),
   :root[data-home-motion="theme"]::view-transition-new(root) {
@@ -139,6 +170,7 @@
     transform-origin: left;
     animation: nodora-meter 840ms cubic-bezier(.18,.78,.16,1) backwards;
   }
+  :root[data-nodes-settled] .node-view-host .gauge > i::before { animation: none; }
   .home-dashboard .gauge[data-tone="ram"] > i::before { animation-delay: 90ms; }
   .home-dashboard .gauge[data-tone="disk"] > i::before { animation-delay: 180ms; }
   @keyframes nodora-meter {

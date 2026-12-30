@@ -53,7 +53,7 @@ Calm light / dark UI · multi-view node overview · traffic and uptime insights 
 ### Look and feel
 
 - **Appearance** defaults to dark mode and remembers your choice. Switch to light mode in the header. Administrators can customise metric colours and adjust the dark background shade.
-- **Mobile controls**: switch between large, compact, mini and list views right above the nodes (a single icon when groups are shown). Region, sorting and card style live in the “筛选与风格” (Filters and style) drawer.
+- **Mobile controls**: switch between large, compact, mini and list views right above the nodes. Tap the current view again to pick a card style (classic, clean or data) and apply it to every view if you like. When groups are shown, both choices sit behind a single icon. Region and sorting live in the “筛选与排序” (Filters and sorting) drawer.
 - **Data updates** use batched requests and caching. Polling pauses while the page is hidden.
 
 ## Charts, rankings and motion
@@ -68,7 +68,7 @@ Calm light / dark UI · multi-view node overview · traffic and uptime insights 
 | Locate the leader on a phone | Close the ranking. If the leader’s name is visible on a classic card, a light trail points to it without scrolling the page. |
 | Inspect a node | Select its name to open details. On desktop, hover over a latency bar or focus the chart and use the arrow keys to inspect latency and packet loss. |
 
-On first load, the status ring lights up and the traffic lines draw across the charts. Supported browsers animate the switch between cards and lists, expand a node into its detail view and reveal the new colour scheme diagonally. Light mode spreads from the upper right to the lower left. Dark mode travels in the opposite direction. Enable **Reduce Motion** in your system settings to skip these effects. Navigation and theme switching also work without the View Transition API.
+On first load, the status ring lights up and the traffic lines draw across the charts. When you change the view or style, supported browsers morph each card from its old position to the new one, and quick taps pick up from the latest choice. They also expand a node into its detail view and reveal the new colour scheme diagonally. Light mode spreads from the upper right to the lower left. Dark mode travels in the opposite direction. Enable **Reduce Motion** in your system settings to skip these effects. Navigation and theme switching also work without the View Transition API.
 
 ## Screenshots
 
@@ -94,11 +94,11 @@ On first load, the status ring lights up and the traffic lines draw across the c
 <p align="center">
   <img src="docs/images/readme-mobile.png" alt="Mobile home" width="30%">
   &nbsp;&nbsp;
-  <img src="docs/images/readme-mobile-drawer.png" alt="Mobile filters and style" width="30%">
+  <img src="docs/images/readme-mobile-drawer.png" alt="Mobile card style switch" width="30%">
   &nbsp;&nbsp;
   <img src="docs/images/readme-mobile-detail.png" alt="Mobile node detail" width="30%">
 </p>
-<p align="center">Mobile home · filters and style · node detail</p>
+<p align="center">Mobile home · card style switch · node detail</p>
 
 ## Installation
 

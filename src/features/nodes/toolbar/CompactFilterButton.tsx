@@ -28,7 +28,7 @@ export function CompactFilterButton({
 }: CompactFilterButtonProps) {
   const ref = React.useRef<HTMLButtonElement>(null);
   const [open, setOpen] = React.useState(false);
-  const title = filterSheetTitle(showViews, ctl.cardStyle.allowVisitor);
+  const title = filterSheetTitle(showViews);
   const close = React.useCallback(() => setOpen(false), []);
   React.useEffect(() => runWhenIdle(FilterSheet.preload), []);
   return (

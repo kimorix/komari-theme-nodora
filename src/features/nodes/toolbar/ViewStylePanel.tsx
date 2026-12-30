@@ -110,13 +110,13 @@ function StyleThumb({ style }: { style: CardStyle }) {
   );
 }
 
-interface ViewChoicesProps {
+export interface ViewStylePanelProps {
   ctl: ViewStyleSwitch;
   variant: "popover" | "sheet";
 }
 
 /** 视图单选组，带各视图当前风格的角标。 */
-function ViewChoices({ ctl, variant }: ViewChoicesProps) {
+function ViewChoices({ ctl, variant }: ViewStylePanelProps) {
   const { views, mode, cardStyle } = ctl;
   const viewGroupId = React.useId();
   const viewGroupRef = React.useRef<HTMLDivElement | null>(null);
@@ -205,12 +205,7 @@ function ViewChoices({ ctl, variant }: ViewChoicesProps) {
   );
 }
 
-export interface ViewStylePanelProps extends ViewChoicesProps {
-  /** 视图在别处切换时只显示卡片风格。 */
-  showViews?: boolean;
-}
-
-export function ViewStylePanel({ ctl, variant, showViews = true }: ViewStylePanelProps) {
+export function ViewStylePanel({ ctl, variant }: ViewStylePanelProps) {
   const { views, mode, cardStyle } = ctl;
   const styleGroupId = React.useId();
   const styleView = cardStyleViewOf(mode);
@@ -239,7 +234,7 @@ export function ViewStylePanel({ ctl, variant, showViews = true }: ViewStylePane
 
   return (
     <div className={clsx("vsp", `is-${variant}`)}>
-      {showViews && <ViewChoices ctl={ctl} variant={variant} />}
+      <ViewChoices ctl={ctl} variant={variant} />
       {showStyles && (
         <>
           <div className="vsp-head is-styles">
