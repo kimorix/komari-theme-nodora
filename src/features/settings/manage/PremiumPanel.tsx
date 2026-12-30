@@ -1,9 +1,9 @@
 import * as React from "react";
 import type { ComponentProps } from "react";
-import { Search } from "lucide-react";
 import { InstancePanel } from "@/components/layout/InstancePanel";
 import { Spinner } from "@/components/feedback/Spinner";
 import { localDateInputMax, filterClients } from "./model";
+import { NodeListSearch, SEARCH_MIN_NODES } from "./NodeListSearch";
 import { PremiumList } from "./PremiumList";
 
 type PremiumListProps = ComponentProps<typeof PremiumList>;
@@ -32,24 +32,17 @@ export function PremiumPanel({
   return (
     <InstancePanel
       title="收购溢价"
-      description="填写实际收购价（人民币），系统使用当前价格、周期、到期日和汇率回算收购日的剩余价值，再固化溢价（收购价 − 收购日剩余价值，可正可负）。后续续费和汇率变化不会自动改写；主动修改收购日期时会重新计算并固化。收购日期同时用于溢价月摊与尚未摊销价值；免费节点的收购价全额记为溢价，留空即清除记录。"
+      description="二手收来的机器填上实际付的人民币，溢价会自动算好。清空收购价即删除记录。"
       aside={
         <div className="text-caption text-tertiary">
           {clientsLoading ? "载入中" : `已设置 ${Object.keys(costPremiums).length} 个节点`}
         </div>
       }
     >
-      <div className="flex flex-col gap-3">
-        <label className="surface-inset flex items-center gap-2 px-3 py-2">
-          <Search size={14} className="text-tertiary" />
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="搜索节点名称 / UUID / 分组 / 地区"
-            aria-label="搜索节点"
-            className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-tertiary"
-          />
-        </label>
+      <div className="ns">
+        {clients.length >= SEARCH_MIN_NODES && (
+          <NodeListSearch value={search} onChange={setSearch} label="搜索节点" />
+        )}
 
         {clientsLoading && (
           <div className="flex min-h-[15vh] items-center justify-center">
@@ -64,9 +57,7 @@ export function PremiumPanel({
         )}
 
         {!clientsLoading && clients.length > 0 && filteredClients.length === 0 && (
-          <div className="surface-inset px-4 py-5 text-body text-secondary">
-            没有匹配的节点。
-          </div>
+          <p className="ns-empty">没有匹配的节点。</p>
         )}
 
         {!clientsLoading && filteredClients.length > 0 && (
@@ -80,6 +71,16 @@ export function PremiumPanel({
             onPatchAcquiredAt={onPatchAcquiredAt}
           />
         )}
+
+        <details className="ns-help">
+          <summary>溢价怎么算</summary>
+          <ul>
+            <li>溢价 = 收购价 − 收购当天的剩余价值，可正可负；免费节点的收购价全部算溢价。</li>
+            <li>剩余价值按当前价格、周期、到期日和汇率折算到收购日。</li>
+            <li>算好后就固定下来，之后续费或汇率变化都不影响；改收购日期会重新算。</li>
+            <li>收购日期还用来按月分摊溢价。</li>
+          </ul>
+        </details>
       </div>
     </InstancePanel>
   );

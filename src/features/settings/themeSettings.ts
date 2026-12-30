@@ -98,8 +98,6 @@ export interface ResolvedThemeSettings {
   /** 详情页“IP 画像”：用公开免 key 数据源在浏览器里按需查询节点 IP 的归属与 C 段。默认开启。 */
   showIpProfile: boolean;
   showConnections: boolean;
-  /** 单色指标:CPU/内存/磁盘/负载条统一用品牌色,绿/黄/红只留给延迟、丢包、离线等状态。默认关闭,保持现有彩虹指标。 */
-  monoMetrics: boolean;
   showTodayTrafficPopover: boolean;
   trafficResetDays: Record<string, number>;
   /** 当期流量基线（SG 定时脚本在重置日快照，见 utils/trafficBaseline）；缺失时回退到累计值。 */
@@ -141,7 +139,6 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   showUptimeBadge: true,
   showIpProfile: true,
   showConnections: true,
-  monoMetrics: false,
   showTodayTrafficPopover: true,
   trafficResetDays: {},
   trafficBaselines: {},
@@ -342,7 +339,6 @@ function normalizeThemeSettingsBadges(
   | "showUptimeBadge"
   | "showIpProfile"
   | "showConnections"
-  | "monoMetrics"
   | "showTodayTrafficPopover"
   | "trafficResetDays"
   | "trafficBaselines"
@@ -361,7 +357,6 @@ function normalizeThemeSettingsBadges(
     showIpProfile: enabledUnlessFalse(settings?.showIpProfile),
     // 新站总览默认含连接数，保留已有站点显式关闭的偏好。
     showConnections: enabledUnlessFalse(settings?.showConnections),
-    monoMetrics: settings?.monoMetrics === true,
     showTodayTrafficPopover: enabledUnlessFalse(settings?.showTodayTrafficPopover),
     trafficResetDays: normalizeTrafficResetDays(settings?.trafficResetDays),
     trafficBaselines: normalizeTrafficBaselines(settings?.trafficBaselines),

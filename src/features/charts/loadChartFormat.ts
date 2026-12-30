@@ -3,7 +3,7 @@ import { getDetailChartTheme, readCssColorHex } from "./chartColors";
 
 export type LoadAxisKind = "percent" | "network" | "count";
 
-// 按指标分色，与首页卡片的指标配色一致（含用户在“配色”里改过的颜色、单色指标模式）：
+// 按指标分色，与首页卡片的指标配色一致：
 // CPU / 内存+Swap / 磁盘 读 --progress-*，网络读流量方向色（下行 / 上行）；
 // 连接数、进程首页没有对应指标，用详情页色板里的青 / 天蓝 / 琥珀。CSS 变量读不到时退回色板。
 export type LoadChartColors = Record<

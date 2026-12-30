@@ -149,7 +149,6 @@ export interface ThemeSettings {
   showUptimeBadge?: boolean;
   showIpProfile?: boolean;
   showConnections?: boolean;
-  monoMetrics?: boolean;
   showTodayTrafficPopover?: boolean;
   trafficResetDays?: Record<string, number>;
   trafficBaselines?: Record<string, unknown>;

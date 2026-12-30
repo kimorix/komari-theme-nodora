@@ -18,7 +18,7 @@ import {
   type ReadyCardModel,
   type ResourceKey,
 } from "@/features/nodes/cards/styledReadings";
-import { useMetricColorsVersion } from "@/features/nodes/hooks/appliedPalette";
+import { useDarkDepthVersion } from "@/features/nodes/hooks/darkDepth";
 import { useQuotaDaily } from "@/features/nodes/split/useQuotaDaily";
 import { MultiPingStatus } from "@/features/ping/MultiPingStatus";
 import { HOMEPAGE_MULTI_PING_TASK_COUNT } from "@/features/ping/pingTasks";
@@ -49,10 +49,9 @@ export const SplitSummaryClassic = React.memo(function SplitSummaryClassic({
     todayTraffic: false,
   });
   const daily = useQuotaDaily(uuid, model, showTodayTraffic);
-  // 深浅色、自定义配色与单色开关都会改写 canvas 读到的 CSS 变量，却不改变绘制回调的入参：
+  // 深浅色与深色加深程度都会改写 canvas 读到的 CSS 变量，却不改变绘制回调的入参：
   // 不拼进 key 的话，磁盘这种不常变的条会一直沿用旧色。
-  const colorMode = themeSettings.monoMetrics ? "mono" : "color";
-  const redrawKey = `${resolvedAppearance}:${useMetricColorsVersion()}:${colorMode}`;
+  const redrawKey = `${resolvedAppearance}:${useDarkDepthVersion()}`;
 
   if (!model.node) {
     return (

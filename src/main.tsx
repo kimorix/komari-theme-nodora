@@ -7,6 +7,7 @@ import { authQueryOptions } from "./hooks/useAuth";
 import { publicConfigQueryOptions } from "@/features/settings/usePublicConfig";
 import { queryClient } from "@/services/http/queryClient";
 import { runWhenIdle } from "./utils/idle";
+import { disableClippedViewTransitions } from "./utils/viewTransitions";
 import { pruneExpiredIpProfileCache } from "@/features/ip-profile/ipProfileCache";
 import { whenStylesReady } from "./utils/stylesReady";
 import {
@@ -34,6 +35,7 @@ function runStartupMaintenance() {
 }
 
 async function bootstrap() {
+  disableClippedViewTransitions();
   if (isAdminPath(window.location.pathname)) {
     const { AdminRecovery } = await import("@/app/shell/AdminRecovery");
     await whenStylesReady();

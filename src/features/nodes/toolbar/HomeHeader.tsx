@@ -1,4 +1,3 @@
-import * as React from "react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import {
@@ -7,13 +6,11 @@ import {
   LogIn,
   Menu,
   Moon,
-  Palette,
   Settings2,
   SlidersHorizontal,
   Sun,
   TriangleAlert,
 } from "lucide-react";
-import { useResetOnHide } from "@/hooks/useResetOnHide";
 import { useDisclosure } from "@/features/nodes/hooks/useDisclosure";
 import { useShowHiddenNodes } from "@/features/nodes/hooks/useShowHiddenNodes";
 import { useHiddenNodeUuids } from "@/features/nodes/hooks/useVisibleNodes";
@@ -25,7 +22,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { useNodeStoreStatus } from "@/hooks/useNode";
 import { revealAppearance } from "@/features/nodes/home/homeMotion";
 import { usePreferences } from "@/hooks/usePreferences";
-import { PaletteDialog } from "./PaletteDialog";
 import "@/features/nodes/home/styles/home-header.css";
 
 /** 连续失败这么多次才算同步异常，偶尔丢一次不打扰。 */
@@ -130,59 +126,40 @@ function MoreMenu() {
   const admin = useAdminEntryPath();
   const hidden = useHiddenNodeUuids();
   const { showHidden, toggleShowHidden } = useShowHiddenNodes();
-  const [palette, setPalette] = React.useState(false);
   const menu = useDisclosure();
-  useResetOnHide(React.useCallback(() => setPalette(false), []));
   const loggedIn = !!me?.logged_in;
   const adminHref = shouldShowAdminEntry(settings, loggedIn) ? admin : null;
 
-  const openPalette = () => {
-    if (menu.current) {
-      menu.current.open = false;
-      menu.current.querySelector("summary")?.focus();
-    }
-    setPalette(true);
-  };
-
   return (
-    <>
-      <details ref={menu} className="hd-more">
-        <summary className="hd-icon" aria-label="更多操作" title="更多操作">
-          <SlidersHorizontal className="hd-wide" size={19} aria-hidden />
-          <Menu className="hd-narrow" size={20} aria-hidden />
-        </summary>
-        <nav className="hd-menu" aria-label="更多操作">
-          <Link className="hd-narrow" to="/traffic">
-            <ChartColumn size={17} aria-hidden />
-            流量统计
+    <details ref={menu} className="hd-more">
+      <summary className="hd-icon" aria-label="更多操作" title="更多操作">
+        <SlidersHorizontal className="hd-wide" size={19} aria-hidden />
+        <Menu className="hd-narrow" size={20} aria-hidden />
+      </summary>
+      <nav className="hd-menu" aria-label="更多操作">
+        <Link className="hd-narrow" to="/traffic">
+          <ChartColumn size={17} aria-hidden />
+          流量统计
+        </Link>
+        {loggedIn && (
+          <Link to="/?view=theme-manage">
+            <Settings2 size={17} aria-hidden />
+            主题设置
           </Link>
-          {loggedIn && (
-            <Link to="/?view=theme-manage">
-              <Settings2 size={17} aria-hidden />
-              主题设置
-            </Link>
-          )}
-          {loggedIn && (
-            <button type="button" onClick={openPalette}>
-              <Palette size={17} aria-hidden />
-              卡片配色
-            </button>
-          )}
-          {loggedIn && hidden.size > 0 && (
-            <button type="button" onClick={toggleShowHidden} aria-pressed={showHidden}>
-              <Eye size={17} aria-hidden />
-              {showHidden ? "重新隐藏" : "显示隐藏节点"}（{hidden.size}）
-            </button>
-          )}
-          {adminHref && (
-            <a href={adminHref}>
-              <LogIn size={17} aria-hidden />
-              {loggedIn ? "管理后台" : "后台登录"}
-            </a>
-          )}
-        </nav>
-      </details>
-      {loggedIn && palette && <PaletteDialog onClose={() => setPalette(false)} />}
-    </>
+        )}
+        {loggedIn && hidden.size > 0 && (
+          <button type="button" onClick={toggleShowHidden} aria-pressed={showHidden}>
+            <Eye size={17} aria-hidden />
+            {showHidden ? "重新隐藏" : "显示隐藏节点"}（{hidden.size}）
+          </button>
+        )}
+        {adminHref && (
+          <a href={adminHref}>
+            <LogIn size={17} aria-hidden />
+            {loggedIn ? "管理后台" : "后台登录"}
+          </a>
+        )}
+      </nav>
+    </details>
   );
 }

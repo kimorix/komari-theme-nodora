@@ -11,7 +11,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { InstanceChartLoading, InstancePanel } from "@/components/layout/InstancePanel";
-import { useMetricColorsVersion } from "@/features/nodes/hooks/appliedPalette";
+import { useDarkDepthVersion } from "@/features/nodes/hooks/darkDepth";
 import { usePreferences } from "@/hooks/usePreferences";
 import { ChartLoadError, SwitchToggle } from "./ChartParts";
 import { buildLoadColors, type LoadChartColors } from "./loadChartFormat";
@@ -31,7 +31,7 @@ const CONNECTION_KEYS = ["connections", "udp"];
 const PROCESS_KEYS = ["process"];
 
 function useLoadColors(isDark: boolean): LoadChartColors {
-  const metricColorsVersion = useMetricColorsVersion();
+  const depthVersion = useDarkDepthVersion();
   const [colors, setColors] = React.useState(() => buildLoadColors(isDark));
   // 明暗切换时 data-appearance 在提交后才更新，下一帧再读 CSS 变量才是新主题的值。
   React.useEffect(() => {
@@ -40,7 +40,7 @@ function useLoadColors(isDark: boolean): LoadChartColors {
       setColors((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [isDark, metricColorsVersion]);
+  }, [isDark, depthVersion]);
   return colors;
 }
 
