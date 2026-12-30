@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Link } from "react-router";
+import { NavLink } from "react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import "@/features/nodes/split/styles/node-split.css";
 import "@/features/nodes/split/styles/node-split-narrow.css";
@@ -145,9 +145,9 @@ function SummaryBar({ uuid, total, selection }: SummaryBarProps) {
         下一台
         <ChevronRight size={14} aria-hidden />
       </button>
-      <Link to={`/instance/${encodeURIComponent(uuid)}`} className="node-split-link">
+      <NavLink viewTransition to={`/instance/${encodeURIComponent(uuid)}`} className="node-split-link">
         完整详情 →
-      </Link>
+      </NavLink>
     </div>
   );
 }

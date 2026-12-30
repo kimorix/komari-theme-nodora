@@ -8,6 +8,7 @@ import { expireText } from "@/features/nodes/cards/classic/CardFoot";
 import { NodeStatus } from "@/features/nodes/cards/classic/CardIdentity";
 import { CardPings } from "@/features/nodes/cards/classic/CardPings";
 import { CardQuota } from "@/features/nodes/cards/classic/CardQuota";
+import { RateCursorScope } from "@/features/charts/linkedRates";
 import { CardMeters, CardRates } from "@/features/nodes/cards/classic/CardReadings";
 import { useStyledCard } from "@/features/nodes/cards/shared";
 import type { ReadyCardModel } from "@/features/nodes/cards/styledReadings";
@@ -114,7 +115,9 @@ function MobileSummary({ uuid, children }: { uuid: string; children: ReactNode }
       <CardMeters model={model} />
       <SectionTitle title="实时流量" note="近 1 小时" />
       <RateHistory.Provider value={rateSamples(history)}>
-        <CardRates model={model} offline={offline} />
+        <RateCursorScope>
+          <CardRates model={model} offline={offline} />
+        </RateCursorScope>
       </RateHistory.Provider>
       <SectionTitle title="线路延迟" />
       <CardPings model={model} />

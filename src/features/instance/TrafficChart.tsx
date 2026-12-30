@@ -1,4 +1,5 @@
 import type { useRateHistory } from "@/features/nodes/hooks/useDashboard";
+import { RateCursorScope, useRateSeries, useLinkedRate } from "@/features/charts/linkedRates";
 import { RateArrow, RatePlot, RatePlotLoading } from "@/features/charts/RatePlot";
 import { formatByteRate, formatClockTime } from "@/utils/format";
 import { HOUR_MS } from "@/utils/time";
@@ -23,7 +24,7 @@ interface ChartProps {
   netDown: number | null;
 }
 
-function Trend({ history, netUp, netDown }: ChartProps) {
+function Trend({ history, points }: Pick<ChartProps, "history"> & { points: ReturnType<typeof useRateSeries> }) {
   const { data } = history;
   if (history.isPending) {
     return (
@@ -44,13 +45,9 @@ function Trend({ history, netUp, netDown }: ChartProps) {
       </div>
     );
   }
-  const live = netUp != null && netDown != null;
   return (
     <>
-      <RatePlot
-        points={live ? [...data.points, { timeMs: data.end, up: netUp, down: netDown }] : data.points}
-        end={data.end}
-      />
+      <RatePlot points={points} end={data.end} />
       <div className="lp-axis">
         {[4, 3, 2, 1, 0].map((i) => (
           <span key={i}>{formatClockTime(data.end - (i * HOUR_MS) / 4)}</span>
@@ -60,17 +57,23 @@ function Trend({ history, netUp, netDown }: ChartProps) {
   );
 }
 
-export function TrafficChart({ history, netUp, netDown }: ChartProps) {
+export function TrafficChart(props: ChartProps) {
+  return <RateCursorScope><LinkedChart {...props} /></RateCursorScope>;
+}
+
+function LinkedChart({ history, netUp, netDown }: ChartProps) {
+  const points = useRateSeries(history.data, netUp, netDown);
+  const sample = useLinkedRate(points);
   return (
     <section className="lp-chart">
       <h2>
         实时流量 <small>近 1 小时</small>
       </h2>
       <div className="lp-rates">
-        <Speed rate={netUp} up />
-        <Speed rate={netDown} />
+        <Speed rate={sample?.up ?? netUp} up />
+        <Speed rate={sample?.down ?? netDown} />
       </div>
-      <Trend history={history} netUp={netUp} netDown={netDown} />
+      <Trend history={history} points={points} />
     </section>
   );
 }

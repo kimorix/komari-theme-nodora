@@ -118,7 +118,8 @@ html.theme-flip *,
 html.theme-flip *::before,
 html.theme-flip *::after {
   transition-property: none !important;
-  animation: none !important;
+  /* 暂停而非移除，避免换色后重播圆环、条形与换榜入场。 */
+  animation-play-state: paused !important;
 }
 
 :focus-visible {

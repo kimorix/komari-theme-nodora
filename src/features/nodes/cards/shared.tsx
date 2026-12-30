@@ -9,7 +9,7 @@ import type { CSSProperties, ReactNode } from "react";
 import "@/features/nodes/cards/styles/styled-cards.css";
 import "@/features/nodes/cards/styles/styled-cards-data.css";
 import "@/features/nodes/cards/styles/styled-list-data.css";
-import { Link } from "react-router";
+import { NavLink } from "react-router";
 import { clsx } from "clsx";
 import { useNodeCardModel } from "@/features/nodes/hooks/useNodeCardModel";
 import { useOfflineDisplay } from "@/features/nodes/hooks/useOfflineDisplay";
@@ -66,9 +66,9 @@ export function useStyledCard(uuid: string, { includeMultiPing = true, todayTraf
 
 export function NameLink({ uuid, name, className }: { uuid: string; name: string; className?: string }) {
   return (
-    <Link to={`/instance/${encodeURIComponent(uuid)}`} className={clsx("sc-name", className)} title={name}>
+    <NavLink viewTransition to={`/instance/${encodeURIComponent(uuid)}`} className={clsx("sc-name", className)} title={name}>
       {name}
-    </Link>
+    </NavLink>
   );
 }
 
@@ -191,7 +191,7 @@ export function StaleNote({ uuid, lastSeen }: { uuid: string; lastSeen: string |
       <span>
         最后上报 <b className="tabular">{lastSeen}</b> · 以下为最后已知值
       </span>
-      <Link to={`/instance/${encodeURIComponent(uuid)}`}>查看历史 →</Link>
+      <NavLink viewTransition to={`/instance/${encodeURIComponent(uuid)}`}>查看历史 →</NavLink>
     </div>
   );
 }

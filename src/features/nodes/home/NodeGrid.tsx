@@ -1,4 +1,5 @@
 import * as React from "react";
+import { RateCursorScope } from "@/features/charts/linkedRates";
 import { useQueryClient } from "@tanstack/react-query";
 import { formatCnyMoney } from "@/features/billing/cost";
 import { HOME_SORT_NATURAL_DIRECTION } from "@/features/nodes/filters/homeSort";
@@ -138,7 +139,7 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
     hasNodes && <TopNodes nodes={nodes.topNodeSources} placement={placement} />;
 
   return (
-    <>
+    <RateCursorScope>
       <HomeHeader
         assets={costs.showAssets ? assetsLabel(costs.remainingCny) : null}
         warm={warmTrafficPage}
@@ -205,7 +206,7 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
           </NodeHealthContext.Provider>
         </>
       )}
-    </>
+    </RateCursorScope>
   );
 }
 

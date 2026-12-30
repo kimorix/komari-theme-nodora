@@ -207,20 +207,21 @@
   gap: 10px;
   margin-top: 13px;
 }
-.focus-ping .sc-pingbars {
-  gap: 2px;
-  align-items: center;
-  justify-content: space-between;
-  --latency-excellent: var(--lp-mint);
-  --latency-good: var(--lp-line);
-}
-.focus-ping .sc-pingbars i {
+.focus-samples {
+  position: relative;
   min-width: 0;
-  max-width: 4px;
 }
-.focus-board[data-offline="true"] .sc-pingbars {
+.focus-samples canvas { display: block; }
+.focus-board[data-offline="true"] .focus-samples canvas {
   filter: grayscale(1);
-  opacity: 0.5;
+  opacity: .5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .focus-samples canvas {
+    transform-origin: bottom;
+    animation: focus-latency-in 580ms cubic-bezier(.2,.8,.2,1) 220ms backwards;
+  }
+  @keyframes focus-latency-in { from { transform: scaleY(.08); } }
 }
 .focus-ping b {
   color: var(--text-primary);

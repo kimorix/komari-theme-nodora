@@ -7,6 +7,7 @@ import {
   type CardStyleController,
 } from "./useCardStyle";
 import { showUndoToast } from "@/features/nodes/hooks/undoToastStore";
+import { morphNodeView } from "@/features/nodes/home/homeMotion";
 import { captureScrollAnchor } from "@/utils/scrollAnchor";
 import {
   CARD_STYLE_LABELS,
@@ -77,8 +78,10 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
         undo: () => {
           burst = null;
           captureScrollAnchor();
-          setMode(snapshot.mode);
-          writeVisitorCardStyleMap(snapshot.map);
+          morphNodeView(() => {
+            setMode(snapshot.mode);
+            writeVisitorCardStyleMap(snapshot.map);
+          });
         },
       });
     },
@@ -97,7 +100,7 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
       }
       const snapshot = takeBurstSnapshot(current());
       captureScrollAnchor();
-      setMode(next);
+      morphNodeView(() => setMode(next));
       const styleView = cardStyleViewOf(next);
       const styleLabel =
         styleView && cardStyle.allowVisitor ? ` · ${CARD_STYLE_LABELS[cardStyle.styleFor(styleView)]}` : "";

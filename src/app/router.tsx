@@ -8,9 +8,6 @@ import { InstanceSkeleton } from "@/components/feedback/PageSkeleton";
 import { loadAssetsPage } from "./assetsPageLoader";
 import { Home } from "@/pages/Home";
 
-const Instance = React.lazy(() =>
-  import("@/pages/Instance").then((m) => ({ default: m.Instance })),
-);
 const Traffic = React.lazy(() =>
   import("@/pages/Traffic").then((m) => ({ default: m.Traffic })),
 );
@@ -45,7 +42,9 @@ export const router = createBrowserRouter([
       },
       {
         path: "instance/:uuid",
-        element: suspended(<Instance />, <InstanceSkeleton />),
+        // 路由准备好详情组件后再拍摄过渡快照，避免把骨架当作目标卡片。
+        lazy: { Component: async () => (await import("@/pages/Instance")).Instance },
+        hydrateFallbackElement: <InstanceSkeleton />,
       },
       {
         path: "assets",
