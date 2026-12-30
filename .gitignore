@@ -39,8 +39,3 @@ komari-theme-purcarte-main/
 /AGENTS.md
 /CLAUDE.md
 /DESIGN.md
-
-# Server helper scripts: real config never goes into git
-scripts/services/config.json
-scripts/services/vnstat-offsets.json
-scripts/services/push_secret
