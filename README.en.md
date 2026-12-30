@@ -32,7 +32,7 @@ Calm light / dark UI · multi-view node overview · traffic and uptime insights 
 
 - **Overview board**: a ring shows whether each node is healthy, alerting or offline, next to the last hour of upload and download, average CPU, memory, disk, total traffic and connections. Click a ring segment to see which node it is, a status count to see only those nodes, or total traffic for details.
 - **Alerts**: nodes at 90% CPU, memory or disk, or with 1% packet loss, count as alerting, and the card says why.
-- **Readable traffic charts**: hover or tap to see upload and download speed at any moment; large charts also respond to the arrow keys.
+- **Linked traffic charts** let you compare upload and download speeds for the same minute across nodes. Hover or tap the overview or a classic card. On large charts, use the arrow keys to move between samples and Esc to return to live readings.
 - **Alerts at a glance**: when nodes are offline, close to or over their traffic quota, or about to expire, the bell in the top bar gets a red dot. Tap it for a list that links straight to each node. It stays hidden when there is nothing to report.
 - **Search and filters**: search by name, tag, group or region (<kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>/</kbd> to focus), and show only healthy, alerting or offline nodes. Filters live in the URL, so they survive refreshes, sharing and coming back from a detail page.
 - **Five views**: large cards, compact cards, mini cards, list and split view (list on the left, summary on the right); split view is desktop only. Sort by name, live speed, total traffic, price and more.
@@ -51,7 +51,7 @@ Calm light / dark UI · multi-view node overview · traffic and uptime insights 
 ### Look and feel
 
 - **Dark by default**, with a light theme one click away that is remembered. Colour or monochrome metrics, custom metric colours, background images and card opacity.
-- **Home controls** sit in the top bar and the filter row. The top bar shows the busiest node right now and yesterday's top traffic node (on phones, at the left of the filter row); hover or tap for the full rankings. The top-right menu holds theme settings and card colours once signed in. On phones, "筛选与布局" (Filters and layout) opens one sheet for region, sorting, views and card styles.
+- **Home controls** sit in the top bar and the filter row. The top bar shows the busiest node right now and yesterday's top traffic node (above the filter row on phones); hover or tap for the full rankings. The top-right menu holds theme settings and card colours once signed in. On phones, "筛选与布局" (Filters and layout) opens one sheet for region, sorting, views and card styles.
 - **Performance and accessibility**: polling pauses when the page is hidden; requests are batched and cached. The theme honours "reduce motion" and has full keyboard support and ARIA semantics.
 
 ## Screenshots

@@ -22,6 +22,7 @@ import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import { useAdminEntryPath } from "@/hooks/useAdminEntryPath";
 import { useAuth } from "@/hooks/useAuth";
 import { useNodeStoreStatus } from "@/hooks/useNode";
+import { revealAppearance } from "@/features/nodes/home/homeMotion";
 import { usePreferences } from "@/hooks/usePreferences";
 import { PaletteDialog } from "./PaletteDialog";
 import "@/features/nodes/home/styles/home-header.css";
@@ -113,7 +114,9 @@ function AppearanceButton() {
       className="hd-icon"
       aria-label={label}
       title={label}
-      onClick={() => setAppearance(getNextAppearance(appearance, resolvedAppearance))}
+      onClick={(event) => revealAppearance(event.currentTarget, () => {
+        setAppearance(getNextAppearance(appearance, resolvedAppearance));
+      })}
     >
       {dark ? <Sun size={19} aria-hidden /> : <Moon size={19} aria-hidden />}
     </button>

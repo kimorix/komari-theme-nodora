@@ -1,0 +1,152 @@
+@property --nodora-rim {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+/* 只在两张快照中提取触发导航的卡片。浏览器后退时 React Router 反向配对。 */
+@media (prefers-reduced-motion: no-preference) {
+  .node-view-host [data-node-uuid]:is(.transitioning, :has(.transitioning)),
+  .instance-page :is(.focus-board, .md.nc) {
+    view-transition-name: nodora-detail;
+  }
+  ::view-transition-group(nodora-detail) {
+    animation-duration: 480ms;
+    animation-timing-function: cubic-bezier(.22,.78,.16,1);
+    overflow: clip;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-float);
+  }
+  ::view-transition-old(nodora-detail),
+  ::view-transition-new(nodora-detail) {
+    height: 100%;
+    object-fit: none;
+    object-position: top left;
+    mix-blend-mode: normal;
+  }
+  :root[data-home-motion="layout"]::view-transition-group(*) {
+    animation-duration: 570ms;
+    animation-timing-function: cubic-bezier(.22,.78,.17,1);
+    overflow: clip;
+    border-radius: var(--radius-lg);
+  }
+  :root[data-home-motion="layout"]::view-transition-group(root) {
+    border-radius: 0;
+  }
+  :root[data-home-motion="layout"]::view-transition-old(*),
+  :root[data-home-motion="layout"]::view-transition-new(*) {
+    height: 100%;
+    object-fit: none;
+    object-position: left top;
+  }
+  /* 新旧快照保持实际字号，待收拢后再擦除旧内容，避免文字重影。 */
+  :root[data-home-motion="layout"]::view-transition-old(.nodora-row) {
+    mix-blend-mode: normal;
+    animation: nodora-wipe-out 120ms ease-in-out 270ms both;
+  }
+  :root[data-home-motion="layout"]::view-transition-new(.nodora-row) {
+    mix-blend-mode: normal;
+    animation: nodora-wipe-in 120ms ease-in-out 270ms both;
+  }
+  ::view-transition-old(nodora-detail) {
+    animation: nodora-detail-out 220ms ease-in-out both;
+  }
+  ::view-transition-new(nodora-detail) {
+    animation: nodora-detail-in 220ms ease-in-out both;
+  }
+  @keyframes nodora-detail-out {
+    from { clip-path: inset(0); }
+    to { clip-path: inset(100% 0 0); }
+  }
+  @keyframes nodora-detail-in {
+    from { clip-path: inset(0 0 100%); }
+    to { clip-path: inset(0); }
+  }
+  @keyframes nodora-wipe-out {
+    from { clip-path: inset(0); }
+    to { clip-path: inset(0 0 0 100%); }
+  }
+  @keyframes nodora-wipe-in {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
+  }
+  :root[data-home-motion="layout"]::view-transition-group(.nodora-row) {
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  :root[data-home-motion="theme"]::view-transition-old(root),
+  :root[data-home-motion="theme"]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  :root[data-home-motion="theme"]::view-transition-new(root) {
+    animation: nodora-reveal 720ms cubic-bezier(.45,.05,.16,1) both;
+  }
+  :root[data-home-motion="theme"]::view-transition-image-pair(root) {
+    background: color-mix(in srgb, var(--lp-line) 32%, white);
+  }
+  :root[data-home-motion="theme"]::view-transition-old(root) {
+    animation: nodora-rim 720ms cubic-bezier(.45,.05,.16,1) both;
+    mask-image: radial-gradient(circle at var(--wave-origin),
+      transparent var(--nodora-rim), rgb(0 0 0 / 75%) calc(var(--nodora-rim) + 3px), black calc(var(--nodora-rim) + 16px));
+  }
+  @keyframes nodora-rim {
+    from { --nodora-rim: 0px; }
+    to { --nodora-rim: var(--wave-radius); }
+  }
+  @keyframes nodora-reveal {
+    from { clip-path: circle(0 at var(--wave-origin)); }
+    to { clip-path: circle(var(--wave-radius) at var(--wave-origin)); }
+  }
+  .hd-icon > :is(.lucide-moon, .lucide-sun) {
+    animation: nodora-turn 440ms ease-out;
+  }
+  @keyframes nodora-turn {
+    from { transform: rotate(-100deg) scale(.65); }
+  }
+  .node-grid-classic .nc {
+    transition: translate 240ms ease, box-shadow 240ms ease, border-color 240ms ease;
+  }
+  .node-grid-classic .nc:has(.nc-status[data-state="alert"]) {
+    --node-glow: var(--status-warning);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .node-grid-classic .nc:hover {
+      translate: 0 -3px;
+      border-color: color-mix(in srgb, var(--node-glow, var(--lp-line)) 60%, var(--border));
+      box-shadow: 0 10px 26px color-mix(in srgb, var(--node-glow, var(--lp-line)) 11%, transparent);
+    }
+  }
+  .node-grid-classic .nc:has(.nc-namer a:active) {
+    scale: .987;
+  }
+  .ov-ring::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    background: conic-gradient(transparent 85%, var(--lp-line));
+    mask: radial-gradient(closest-side, transparent 95%, black 98%);
+    animation: nodora-orbit 1.2s cubic-bezier(.34,.06,.24,1) both;
+  }
+  @keyframes nodora-orbit {
+    0% { opacity: 0; transform: rotate(0); }
+    22%, 72% { opacity: 1; }
+    100% { opacity: 0; transform: rotate(360deg); }
+  }
+  .home-dashboard .gauge > i::before {
+    transform-origin: left;
+    animation: nodora-meter 840ms cubic-bezier(.18,.78,.16,1) backwards;
+  }
+  .home-dashboard .gauge[data-tone="ram"] > i::before { animation-delay: 90ms; }
+  .home-dashboard .gauge[data-tone="disk"] > i::before { animation-delay: 180ms; }
+  @keyframes nodora-meter {
+    from { transform: scaleX(0); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

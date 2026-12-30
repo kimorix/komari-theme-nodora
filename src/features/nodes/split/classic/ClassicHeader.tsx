@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { NavLink } from "react-router";
 import { Flag } from "@/components/ui/Flag";
 import { OsLogo } from "@/components/ui/OsLogo";
 import { CarrierRouteBadge } from "@/features/nodes/badges/CarrierRouteBadge";
@@ -52,9 +52,9 @@ export function ClassicHeader({
         <div className="server-card-title-block">
           <div className="server-card-title-row">
             <Flag region={node.region} size={15} />
-            <Link to={href} className="server-card-title-link" title={node.name}>
+            <NavLink viewTransition to={href} className="server-card-title-link" title={node.name}>
               {node.name}
-            </Link>
+            </NavLink>
             {offline && <OfflineBadge display={offline} />}
             {!expireInTagRow && expireBadge}
           </div>
@@ -93,9 +93,9 @@ export function ClassicHeader({
           <span>
             最后上报 <strong className="tabular">{offline.lastSeenLabel}</strong>
           </span>
-          <Link to={href} className="server-card-offline-link">
+          <NavLink viewTransition to={href} className="server-card-offline-link">
             查看历史 →
-          </Link>
+          </NavLink>
         </div>
       )}
     </>

@@ -1,7 +1,7 @@
 import * as React from "react";
 import type { CSSProperties, PointerEvent, ReactNode } from "react";
 import "@/features/nodes/cards/styles/mini-node-card.css";
-import { Link } from "react-router";
+import { NavLink } from "react-router";
 import { clsx } from "clsx";
 import {
   ArrowDown,
@@ -100,19 +100,19 @@ function MiniHeader({ model, showTodayTraffic, offline }: MiniHeaderProps) {
   return (
     <header className="mini-node-header">
       <Flag region={node.region} size={14} />
-      <Link to={detailHref} className="mini-node-title" title={node.name}>
+      <NavLink viewTransition to={detailHref} className="mini-node-title" title={node.name}>
         {node.name}
-      </Link>
+      </NavLink>
       {offline && <OfflineBadge display={offline} variant="short" />}
       {showTodayTraffic && <NodeTodayTrafficPopover uuid={node.uuid} size={13} />}
-      <Link
+      <NavLink viewTransition
         to={detailHref}
         className="mini-node-os"
         title={detailLabels.title}
         aria-label={detailLabels.ariaLabel}
       >
         <OsLogo value={node.os} size={14} decorative />
-      </Link>
+      </NavLink>
     </header>
   );
 }

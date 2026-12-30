@@ -10,6 +10,7 @@ import {
   TriangleAlert,
   type LucideIcon,
 } from "lucide-react";
+import { useLinkedRate, useRateSeries } from "@/features/charts/linkedRates";
 import { RatePlot, RatePlotLoading } from "@/features/charts/RatePlot";
 import type { HomeStatusFilter } from "@/features/nodes/filters/homeFilters";
 import { useResources, type useRateHistory } from "@/features/nodes/hooks/useDashboard";
@@ -57,6 +58,8 @@ export function HomeOverviewCards({
 }: OverviewProps) {
   const [expanded, setExpanded] = React.useState(false);
   const resourcesId = React.useId();
+  const points = useRateSeries(history.data, overview.netUp, overview.netDown);
+  const sample = useLinkedRate(points);
   const totals = <FleetTotals bytes={overview.trafficUp + overview.trafficDown} />;
   return (
     <section className="ov" aria-label="首页总览" data-expanded={expanded}>
@@ -70,8 +73,8 @@ export function HomeOverviewCards({
       </div>
       <div className="ov-net">
         <div className="ov-net-head">
-          <Rate rate={overview.netUp} up />
-          <Rate rate={overview.netDown} />
+          <Rate rate={sample === null ? null : sample?.up ?? overview.netUp} up />
+          <Rate rate={sample === null ? null : sample?.down ?? overview.netDown} />
           {!compact && (
             <div className="ov-net-meta">
               {totals}
@@ -79,7 +82,7 @@ export function HomeOverviewCards({
             </div>
           )}
         </div>
-        <TrafficTrend history={history} netUp={overview.netUp} netDown={overview.netDown} />
+        <TrafficTrend history={history} points={points} />
         <button
           type="button"
           className="ov-toggle"
@@ -136,15 +139,15 @@ function StatusButtons({ health, status, onSelect }: StatusButtonsProps) {
   );
 }
 
-function Rate({ rate, up = false }: { rate: number; up?: boolean }) {
+function Rate({ rate, up = false }: { rate: number | null; up?: boolean }) {
   const { value, unit } = formatByteRate(rate);
   const Icon = up ? ArrowUp : ArrowDown;
   return (
     <span className="ov-rate">
       <Icon size={16} className={up ? "lp-up" : "lp-down"} aria-hidden />
       <span className="ov-rate-label">{up ? "上传" : "下载"}</span>
-      <strong>{value}</strong>
-      <small>{unit}</small>
+      <strong>{rate == null ? "—" : value}</strong>
+      <small>{rate == null ? "" : unit}</small>
     </span>
   );
 }
@@ -169,13 +172,12 @@ function FleetTotals({ bytes }: { bytes: number }) {
 
 interface TrafficTrendProps {
   history: RateHistoryQuery;
-  netUp: number;
-  netDown: number;
+  points: ReturnType<typeof useRateSeries>;
 }
 
 const AXIS_TICKS = [4, 3, 2, 1, 0];
 
-function TrafficTrend({ history, netUp, netDown }: TrafficTrendProps) {
+function TrafficTrend({ history, points }: TrafficTrendProps) {
   const { data } = history;
   if (history.isPending) {
     return (
@@ -202,10 +204,7 @@ function TrafficTrend({ history, netUp, netDown }: TrafficTrendProps) {
   }
   return (
     <>
-      <RatePlot
-        points={[...data.points, { timeMs: data.end, up: netUp, down: netDown }]}
-        end={data.end}
-      />
+      <RatePlot points={points} end={data.end} />
       <div className="ov-axis" aria-hidden>
         {AXIS_TICKS.map((tick) => (
           <span key={tick}>{formatClockTime(data.end - (tick * HOUR_MS) / 4)}</span>

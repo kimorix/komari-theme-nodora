@@ -2,6 +2,8 @@ import * as React from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { moveCanvasStripIndex } from "./canvasStripKeyboard";
 import { formatByteRateLabel, formatClockTime } from "@/utils/format";
+import { useLinkedIndex } from "./linkedRates";
+import { usePlotTrace, type PlotCoordinate } from "./usePlotTrace";
 import { nearestPointIndex } from "./plotCursor";
 import { HOUR_MS } from "@/utils/time";
 import type { TodayTrafficSample } from "@/features/traffic/model/trafficStats";
@@ -136,16 +138,23 @@ export function RatePlotLoading() {
 
 export const RatePlot = React.memo(function RatePlot({ points, end, timed = true }: PlotProps) {
   const { ref, at, setAt, handlers } = usePlotCursor();
-  const uid = React.useId();
-  const height = end ? LARGE_HEIGHT : 38;
-  const width = end ? LARGE_WIDTH : 300;
-  const peak = points.reduce((max, p) => Math.max(max, p.up, p.down), 1);
-  const x = (time: number, index: number) =>
-    end ? width * (1 - (end - time) / HOUR_MS) : (width * index) / Math.max(1, points.length - 1);
-  const y = (rate: number) => height - 1 - (rate / peak) * (height - 6);
-  const xs = points.map((p, i) => x(p.timeMs, i) / width);
+  const geometry = React.useMemo(() => {
+    const height = end ? LARGE_HEIGHT : 38;
+    const width = end ? LARGE_WIDTH : 300;
+    const peak = points.reduce((max, p) => Math.max(max, p.up, p.down), 1);
+    const y = (rate: number) => (height - 1 - (rate / peak) * (height - 6)) / height;
+    const coords = points.map((p, i) => ({
+      x: end ? 1 - (end - p.timeMs) / HOUR_MS : i / Math.max(1, points.length - 1),
+      up: y(p.up),
+      down: y(p.down),
+    }));
+    return { coords, width, height, xs: coords.map((p) => p.x) };
+  }, [points, end]);
+  const { xs, coords } = geometry;
   // 存指针位置而不是序号：曲线每分钟左移一格，指针不动时读数仍对得上参考线。
-  const index = at == null || points.length < 2 ? -1 : nearestPointIndex(xs, at);
+  const localIndex = at == null || points.length < 2 ? -1 : nearestPointIndex(xs, at);
+  const index = useLinkedIndex(points, localIndex, timed);
+  usePlotTrace(ref, coords, !!end);
   const latest = points.length - 1;
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === "Escape") {
@@ -174,14 +183,42 @@ export const RatePlot = React.memo(function RatePlot({ points, end, timed = true
     : undefined;
   return (
     <div ref={ref} className="lp-plot" {...handlers} {...keyboard}>
-      <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden>
-        {end && <GridLines />}
+      <PlotLines coords={coords} width={geometry.width} height={geometry.height} large={!!end} />
+      <span className="lp-tracer-window" aria-hidden>
+        <span className="lp-tracer lp-up" />
+        <span className="lp-tracer lp-down" />
+      </span>
+      {index >= 0 && (
+        <PlotReading
+          point={points[index]}
+          x={Math.min(1, Math.max(0, xs[index]))}
+          up={coords[index].up}
+          down={coords[index].down}
+          large={end != null}
+          timed={timed}
+        />
+      )}
+    </div>
+  );
+});
+
+interface PlotLinesProps {
+  coords: PlotCoordinate[];
+  width: number;
+  height: number;
+  large: boolean;
+}
+
+// 指针移动只改浮签和读数，不为每张卡重建两条 SVG 折线。
+const PlotLines = React.memo(function PlotLines({ coords, width, height, large }: PlotLinesProps) {
+  const uid = React.useId();
+  return (
+    <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden>
+      {large && <GridLines />}
+      <g className="lp-traces">
         {(["down", "up"] as const).map((key) => {
           const id = uid + key;
-          const coordinates = points.map((p, i) => [
-            x(p.timeMs, i),
-            y(p[key]),
-          ]);
+          const coordinates = coords.map((p) => [p.x * width, p[key] * height]);
           if (coordinates.length < 2) {
             return null;
           }
@@ -202,24 +239,14 @@ export const RatePlot = React.memo(function RatePlot({ points, end, timed = true
                 points={path}
                 stroke="currentColor"
                 fill="none"
-                strokeWidth={end ? 1.8 : 1.35}
+                strokeWidth={large ? 1.8 : 1.35}
                 vectorEffect="non-scaling-stroke"
                 strokeLinejoin="round"
               />
             </g>
           );
         })}
-      </svg>
-      {index >= 0 && (
-        <PlotReading
-          point={points[index]}
-          x={Math.min(1, Math.max(0, xs[index]))}
-          up={y(points[index].up) / height}
-          down={y(points[index].down) / height}
-          large={end != null}
-          timed={timed}
-        />
-      )}
-    </div>
+      </g>
+    </svg>
   );
 });

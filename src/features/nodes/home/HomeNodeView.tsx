@@ -184,7 +184,7 @@ function ViewCommitEffect({ viewKey, lastViewKeyRef, hostRef }: ViewCommitEffect
     lastViewKeyRef.current = viewKey;
     restoreScrollAnchor();
     const host = hostRef.current;
-    if (typeof host?.animate === "function" && !prefersReducedMotion()) {
+    if (!document.documentElement.dataset.homeMotion && typeof host?.animate === "function" && !prefersReducedMotion()) {
       host.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 120, easing: "ease-out" });
     }
   }, [hostRef, lastViewKeyRef, viewKey]);

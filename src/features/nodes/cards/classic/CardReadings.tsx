@@ -5,7 +5,8 @@ import { Gauge } from "@/features/nodes/home/Gauge";
 import { RateHistory } from "@/features/nodes/hooks/useDashboard";
 import { percentage, resourceLabel } from "@/features/nodes/model/dashboard";
 import type { OfflineDisplay } from "@/features/nodes/model/offlineStatus";
-import type { ByteRateDisplay } from "@/utils/format";
+import { useLinkedRate } from "@/features/charts/linkedRates";
+import { formatByteRate, type ByteRateDisplay } from "@/utils/format";
 import type { ReadyCardModel } from "../styledReadings";
 
 const NO_READING = "—";
@@ -46,12 +47,17 @@ interface CardRatesProps {
 
 /** 实时速率与走势；离线时走势换成最后上报时间。 */
 export function CardRates({ model, offline }: CardRatesProps) {
-  const { isOffline, upRate, downRate } = model;
+  const { isOffline } = model;
+  const samples = React.useContext(RateHistory);
+  const point = useLinkedRate(samples?.[model.node.uuid]);
+  const upRate = point ? formatByteRate(point.up) : model.upRate;
+  const downRate = point ? formatByteRate(point.down) : model.downRate;
+  const unavailable = isOffline || point === null;
   return (
     <div className="nc-rates">
       <div className="nc-rate-pair">
-        <RateLine rate={isOffline ? null : upRate} up />
-        <RateLine rate={isOffline ? null : downRate} />
+        <RateLine rate={unavailable ? null : upRate} up />
+        <RateLine rate={unavailable ? null : downRate} />
       </div>
       {isOffline ? (
         <div className="nc-lost" title={offline?.title}>

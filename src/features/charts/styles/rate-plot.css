@@ -117,3 +117,68 @@
     }
   }
 }
+
+.lp-tracer-window {
+  position: absolute;
+  inset: -10px;
+  overflow: clip;
+  pointer-events: none;
+}
+.lp-tracer {
+  position: absolute;
+  inset: 10px;
+  pointer-events: none;
+  opacity: 0;
+}
+.lp-tracer::after {
+  position: absolute;
+  content: "";
+  width: 6px;
+  height: 6px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 4px 2px currentColor, 0 0 14px 4px currentColor;
+}
+.lp-plot:has(.lp-plot-line) .lp-tracer { visibility: hidden; }
+.lp-plot:has(.lp-plot-line) .lp-traces { clip-path: none !important; }
+.lp-plot-line::before {
+  position: absolute;
+  content: "";
+  inset-block: 0;
+  left: -18px;
+  width: 36px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--lp-blue) 30%, transparent), transparent);
+}
+.lp-plot-dot {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 10px currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-plot-dot::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    animation: lp-hit 580ms ease-out both;
+  }
+  @keyframes lp-hit {
+    to { transform: scale(2.8); opacity: 0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-tracer { visibility: hidden; }
+  .lp-traces { clip-path: none !important; }
+}
+
+/* 同步读取时速率已经显示在曲线旁，浮签只保留时间，不遮挡上一行的进度条。 */
+.nc-rate-pair + .lp-plot .lp-plot-tip:has(time) > span { display: none; }
+.nc-rate-pair + .lp-plot .lp-plot-tip:has(time) {
+  bottom: calc(100% + 1px);
+  padding: 1px 7px;
+  border: none;
+  background: var(--tint);
+  box-shadow: none;
+}
+.nc-rate-pair + .lp-plot .lp-plot-tip time { color: var(--lp-ink); font-weight: 600; }
+.md.nc .nc-rate-pair + .lp-plot .lp-plot-tip:has(time) { bottom: auto; top: 0; }

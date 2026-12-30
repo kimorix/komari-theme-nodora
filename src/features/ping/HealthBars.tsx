@@ -13,7 +13,7 @@ import type { PingOverviewBucket } from "@/types/komari";
 
 /** 延迟条（LatencyBars）与丢包条（QualityBars）共用的属性。 */
 export interface HealthBarsProps {
-  buckets: PingOverviewBucket[];
+  buckets: readonly PingOverviewBucket[];
   redrawKey?: string;
   height?: number;
   onHoverIndex?: (index: number | null) => void;

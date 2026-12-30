@@ -1,5 +1,6 @@
 import * as React from "react";
 import type { ReactNode } from "react";
+import { Activity, ChevronRight, History } from "lucide-react";
 import { Link } from "react-router";
 import { Flag } from "@/components/ui/Flag";
 import { useBusiestLocations } from "@/features/nodes/hooks/useBusiestLocations";
@@ -9,6 +10,7 @@ import { useHoverCard } from "@/hooks/useHoverCard";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { formatByteRateLabel } from "@/utils/format";
 import { TIGHT_HEADER_QUERY } from "@/utils/mediaQuery";
+import { useRankRelay } from "./useRankMotion";
 import { BusiestList } from "./BusiestList";
 import { useBusiestRanking, type BusiestRow } from "./useBusiestRanking";
 import { useTopTraffic, type TopNodeSource, type TopTrafficItem } from "./useTopTraffic";
@@ -39,6 +41,7 @@ export function TopNodes({ nodes, placement }: TopNodesProps) {
         <BusiestCard rows={busiest} usage={usage}>
           {busiest[0] && <BusiestReading row={busiest[0]} />}
           {lead && <UsageReading item={lead} />}
+          <ChevronRight className="tn-next" size={16} aria-hidden />
         </BusiestCard>
       </div>
     );
@@ -58,17 +61,21 @@ export function TopNodes({ nodes, placement }: TopNodesProps) {
 }
 
 interface ReadingProps {
+  live?: boolean;
   label: string;
   name: string;
   value: string;
 }
 
-function Reading({ label, name, value }: ReadingProps) {
+function Reading({ label, name, value, live = false }: ReadingProps) {
+  const Icon = live ? Activity : History;
+  const [number, unit] = value.split(" ");
   return (
-    <span className="tn-reading">
+    <span className="tn-reading" data-live={live}>
+      <Icon size={16} aria-hidden />
       <span>{label}</span>
-      <b>{name}</b>
-      <span className="tabular">{value}</span>
+      <b title={name}>{name}</b>
+      <span className="tabular">{number} <small>{unit}</small></span>
     </span>
   );
 }
@@ -76,6 +83,8 @@ function Reading({ label, name, value }: ReadingProps) {
 function BusiestReading({ row }: { row: BusiestRow }) {
   return (
     <Reading
+      key={row.uuid}
+      live
       label="实时最忙"
       name={row.name}
       value={formatByteRateLabel(row.netUp + row.netDown)}
@@ -97,6 +106,7 @@ interface BusiestCardProps {
 function BusiestCard({ rows, usage, children }: BusiestCardProps) {
   const { open, rootProps, onButtonClick } = useHoverCard<HTMLDivElement>();
   useToolbarPlacement(rootProps.ref, open);
+  const relay = useRankRelay(open, rows[0]?.uuid);
   const { data: me } = useAuth();
   const loggedIn = me?.logged_in === true;
   const uuids = React.useMemo(() => rows.map((row) => row.uuid), [rows]);
@@ -113,6 +123,10 @@ function BusiestCard({ rows, usage, children }: BusiestCardProps) {
       >
         {children}
       </button>
+      <svg ref={relay} className="tn-relay" aria-hidden>
+        <path pathLength="100" strokeDasharray="13 110" />
+        <path pathLength="100" strokeDasharray=".4 110" />
+      </svg>
       {open && (
         <div id={panelId} className="tn-panel" role="group" aria-label="节点排行" tabIndex={-1}>
           {rows.length > 0 && <BusiestList rows={rows} locations={loggedIn ? locations : null} />}

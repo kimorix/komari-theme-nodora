@@ -165,3 +165,21 @@
   inset: 0;
   opacity: 0;
 }
+
+/* 从小卡进入详情后，沿用同一对速率，曲线展开占满内容宽度。 */
+.md.nc .nc-rates:has(.lp-plot) {
+  height: auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+.md.nc .nc-rate-pair {
+  display: flex;
+  gap: 26px;
+}
+.md.nc .nc-rate strong { font-size: 19px; }
+.md.nc .nc-rates .lp-plot { flex: none; height: 122px; }
+.md.nc .lp-plot-tip[data-side="top"] {
+  bottom: auto;
+  top: 2px;
+}

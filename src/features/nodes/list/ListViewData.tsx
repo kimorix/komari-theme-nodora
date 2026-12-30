@@ -1,6 +1,6 @@
 import "@/features/nodes/cards/styled-cards-entry";
 import * as React from "react";
-import { Link } from "react-router";
+import { NavLink } from "react-router";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
 import { CarrierRouteBadge } from "@/features/nodes/badges/CarrierRouteBadge";
@@ -93,7 +93,7 @@ const ListRowData = React.memo(function ListRowData({
     node.ipv4 || node.ipv6 || cardFooterTags.length > 0 || carrierRoutes.length > 0;
 
   return (
-    <Link
+    <NavLink viewTransition
       ref={cardRef}
       to={`/instance/${encodeURIComponent(uuid)}`}
       {...{ [SCROLL_ANCHOR_ATTR]: uuid }}
@@ -149,7 +149,7 @@ const ListRowData = React.memo(function ListRowData({
       <QuotaCell model={model} daily={daily} />
       <PingCell ping={ping} stale={isOffline} />
       <StatusCell model={model} uptime={uptime} price={showCosts ? model.renewalPrice : null} />
-    </Link>
+    </NavLink>
   );
 });
 

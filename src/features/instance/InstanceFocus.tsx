@@ -5,7 +5,12 @@ import { Flag } from "@/components/ui/Flag";
 import { resolveOsInfo } from "@/utils/osInfo";
 import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
 import { UptimeBadge } from "@/features/nodes/badges/UptimeBadge";
-import { PingBars, pingRowsOf, useStyledCard } from "@/features/nodes/cards/shared";
+import { pingRowsOf, useStyledCard, type PingRow } from "@/features/nodes/cards/shared";
+import { HealthBucketTooltip } from "@/features/ping/HealthBucketTooltip";
+import { LatencyBars } from "@/features/ping/LatencyBars";
+import { formatHealthBucketTooltip } from "@/features/ping/pingBucketText";
+import { useMetricColorsVersion } from "@/features/nodes/hooks/appliedPalette";
+import { useAppearance } from "@/hooks/useAppearance";
 import { useHomepagePingOverview } from "@/features/ping/usePingOverview";
 import { useHomeNodeSummaries } from "@/hooks/useNode";
 import { useRateHistory, useResources } from "@/features/nodes/hooks/useDashboard";
@@ -114,6 +119,29 @@ function NodePicker({ uuid, nodes, onSelect }: FocusProps) {
   );
 }
 
+function FocusLatency({ row }: { row: PingRow }) {
+  const [index, setIndex] = React.useState<number | null>(null);
+  const bucket = index == null ? null : row.buckets[index];
+  const palette = useMetricColorsVersion();
+  const theme = useAppearance();
+  return (
+    <span className="focus-samples">
+      <LatencyBars
+        buckets={row.buckets}
+        height={32}
+        redrawKey={`${palette}:${theme}`}
+        keyboardAccessible
+        onHoverIndex={setIndex}
+      />
+      <HealthBucketTooltip
+        index={index}
+        count={row.buckets.length}
+        text={bucket ? formatHealthBucketTooltip(bucket, bucket.lost ? "loss" : "latency") : null}
+      />
+    </span>
+  );
+}
+
 function FocusBoard({ uuid }: { uuid: string }) {
   useHomepagePingOverview("compact", uuid);
   const { model, offline, uptime, cardRef } = useStyledCard(uuid, { todayTraffic: false });
@@ -183,7 +211,7 @@ function FocusBoard({ uuid }: { uuid: string }) {
             {rows.map((row) => (
               <div key={row.key}>
                 <span title={row.label}>{row.label}</span>
-                <PingBars buckets={row.buckets} />
+                <FocusLatency row={row} />
                 <b>{isOffline || row.latency == null ? "—" : `${Math.round(row.latency)} ms`}</b>
               </div>
             ))}

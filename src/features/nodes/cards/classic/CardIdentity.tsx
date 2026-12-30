@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Link } from "react-router";
+import { NavLink } from "react-router";
 import { TriangleAlert, WifiOff } from "lucide-react";
 import { Flag } from "@/components/ui/Flag";
 import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
@@ -30,9 +30,9 @@ export function CardIdentity({ model, offline }: CardIdentityProps) {
       </span>
       <div className="nc-namer">
         <h2>
-          <Link to={`/instance/${encodeURIComponent(node.uuid)}`} title={node.name}>
+          <NavLink viewTransition to={`/instance/${encodeURIComponent(node.uuid)}`} title={node.name}>
             {node.name || node.uuid}
-          </Link>
+          </NavLink>
         </h2>
         <div className="nc-spec">
           <span title={osName}>{osName}</span>
