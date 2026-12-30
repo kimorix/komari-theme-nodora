@@ -1,0 +1,20 @@
+/* 触屏长按图表是在看读数，不该弹出系统的选字手柄与菜单。
+   iOS 会从紧邻的文字一路选进图表，所以图表旁的标题、速率与时间轴也一起关掉；
+   节点名、IP 等需要复制的文字不受影响。鼠标设备保持原样。 */
+@media (pointer: coarse) {
+  .ov-net,
+  .lp-chart,
+  .lp-plot,
+  .nc-rates,
+  .sc-spark,
+  .health-bar-row,
+  .server-health-chart-wrap,
+  .mini-health-chart-wrap,
+  .instance-chart-card,
+  .instance-uplot-wrap,
+  .traffic-rate-chart {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
