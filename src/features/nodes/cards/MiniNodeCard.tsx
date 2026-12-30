@@ -29,6 +29,7 @@ import type { PingOverviewBucket } from "@/types/komari";
 import { formatBytes, type ByteRateDisplay } from "@/utils/format";
 import { supportsFineHover } from "@/utils/mediaQuery";
 import { clamp01 } from "@/utils/numbers";
+import { DayPairs } from "./MiniPairs";
 import {
   getBarSlot,
   healthBarSlotModel,
@@ -76,6 +77,11 @@ export const MiniNodeCard = React.memo(function MiniNodeCard({
         ))}
       </div>
       <MiniFlow model={model} />
+      {showTodayTraffic && (
+        <div className="mini-pairs">
+          <DayPairs uuid={uuid} />
+        </div>
+      )}
       <MiniHealth {...pingQualityOf(model)} />
     </article>
   );

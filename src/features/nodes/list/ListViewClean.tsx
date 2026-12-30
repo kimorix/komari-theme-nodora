@@ -27,7 +27,9 @@ import {
 import { inkVar, uptimeInkTone } from "@/features/nodes/model/metricTone";
 import { formatUptimePercent, type UptimeSummary } from "@/features/nodes/model/uptime";
 import { formatBytes } from "@/utils/format";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { SCROLL_ANCHOR_ATTR } from "@/utils/scrollAnchor";
+import { PHONE_LIST_QUERY, PhoneList } from "./PhoneList";
 import { rowTrafficView } from "./rowTraffic";
 import { styledRowLabel } from "./styledRowLabel";
 import {
@@ -42,9 +44,14 @@ import {
  * 节点 | 系统 | CPU | 内存 | 磁盘 | 负载 | 实时 | 流量 | 延迟 | 在线 / 到期，
  * 去掉系统图标与指标图标，固定列宽、数字右对齐、表头与数字同侧对齐。
  * 整行是去详情页的链接（与经典列表一致），行内不放按钮；今日 / 昨日流量按整张列表批量查一次。
- * 窄桌面按 系统 → 负载 的顺序让位，再窄则整表横向滚动、节点列吸附（styled-list-clean.css）。
+ * 窄桌面按 系统 → 负载 的顺序让位，≤960px 改用 PhoneList。
  */
-export function ListViewClean({ uuids, showCosts, hiddenUuids }: NodeListProps) {
+export function ListViewClean(props: NodeListProps) {
+  const narrow = useMediaQuery(PHONE_LIST_QUERY);
+  return narrow ? <PhoneList {...props} /> : <WideList {...props} />;
+}
+
+function WideList({ uuids, showCosts, hiddenUuids }: NodeListProps) {
   const trafficOf = useListTraffic(uuids);
   return (
     <div className="sc-card lt-wrap">
@@ -159,7 +166,7 @@ const ListRowClean = React.memo(function ListRowClean({
 
 function TrafficCell({ model, daily }: { model: ReadyCardModel; daily: RowTraffic }) {
   const { node, traffic, trafficReset, isOffline } = model;
-  const { today, yesterday, compare } = rowTrafficView(daily);
+  const { today, yesterday, yesterdayReady, compare } = rowTrafficView(daily);
   const title = [
     `本期额度 ${traffic.detail}`,
     `剩余 ${traffic.remainingLabel}`,
@@ -182,8 +189,12 @@ function TrafficCell({ model, daily }: { model: ReadyCardModel; daily: RowTraffi
         <b className="sc-num">
           {today.total} {compare}
         </b>
-        <span>昨日</span>
-        <b className="sc-num is-l">{yesterday.total}</b>
+        {yesterdayReady && (
+          <>
+            <span>昨日</span>
+            <b className="sc-num is-l">{yesterday.total}</b>
+          </>
+        )}
       </div>
       <QuotaBar fraction={traffic.fraction} stale={isOffline} />
     </div>

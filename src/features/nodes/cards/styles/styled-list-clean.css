@@ -254,7 +254,7 @@
   overflow: visible;
 }
 
-/* 窄桌面：先让出“系统”，再让出“负载”（与经典列表同一取舍顺序），再窄整表横向滚动、节点列吸附。 */
+/* 窄桌面：先让出“系统”，再让出“负载”（与经典列表同一取舍顺序）。 */
 @media (max-width: 1280px) {
   .lt-head,
   .lt-row {
@@ -279,34 +279,5 @@
 
   .lt-c-load {
     display: none;
-  }
-}
-
-@media (max-width: 960px) {
-  .lt-list {
-    min-width: 900px;
-  }
-
-  .lt-head > .lt-c-node,
-  .lt-row > .lt-c-node {
-    position: sticky;
-    left: 0;
-    z-index: 1;
-    align-self: stretch;
-    margin: -10px 0 -10px -16px;
-    padding: 10px 0 10px 16px;
-    background: var(--surface);
-    box-shadow: 1px 0 0 var(--hairline);
-  }
-
-  .lt-row.is-offline > .lt-c-node {
-    background: color-mix(in srgb, var(--status-offline) 4%, var(--surface));
-  }
-
-  .lt-head > .lt-c-node {
-    display: flex;
-    align-items: center;
-    margin: 0 0 0 -16px;
-    padding: 0 0 0 16px;
   }
 }

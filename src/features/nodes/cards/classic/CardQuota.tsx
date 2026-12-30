@@ -85,12 +85,8 @@ export function DailyUsage({ today, yesterday, total }: DailyUsageProps) {
         </span>
       )}
       {yesterday && (
-        <span title={yesterday.incomplete ? "昨日采样不足一整天，实际用量可能更高" : "昨日全天用量"}>
-          昨日{" "}
-          <b>
-            {yesterday.incomplete && "≥ "}
-            {yesterday.label}
-          </b>
+        <span title={yesterday.hint}>
+          昨日 <b>{yesterday.text}</b>
         </span>
       )}
       {total && (

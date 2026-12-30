@@ -1,0 +1,116 @@
+/* 清爽 / 数据列表的窄屏版：每台四行，左右两端对齐。 */
+.pl {
+  overflow: hidden;
+  content-visibility: visible;
+}
+.pl-row {
+  display: grid;
+  gap: 9px;
+  padding: 14px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.pl-row + .pl-row {
+  border-top: 1px solid var(--hairline);
+}
+.pl-row.is-loading {
+  height: 134px;
+}
+.pl-row.is-offline {
+  background: color-mix(in srgb, var(--status-offline) 4%, transparent);
+}
+.pl-row.is-dimmed {
+  opacity: 0.55;
+}
+.pl-line,
+.pl-name,
+.pl-rates,
+.pl-pairs {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  white-space: nowrap;
+}
+.pl-line {
+  justify-content: space-between;
+  gap: 12px;
+}
+.pl-name {
+  gap: 8px;
+}
+.pl-rates {
+  flex: none;
+  gap: 4px;
+}
+.pl-rates .cc-dn {
+  margin-left: 6px;
+}
+.pl-pairs {
+  flex: none;
+  gap: 12px;
+}
+.pl-row .sc-num {
+  font-size: 13px;
+}
+.pl-row .sc-num:not(.is-stale, .is-muted, [style]) {
+  color: var(--text-primary);
+}
+.pl-row .sc-num small {
+  margin-left: 2px;
+  font-size: 11px;
+}
+.pl-res {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.pl-res > span:not(.sc-bar) {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px 2px;
+}
+.pl-res .sc-bar {
+  width: 100%;
+  height: 3px;
+}
+.pl-row > .sc-quota {
+  height: 3px;
+}
+/* 价格或到期天数很长时，右半段整体换行，不裁字。 */
+.pl-line.is-sub {
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: -3px;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+}
+.pl-line.is-sub > :last-child {
+  margin-left: auto;
+}
+.pl-line.is-sub .sc-num {
+  font-size: 12px;
+}
+@media (max-width: 374px) {
+  .pl-row {
+    padding: 13px 10px;
+    font-size: 11.5px;
+  }
+  .pl-res {
+    gap: 8px;
+  }
+  .pl-line.is-sub {
+    column-gap: 6px;
+  }
+  .pl-row .sc-num,
+  .pl-line.is-sub .sc-num {
+    font-size: 11.5px;
+  }
+  .pl-row .sc-num small,
+  .pl-line.is-sub {
+    font-size: 10.5px;
+  }
+}

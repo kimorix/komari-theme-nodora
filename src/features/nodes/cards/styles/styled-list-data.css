@@ -137,10 +137,11 @@
   color: var(--border-strong);
 }
 
+/* 两行两列：四项排一行时每格只有约 40–50px，“负载 27.40”会压到旁边。 */
 .ld-res {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 14px;
 }
 
 .ld-g {
@@ -262,11 +263,11 @@
   color: var(--text-secondary);
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1400px) {
   .ld-head,
   .ld-row {
     column-gap: 14px;
-    padding: 0 14px;
+    padding-inline: 14px;
   }
 
   .ld-head > :nth-child(5),
@@ -277,7 +278,12 @@
   .ld-head,
   .ld-row {
     grid-template-columns:
-      minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 2fr) minmax(0, 1.4fr);
+      minmax(0, 1.8fr) minmax(0, 1.8fr) minmax(0, 1.35fr) minmax(0, 1.8fr) minmax(0, 1.65fr);
+  }
+
+  /* 列变窄时先让出涨跌标记，已用 / 上限要写全。 */
+  .ld-qh .traffic-compare {
+    display: none;
   }
 }
 

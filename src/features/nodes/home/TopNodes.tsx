@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Flag } from "@/components/ui/Flag";
 import { useBusiestLocations } from "@/features/nodes/hooks/useBusiestLocations";
+import { useToolbarPlacement } from "@/features/nodes/hooks/useToolbarPlacement";
 import { useAuth } from "@/hooks/useAuth";
 import { useHoverCard } from "@/hooks/useHoverCard";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -95,6 +96,7 @@ interface BusiestCardProps {
 
 function BusiestCard({ rows, usage, children }: BusiestCardProps) {
   const { open, rootProps, onButtonClick } = useHoverCard<HTMLDivElement>();
+  useToolbarPlacement(rootProps.ref, open);
   const { data: me } = useAuth();
   const loggedIn = me?.logged_in === true;
   const uuids = React.useMemo(() => rows.map((row) => row.uuid), [rows]);
@@ -124,6 +126,7 @@ function BusiestCard({ rows, usage, children }: BusiestCardProps) {
 /** 用量最多的节点：点一下进节点详情，悬停看上下行与今日最多。 */
 function UsageCard({ item, usage }: { item: TopTrafficItem; usage: readonly TopTrafficItem[] }) {
   const { open, rootProps, onLinkClick } = useHoverCard<HTMLDivElement>();
+  useToolbarPlacement(rootProps.ref, open);
   return (
     <div className="tn-item" {...rootProps}>
       <Link className="tn-trigger" to={detailPath(item)} onClick={onLinkClick}>

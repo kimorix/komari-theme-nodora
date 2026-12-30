@@ -6,11 +6,13 @@ import { CarrierRouteBadge } from "@/features/nodes/badges/CarrierRouteBadge";
 import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
 import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
 import { UptimeBadge } from "@/features/nodes/badges/UptimeBadge";
-import { isResetSoon } from "@/features/nodes/model/styledViews";
 import { NodeTodayTrafficPopover } from "@/features/traffic/NodeTodayTrafficPopover";
+import { useNodeYesterdayTraffic } from "@/features/traffic/hooks/useYesterdayTrafficStats";
+import { yesterdayUsage } from "@/features/traffic/model/yesterdayUsage";
 import { formatBytes, type ByteRateDisplay } from "@/utils/format";
 import type { TrafficTrendSample } from "@/types/komari";
 import { NumUnit } from "./cleanShared";
+import { QuotaBlock } from "./QuotaBlock";
 import {
   Bar,
   LossText,
@@ -18,7 +20,6 @@ import {
   NameLink,
   PingBars,
   pingRowsOf,
-  QuotaBar,
   Spark,
   StaleNote,
   TagChips,
@@ -28,13 +29,11 @@ import {
 } from "./shared";
 import {
   Count,
-  quotaParts,
   Rate,
   Reading,
   resourceDetail,
   resourcesOf,
   ResourceValue,
-  type ReadyCardModel,
 } from "./styledReadings";
 
 /**
@@ -48,6 +47,7 @@ export const LargeCardClean = React.memo(function LargeCardClean({
   showCosts,
 }: StyledCardProps) {
   const { model, offline, uptime, cardRef, todayLabel, showConnections } = useStyledCard(uuid);
+  const yesterdayStat = useNodeYesterdayTraffic(uuid, showTodayTraffic);
   if (!model.node) {
     return <div className="sc-card lc-large is-loading" style={{ minHeight: 470 }} aria-busy />;
   }
@@ -119,19 +119,26 @@ export const LargeCardClean = React.memo(function LargeCardClean({
           stale={isOffline}
         />
         {showConnections && (
-          <div className="lc-conn">
-            <span>连接</span>
-            <span>
-              TCP <Count value={node.connectionsTcp} stale={isOffline} />
+          <>
+            <span className="lc-tot">
+              TCP 连接
+              <Count value={node.connectionsTcp} stale={isOffline} />
             </span>
-            <span>
-              UDP <Count value={node.connectionsUdp} stale={isOffline} />
+            <span className="lc-tot">
+              UDP 连接
+              <Count value={node.connectionsUdp} stale={isOffline} />
             </span>
-          </div>
+          </>
         )}
       </div>
 
-      <QuotaSummary model={model} todayLabel={todayLabel} />
+      <div className="lc-quota">
+        <QuotaBlock
+          model={model}
+          todayLabel={todayLabel}
+          yesterday={showTodayTraffic ? yesterdayUsage(yesterdayStat) : null}
+        />
+      </div>
       <PingTable rows={pingRowsOf(model)} stale={isOffline} />
 
       <footer className="lc-ft">
@@ -192,41 +199,6 @@ function NetColumn({ direction, rate, samples, total, stale }: NetColumnProps) {
         {copy.total}
         <NumUnit text={formatBytes(total)} />
       </span>
-    </div>
-  );
-}
-
-function QuotaSummary({
-  model,
-  todayLabel,
-}: {
-  model: ReadyCardModel;
-  todayLabel: string | null;
-}) {
-  const { traffic, trafficReset } = model;
-  const { used, limit, usedStyle } = quotaParts(traffic);
-  return (
-    <div className="lc-quota">
-      {/* 两段各自可收缩：窄卡上右段整体换到下一行，而不是把左段挤没。 */}
-      <div className="lc-quota-h">
-        <span className="lc-quota-l">
-          今日 <NumUnit text={todayLabel ?? "—"} />
-          <span className="lc-sep">·</span>剩余 <NumUnit text={traffic.remainingLabel} />
-          <span className="lc-sep">·</span>累计 <NumUnit text={model.cumulativeLabel} />
-        </span>
-        <span className="lc-quota-r" title={traffic.detail}>
-          <b className="lc-used" style={usedStyle}>
-            {used}
-          </b>
-          {" / "}
-          {limit}
-          {" · "}
-          <span className={clsx(isResetSoon(trafficReset?.label) && "is-warn")}>
-            {trafficReset ? trafficReset.label : traffic.typeLabel}
-          </span>
-        </span>
-      </div>
-      <QuotaBar fraction={traffic.fraction} stale={model.isOffline} />
     </div>
   );
 }

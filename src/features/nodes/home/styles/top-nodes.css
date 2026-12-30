@@ -98,8 +98,8 @@
   right: 0;
   display: grid;
   width: min(340px, calc(100vw - 32px));
-  /* 工具行贴顶时下方只剩这么高，矮屏在卡片里滚动。 */
-  max-height: calc(100dvh - 76px);
+  /* 可用高度与朝上 / 朝下由 useToolbarPlacement 按触发器位置给出，放不下时在卡片里滚动。 */
+  max-height: var(--panel-room, calc(100dvh - 76px));
   overflow-y: auto;
   overscroll-behavior: contain;
   gap: 12px;
@@ -115,12 +115,23 @@
   right: auto;
   left: 8px;
 }
+/* 矮屏朝上展开时会伸到顶栏位置，要盖在顶栏（z-index 20）上面。 */
+:is(.tn-line, .tb):has([data-below="false"] > .tn-panel) {
+  z-index: 21;
+}
+.tn-item[data-below="false"] > .tn-panel {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
 /* 补上触发元素与卡片之间的空隙，鼠标移过去不会中断悬停。 */
 .tn-item:has(> .tn-panel)::after {
   position: absolute;
   height: 8px;
   content: "";
   inset: 100% 0 auto;
+}
+.tn-item[data-below="false"]:has(> .tn-panel)::after {
+  inset: auto 0 100%;
 }
 .tn-panel section + section {
   padding-top: 12px;

@@ -1,8 +1,9 @@
+/* 大卡 · 数据的页眉页脚，以及分栏 · 数据摘要共用的账本行（.sd-rows / .sd-row）。 */
 .sd-large {
   display: flex;
   flex-direction: column;
   padding: 16px 18px 14px;
-  contain-intrinsic-size: auto 560px;
+  contain-intrinsic-size: auto 540px;
 }
 
 .sd-hd {
@@ -56,12 +57,6 @@
   align-items: center;
   column-gap: 10px;
   row-gap: 7px;
-}
-
-/* 有三网时标签是“中国电信 / 杭州电信”四个字，34px 放不下会压到柱子上；整卡一起加宽，
-   各分区的四列仍竖向对齐。 */
-.sd-large.has-multi {
-  --sd-k-w: 56px;
 }
 
 /* 桌面：一行指标的四个格子直接挂在 .sd-rows 的共享网格上。 */
@@ -172,11 +167,6 @@
     row-gap: 5px;
   }
 
-  /* 标签列定宽（各行同宽，数值列才能跨行对齐）；有三网时整卡加宽到四个字，更长的自定义名省略号收尾。 */
-  .sd-large.has-multi {
-    --sd-k-w-m: 56px;
-  }
-
   .sd-row > .sd-k {
     grid-area: k;
     overflow: hidden;
@@ -221,5 +211,3 @@
     padding-left: 0;
   }
 }
-
-/* ---------- 小卡 · 清爽（CA） ---------- */

@@ -1,0 +1,33 @@
+/* 流量区（QuotaBlock）：大卡清爽、小卡清爽与小卡数据共用。每一对“键 值”不拆开，放不下时整对换行。 */
+.qb {
+  display: grid;
+  gap: 7px;
+}
+.qb-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 12px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.qb-row .sc-num:not(.is-stale, .is-muted, [style]) {
+  color: var(--text-primary);
+}
+.qb-row .sc-num {
+  font-size: 13px;
+}
+.qb-row .sc-num small {
+  margin-left: 2px;
+  font-size: 11px;
+}
+.qb-row .is-warn {
+  color: var(--ink-warn);
+}
+.qb-sep {
+  margin: 0 5px;
+  color: var(--text-tertiary);
+}

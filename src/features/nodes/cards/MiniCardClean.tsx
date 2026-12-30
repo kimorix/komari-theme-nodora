@@ -7,6 +7,7 @@ import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
 import { NodeTodayTrafficPopover } from "@/features/traffic/NodeTodayTrafficPopover";
 import { formatBytes } from "@/utils/format";
 import { NumUnit } from "./cleanShared";
+import { ConnectionPairs, DayPairs } from "./MiniPairs";
 import {
   Bar,
   LossText,
@@ -19,7 +20,7 @@ import {
   type PingRow,
   type StyledCardProps,
 } from "./shared";
-import { Count, LatencyDot, Rate, resourcesOf, ResourceValue } from "./styledReadings";
+import { LatencyDot, Rate, resourcesOf, ResourceValue } from "./styledReadings";
 
 /**
  * 迷你 · 清爽风格（设计稿 MA“稳健改良”）：保留经典迷你的结构，指标图标换成文字标签，
@@ -84,15 +85,10 @@ export const MiniCardClean = React.memo(function MiniCardClean({
         </span>
       </div>
 
-      {showConnections && (
-        <div className="mc-hl">
-          <span>连接</span>
-          <span>
-            TCP <Count value={node.connectionsTcp} stale={isOffline} />
-          </span>
-          <span>
-            UDP <Count value={node.connectionsUdp} stale={isOffline} />
-          </span>
+      {(showTodayTraffic || showConnections) && (
+        <div className="mini-pairs">
+          {showTodayTraffic && <DayPairs uuid={uuid} />}
+          {showConnections && <ConnectionPairs model={model} />}
         </div>
       )}
 

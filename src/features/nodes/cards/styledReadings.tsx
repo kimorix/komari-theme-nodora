@@ -66,12 +66,13 @@ export function resourcesOf({ node, loadFraction }: ReadyCardModel): ResourceMet
   ];
 }
 
-/** “2.88 GB / 8.00 GB”“4 核”；负载用各视图自己的说明。 */
+/** “2.88 / 8.00 GB”“347 MB / 1.93 GB”“4 核”：单位相同只写一次；负载用各视图自己的说明。 */
 export function resourceDetail({ used, total }: ResourceMetric, loadDetail: string): string {
-  if (used) {
-    return `${used} / ${total}`;
+  if (!used || !total) {
+    return total ?? loadDetail;
   }
-  return total ?? loadDetail;
+  const [value, unit] = used.split(" ");
+  return `${total.endsWith(` ${unit}`) ? value : used} / ${total}`;
 }
 
 /** 经典视图的读数：数字与单位分开；负载保留两位小数、没有单位。 */

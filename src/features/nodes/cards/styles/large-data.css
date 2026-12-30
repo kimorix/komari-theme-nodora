@@ -1,0 +1,127 @@
+/* 大卡 · 数据：各分区用等宽格子排开，读数放大，格与格竖向对齐。页眉页脚样式在 styled-cards-large-data.css。 */
+.sd-large > section,
+.dl-grid.is-res {
+  margin-top: 13px;
+}
+.sd-large > section {
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+.dl-grid {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 14px;
+}
+.dl-grid:is(.is-res, .is-days) {
+  gap: 12px;
+}
+.dl-cell {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 3px;
+  white-space: nowrap;
+}
+.dl-cell .sc-num {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.dl-cell .sc-num small {
+  margin-left: 2px;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+.is-res .dl-cell > .sc-num {
+  font-size: 20px;
+}
+.is-days .dl-cell > .sc-num {
+  font-size: 14px;
+}
+.dl-cell .sc-bar,
+.dl-cell .sc-pingbars {
+  margin: 2px 0;
+}
+.dl-k,
+.dl-note {
+  overflow: hidden;
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+}
+.dl-k {
+  color: var(--text-secondary);
+}
+.dl-k > span {
+  font-weight: 500;
+}
+.dl-note {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+/* 用量与容量单位不同时一行放不下（870 MB / 1.00 GB），换行而不截断。 */
+.is-res .dl-note {
+  white-space: normal;
+  font-size: 10.5px;
+  letter-spacing: -0.02em;
+}
+.dl-note .sc-num {
+  font-size: 11.5px;
+  letter-spacing: 0;
+}
+.dl-sp {
+  flex: 1;
+}
+.sd-large .sd-ft .node-traffic-trigger {
+  margin: -8px -6px -8px 0;
+}
+.sd-large .lp-plot {
+  height: 48px;
+  margin-top: 9px;
+}
+.dl-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin-bottom: 7px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dl-period .sc-num {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.dl-period .sc-num small {
+  margin-left: 2px;
+  font-size: 12px;
+}
+.dl-period > span:first-child > span:not([style]) .sc-num {
+  color: var(--text-primary);
+}
+.dl-period .is-warn {
+  color: var(--ink-warn);
+}
+.dl-grid.is-days {
+  margin-top: 10px;
+}
+@media (max-width: 374px) {
+  .dl-grid,
+  .dl-grid:is(.is-res, .is-days) {
+    gap: 9px;
+  }
+  .is-res .dl-cell > .sc-num {
+    font-size: 18px;
+  }
+  .dl-cell > .sc-num {
+    font-size: 15px;
+  }
+  .is-days .dl-cell > .sc-num {
+    font-size: 13px;
+  }
+}
