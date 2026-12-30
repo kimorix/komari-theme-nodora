@@ -1,45 +1,66 @@
 /** 首页的巡检状态：离线、告警、正常，以及还没拿到上报的“待定”。 */
 export type NodeHealth = "ok" | "alert" | "offline" | "pending";
 
-export interface HealthReading {
+type ResourceKey = "cpuPct" | "ramPct" | "diskPct";
+
+export interface HealthReading extends Record<ResourceKey, number> {
   /** true 在线、false 离线、null 尚未拿到状态。 */
   online: boolean | null | undefined;
-  cpuPct: number;
-  ramPct: number;
-  diskPct: number;
   /** 各线路里最重的丢包；没有数据为 null。 */
   loss: number | null;
 }
+
+/** 一次判定的结果；下一次判定要靠它知道哪些资源还在告警中。 */
+export interface HealthVerdict {
+  state: NodeHealth;
+  /** 正在告警的资源。丢包不记：它没有缓冲区间，只看当前值。 */
+  hot: readonly ResourceKey[];
+}
+
+const RESOURCE_LABELS: Record<ResourceKey, string> = {
+  cpuPct: "CPU",
+  ramPct: "内存",
+  diskPct: "磁盘",
+};
+const RESOURCE_KEYS = Object.keys(RESOURCE_LABELS) as ResourceKey[];
 
 const ALERT_LOSS_PCT = 1;
 const ALERT_USAGE_PCT = 90;
 /** 占用回落到这个值以下才解除告警，避免在 90% 附近来回跳，让筛选结果一直变。 */
 const CLEAR_USAGE_PCT = 85;
 
-export function classifyNode(reading: HealthReading, previous?: NodeHealth): NodeHealth {
+const isLossy = (loss: number | null): loss is number => loss != null && loss >= ALERT_LOSS_PCT;
+
+/**
+ * 每项资源各自记着是否在告警：只有自己到过 90% 的才适用 85% 的解除线，
+ * 丢包或别的资源告警过不算。
+ */
+export function classifyNode(reading: HealthReading, previous?: HealthVerdict): HealthVerdict {
   if (reading.online == null) {
-    return "pending";
+    return { state: "pending", hot: [] };
   }
   if (!reading.online) {
-    return "offline";
+    return { state: "offline", hot: [] };
   }
-  const limit = previous === "alert" ? CLEAR_USAGE_PCT : ALERT_USAGE_PCT;
-  const usage = Math.max(reading.cpuPct, reading.ramPct, reading.diskPct);
-  const lossy = reading.loss != null && reading.loss >= ALERT_LOSS_PCT;
-  return lossy || usage >= limit ? "alert" : "ok";
+  const hot = RESOURCE_KEYS.filter(
+    (key) => reading[key] >= (previous?.hot.includes(key) ? CLEAR_USAGE_PCT : ALERT_USAGE_PCT),
+  );
+  return { state: hot.length > 0 || isLossy(reading.loss) ? "alert" : "ok", hot };
 }
 
-/** 告警原因：丢包优先，其次占用最高的一项。 */
-export function describeAlert({ cpuPct, ramPct, diskPct, loss }: HealthReading): string {
-  if (loss != null && loss >= ALERT_LOSS_PCT) {
-    return `丢包 ${loss.toFixed(1)}%`;
+export function sameVerdict(a: HealthVerdict | undefined, b: HealthVerdict | undefined): boolean {
+  return a?.state === b?.state && a?.hot.join() === b?.hot.join();
+}
+
+/** 告警原因：丢包优先，其次是正在告警的资源里占用最高的一项。 */
+export function describeAlert(reading: HealthReading, hot: HealthVerdict["hot"]): string {
+  if (isLossy(reading.loss)) {
+    return `丢包 ${reading.loss.toFixed(1)}%`;
   }
-  const [label, value] = [
-    ["CPU", cpuPct] as const,
-    ["内存", ramPct] as const,
-    ["磁盘", diskPct] as const,
-  ].reduce((worst, item) => (item[1] > worst[1] ? item : worst));
-  return `${label} ${Math.round(value)}%`;
+  const worst = (hot.length > 0 ? hot : RESOURCE_KEYS).reduce((top, key) =>
+    reading[key] > reading[top] ? key : top,
+  );
+  return `${RESOURCE_LABELS[worst]} ${Math.round(reading[worst])}%`;
 }
 
 /** 几条线路里最重的丢包；都没有数据时为 null。 */

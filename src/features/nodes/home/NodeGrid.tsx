@@ -95,7 +95,11 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
     sortByPrice: sort.field === "price",
     preloadAssets,
   });
-  const health = useNodeHealth(trafficUuids);
+  const verdicts = useNodeHealth(trafficUuids);
+  const health = React.useMemo(
+    () => new Map([...verdicts].map(([uuid, { state }]) => [uuid, state])),
+    [verdicts],
+  );
   const healthCounts = React.useMemo(() => countHealth(health), [health]);
   const filtering = useHomeFiltering(nodes, health, ready);
   // 费用不公开时不能通过相对顺序推断价格；存量的价格排序偏好回退到默认权重顺序。
@@ -177,7 +181,7 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
               正在显示 {shownHiddenCount} 台已隐藏节点（已淡化标示），可在右上角“更多操作”里重新隐藏
             </div>
           )}
-          <NodeHealthContext.Provider value={health}>
+          <NodeHealthContext.Provider value={verdicts}>
             <RateHistory.Provider value={samples}>
               <HomeNodeView
                 uuids={orderedUuids}

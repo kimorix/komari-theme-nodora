@@ -9,7 +9,6 @@ import {
   classifyNode,
   describeAlert,
   type HealthReading,
-  type NodeHealth,
 } from "@/features/nodes/model/nodeHealth";
 import type { OfflineDisplay } from "@/features/nodes/model/offlineStatus";
 import { formatCompactCapacity } from "@/features/nodes/model/capacity";
@@ -70,7 +69,7 @@ export function NodeStatus({ model, offline }: CardIdentityProps) {
     loss: worst?.loss ?? null,
   };
   const known = React.useContext(NodeHealthContext).get(node.uuid);
-  const state: NodeHealth = known ?? classifyNode(reading);
+  const { state, hot } = known ?? classifyNode(reading);
   if (state === "offline") {
     return (
       <span className="nc-status" data-state={state} title={offline?.title} role="status">
@@ -83,7 +82,7 @@ export function NodeStatus({ model, offline }: CardIdentityProps) {
     return (
       <span className="nc-status" data-state={state} title={worst?.label}>
         <TriangleAlert size={14} aria-hidden />
-        {describeAlert(reading)}
+        {describeAlert(reading, hot)}
       </span>
     );
   }
