@@ -19,11 +19,13 @@ Calm light / dark UI · multi-view node overview · traffic and uptime insights 
 ## Contents
 
 - [Features](#features)
+- [Charts, rankings and motion](#charts-rankings-and-motion)
 - [Screenshots](#screenshots)
 - [Installation](#installation)
 - [Theme settings](#theme-settings)
 - [Local development](#local-development)
 - [Release process](#release-process)
+- [Feedback](#feedback)
 - [License](#license)
 
 ## Features
@@ -32,7 +34,7 @@ Calm light / dark UI · multi-view node overview · traffic and uptime insights 
 
 - **Overview board**: a ring shows whether each node is healthy, alerting or offline, next to the last hour of upload and download, average CPU, memory, disk, total traffic and connections. Click a ring segment to see which node it is, a status count to see only those nodes, or total traffic for details.
 - **Alerts**: nodes at 90% CPU, memory or disk, or with 1% packet loss, count as alerting, and the card says why.
-- **Linked traffic charts** let you compare upload and download speeds for the same minute across nodes. Hover or tap the overview or a classic card. On large charts, use the arrow keys to move between samples and Esc to return to live readings.
+- **Linked traffic charts** help you trace a spike in total traffic to individual nodes. [See how to compare samples](#charts-rankings-and-motion).
 - **Alerts at a glance**: when nodes are offline, close to or over their traffic quota, or about to expire, the bell in the top bar gets a red dot. Tap it for a list that links straight to each node. It stays hidden when there is nothing to report.
 - **Search and filters**: search by name, tag, group or region (<kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>/</kbd> to focus), and show only healthy, alerting or offline nodes. Filters live in the URL, so they survive refreshes, sharing and coming back from a detail page.
 - **Five views**: large cards, compact cards, mini cards, list and split view (list on the left, summary on the right); split view is desktop only. Sort by name, live speed, total traffic, price and more.
@@ -50,9 +52,23 @@ Calm light / dark UI · multi-view node overview · traffic and uptime insights 
 
 ### Look and feel
 
-- **Dark by default**, with a light theme one click away that is remembered. Colour or monochrome metrics, custom metric colours, background images and card opacity.
-- **Home controls** sit in the top bar and the filter row. The top bar shows the busiest node right now and yesterday's top traffic node (above the filter row on phones); hover or tap for the full rankings. The top-right menu holds theme settings and card colours once signed in. On phones, "筛选与布局" (Filters and layout) opens one sheet for region, sorting, views and card styles.
-- **Performance and accessibility**: polling pauses when the page is hidden; requests are batched and cached. The theme honours "reduce motion" and has full keyboard support and ARIA semantics.
+- **Appearance** defaults to dark mode and remembers your choice. Switch to light mode in the header. Administrators can customise metric colours and adjust the dark background shade.
+- **Mobile controls** group region, sorting, view and card style in the “筛选与布局” (Filters and layout) drawer.
+- **Data updates** use batched requests and caching. Polling pauses while the page is hidden.
+
+## Charts, rankings and motion
+
+**Find the source of a traffic spike.** Hover over a peak in the overview chart or tap it on a phone. Classic cards show the upload and download rates for that minute. A dash means the node has history but no sample for the selected minute. Live charts without timestamps stay independent. Move the pointer away or tap outside to return to live readings.
+
+| Action | How to use it |
+| --- | --- |
+| Inspect samples | Focus a large traffic chart. Use ← and → to step through samples, Home and End to jump to either end, and Esc to return to live readings. |
+| Check the busiest nodes | Hover over or tap “实时最忙” in the header, or above the filters on a phone. The top three online nodes are ranked by combined upload and download speed. Rates refresh immediately, while the order changes only after it stabilises. |
+| Compare daily totals | Open “昨日最多” to see which nodes used the most traffic yesterday and today. On phones, use the same panel as the live ranking. If yesterday’s data is missing, the entry shows “今日最多” (today’s leader). |
+| Locate the leader on a phone | Close the ranking. If the leader’s name is visible on a classic card, a light trail points to it without scrolling the page. |
+| Inspect a node | Select its name to open details. On desktop, hover over a latency bar or focus the chart and use the arrow keys to inspect latency and packet loss. |
+
+On first load, the status ring lights up and the traffic lines draw across the charts. Supported browsers animate the switch between cards and lists, expand a node into its detail view and reveal the new colour scheme from the theme button. Enable **Reduce Motion** in your system settings to skip these effects. Navigation and theme switching also work without the View Transition API.
 
 ## Screenshots
 
@@ -102,7 +118,7 @@ Sign in as an administrator and open "主题设置" (Theme settings) from the to
 
 | Section | What it covers |
 | --- | --- |
-| 外观 (Appearance) | Light and dark, default view on desktop and mobile, card style per view, whether visitors may choose their own, card preview, background images and opacity |
+| 外观 (Appearance) | Light and dark, default view on desktop and mobile, card style per view, whether visitors may choose their own, card preview |
 | 首页 (Home) | Overview board, group and region filters, hiding the admin entry from guests |
 | 节点展示 (Nodes) | Today's and yesterday's traffic, 24-hour uptime, connections, compact-card content, IP profile entry |
 | 网络监控 (Network) | One ping task per node, or three-carrier mode with global tasks and per-server overrides (names and return routes) |
@@ -145,8 +161,9 @@ The tests are kept locally by the maintainer and are not in this repository, so 
 
 1. Bump the version in `package.json` and `komari-theme.json`.
 2. Add release notes at `.github/release-notes/vX.Y.Z.md`.
-3. Push the `vX.Y.Z` tag. GitHub Actions builds the theme and publishes a Release with the ZIP attached.
-4. If `KOMARI_URL` (variable or secret) and the `KOMARI_API_KEY` secret are configured, a successful build is installed and enabled on that Komari panel automatically.
+3. Run `pnpm run release` locally to check, test and package the theme. This command does not publish it.
+4. Merge the PR, fetch `origin/main` and verify the merge commit. Tag that commit as `vX.Y.Z` and push the tag. GitHub Actions builds the theme and publishes a Release with the ZIP attached.
+5. If `KOMARI_URL` (variable or secret) and the `KOMARI_API_KEY` secret are configured, a successful build is installed and enabled on that Komari panel automatically.
 
 ## Feedback
 
