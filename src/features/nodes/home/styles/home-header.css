@@ -178,11 +178,7 @@
   font-weight: 500;
   overscroll-behavior: contain;
 }
-/* 续费提醒的面板会伸出菜单，打开时不能裁掉。 */
-.hd-menu:has(.renewal-reminder-panel) {
-  overflow: visible;
-}
-.hd-menu > :is(a, button, .hd-menu-line) {
+.hd-menu > :is(a, button) {
   position: relative;
   width: 100%;
   min-height: 44px;
@@ -192,50 +188,59 @@
   border-radius: 8px;
   text-align: left;
 }
-.hd-menu > :is(a:not(.hd-narrow), button, .hd-menu-line) {
+.hd-menu > :is(a:not(.hd-narrow), button) {
   display: flex;
 }
 .hd-menu > :is(a, button):hover {
   background: var(--hover-bg);
 }
-.hd-menu > .hd-menu-line {
-  justify-content: space-between;
-}
-.hd-menu .overview-card-action {
-  display: grid;
-  min-width: 36px;
-  min-height: 36px;
-  place-items: center;
-}
-.hd-menu .renewal-reminder-dot {
-  top: 6px;
-  right: 6px;
-}
-.hd-menu .renewal-reminder-panel {
-  right: 0;
-  max-width: calc(100vw - 56px);
-}
 .hd-dialog {
+  width: min(400px, calc(100vw - 24px));
+  max-height: min(640px, calc(100dvh - 48px));
   margin: auto;
-  padding: 12px;
+  padding: 0;
+  outline: none;
+}
+.hd-dialog[open] {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
 }
 .hd-dialog::backdrop {
   background: color-mix(in srgb, black 40%, transparent);
 }
-.hd-dialog form {
+.hd-dialog-head {
   display: flex;
-  justify-content: flex-end;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 6px 6px 18px;
+  border-bottom: 1px solid var(--hairline);
 }
-.hd-dialog form button {
+.hd-dialog-head h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.hd-dialog-head button {
   display: grid;
   width: 44px;
   height: 44px;
+  border-radius: 10px;
+  color: var(--text-secondary);
   place-items: center;
 }
-.hd-dialog .metric-color-picker {
-  width: min(380px, calc(100vw - 64px));
-  padding-top: 0;
-  border: 0;
+.hd-dialog-head button:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+.hd-dialog-head button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.hd-dialog-loading {
+  padding: 18px;
+  color: var(--text-tertiary);
+  font-size: 13px;
 }
 
 @media (min-width: 1024px) {

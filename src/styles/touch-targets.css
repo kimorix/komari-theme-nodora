@@ -12,7 +12,6 @@
   .instance-back-button,
   .instance-chip.ip-profile-trigger,
   .traffic-detail-toggle,
-  .overview-card-action,
   .ip-profile-icon-btn,
   /* F026/F136：C 段刷新按钮（.ip-seg-retry 与画像页另一个 .ip-profile-text-btn）、
      图例项、浮层关闭；F135：C 段格子。只扩命中区，视觉大小不动。 */
@@ -35,8 +34,7 @@
   .node-traffic-trigger::after,
   .instance-stepper-button::after,
   .instance-share-link::after,
-  .ip-profile-icon-btn::after,
-  .overview-card-action::after {
+  .ip-profile-icon-btn::after {
     content: "";
     position: absolute;
     inset: -7px;

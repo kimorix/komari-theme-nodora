@@ -11,7 +11,10 @@ import { HOUR_MS } from "@/utils/time";
 import {
   RENEWAL_REMINDER_CHANGE_EVENT,
   RENEWAL_REMINDER_STORAGE_KEY,
+  RENEWAL_SNOOZE_DAYS,
+  dismissRenewalCycles,
   readRenewalReminderPreferences,
+  snoozeRenewalCycles,
   type RenewalReminderSource,
 } from "./renewalModel";
 
@@ -38,6 +41,25 @@ function summarize(items: HomeAlertItem[]): string {
     .filter((kind) => counts.has(kind))
     .map((kind) => `${KIND_LABEL[kind]} ${counts.get(kind)}`)
     .join(" · ");
+}
+
+/** 到期提醒的静默操作，只作用于当前列出的到期项。 */
+function ExpiryActions({ items }: { items: readonly HomeAlertItem[] }) {
+  const cycles = items.flatMap((item) => item.cycleKey ?? []);
+  if (cycles.length === 0) {
+    return null;
+  }
+  return (
+    <footer className="home-alerts-actions">
+      <span>到期提醒</span>
+      <button type="button" onClick={() => snoozeRenewalCycles(cycles)}>
+        {RENEWAL_SNOOZE_DAYS} 天后提醒
+      </button>
+      <button type="button" onClick={() => dismissRenewalCycles(cycles)}>
+        本周期不再提醒
+      </button>
+    </footer>
+  );
 }
 
 /**
@@ -182,6 +204,7 @@ export function HomeAlerts({
               );
             })}
           </ul>
+          <ExpiryActions items={items} />
         </section>
       )}
     </div>

@@ -19,7 +19,7 @@ export type MetricColorKey =
 type MetricColorGroup = "metric" | "speed" | "traffic";
 
 export const METRIC_COLOR_GROUPS: ReadonlyArray<{ id: MetricColorGroup; label: string }> = [
-  { id: "metric", label: "卡片配色" },
+  { id: "metric", label: "资源" },
   { id: "speed", label: "速率热力" },
   { id: "traffic", label: "流量方向" },
 ];
