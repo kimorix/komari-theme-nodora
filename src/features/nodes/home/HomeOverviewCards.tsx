@@ -10,7 +10,7 @@ import {
   TriangleAlert,
   type LucideIcon,
 } from "lucide-react";
-import { RatePlot } from "@/features/charts/RatePlot";
+import { RatePlot, RatePlotLoading } from "@/features/charts/RatePlot";
 import type { HomeStatusFilter } from "@/features/nodes/filters/homeFilters";
 import { useResources, type useRateHistory } from "@/features/nodes/hooks/useDashboard";
 import { useVisibleNodes } from "@/features/nodes/hooks/useVisibleNodes";
@@ -217,10 +217,20 @@ const AXIS_TICKS = [4, 3, 2, 1, 0];
 
 function TrafficTrend({ history, netUp, netDown }: TrafficTrendProps) {
   const { data } = history;
+  if (history.isPending) {
+    return (
+      <>
+        <RatePlotLoading />
+        {/* 占住时间轴的高度，数据到了不跳动。 */}
+        <div className="ov-axis" aria-hidden>
+          &nbsp;
+        </div>
+      </>
+    );
+  }
   if (!data || data.points.length < 2) {
     return (
       <div className="ov-no-history">
-        {history.isPending && <span className="home-skeleton-line" aria-label="正在加载流量趋势" />}
         {history.isError && (
           <button type="button" onClick={() => void history.refetch()}>
             趋势加载失败，重试

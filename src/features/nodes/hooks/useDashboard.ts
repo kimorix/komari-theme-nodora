@@ -48,8 +48,15 @@ export function useResources(nodes: readonly NodeInfo[]) {
   return React.useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 }
 
-export const EMPTY_RATES: Record<string, TodayTrafficSample[]> = {};
-export const RateHistory = React.createContext(EMPTY_RATES);
+type RateSamples = Record<string, TodayTrafficSample[]>;
+const EMPTY_RATES: RateSamples = {};
+/** 各节点近 1 小时速率；null 表示还在加载。 */
+export const RateHistory = React.createContext<RateSamples | null>(EMPTY_RATES);
+
+/** 给 RateHistory 用的值：区分“还在加载”和“加载完但没有数据”。 */
+export function rateSamples({ data, isPending }: ReturnType<typeof useRateHistory>) {
+  return isPending ? null : (data?.samples ?? EMPTY_RATES);
+}
 
 // 单独请求速率，避免以今天零点为起点的累计流量统计在跨日时丢掉一段曲线。
 export function useRateHistory(ids: string[], enabled: boolean) {

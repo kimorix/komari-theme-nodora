@@ -216,11 +216,16 @@ export interface PingRow {
   buckets: readonly PingOverviewBucket[];
 }
 
-const CARRIER_SHORT: readonly (readonly [RegExp, string])[] = [
-  [/电信|telecom/i, "电"],
-  [/联通|unicom/i, "联"],
-  [/移动|mobile|cmcc/i, "移"],
+const CARRIERS: readonly (readonly [RegExp, string])[] = [
+  [/电信|telecom/i, "电信"],
+  [/联通|unicom/i, "联通"],
+  [/移动|mobile|cmcc/i, "移动"],
 ];
+
+/** 线路名里的运营商；认不出时为空串。 */
+export function carrierName(label: string): string {
+  return CARRIERS.find(([pattern]) => pattern.test(label))?.[1] ?? "";
+}
 
 /**
  * 三网一字简称——全站唯一实现，所有视图 × 风格（含 pingRowsOf 的 row.short）都走这里。
@@ -229,12 +234,7 @@ const CARRIER_SHORT: readonly (readonly [RegExp, string])[] = [
  * 只认运营商名，不认 CN2/9929 这类线路代号：代号不等于运营商名，留给站长自定义显示名。
  */
 export function carrierShort(label: string): string {
-  for (const [pattern, short] of CARRIER_SHORT) {
-    if (pattern.test(label)) {
-      return short;
-    }
-  }
-  return Array.from(label.trim())[0] ?? "";
+  return Array.from(carrierName(label) || label.trim())[0] ?? "";
 }
 
 export function pingRowsOf(model: StyledCardModel): PingRow[] {

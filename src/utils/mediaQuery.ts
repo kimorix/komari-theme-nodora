@@ -2,6 +2,8 @@
 export const MOBILE_VIEWPORT_QUERY = "(max-width: 720px)";
 /** 首页工具行放不下搜索、地区、排序时，收成图标与抽屉。 */
 export const COMPACT_TOOLBAR_QUERY = "(max-width: 980px)";
+/** 顶栏放不下实时最忙与昨日最多两项，只留前一项。 */
+export const TIGHT_HEADER_QUERY = "(max-width: 1160px)";
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 export function prefersReducedMotion(): boolean {

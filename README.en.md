@@ -51,7 +51,7 @@ Calm light / dark UI · multi-view node overview · traffic and uptime insights 
 ### Look and feel
 
 - **Dark by default**, with a light theme one click away that is remembered. Colour or monochrome metrics, custom metric colours, background images and card opacity.
-- **Home controls** sit in the top bar and the filter row. The top-right menu holds busiest nodes and traffic rankings, plus theme settings and card colours once signed in. On phones, "筛选与布局" (Filters and layout) opens one sheet for region, sorting, views and card styles.
+- **Home controls** sit in the top bar and the filter row. The top bar shows the busiest node right now and yesterday's top traffic node (on phones, at the left of the filter row); hover or tap for the full rankings. The top-right menu holds theme settings and card colours once signed in. On phones, "筛选与布局" (Filters and layout) opens one sheet for region, sorting, views and card styles.
 - **Performance and accessibility**: polling pauses when the page is hidden; requests are batched and cached. The theme honours "reduce motion" and has full keyboard support and ARIA semantics.
 
 ## Screenshots

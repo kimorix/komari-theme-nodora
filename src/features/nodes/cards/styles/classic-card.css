@@ -294,6 +294,7 @@
   white-space: nowrap;
 }
 .nc-quota-text {
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
 }
@@ -304,6 +305,26 @@
 .nc-quota-text > :first-child b {
   margin-left: 2px;
   color: var(--text-primary);
+}
+/* 仍放不下时重置日换到第二行，不挤压也不裁掉。 */
+.nc-quota-text > :has(> .nc-reset) {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.nc-quota-text > :has(> .nc-reset) > b {
+  margin-left: 0.3em;
+}
+.nc-reset::before {
+  display: inline-block;
+  width: 1px;
+  height: 0.8em;
+  margin-inline: 8px;
+  background: var(--border-strong);
+  content: "";
+  vertical-align: middle;
 }
 .nc-quota-trigger {
   color: inherit;
@@ -331,14 +352,14 @@
   width: var(--fraction);
   height: 100%;
   border-radius: inherit;
-  background: var(--status-success);
+  background: var(--quota-ok);
   content: "";
 }
 .nc-quota[data-level="warn"] .nc-line::before {
-  background: var(--status-warning);
+  background: var(--quota-warn);
 }
 .nc-quota[data-level="crit"] .nc-line::before {
-  background: var(--status-offline);
+  background: var(--quota-crit);
 }
 .nc-quota[data-level="warn"] .nc-quota-text > :first-child b {
   color: var(--ink-warn);
@@ -395,8 +416,24 @@
   font-size: 11px;
   font-weight: 460;
 }
-.nc-ping.is-loud :is(b, small) {
+.nc-ping.is-loud > div:first-child :is(b, small) {
   color: var(--ink-warn);
+}
+.nc-ping > .nc-loss {
+  margin-top: 5px;
+  font-size: 11.5px;
+}
+.nc-ping > .nc-loss b {
+  color: var(--text-tertiary);
+  font-weight: 460;
+}
+.nc-ping > .nc-loss[data-tone="warn"] b {
+  color: var(--ink-warn);
+  font-weight: 600;
+}
+.nc-ping > .nc-loss[data-tone="crit"] b {
+  color: var(--ink-crit);
+  font-weight: 600;
 }
 .nc-bars {
   display: block;
@@ -446,6 +483,16 @@
 }
 .nc-billing [data-urgent="true"] {
   color: var(--ink-crit);
+}
+/* 窄卡的流量行缩小半号，让重置日也放得下。 */
+@container node-card (width < 300px) {
+  .nc-quota-text:has(.nc-reset) {
+    gap: 6px;
+    font-size: 11.5px;
+  }
+  .nc-reset::before {
+    margin-inline: 5px;
+  }
 }
 /* 放不下时先收“已接入”，可用率与续费优先。 */
 @container node-card (width < 360px) {
@@ -505,13 +552,15 @@
   .nc-spec {
     margin-top: 3px;
     font-size: 11px;
+    line-height: 1.25;
   }
   .nc-state {
     height: 20px;
     gap: 7px;
   }
+  /* 各分区间距收紧：多了丢包一行，仍要在 390×844 首屏放下两台。 */
   .nc-meters {
-    margin-top: 13px;
+    margin-top: 10px;
   }
   .nc-meters,
   .nc-pings {
@@ -527,7 +576,7 @@
   .nc-rates {
     height: 44px;
     gap: 16px;
-    margin-top: 11px;
+    margin-top: 9px;
   }
   .nc-rates .lp-plot {
     height: 44px;
@@ -537,7 +586,7 @@
   }
   .nc-quota,
   .nc-pings {
-    margin-top: 13px;
+    margin-top: 10px;
   }
   .nc-line {
     margin-top: 5px;
@@ -550,8 +599,12 @@
     height: 8px;
     margin-top: 4px;
   }
+  .nc-ping > .nc-loss {
+    margin-top: 3px;
+    font-size: 11px;
+  }
   .nc-pings {
-    padding-bottom: 12px;
+    padding-bottom: 8px;
   }
   .nc-pings.is-empty {
     height: 27px;
@@ -562,7 +615,7 @@
     font-size: 11px;
   }
   .nc-foot {
-    min-height: 38px;
+    min-height: 36px;
   }
 }
 /* 名称旁的配置按剩余宽度逐项收起。 */

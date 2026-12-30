@@ -5,11 +5,10 @@ import { clsx } from "clsx";
 import { computePopoverPosition } from "@/utils/popoverPosition";
 
 /**
- * 点击打开的小弹窗(实时最忙、极限窄卡的路线弹窗、设置面板的下拉共用)。
+ * 点击打开的小弹窗(极限窄卡的路线弹窗、设置面板的下拉共用)。
  * 与今日流量弹窗同形式、同关闭规则:点触发元素开关,点外部 / Esc / 滚动 / 缩放关闭;
  * 优先弹在触发元素下方,空间不足翻到上方,左右按视口边缘收敛。
- * 刻意只做点击打开,不做桌面悬浮打开:悬浮是今日流量弹窗的专属交互,这里不需要。
- * 注意:打开后内容高度视为不变(地点行加载后变高时,总览卡在页面顶部、下方空间充足,不影响)。
+ * 只做点击打开；要悬停展开用 hooks/useHoverCard。打开后内容高度视为不变。
  */
 
 const VIEWPORT_PADDING = 8;
@@ -24,7 +23,6 @@ interface NodePopoverProps {
   className?: string;
   /** 触发元素外层附加类名(路线图标用它做窄卡显隐开关)。 */
   triggerClassName?: string;
-  onOpenChange?: (open: boolean) => void;
 }
 
 export function NodePopover({
@@ -34,7 +32,6 @@ export function NodePopover({
   width = 272,
   className,
   triggerClassName,
-  onOpenChange,
 }: NodePopoverProps) {
   const [open, setOpen] = React.useState(false);
   const [position, setPosition] = React.useState<{ top: number; left: number } | null>(null);
@@ -58,10 +55,6 @@ export function NodePopover({
         "aria-controls": popoverId,
       })
     : trigger;
-
-  React.useEffect(() => {
-    onOpenChange?.(open);
-  }, [open, onOpenChange]);
 
   React.useLayoutEffect(() => {
     if (!open) {

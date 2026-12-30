@@ -35,6 +35,8 @@ interface HomeFilterBarProps {
   /** 搜索、地区、排序放不下时收成图标与抽屉。 */
   compact: boolean;
   isMobile: boolean;
+  /** 窄屏放在工具行左侧的用量排行；左侧有分组时另起一行。 */
+  highlights: ReactNode;
 }
 
 /** 首页工具行：分组、搜索、地区、排序、布局，以及当前生效的筛选。 */
@@ -47,11 +49,13 @@ export function HomeFilterBar({
   overviewVisible,
   compact,
   isMobile,
+  highlights,
 }: HomeFilterBarProps) {
   const settings = useThemeSettings();
   const ctl = useViewStyleSwitch();
   const { canReorder, reorder, status, errorMessage } = useHomeFilterOrder();
   const { groupOptions, regionOptions, availableRegions } = filtering;
+  const showGroups = settings.showGroupTabs && groupOptions.length > 0;
   const reorderable = canReorder && !compact;
   const showRegions = settings.showRegionBar && regionOptions.length > 0;
   const reorderGroups = React.useCallback(
@@ -75,8 +79,10 @@ export function HomeFilterBar({
           {errorMessage}
         </div>
       )}
+      {showGroups && highlights && <div className="tn-line">{highlights}</div>}
       <div className="tb">
-        {settings.showGroupTabs && groupOptions.length > 0 && (
+        {!showGroups && highlights}
+        {showGroups && (
           <GroupTabs
             groups={groupOptions}
             counts={filtering.groupCounts}

@@ -99,10 +99,6 @@
   place-items: center;
   color: var(--text-tertiary);
 }
-.lp-no-history .home-skeleton-line {
-  width: 90%;
-  height: 60px;
-}
 .lp-tile {
   min-width: 0;
   flex: 1;

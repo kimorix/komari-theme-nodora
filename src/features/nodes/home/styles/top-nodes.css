@@ -1,0 +1,208 @@
+/* 实时最忙与昨日最多：桌面在顶栏右侧排一行，窄屏在工具行左侧叠两行。 */
+.tn {
+  display: flex;
+  min-width: 0;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+.tn-item {
+  position: relative;
+  min-width: 0;
+}
+.tn-trigger {
+  display: grid;
+  width: 100%;
+  min-height: 44px;
+  align-content: center;
+  border-radius: 8px;
+  line-height: 1.5;
+  text-align: left;
+}
+.tn-trigger:hover,
+.tn-trigger[aria-expanded="true"] {
+  background: var(--hover-bg);
+}
+.tn-reading {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 7px;
+  white-space: nowrap;
+}
+.tn-reading > :not(b) {
+  flex: none;
+}
+.tn b {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 580;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* —— 顶栏 —— */
+.tn.is-header {
+  flex: 0 1 auto;
+  margin-left: auto;
+}
+.tn.is-header + .hd-quick {
+  margin-left: -30px;
+}
+.tn.is-header .tn-item {
+  flex: 0 1 auto;
+}
+.tn.is-header .tn-trigger {
+  padding: 0 14px;
+}
+.tn.is-header .tn-reading b {
+  max-width: 150px;
+}
+.tn.is-header .tn-item + .tn-item::before {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  width: 1px;
+  height: 16px;
+  background: var(--border-strong);
+  content: "";
+}
+
+/* —— 工具行 —— */
+/* 悬停底色比文字宽一圈，文字仍与卡片左缘对齐。 */
+.tn.is-toolbar {
+  margin-left: -8px;
+}
+.tn.is-toolbar .tn-trigger {
+  padding: 0 8px;
+}
+.tn.is-toolbar .tn-reading b {
+  font-size: 12px;
+}
+.tb:has(.home-search-sheet) .tn {
+  display: none;
+}
+/* 开着分组时另起一行；层级压过下面贴顶的工具行，卡片才不会被盖住。 */
+.tn-line {
+  position: relative;
+  z-index: 16;
+  margin: 8px 0 -4px;
+}
+
+/* —— 卡片 —— */
+.tn-panel {
+  position: absolute;
+  z-index: 85;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  width: min(340px, calc(100vw - 32px));
+  /* 工具行贴顶时下方只剩这么高，矮屏在卡片里滚动。 */
+  max-height: calc(100dvh - 76px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  outline: none;
+  background: var(--surface-elev);
+  box-shadow: var(--shadow-float);
+  line-height: 1.45;
+}
+.tn.is-toolbar .tn-panel {
+  right: auto;
+  left: 8px;
+}
+/* 补上触发元素与卡片之间的空隙，鼠标移过去不会中断悬停。 */
+.tn-item:has(> .tn-panel)::after {
+  position: absolute;
+  height: 8px;
+  content: "";
+  inset: 100% 0 auto;
+}
+.tn-panel section + section {
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+.tn-panel h2 {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+.tn-panel p,
+.tn-panel small {
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+.tn-panel ol {
+  counter-reset: rank;
+}
+.tn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 8px 0;
+}
+.tn-row + .tn-row {
+  border-top: 1px solid var(--hairline);
+}
+.tn-row:last-child {
+  padding-bottom: 0;
+}
+.tn-row b {
+  flex: 1 1 0;
+}
+.tn-row strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.tn-row small {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+li.tn-row {
+  counter-increment: rank;
+}
+li.tn-row::before {
+  width: 14px;
+  content: counter(rank);
+}
+li.tn-row small {
+  padding-left: 22px;
+}
+a.tn-row:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+a.tn-row .tn-dirs {
+  flex-basis: 100%;
+}
+.tn-day {
+  color: var(--text-secondary);
+}
+.tn-dirs {
+  display: flex;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tn-dirs .is-up {
+  color: var(--ink-traffic-up);
+}
+.tn-dirs .is-down {
+  color: var(--ink-traffic-down);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tn-panel {
+    animation: tn-in 140ms ease-out;
+  }
+  @keyframes tn-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}

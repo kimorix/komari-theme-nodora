@@ -1,5 +1,5 @@
 import type { useRateHistory } from "@/features/nodes/hooks/useDashboard";
-import { RateArrow, RatePlot } from "@/features/charts/RatePlot";
+import { RateArrow, RatePlot, RatePlotLoading } from "@/features/charts/RatePlot";
 import { formatByteRate, formatClockTime } from "@/utils/format";
 import { HOUR_MS } from "@/utils/time";
 
@@ -23,9 +23,44 @@ interface ChartProps {
   netDown: number | null;
 }
 
-export function TrafficChart({ history, netUp, netDown }: ChartProps) {
-  const data = history.data;
+function Trend({ history, netUp, netDown }: ChartProps) {
+  const { data } = history;
+  if (history.isPending) {
+    return (
+      <>
+        <RatePlotLoading />
+        {/* 占住时间轴的高度，数据到了不跳动。 */}
+        <div className="lp-axis" aria-hidden>
+          &nbsp;
+        </div>
+      </>
+    );
+  }
+  if (!data || data.points.length < 2) {
+    return (
+      <div className="lp-no-history">
+        {history.isError && <button onClick={() => void history.refetch()}>趋势加载失败，重试</button>}
+        {history.isSuccess && "暂无历史采样"}
+      </div>
+    );
+  }
   const live = netUp != null && netDown != null;
+  return (
+    <>
+      <RatePlot
+        points={live ? [...data.points, { timeMs: data.end, up: netUp, down: netDown }] : data.points}
+        end={data.end}
+      />
+      <div className="lp-axis">
+        {[4, 3, 2, 1, 0].map((i) => (
+          <span key={i}>{formatClockTime(data.end - (i * HOUR_MS) / 4)}</span>
+        ))}
+      </div>
+    </>
+  );
+}
+
+export function TrafficChart({ history, netUp, netDown }: ChartProps) {
   return (
     <section className="lp-chart">
       <h2>
@@ -35,25 +70,7 @@ export function TrafficChart({ history, netUp, netDown }: ChartProps) {
         <Speed rate={netUp} up />
         <Speed rate={netDown} />
       </div>
-      {data && data.points.length > 1 ? (
-        <>
-          <RatePlot
-            points={live ? [...data.points, { timeMs: data.end, up: netUp, down: netDown }] : data.points}
-            end={data.end}
-          />
-          <div className="lp-axis">
-            {[4, 3, 2, 1, 0].map((i) => (
-              <span key={i}>{formatClockTime(data.end - (i * HOUR_MS) / 4)}</span>
-            ))}
-          </div>
-        </>
-      ) : (
-        <div className="lp-no-history">
-          {history.isPending && <div className="home-skeleton-line" aria-label="正在加载流量趋势" />}
-          {history.isError && <button onClick={() => void history.refetch()}>趋势加载失败，重试</button>}
-          {history.isSuccess && "暂无历史采样"}
-        </div>
-      )}
+      <Trend history={history} netUp={netUp} netDown={netDown} />
     </section>
   );
 }

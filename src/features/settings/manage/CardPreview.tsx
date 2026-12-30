@@ -2,7 +2,7 @@ import * as React from "react";
 import { InstancePanel } from "@/components/layout/InstancePanel";
 import { isGridView } from "@/features/nodes/home/homeGridLayout";
 import { NodeCardPreview } from "@/features/nodes/home/HomeNodeView";
-import { EMPTY_RATES, RateHistory, useRateHistory } from "@/features/nodes/hooks/useDashboard";
+import { RateHistory, rateSamples, useRateHistory } from "@/features/nodes/hooks/useDashboard";
 import { useVisibleNodes } from "@/features/nodes/hooks/useVisibleNodes";
 import { siteCardStyleFor } from "@/features/nodes/model/cardStyle";
 import { useHomepagePingOverview } from "@/features/ping/usePingOverview";
@@ -46,7 +46,7 @@ function PreviewCard({ uuid, draft }: { uuid: string; draft: ThemeDraft }) {
   return (
     // inert：预览里的链接与按钮不可点，免得点进详情丢掉没保存的修改。
     <div className="tm-preview" inert>
-      <RateHistory.Provider value={history.data?.samples ?? EMPTY_RATES}>
+      <RateHistory.Provider value={rateSamples(history)}>
         <React.Suspense fallback={null}>
           <NodeCardPreview
             uuid={uuid}
