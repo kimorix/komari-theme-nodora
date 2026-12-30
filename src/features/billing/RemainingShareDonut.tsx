@@ -1,15 +1,15 @@
 import { formatCnyMoney } from "./cost";
 import { OTHER_SLICE_KEY, type ShareSlice } from "./assetShare";
 
-// 色板：以主题强调色为首，依次混入天蓝 / 青绿 / 淡紫等冷色（都是实色，深浅色背景下都看得清）；
+// 色板：以 --share-base 为首，依次混入天蓝 / 青绿 / 淡紫等冷色（都是实色，深浅色背景下都看得清）；
 // 「其他」固定为灰。同一冷色系比彩虹色更克制，扇区之间留 2.5px 缝区分。
 const SHARE_COLORS = [
-  "var(--accent-500)",
-  "color-mix(in srgb, var(--accent-500) 55%, #38bdf8)",
-  "color-mix(in srgb, var(--accent-500) 25%, #2dd4bf)",
-  "color-mix(in srgb, var(--accent-500) 45%, #c4b5fd)",
-  "color-mix(in srgb, var(--accent-500) 30%, #93c5fd)",
-  "color-mix(in srgb, var(--accent-500) 20%, #99f6e4)",
+  "var(--share-base)",
+  "color-mix(in srgb, var(--share-base) 55%, #38bdf8)",
+  "color-mix(in srgb, var(--share-base) 25%, #2dd4bf)",
+  "color-mix(in srgb, var(--share-base) 45%, #c4b5fd)",
+  "color-mix(in srgb, var(--share-base) 30%, #93c5fd)",
+  "color-mix(in srgb, var(--share-base) 20%, #99f6e4)",
 ];
 const OTHER_COLOR = "color-mix(in srgb, var(--text-tertiary) 38%, transparent)";
 

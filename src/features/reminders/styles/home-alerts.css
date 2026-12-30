@@ -143,7 +143,7 @@
   place-items: center;
   border-radius: 9px;
   background: color-mix(in srgb, var(--status-warning) 13%, transparent);
-  color: var(--status-warning);
+  color: var(--ink-amber);
 }
 
 .home-alerts-icon[data-tone="critical"] {

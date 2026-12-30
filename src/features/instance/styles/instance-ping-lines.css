@@ -93,7 +93,7 @@
 }
 
 .instance-charts .instance-ping-task-loss[data-tone="warn"] {
-  color: var(--status-warning);
+  color: var(--ink-amber);
 }
 
 .instance-charts .instance-ping-task-loss[data-tone="bad"] {

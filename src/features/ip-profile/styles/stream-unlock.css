@@ -24,7 +24,7 @@
 }
 
 .stream-unlock-stale {
-  color: color-mix(in srgb, var(--status-warning) 70%, var(--text-primary));
+  color: color-mix(in srgb, var(--ink-amber) 70%, var(--text-primary));
 }
 
 /* 卡内地址族切换：手机端 .instance-segmented 默认撑满一行，这里固定成内容宽，不挤压标题。 */

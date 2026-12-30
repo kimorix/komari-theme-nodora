@@ -100,7 +100,7 @@
   gap: 4px;
   border-radius: 6px;
   background: color-mix(in srgb, var(--status-warning) 10%, transparent);
-  color: color-mix(in srgb, var(--status-warning) 84%, var(--text-primary));
+  color: color-mix(in srgb, var(--ink-amber) 84%, var(--text-primary));
   padding: 3px 6px;
   font-size: 10px;
   font-weight: 680;
@@ -194,11 +194,11 @@
 }
 
 .cost-summary-detail-item[data-renewal-tone="critical"] {
-  --assets-renewal-color: var(--status-error);
+  --assets-renewal-color: var(--ink-crit);
 }
 
 .cost-summary-detail-item[data-renewal-tone="warning"] {
-  --assets-renewal-color: var(--status-warning);
+  --assets-renewal-color: var(--ink-amber);
 }
 
 .cost-summary-detail-item[data-renewal-tone] {
@@ -297,7 +297,7 @@
 
 .cost-summary-detail-item strong {
   flex: 0 0 auto;
-  color: color-mix(in srgb, var(--status-success) 88%, var(--text-primary));
+  color: color-mix(in srgb, var(--ink-good) 88%, var(--text-primary));
   font-size: 14px;
   font-weight: 780;
   line-height: 1.2;
@@ -378,7 +378,7 @@
 }
 
 .cost-summary-rate-item strong {
-  color: color-mix(in srgb, var(--status-success) 82%, var(--text-primary));
+  color: color-mix(in srgb, var(--ink-good) 82%, var(--text-primary));
   font-weight: 720;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;

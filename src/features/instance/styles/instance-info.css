@@ -203,13 +203,13 @@
 .ip-info-native-badge.is-native {
   border-color: color-mix(in srgb, var(--status-success) 28%, var(--border-subtle));
   background: color-mix(in srgb, var(--status-success) 9%, transparent);
-  color: var(--status-success);
+  color: var(--ink-good);
 }
 
 .ip-info-native-badge.is-broadcast {
   border-color: color-mix(in srgb, var(--status-warning) 28%, var(--border-subtle));
   background: color-mix(in srgb, var(--status-warning) 9%, transparent);
-  color: var(--status-warning);
+  color: var(--ink-amber);
 }
 
 .ip-info-detail-grid {
@@ -353,11 +353,11 @@
 }
 
 .ip-info-latency-card.is-good b {
-  color: var(--status-success);
+  color: var(--ink-good);
 }
 
 .ip-info-latency-card.is-medium b {
-  color: var(--status-warning);
+  color: var(--ink-amber);
 }
 
 .ip-info-latency-card.is-slow b {

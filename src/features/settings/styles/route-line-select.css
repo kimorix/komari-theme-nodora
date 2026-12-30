@@ -128,7 +128,7 @@
   padding: 2px 5px;
   border-radius: 4px;
   background: color-mix(in srgb, var(--status-warning) 12%, transparent);
-  color: color-mix(in srgb, var(--status-warning) 84%, var(--text-primary));
+  color: color-mix(in srgb, var(--ink-amber) 84%, var(--text-primary));
   font-size: 9px;
   font-weight: 680;
 }

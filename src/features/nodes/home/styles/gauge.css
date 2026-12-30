@@ -46,6 +46,13 @@
   background: var(--bar);
   content: "";
 }
+/* 浅色的底轨带一点自身颜色，深色仍是中性灰。 */
+:root[data-appearance="light"] .gauge > i {
+  background: color-mix(in srgb, var(--bar) var(--track-tint), var(--surface));
+}
+:root[data-appearance="light"] [data-offline="true"] .gauge > i {
+  background: var(--progress-bg);
+}
 .gauge[data-level="warn"] {
   --bar: var(--status-warning);
 }

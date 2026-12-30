@@ -138,7 +138,7 @@
 
 .pwa-pull-refresh[data-state="ready"],
 .pwa-pull-refresh[data-state="refreshing"] {
-  color: var(--status-success);
+  color: var(--ink-good);
 }
 
 .pwa-pull-refresh[data-state="offline"] {

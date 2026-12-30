@@ -96,7 +96,7 @@
   border-radius: 6px;
   background: rgba(47, 158, 101, 0.1);
   background: color-mix(in srgb, var(--status-success) 10%, var(--surface-elev));
-  color: var(--status-success);
+  color: var(--ink-good);
   font-size: 10px;
   font-weight: 720;
   line-height: 1;

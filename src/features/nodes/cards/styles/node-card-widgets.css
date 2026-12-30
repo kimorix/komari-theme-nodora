@@ -47,6 +47,14 @@
   color: #8fb8dd;
 }
 
+:root[data-appearance="light"] .quota-daily-value.is-up {
+  color: var(--ink-traffic-up);
+}
+
+:root[data-appearance="light"] .quota-daily-value.is-down {
+  color: var(--ink-traffic-down);
+}
+
 .quota-daily-value.is-empty {
   color: var(--text-tertiary);
 }
@@ -151,7 +159,7 @@
   padding: 1px 3px;
   border-radius: 3px;
   background: color-mix(in srgb, var(--status-warning) 14%, transparent);
-  color: color-mix(in srgb, var(--status-warning) 84%, var(--text-primary));
+  color: color-mix(in srgb, var(--ink-amber) 84%, var(--text-primary));
   font-size: 8px;
   font-weight: 680;
   line-height: 1.25;
@@ -327,7 +335,7 @@
   border-radius: 8px;
   background: rgba(47, 158, 101, 0.1);
   background: color-mix(in srgb, var(--status-success) 10%, var(--surface-elev));
-  color: var(--status-success);
+  color: var(--ink-good);
   padding: 0.38rem 0.62rem;
   font-size: 11px;
   line-height: 1.15;

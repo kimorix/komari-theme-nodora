@@ -82,7 +82,7 @@
 
 .ip-profile-badge[data-tone="broadcast"] {
   background: color-mix(in srgb, var(--status-warning) 16%, transparent);
-  color: color-mix(in srgb, var(--status-warning) 70%, var(--text-primary));
+  color: color-mix(in srgb, var(--ink-amber) 70%, var(--text-primary));
 }
 
 .ip-profile-badge[data-tone="anycast"] {
@@ -236,7 +236,7 @@
 
 .ip-profile-pill[data-tone="warn"] {
   background: color-mix(in srgb, var(--status-warning) 16%, transparent);
-  color: color-mix(in srgb, var(--status-warning) 70%, var(--text-primary));
+  color: color-mix(in srgb, var(--ink-amber) 70%, var(--text-primary));
 }
 
 .ip-profile-seg {

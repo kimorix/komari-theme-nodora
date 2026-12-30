@@ -59,10 +59,10 @@ export function getAxisColors(isDark: boolean): { grid: string; text: string } {
 }
 
 // ---- 详情页图表主题（v1.5 详情页重设计）----
-// 统一靛蓝强调色系：主序列永远是品牌靛蓝（与 --accent-500 一致），第二序列用青绿对比，
-// 其余按「靛蓝 → 青 → 琥珀 → 玫红 → 紫 → 天蓝」依次取色。网格只保留横线且极淡，
+// 主序列是蓝，第二序列用青绿对比，其余按「蓝 → 青 → 琥珀 → 玫红 → 紫 → 天蓝」依次取色，
+// 浅色与 tokens.css 的蓝、绿、橙、紫、湖蓝同值。网格只保留横线且极淡，
 // 让数据线本身成为视觉焦点。流量页等其它图表仍用上面的 CHART_PALETTE / getAxisColors。
-const DETAIL_SERIES_LIGHT = ["#5b6cf9", "#14b8a6", "#e8a33d", "#e45b8f", "#8b5cf6", "#0ea5e9", "#65a30d", "#f97316"] as const;
+const DETAIL_SERIES_LIGHT = ["#2f6bff", "#00ad85", "#f59300", "#e8388f", "#7a4dff", "#00a5c8", "#6aa300", "#f0602a"] as const;
 
 const DETAIL_SERIES_DARK = ["#7c8cff", "#2dd4bf", "#f2b85b", "#f47ba6", "#a78bfa", "#38bdf8", "#a3d94a", "#fb923c"] as const;
 
@@ -76,13 +76,13 @@ interface DetailChartTheme {
 export function getDetailChartTheme(isDark: boolean): DetailChartTheme {
   return {
     grid: isDark ? "rgba(255,255,255,0.05)" : "rgba(15,23,42,0.055)",
-    text: isDark ? "#727c8d" : "#8a94a6",
+    text: isDark ? "#727c8d" : "#5a7280",
     font: '500 11px "Inter Variable", Inter, system-ui, sans-serif',
     series: isDark ? DETAIL_SERIES_DARK : DETAIL_SERIES_LIGHT,
   };
 }
 
-/** 第 index 条线路 / 序列的颜色：靛蓝打头，超出色板后用 OKLCH 均分色相兜底。 */
+/** 第 index 条线路 / 序列的颜色：蓝打头，超出色板后用 OKLCH 均分色相兜底。 */
 export function detailSeriesColor(index: number, isDark: boolean): string {
   const palette = isDark ? DETAIL_SERIES_DARK : DETAIL_SERIES_LIGHT;
   if (index < palette.length) {
