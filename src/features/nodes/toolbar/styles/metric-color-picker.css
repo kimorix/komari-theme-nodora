@@ -1,24 +1,17 @@
-/* 悬浮控制卡里的"卡片配色"取色面板 */
+/* 卡片配色弹窗的内容：标题行固定，这里单独滚动。 */
 .metric-color-picker {
-  align-self: flex-end;
-  width: 244px;
-  max-width: calc(100vw - 2rem);
-  /* 项目较多时面板可滚动，不超出视口 */
-  max-height: min(70vh, 560px);
-  overflow-y: auto;
   display: flex;
+  min-height: 0;
   flex-direction: column;
-  gap: 14px;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--surface-elev);
-  pointer-events: auto;
-  -webkit-overflow-scrolling: touch;
+  gap: 18px;
+  padding: 10px 18px 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-.metric-color-picker[hidden] {
-  display: none;
+/* 滚动容器里的分区保持原高，不被压扁。 */
+.metric-color-picker > * {
+  flex: none;
 }
 
 .metric-color-group {
@@ -27,15 +20,13 @@
   gap: 7px;
 }
 
-/* 分组标题:eyebrow 小标 + 两侧发丝线,与主题其余分区排版一致。 */
 .metric-color-group-title {
   display: flex;
   align-items: center;
   gap: 9px;
   color: var(--text-tertiary);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .metric-color-group-title::after {
@@ -49,17 +40,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 12px;
-  border-bottom: 1px solid color-mix(in srgb, var(--hairline) 110%, transparent);
-  color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  margin-bottom: -10px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .metric-color-error {
-  font-size: 11px;
-  color: var(--status-offline);
+  font-size: 12px;
+  color: var(--ink-crit);
 }
 
 .dark-depth-control {
@@ -77,6 +66,12 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
 }
+.dark-depth-presets.is-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 4px;
+  border-radius: 11px;
+  background: var(--surface-sunken);
+}
 
 .dark-depth-preset {
   display: flex;
@@ -87,8 +82,9 @@
   border: 1px solid transparent;
   border-radius: 8px;
   color: var(--text-tertiary);
-  padding: 6px 4px;
-  font-size: 10.5px;
+  min-height: 36px;
+  padding: 0 4px;
+  font-size: 13px;
   font-weight: 620;
   line-height: 1;
   transition:
@@ -132,8 +128,8 @@
   align-items: center;
   justify-content: space-between;
   color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: 580;
+  font-size: 13px;
+  font-weight: 560;
 }
 
 .dark-depth-range output {
@@ -152,15 +148,17 @@
 .dark-depth-hint {
   margin: 0;
   color: var(--text-tertiary);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.35;
 }
 
 .metric-color-reset-all {
+  min-height: 44px;
+  margin-right: -8px;
+  padding: 0 8px;
   cursor: pointer;
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--accent-500);
   transition: color 160ms ease, opacity 160ms ease;
 }
@@ -182,9 +180,11 @@
 .metric-color-row {
   display: flex;
   align-items: center;
-  gap: 9px;
+  min-height: 44px;
+  gap: 10px;
+  margin-inline: -8px;
   border-radius: 9px;
-  padding: 5px 6px;
+  padding: 0 8px;
   transition: background 140ms ease;
 }
 
@@ -199,16 +199,16 @@
 
 .metric-color-name {
   flex: 1 1 auto;
-  font-size: 12.5px;
-  font-weight: 560;
-  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
 .metric-color-swatch {
   position: relative;
   flex: none;
-  width: 38px;
-  height: 24px;
+  width: 44px;
+  height: 28px;
   border-radius: 8px;
   /* 双圈:内层白/黑发丝 + 外层描边,让浅色块在浅背景上也有边界。 */
   box-shadow:
@@ -241,8 +241,8 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 44px;
+  height: 44px;
   border-radius: 7px;
   cursor: pointer;
   color: var(--text-tertiary);
@@ -252,7 +252,7 @@
   color: var(--text-primary);
   background: color-mix(in srgb, var(--hover-bg) 60%, transparent);
 }
-/* 没改过这一项就没东西可重置：隐藏按钮（仍占位避免错位），消除暗黑下看不清的幽灵图标 */
+/* 没改过就没东西可重置：隐藏但占位；放在色块左边，色块始终贴右对齐。 */
 .metric-color-reset:disabled {
   visibility: hidden;
 }

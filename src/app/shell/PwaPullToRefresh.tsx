@@ -7,7 +7,7 @@ const MAX_PULL = 76;
 // 离线时下拉不刷新，只把“离线”提示停留这么久再收回。
 const OFFLINE_HINT_MS = 1_200;
 const IGNORED_TARGETS =
-  "input, textarea, select, [contenteditable='true'], [role='dialog'], .uplot, [data-no-pull-refresh], .metric-color-picker, .renewal-reminder-panel";
+  "input, textarea, select, [contenteditable='true'], [role='dialog'], .uplot, [data-no-pull-refresh], .metric-color-picker";
 
 type PullState = "idle" | "pulling" | "ready" | "refreshing" | "offline";
 

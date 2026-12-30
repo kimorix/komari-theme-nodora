@@ -1,5 +1,5 @@
 import * as React from "react";
-import type { PropsWithChildren, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import {
   ChartColumn,
@@ -41,13 +41,7 @@ interface HomeHeaderProps {
 }
 
 /** 首页顶栏：标志、主导航、用量排行、同步异常、明暗、提醒与更多操作。 */
-export function HomeHeader({
-  children,
-  assets,
-  warm,
-  alerts,
-  highlights,
-}: PropsWithChildren<HomeHeaderProps>) {
+export function HomeHeader({ assets, warm, alerts, highlights }: HomeHeaderProps) {
   const { data: config } = usePublicConfig();
   const { failureStreak, nodeInfoError } = useNodeStoreStatus();
   const stale = failureStreak >= STALE_FAILURES || nodeInfoError;
@@ -82,7 +76,7 @@ export function HomeHeader({
           )}
           <AppearanceButton />
           {alerts}
-          <MoreMenu>{children}</MoreMenu>
+          <MoreMenu />
         </div>
       </header>
       {stale && !nodeInfoError && (
@@ -123,15 +117,13 @@ function AppearanceButton() {
   );
 }
 
-function MoreMenu({ children }: PropsWithChildren) {
+function MoreMenu() {
   const { data: me } = useAuth();
   const settings = useThemeSettings();
   const admin = useAdminEntryPath();
   const hidden = useHiddenNodeUuids();
   const { showHidden, toggleShowHidden } = useShowHiddenNodes();
   const [palette, setPalette] = React.useState(false);
-  // 内容首次展开才挂载。
-  const [visited, setVisited] = React.useState(false);
   const menu = useDisclosure();
   const loggedIn = !!me?.logged_in;
   const adminHref = shouldShowAdminEntry(settings, loggedIn) ? admin : null;
@@ -146,15 +138,7 @@ function MoreMenu({ children }: PropsWithChildren) {
 
   return (
     <>
-      <details
-        ref={menu}
-        className="hd-more"
-        onToggle={(event) => {
-          if (event.currentTarget.open) {
-            setVisited(true);
-          }
-        }}
-      >
+      <details ref={menu} className="hd-more">
         <summary className="hd-icon" aria-label="更多操作" title="更多操作">
           <SlidersHorizontal className="hd-wide" size={19} aria-hidden />
           <Menu className="hd-narrow" size={20} aria-hidden />
@@ -188,7 +172,6 @@ function MoreMenu({ children }: PropsWithChildren) {
               {loggedIn ? "管理后台" : "后台登录"}
             </a>
           )}
-          {visited && children}
         </nav>
       </details>
       {loggedIn && palette && <PaletteDialog onClose={() => setPalette(false)} />}

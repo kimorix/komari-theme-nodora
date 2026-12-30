@@ -1,7 +1,7 @@
 import * as React from "react";
 
 /** 这些弹层打开时自己处理 Esc，外层折叠菜单不能跟着一起收起。 */
-const NESTED_LAYERS = "dialog[open], .node-mini-popover, .renewal-reminder-panel";
+const NESTED_LAYERS = "dialog[open], .node-mini-popover";
 
 /** 原生 details 折叠：键盘开合交给浏览器，这里补上点外部关闭，以及 Esc 关闭并归还焦点。 */
 export function useDisclosure() {

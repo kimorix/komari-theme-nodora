@@ -23,6 +23,8 @@ export interface HomeAlertItem {
   /** 一句话说明，如“已用 92%”“3 天后到期”。 */
   detail: string;
   tone: "critical" | "warning";
+  /** 到期提醒所属的续费周期，稍后或不再提醒时用。 */
+  cycleKey?: string;
 }
 
 export interface HomeAlertNode extends NodeTrafficTotals {
@@ -98,6 +100,7 @@ function expiryAlerts({ renewalNodes, renewalPreferences, now }: HomeAlertInput)
       name: reminder.name,
       detail: formatRenewalReminderExpiry(reminder.daysRemaining),
       tone: reminder.tone === "critical" ? "critical" : "warning",
+      cycleKey: reminder.cycleKey,
     }));
 }
 

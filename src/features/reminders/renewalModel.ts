@@ -1,5 +1,4 @@
 import type { NodeInfo } from "@/types/komari";
-import { formatRenewalPrice } from "@/features/billing/billing";
 import { getExpireDaysRemaining, resolveExpireTimestamp } from "@/utils/format";
 import { DAY_MS } from "@/utils/time";
 import { isRecord } from "@/utils/guards";
@@ -28,10 +27,8 @@ interface RenewalReminderItem {
   cycleKey: string;
   expiresAt: number;
   daysRemaining: number;
-  priceLabel: string;
   autoRenewal: boolean;
   tone: "critical" | "warning" | "success";
-  statusLabel: string;
 }
 
 export interface RenewalReminderPreferences {
@@ -58,13 +55,6 @@ function renewalTone(daysRemaining: number, autoRenewal: boolean): RenewalRemind
   return autoRenewal ? "success" : "warning";
 }
 
-function renewalStatusLabel(daysRemaining: number, autoRenewal: boolean) {
-  if (daysRemaining < 0) {
-    return "已过期";
-  }
-  return autoRenewal ? "自动续费已开启" : "即将到期";
-}
-
 function toRenewalReminder(
   node: RenewalReminderSource,
   now: number,
@@ -87,10 +77,8 @@ function toRenewalReminder(
     cycleKey: `${node.uuid}:${expiresAt}`,
     expiresAt,
     daysRemaining,
-    priceLabel: formatRenewalPrice(node) ?? "价格未设置",
     autoRenewal: node.auto_renewal,
     tone: renewalTone(daysRemaining, Boolean(node.auto_renewal)),
-    statusLabel: renewalStatusLabel(daysRemaining, Boolean(node.auto_renewal)),
   };
 }
 
@@ -209,4 +197,26 @@ export function storeRenewalReminderPreferences(value: RenewalReminderPreference
   } catch {
     // 派发失败只影响同页其他提醒入口的即时刷新。
   }
+}
+
+/** 这些周期过一天再提醒。 */
+export function snoozeRenewalCycles(cycleKeys: readonly string[], now = Date.now()) {
+  const preferences = readRenewalReminderPreferences();
+  const until = now + RENEWAL_SNOOZE_MS;
+  storeRenewalReminderPreferences({
+    ...preferences,
+    snoozedUntil: {
+      ...preferences.snoozedUntil,
+      ...Object.fromEntries(cycleKeys.map((key) => [key, until])),
+    },
+  });
+}
+
+/** 这些周期不再提醒；续费后到期日变了会重新提醒。 */
+export function dismissRenewalCycles(cycleKeys: readonly string[]) {
+  const preferences = readRenewalReminderPreferences();
+  storeRenewalReminderPreferences({
+    ...preferences,
+    dismissedCycles: [...new Set([...preferences.dismissedCycles, ...cycleKeys])],
+  });
 }

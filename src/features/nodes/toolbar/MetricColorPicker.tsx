@@ -41,7 +41,7 @@ const ICONS: Record<MetricColorKey, typeof Cpu> = {
   trafficDown: ArrowDown,
 };
 
-export function MetricColorPicker({ hidden = false }: { hidden?: boolean }) {
+export function MetricColorPicker() {
   const {
     monoMetrics,
     setMonoMetrics,
@@ -69,14 +69,9 @@ export function MetricColorPicker({ hidden = false }: { hidden?: boolean }) {
   const hasAny = monoMetrics || Object.keys(colors).length > 0 || darkDepth !== DEFAULT_DARK_DEPTH;
 
   return (
-    <div
-      className="metric-color-picker"
-      role="group"
-      aria-label="卡片配色"
-      hidden={hidden}
-    >
+    <div className="metric-color-picker">
       <div className="metric-color-picker-head">
-        <span>配色自定义</span>
+        <span>指标颜色</span>
         <button
           type="button"
           className="metric-color-reset-all"
@@ -89,11 +84,18 @@ export function MetricColorPicker({ hidden = false }: { hidden?: boolean }) {
           全部重置
         </button>
       </div>
-      <div className="dark-depth-presets" role="group" aria-label="指标配色预设">
+      <div className="dark-depth-presets is-pair" role="group" aria-label="指标配色预设">
         {["彩色", "单色"].map((label, index) => (
-          <button type="button" key={label} className="dark-depth-preset"
-            data-active={monoMetrics === (index === 1)} aria-pressed={monoMetrics === (index === 1)}
-            onClick={() => setMonoMetrics(index === 1)}>{label}</button>
+          <button
+            type="button"
+            key={label}
+            className="dark-depth-preset"
+            data-active={monoMetrics === (index === 1)}
+            aria-pressed={monoMetrics === (index === 1)}
+            onClick={() => setMonoMetrics(index === 1)}
+          >
+            {label}
+          </button>
         ))}
       </div>
       {saveError && <div className="metric-color-error">保存失败（请确认已登录管理员）</div>}
@@ -148,14 +150,6 @@ export function MetricColorPicker({ hidden = false }: { hidden?: boolean }) {
                 <div className="metric-color-row" key={key}>
                   <Icon size={14} className="metric-color-icon" />
                   <span className="metric-color-name">{label}</span>
-                  <label className="metric-color-swatch" style={{ background: valueOf(key) }}>
-                    <input
-                      type="color"
-                      value={valueOf(key)}
-                      onChange={(event) => setColor(key, event.target.value)}
-                      aria-label={`${label} 颜色`}
-                    />
-                  </label>
                   <button
                     type="button"
                     className="metric-color-reset"
@@ -169,6 +163,14 @@ export function MetricColorPicker({ hidden = false }: { hidden?: boolean }) {
                   >
                     <RotateCcw size={13} />
                   </button>
+                  <label className="metric-color-swatch" style={{ background: valueOf(key) }}>
+                    <input
+                      type="color"
+                      value={valueOf(key)}
+                      onChange={(event) => setColor(key, event.target.value)}
+                      aria-label={`${label} 颜色`}
+                    />
+                  </label>
                 </div>
               );
             })}

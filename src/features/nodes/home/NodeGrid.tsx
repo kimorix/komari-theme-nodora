@@ -13,7 +13,6 @@ import { countHealth } from "@/features/nodes/model/nodeHealth";
 import { HomeHeader } from "@/features/nodes/toolbar/HomeHeader";
 import { useHomepagePingOverview } from "@/features/ping/usePingOverview";
 import { HomeAlerts } from "@/features/reminders/HomeAlerts";
-import { RenewalReminder } from "@/features/reminders/RenewalReminder";
 import type { RenewalReminderSource } from "@/features/reminders/renewalModel";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import {
@@ -150,14 +149,7 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
           />
         }
         highlights={!compactToolbar && topNodes("header")}
-      >
-        {costs.showAssets && (
-          <div className="hd-menu-line">
-            资产与续费
-            <RenewalReminder nodes={renewalNodes} />
-          </div>
-        )}
-      </HomeHeader>
+      />
       {showOverview && hasNodes && (
         <HomeOverviewCards
           overview={nodes.overview}
