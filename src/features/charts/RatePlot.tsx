@@ -5,6 +5,7 @@ import { formatByteRateLabel, formatClockTime } from "@/utils/format";
 import { useLinkedIndex } from "./linkedRates";
 import { usePlotTrace, type PlotCoordinate } from "./usePlotTrace";
 import { nearestPointIndex } from "./plotCursor";
+import { useResetOnHide } from "@/hooks/useResetOnHide";
 import { HOUR_MS } from "@/utils/time";
 import type { TodayTrafficSample } from "@/features/traffic/model/trafficStats";
 import "@/features/charts/styles/rate-plot.css";
@@ -35,6 +36,7 @@ function pointText(point: TodayTrafficSample, timed: boolean) {
 function usePlotCursor() {
   const ref = React.useRef<HTMLDivElement>(null);
   const [at, setAt] = React.useState<number | null>(null);
+  useResetOnHide(React.useCallback(() => setAt(null), []));
   const active = at != null;
   React.useEffect(() => {
     if (!active) {

@@ -13,6 +13,7 @@ import {
   Sun,
   TriangleAlert,
 } from "lucide-react";
+import { useResetOnHide } from "@/hooks/useResetOnHide";
 import { useDisclosure } from "@/features/nodes/hooks/useDisclosure";
 import { useShowHiddenNodes } from "@/features/nodes/hooks/useShowHiddenNodes";
 import { useHiddenNodeUuids } from "@/features/nodes/hooks/useVisibleNodes";
@@ -131,6 +132,7 @@ function MoreMenu() {
   const { showHidden, toggleShowHidden } = useShowHiddenNodes();
   const [palette, setPalette] = React.useState(false);
   const menu = useDisclosure();
+  useResetOnHide(React.useCallback(() => setPalette(false), []));
   const loggedIn = !!me?.logged_in;
   const adminHref = shouldShowAdminEntry(settings, loggedIn) ? admin : null;
 

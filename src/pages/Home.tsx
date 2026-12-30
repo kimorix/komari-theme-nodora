@@ -16,11 +16,17 @@ const ThemeManage = React.lazy(() =>
   import("@/pages/ThemeManage").then((module) => ({ default: module.ThemeManage })),
 );
 
-function HomeDashboard() {
+interface HomeDashboardProps {
+  /** 离开过又回来：入场动画不再重播。 */
+  revisited: boolean;
+}
+
+/** 首页本体，由外壳保活（见 HomeKeepAlive），不在路由里直接渲染。 */
+export function HomeDashboard({ revisited }: HomeDashboardProps) {
   const themeSettings = useThemeSettings();
   const profileRequested = useHomeIpProfileRequested();
   return (
-    <div className="home-dashboard relative pb-2">
+    <div className="home-dashboard relative pb-2" data-revisited={revisited || undefined}>
       <NodeGrid preloadAssets={preloadAssetsPage} />
       <UndoToastHost />
       {themeSettings.isReady && themeSettings.showIpProfile && profileRequested ? (
@@ -32,6 +38,7 @@ function HomeDashboard() {
   );
 }
 
+/** 首页路由：主题设置在这里渲染；首页本体由外壳保活，这里留空。 */
 export function Home() {
   const [searchParams] = useSearchParams();
   const {
@@ -98,5 +105,5 @@ export function Home() {
     return <Navigate to="/" replace />;
   }
 
-  return <HomeDashboard />;
+  return null;
 }

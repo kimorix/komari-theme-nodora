@@ -8,6 +8,7 @@ import type {
 import { createPortal } from "react-dom";
 import { Link } from "react-router";
 import { clsx } from "clsx";
+import { useResetOnHide } from "@/hooks/useResetOnHide";
 import { computePopoverPosition } from "@/utils/popoverPosition";
 import { useFineHover } from "@/hooks/useMediaQuery";
 import {
@@ -98,7 +99,7 @@ export const UptimeBadge = React.memo(function UptimeBadge({
     }
   }, [clearTimer, pinned]);
 
-  React.useEffect(() => clearTimer, [clearTimer]);
+  useResetOnHide(close);
 
   React.useLayoutEffect(() => {
     if (!open) {

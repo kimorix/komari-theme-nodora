@@ -7,6 +7,7 @@ import {
   type HomeAlertKind,
   type HomeAlertNode,
 } from "./homeAlertsModel";
+import { useResetOnHide } from "@/hooks/useResetOnHide";
 import { HOUR_MS } from "@/utils/time";
 import {
   RENEWAL_REMINDER_CHANGE_EVENT,
@@ -75,6 +76,7 @@ export function HomeAlerts({
   renewalNodes: RenewalReminderSource[];
 }) {
   const [open, setOpen] = React.useState(false);
+  useResetOnHide(React.useCallback(() => setOpen(false), []));
   const [clock, setClock] = React.useState(() => Date.now());
   const [preferences, setPreferences] = React.useState(readRenewalReminderPreferences);
   const rootRef = React.useRef<HTMLDivElement | null>(null);

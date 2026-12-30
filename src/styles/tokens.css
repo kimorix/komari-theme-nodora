@@ -377,7 +377,7 @@
 
 /* 手机工具行吸顶，底色是画布色。关掉总览后它紧挨页头，会在淡光上露出一块，这时不画淡光。 */
 @media (max-width: 720px) {
-  :root[data-appearance="light"]:has(.tb):not(:has(.ov)) {
+  :root[data-appearance="light"]:has(.home-keep:not([hidden]) .tb):not(:has(.ov)) {
     --canvas-glow: none;
   }
 }
