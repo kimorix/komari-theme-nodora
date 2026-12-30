@@ -52,7 +52,7 @@ Calm light / dark UI · multi-view node overview · traffic and uptime insights 
 
 ### Look and feel
 
-- **Appearance** defaults to dark mode and remembers your choice. Switch to light mode in the header. Administrators can customise metric colours and adjust the dark background shade.
+- **Appearance** defaults to dark mode and remembers your choice in each browser. Switch to light mode in the header.
 - **Mobile controls**: switch between large, compact, mini and list views right above the nodes. Tap the current view again to pick a card style (classic, clean or data) and apply it to every view if you like. When groups are shown, both choices sit behind a single icon. Region and sorting live in the “筛选与排序” (Filters and sorting) drawer.
 - **Data updates** use batched requests and caching. Polling pauses while the page is hidden.
 
@@ -114,7 +114,7 @@ To upgrade, upload the new ZIP over the old one. Theme settings are kept.
 
 ## Theme settings
 
-Sign in as an administrator and open "主题设置" (Theme settings) from the top-right menu on the home page. Metric colours and dark background depth are under "卡片配色" (Card colours) in the same menu.
+Sign in as an administrator and open "主题设置" (Theme settings) from the top-right menu on the home page.
 
 | Section | What it covers |
 | --- | --- |
