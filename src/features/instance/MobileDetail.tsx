@@ -159,7 +159,7 @@ function BillRows({ model, today }: { model: ReadyCardModel; today: string | nul
   const showPrice = themeSettings.isReady && canViewCosts(themeSettings, me?.logged_in === true);
   const rows = [
     ["今日用量", today],
-    ["昨日用量", usage && `${usage.incomplete ? "≥ " : ""}${usage.label}`],
+    ["昨日用量", usage?.text],
     ["续费", [showPrice ? model.renewalPrice : null, expireText(model.expire)].filter(Boolean).join("，")],
     ["流量重置", model.trafficReset?.label],
     ["备注", model.subtitle],

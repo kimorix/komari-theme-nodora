@@ -1,0 +1,32 @@
+/* 迷你卡的两列小账本：名称靠左、读数靠右，与上面的资源两列对齐。 */
+.mini-pairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+  row-gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+  white-space: nowrap;
+}
+.mini-pairs:empty {
+  display: none;
+}
+.mini-pairs > span {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.mini-pairs .sc-num:not(.is-stale, .is-muted, [style]) {
+  color: var(--text-primary);
+}
+.mini-pairs .sc-num {
+  font-size: 12.5px;
+}
+.mini-pairs .sc-num small {
+  margin-left: 2px;
+  font-size: 10.5px;
+}

@@ -7,20 +7,21 @@ import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
 import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
 import { usageInkTone } from "@/features/nodes/model/metricTone";
 import { NodeTodayTrafficPopover } from "@/features/traffic/NodeTodayTrafficPopover";
-import { formatCompactBytes, type ByteRateDisplay } from "@/utils/format";
+import { formatBytes } from "@/utils/format";
+import { NumUnit } from "./cleanShared";
+import { ConnectionPairs, DayPairs, Pair } from "./MiniPairs";
 import { joinTagTitle } from "./nodeCardShared";
 import {
   LossText,
+  Ms,
   NameLink,
   pingRowsOf,
   Tube,
   useStyledCard,
-  type PingRow,
   type StyledCardProps,
 } from "./shared";
 import {
-  Count,
-  LatencyDot,
+  Rate,
   resourcesOf,
   ResourceValue,
   summaryLoss,
@@ -34,11 +35,6 @@ function railColor({ node, isOffline }: ReadyCardModel): string {
   }
   const hot = usageInkTone(node.cpuPct) === "crit" || usageInkTone(node.ramPct) === "crit";
   return hot ? "var(--status-warning)" : "var(--status-success)";
-}
-
-/** 迷你卡一行放不下“/s”，速率只写数字与单位。 */
-function miniRate({ value, unit }: ByteRateDisplay, stale: boolean): string {
-  return stale ? "—" : `${value}${unit.replace("/s", "")}`;
 }
 
 /**
@@ -95,53 +91,32 @@ export const MiniCardData = React.memo(function MiniCardData({
           </div>
         ))}
       </div>
-      <div className="sm-ln">
-        <span>
-          <span className="cc-up" aria-hidden>
-            ↑
-          </span>
-          <b className="sc-num">{miniRate(model.upRate, isOffline)}</b>
-        </span>
-        <span>
-          <span className="cc-dn" aria-hidden>
-            ↓
-          </span>
-          <b className="sc-num">{miniRate(model.downRate, isOffline)}</b>
-        </span>
-        <span className="sm-sp" />
-        {rows[0] && <MiniLatency row={rows[0]} stale={isOffline} />}
+      <div className="mini-pairs">
+        <Pair label={<span className="cc-up" aria-label="上行">↑</span>}>
+          <Rate rate={model.upRate} stale={isOffline} />
+        </Pair>
+        <Pair label={<span className="cc-dn" aria-label="下行">↓</span>}>
+          <Rate rate={model.downRate} stale={isOffline} />
+        </Pair>
+        <Pair label="出站" title="出站累计">
+          <NumUnit text={formatBytes(node.trafficUp)} />
+        </Pair>
+        <Pair label="入站" title="入站累计">
+          <NumUnit text={formatBytes(node.trafficDown)} />
+        </Pair>
+        {showTodayTraffic && <DayPairs uuid={uuid} />}
+        {showConnections && <ConnectionPairs model={model} />}
       </div>
-      <div className="sm-ln is-sub">
-        <span>
-          出 {formatCompactBytes(node.trafficUp)} · 入 {formatCompactBytes(node.trafficDown)}
-        </span>
-        <span className="sm-sp" />
-        {rows.length > 0 && (
-          <span>
-            丢包 <LossText loss={summaryLoss(rows, isOffline)} />
-          </span>
-        )}
-      </div>
-      {/* 连接数开关打开时单独一行，不挤掉丢包（巡检时丢包比连接数更要紧）。 */}
-      {showConnections && (
-        <div className="sm-ln is-sub">
-          <span>
-            连接 TCP <Count value={node.connectionsTcp} stale={isOffline} />
-            {" · "}UDP <Count value={node.connectionsUdp} stale={isOffline} />
-          </span>
+      {rows[0] && (
+        <div className="mini-pairs">
+          <Pair label="延迟" title={rows[0].label}>
+            <Ms value={rows[0].latency} stale={isOffline} />
+          </Pair>
+          <Pair label="丢包">
+            <LossText loss={summaryLoss(rows, isOffline)} />
+          </Pair>
         </div>
       )}
     </article>
   );
 });
-
-function MiniLatency({ row, stale }: { row: PingRow; stale: boolean }) {
-  const known = !stale && row.latency != null;
-  return (
-    <span title={row.label}>
-      <LatencyDot latency={row.latency} stale={stale} />
-      <b className="sc-num">{known ? Math.round(row.latency ?? 0) : "—"}</b>
-      {known && "ms"}
-    </span>
-  );
-}

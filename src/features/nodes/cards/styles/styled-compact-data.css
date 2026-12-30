@@ -96,18 +96,23 @@
   color: var(--ink-warn);
 }
 
+/* 上行 | 下行 | 连接：三列等宽，读数和它下面的累计竖向对齐。 */
 .cd-flow {
-  display: flex;
-  align-items: baseline;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: 12px;
-  min-width: 0;
-  font-size: 12px;
 }
 
 .cd-rate {
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
   align-items: baseline;
-  gap: 3px;
+  row-gap: 2px;
+  column-gap: 5px;
+  min-width: 0;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -115,33 +120,28 @@
   font-size: 14.5px;
 }
 
-.cd-flow-r {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 1px;
-  min-width: 0;
+.cd-rate > small {
+  grid-column: 2;
+  overflow: hidden;
   color: var(--text-tertiary);
   font-size: 11.5px;
-  text-align: right;
-}
-
-.cd-flow-r > span {
-  max-width: 100%;
-  overflow: hidden;
+  font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.cd-flow-r b {
-  color: var(--text-secondary);
-  font-family: var(--font-numeric);
-  font-weight: 600;
+.cd-rate.is-conn {
+  padding-left: 12px;
+  border-left: 1px solid var(--hairline);
 }
 
-.cd-flow-r .is-stale b {
-  color: var(--stale-fg, var(--text-tertiary));
+.cd-rate.is-conn > span {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+}
+
+.cd-rate.is-conn .sc-num {
+  font-size: 13px;
+  text-align: right;
 }
 
 .cd-three {
@@ -185,45 +185,6 @@
   color: var(--text-tertiary);
   font-size: 11.5px;
   white-space: nowrap;
-}
-
-.cd-q {
-  display: grid;
-  grid-template-columns: auto minmax(40px, 1fr) auto;
-  align-items: center;
-  row-gap: 3px;
-  column-gap: 8px;
-  font-size: 12px;
-}
-
-.cd-q-today,
-.cd-q-used {
-  color: var(--text-tertiary);
-  white-space: nowrap;
-}
-
-.cd-q-today b,
-.cd-q-used b {
-  color: var(--text-primary);
-  font-family: var(--font-numeric);
-  font-weight: 600;
-}
-
-.cd-q-used {
-  text-align: right;
-}
-
-.cd-q-sub {
-  grid-column: 2 / -1;
-  overflow: hidden;
-  color: var(--text-tertiary);
-  font-size: 11px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cd-q-sub .is-warn {
-  color: var(--ink-warn);
 }
 
 .cd-ft {
@@ -281,10 +242,5 @@
 
   .cd-cell {
     padding: 0 6px;
-  }
-
-  .cd-flow {
-    flex-wrap: wrap;
-    row-gap: 2px;
   }
 }

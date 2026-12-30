@@ -57,7 +57,6 @@
 
 .sc-compact .cc-k,
 .sc-compact .cc-ln > span:first-child,
-.sc-compact .cc-q-h,
 .sc-compact .cc-ping {
   color: var(--text-secondary);
   font-size: var(--scl-label);
@@ -65,9 +64,7 @@
 }
 
 .sc-compact .cc-k small,
-.sc-compact .cc-cap,
-.sc-compact .cc-conn,
-.sc-compact .cc-q-h.is-sub {
+.sc-compact .cc-cap {
   color: var(--text-tertiary);
   font-size: var(--scl-sub);
   font-weight: 400;
@@ -97,28 +94,19 @@
   color: var(--ink-traffic-down);
 }
 
-.cc-kv {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.cc-sep {
-  margin: 0 5px;
-  color: var(--text-tertiary);
-}
-
-.sc-compact .cc-q-h.is-sub {
-  color: var(--text-tertiary);
+/* 最窄的手机：省掉行首的“三网”，末尾的统计按钮才不会被挤出卡外。 */
+@container sc-compact (max-width: 310px) {
+  .cc-ping > .cc-k:first-child {
+    display: none;
+  }
 }
 
 /* 窄卡（手机 390、桌面窄列）：三格并排时每格只剩约 100px，“$39.99/年”“355 天”会被裁。
-   改成三行小账本：左列格名，右侧两对“键 值”各占一半，值右对齐；不加宽、不缩字。 */
-@container sc-compact (max-width: 420px) {
-  .sc-compact .cc-tiles,
-  .sc-compact .cc-tiles.no-total,
-  .sc-compact .cc-tiles.no-billing {
-    grid-template-columns: 1fr;
+   改成逐行小账本：左列格名，右侧两对“键 值”各占一半，值右对齐；不加宽、不缩字。 */
+@container sc-compact (max-width: 520px) {
+  .sc-compact .cc-tiles {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
   }
 
   .sc-compact .cc-tile {
@@ -287,7 +275,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: 20px;
-  row-gap: 8px;
+  row-gap: 3px;
 }
 
 .lc-net-c {
@@ -307,68 +295,21 @@
 .lc-tot {
   display: flex;
   grid-column: 1 / -1;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
   color: var(--text-tertiary);
   font-size: var(--scl-sub);
 }
 
+.lc-net > .lc-tot {
+  grid-column: auto;
+}
+
 .lc-large .lc-tot .sc-num {
   color: var(--text-secondary);
   font-size: var(--scl-label);
   font-weight: 500;
-}
-
-.lc-conn {
-  display: flex;
-  grid-column: 1 / -1;
-  gap: 14px;
-  color: var(--text-tertiary);
-  font-size: var(--scl-sub);
-}
-
-.lc-large .lc-conn .sc-num {
-  color: var(--text-secondary);
-  font-size: var(--scl-label);
-  font-weight: 500;
-}
-
-.lc-quota-h {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 2px 10px;
-  margin-bottom: 6px;
-  color: var(--text-secondary);
-  font-size: var(--scl-label);
-}
-
-.lc-quota-l,
-.lc-quota-r {
-  white-space: nowrap;
-}
-
-.lc-quota-r {
-  margin-left: auto;
-  color: var(--text-tertiary);
-  font-family: var(--font-numeric);
-  font-size: var(--scl-sub);
-  font-variant-numeric: tabular-nums;
-}
-
-.lc-used {
-  color: var(--text-secondary);
-  font-weight: 600;
-}
-
-.lc-quota-r .is-warn {
-  color: var(--ink-warn);
-}
-
-.lc-sep {
-  margin: 0 5px;
-  color: var(--text-tertiary);
 }
 
 .lc-ping {
@@ -445,7 +386,7 @@
   }
 
   .lc-net-c {
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
   .lc-ping {

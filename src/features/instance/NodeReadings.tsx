@@ -114,11 +114,10 @@ export function UsageMeter({
             )}
             {yesterday && (
               <>
-                <span title={yesterday.incomplete ? "昨日采样不足一整天，实际用量可能更高" : "昨日全天用量"}>
+                <span title={yesterday.hint}>
                   昨日{" "}
                   <b>
-                    {yesterday.incomplete && "≥ "}
-                    {yesterday.label}
+                    {yesterday.text}
                   </b>
                 </span>
                 <span className="lp-sep" aria-hidden>

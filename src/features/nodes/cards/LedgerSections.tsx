@@ -1,4 +1,4 @@
-// 数据风格的“账本”分区：标签 | 条 / 折线 | 读数 | 明细。大卡与分栏摘要共用同一套行。
+// 数据风格的“账本”分区：标签 | 条 / 折线 | 读数 | 明细。只有分栏摘要在用。
 import type { ReactNode } from "react";
 import { clsx } from "clsx";
 import { isResetSoon } from "@/features/nodes/model/styledViews";
@@ -34,7 +34,6 @@ interface LedgerRowProps {
   gauge?: ReactNode;
   value: ReactNode;
   valueTitle?: string;
-  valueClassName?: string;
   detail: ReactNode;
   detailTitle?: string;
 }
@@ -49,7 +48,6 @@ export function LedgerRow({
   gauge,
   value,
   valueTitle,
-  valueClassName,
   detail,
   detailTitle,
 }: LedgerRowProps) {
@@ -59,7 +57,7 @@ export function LedgerRow({
         {label}
       </span>
       {gauge ?? <span className="sd-g-none" aria-hidden />}
-      <span className={clsx("sd-v", valueClassName)} title={valueTitle}>
+      <span className="sd-v" title={valueTitle}>
         {value}
       </span>
       <span className="sd-d" title={detailTitle}>
@@ -165,7 +163,6 @@ export function NetworkLedger({ model, rowsClassName, trend, showConnections }: 
 }
 
 interface QuotaLedgerProps extends LedgerSectionProps {
-  valueClassName?: string;
   /** 接在“/ 上限”后面的补充，例如剩余量。 */
   detailExtra?: ReactNode;
   /** 本期之后的行。 */
@@ -175,7 +172,6 @@ interface QuotaLedgerProps extends LedgerSectionProps {
 export function QuotaLedger({
   model,
   rowsClassName,
-  valueClassName,
   detailExtra,
   children,
 }: QuotaLedgerProps) {
@@ -198,7 +194,6 @@ export function QuotaLedger({
             </b>
           }
           valueTitle={traffic.detail}
-          valueClassName={valueClassName}
           detail={
             <>
               / {limit}

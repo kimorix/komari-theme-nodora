@@ -6,17 +6,19 @@ import { CarrierRouteBadge } from "@/features/nodes/badges/CarrierRouteBadge";
 import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
 import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
 import { UptimeBadge } from "@/features/nodes/badges/UptimeBadge";
-import { isResetSoon, latencyCell } from "@/features/nodes/model/styledViews";
+import { latencyCell } from "@/features/nodes/model/styledViews";
 import { NodeTodayTrafficPopover } from "@/features/traffic/NodeTodayTrafficPopover";
+import { useNodeYesterdayTraffic } from "@/features/traffic/hooks/useYesterdayTrafficStats";
+import { yesterdayUsage } from "@/features/traffic/model/yesterdayUsage";
 import { formatBytes } from "@/utils/format";
 import { expireBadgeLabel } from "./nodeCardShared";
+import { QuotaBlock } from "./QuotaBlock";
 import {
   Bar,
   carrierShort,
   LossText,
   NameLink,
   pingRowsOf,
-  QuotaBar,
   StatusDot,
   TagChips,
   useStyledCard,
@@ -25,8 +27,8 @@ import {
 } from "./shared";
 import {
   compactSwitches,
+  Count,
   LatencyDot,
-  quotaParts,
   Rate,
   resourcesOf,
   ResourceValue,
@@ -49,6 +51,7 @@ export const CompactCardData = React.memo(function CompactCardData({
 }: StyledCardProps) {
   const { themeSettings, model, offline, uptime, cardRef, todayLabel, showConnections } =
     useStyledCard(uuid);
+  const yesterdayStat = useNodeYesterdayTraffic(uuid, showTodayTraffic);
   if (!model.node) {
     return <div className="sc-card cd-compact is-loading" style={{ minHeight: 300 }} aria-busy />;
   }
@@ -84,7 +87,12 @@ export const CompactCardData = React.memo(function CompactCardData({
       </div>
       <Flow model={model} showTotal={switches.showTotal} showConnections={showConnections} />
       <PingCells rows={pingRowsOf(model)} stale={isOffline} />
-      <Quota model={model} showTotal={switches.showTotal} todayLabel={todayLabel} />
+      <QuotaBlock
+        model={model}
+        todayLabel={todayLabel}
+        yesterday={showTodayTraffic ? yesterdayUsage(yesterdayStat) : null}
+        showTotal={switches.showTotal}
+      />
       <Footer
         model={model}
         switches={switches}
@@ -117,6 +125,7 @@ interface FlowProps {
   showConnections: boolean;
 }
 
+/** 上行、下行、连接三列：上面是当前读数，下面是同一项的累计或 UDP。 */
 function Flow({ model, showTotal, showConnections }: FlowProps) {
   const { node, isOffline } = model;
   return (
@@ -126,26 +135,23 @@ function Flow({ model, showTotal, showConnections }: FlowProps) {
           ↑
         </span>
         <Rate rate={model.upRate} stale={isOffline} />
+        {showTotal && <small>出 {formatBytes(node.trafficUp)}</small>}
       </span>
       <span className="cd-rate">
         <span className="cc-dn" aria-label="下行">
           ↓
         </span>
         <Rate rate={model.downRate} stale={isOffline} />
+        {showTotal && <small>入 {formatBytes(node.trafficDown)}</small>}
       </span>
-      <span className="cd-flow-r">
-        {showTotal && (
-          <span>
-            出 <b>{formatBytes(node.trafficUp)}</b> · 入 <b>{formatBytes(node.trafficDown)}</b>
-          </span>
-        )}
-        {showConnections && (
-          <span className={clsx(isOffline && "is-stale")}>
-            TCP <b>{node.connectionsTcp.toLocaleString()}</b> · UDP{" "}
-            <b>{node.connectionsUdp.toLocaleString()}</b>
-          </span>
-        )}
-      </span>
+      {showConnections && (
+        <span className="cd-rate is-conn">
+          <span>TCP</span>
+          <Count value={node.connectionsTcp} stale={isOffline} />
+          <span>UDP</span>
+          <Count value={node.connectionsUdp} stale={isOffline} />
+        </span>
+      )}
     </div>
   );
 }
@@ -170,37 +176,6 @@ function PingCells({ rows, stale }: { rows: readonly PingRow[]; stale: boolean }
       })}
       <span className="cd-loss">
         丢 <LossText loss={summaryLoss(rows, stale)} />
-      </span>
-    </div>
-  );
-}
-
-interface QuotaProps {
-  model: ReadyCardModel;
-  showTotal: boolean;
-  todayLabel: string | null;
-}
-
-function Quota({ model, showTotal, todayLabel }: QuotaProps) {
-  const { traffic, trafficReset } = model;
-  const { used, limit, usedStyle } = quotaParts(traffic);
-  return (
-    <div className="cd-q">
-      <span className="cd-q-today">
-        今日 <b>{todayLabel ?? "—"}</b>
-      </span>
-      <QuotaBar fraction={traffic.fraction} stale={model.isOffline} />
-      <span className="cd-q-used">
-        <b style={usedStyle}>{used}</b> / {limit}
-      </span>
-      <span className="cd-q-sub">
-        {/* 无上限同样写“剩余 ∞”（与有上限同一结构）。 */}
-        剩余 {traffic.remainingLabel}
-        {showTotal && <> · 累计 {model.cumulativeLabel}</>}
-        {" · "}
-        <span className={clsx(isResetSoon(trafficReset?.label) && "is-warn")}>
-          {trafficReset ? trafficReset.label : traffic.typeLabel}
-        </span>
       </span>
     </div>
   );

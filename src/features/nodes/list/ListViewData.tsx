@@ -26,7 +26,9 @@ import {
 import { inkVar, uptimeInkTone } from "@/features/nodes/model/metricTone";
 import { formatUptimePercent, type UptimeSummary } from "@/features/nodes/model/uptime";
 import { formatBytes, type ByteRateDisplay } from "@/utils/format";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { SCROLL_ANCHOR_ATTR } from "@/utils/scrollAnchor";
+import { PHONE_LIST_QUERY, PhoneList } from "./PhoneList";
 import { rowTrafficView } from "./rowTraffic";
 import { styledRowLabel } from "./styledRowLabel";
 import {
@@ -41,7 +43,12 @@ import {
  * 节点 | 资源 | 实时·累计 | 今日·本期额度 | 延迟 | 可用·在线·续费。
  * 整行是去详情页的链接（与经典列表一致），行内不再放按钮，避免嵌套可点元素。
  */
-export function ListViewData({ uuids, showCosts, hiddenUuids }: NodeListProps) {
+export function ListViewData(props: NodeListProps) {
+  const narrow = useMediaQuery(PHONE_LIST_QUERY);
+  return narrow ? <PhoneList {...props} /> : <WideList {...props} />;
+}
+
+function WideList({ uuids, showCosts, hiddenUuids }: NodeListProps) {
   const trafficOf = useListTraffic(uuids);
   return (
     <div className="sc-card ld-list">
@@ -153,7 +160,7 @@ function rateText({ value, unit }: ByteRateDisplay, stale: boolean): string {
 function QuotaCell({ model, daily }: { model: ReadyCardModel; daily: RowTraffic }) {
   const { traffic, trafficReset, isOffline } = model;
   const { used, limit } = quotaParts(traffic);
-  const { today, yesterday, compare } = rowTrafficView(daily);
+  const { today, yesterday, yesterdayReady, compare } = rowTrafficView(daily);
   return (
     <div className="ld-qt">
       <div className="ld-qh">
@@ -164,7 +171,7 @@ function QuotaCell({ model, daily }: { model: ReadyCardModel; daily: RowTraffic 
       </div>
       <QuotaBar fraction={traffic.fraction} stale={isOffline} />
       <div className="ld-qh is-sub">
-        <span>昨日 {yesterday.total}</span>
+        <span>{yesterdayReady && `昨日 ${yesterday.total}`}</span>
         <span>{trafficReset?.label ?? traffic.typeLabel}</span>
       </div>
     </div>

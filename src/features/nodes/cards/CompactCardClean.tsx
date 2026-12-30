@@ -7,8 +7,11 @@ import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
 import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
 import { UptimeBadge } from "@/features/nodes/badges/UptimeBadge";
 import { NodeTodayTrafficPopover } from "@/features/traffic/NodeTodayTrafficPopover";
+import { useNodeYesterdayTraffic } from "@/features/traffic/hooks/useYesterdayTrafficStats";
+import { yesterdayUsage } from "@/features/traffic/model/yesterdayUsage";
 import { formatBytes } from "@/utils/format";
 import { NumUnit } from "./cleanShared";
+import { QuotaBlock } from "./QuotaBlock";
 import { expireBadgeLabel } from "./nodeCardShared";
 import {
   Bar,
@@ -16,7 +19,6 @@ import {
   LossText,
   NameLink,
   pingRowsOf,
-  QuotaBar,
   TagChips,
   useStyledCard,
   type PingRow,
@@ -26,7 +28,6 @@ import {
   compactSwitches,
   Count,
   LatencyDot,
-  quotaParts,
   Rate,
   Reading,
   resourcesOf,
@@ -48,6 +49,7 @@ export const CompactCardClean = React.memo(function CompactCardClean({
 }: StyledCardProps) {
   const { themeSettings, model, offline, uptime, cardRef, todayLabel, showConnections } =
     useStyledCard(uuid);
+  const yesterdayStat = useNodeYesterdayTraffic(uuid, showTodayTraffic);
   if (!model.node) {
     return <div className="sc-card sc-compact is-loading" style={{ minHeight: 300 }} aria-busy />;
   }
@@ -66,6 +68,11 @@ export const CompactCardClean = React.memo(function CompactCardClean({
         <NameLink uuid={uuid} name={node.name} />
         {offline && <OfflineBadge display={offline} variant="compact" />}
         <span className="cc-hd-sp" />
+        {switches.showOnline && (
+          <span className="cc-online">
+            在线 <Reading {...model.uptime} />
+          </span>
+        )}
         {uptime && <UptimeBadge uuid={uuid} summary={uptime} density="compact" />}
       </header>
       <div className="cc-chips">
@@ -98,13 +105,12 @@ export const CompactCardClean = React.memo(function CompactCardClean({
       </div>
 
       <Tiles model={model} switches={switches} showConnections={showConnections} />
-      {showConnections && switches.showBilling && (
-        <div className="cc-conn">
-          连接 <Count value={node.connectionsTcp} stale={isOffline} prefix="TCP " /> ·{" "}
-          <Count value={node.connectionsUdp} stale={isOffline} prefix="UDP " />
-        </div>
-      )}
-      <Quota model={model} switches={switches} todayLabel={todayLabel} />
+      <QuotaBlock
+        model={model}
+        todayLabel={todayLabel}
+        yesterday={showTodayTraffic ? yesterdayUsage(yesterdayStat) : null}
+        showTotal={switches.showTotal}
+      />
 
       <div className="cc-ping">
         <PingSummary rows={pingRowsOf(model)} stale={isOffline} />
@@ -120,12 +126,12 @@ interface TilesProps {
   showConnections: boolean;
 }
 
-/** 速率、累计、续费三格；续费关掉时空出的格子给连接数。 */
+/** 速率、累计、续费、连接；关掉的格子不占位。 */
 function Tiles({ model, switches, showConnections }: TilesProps) {
   const { node, isOffline, upRate, downRate } = model;
   const { showTotal, showBilling } = switches;
   return (
-    <div className={clsx("cc-tiles", !showTotal && "no-total", !showBilling && "no-billing")}>
+    <div className="cc-tiles">
       <div className="cc-tile">
         <span className="cc-cap">实时速率</span>
         <span className="cc-ln">
@@ -170,7 +176,7 @@ function Tiles({ model, switches, showConnections }: TilesProps) {
           </span>
         </div>
       )}
-      {showConnections && !showBilling && (
+      {showConnections && (
         <div className="cc-tile">
           <span className="cc-cap">连接</span>
           <span className="cc-ln">
@@ -183,44 +189,6 @@ function Tiles({ model, switches, showConnections }: TilesProps) {
           </span>
         </div>
       )}
-    </div>
-  );
-}
-
-interface QuotaProps {
-  model: ReadyCardModel;
-  switches: CompactSwitches;
-  todayLabel: string | null;
-}
-
-function Quota({ model, switches, todayLabel }: QuotaProps) {
-  const { traffic, trafficReset } = model;
-  const { used, limit } = quotaParts(traffic);
-  return (
-    <div className="cc-q">
-      <div className="cc-q-h">
-        <span className="cc-kv">
-          今日 <NumUnit text={todayLabel ?? "—"} />
-          <span className="cc-sep">·</span>剩余 <NumUnit text={traffic.remainingLabel} />
-          {switches.showTotal && (
-            <>
-              <span className="cc-sep">·</span>累计 <NumUnit text={model.cumulativeLabel} />
-            </>
-          )}
-        </span>
-        {switches.showOnline && (
-          <span className="cc-kv">
-            在线 <Reading {...model.uptime} />
-          </span>
-        )}
-      </div>
-      <QuotaBar fraction={traffic.fraction} stale={model.isOffline} />
-      <div className="cc-q-h is-sub">
-        <span>
-          {`${used} / ${limit}`}
-          {trafficReset && <> · {trafficReset.label}</>}
-        </span>
-      </div>
     </div>
   );
 }
