@@ -102,6 +102,9 @@
   --accent-500: #00664f;
   /* 主按钮、报头、激活态的底色。 */
   --accent-strong: #00664f;
+  /* 抽屉里的整宽主按钮：底色与文字。 */
+  --cta: #2fd9b0;
+  --cta-ink: #06382d;
   /* 速率热力四档(现实可见区间):B/s 超低速绿 → KB/s 低速琥珀 → MB/s 高速橙 → GB/s 及以上 急速红。 */
   --speed-idle: #12a86b;
   --speed-low: #e09a00;
@@ -146,7 +149,8 @@
   --segment-thumb: #ffffff;
 
   /* 画布顶部的淡光：左薄荷、右天蓝，画在 <html> 上，随页面滚走。 */
-  --canvas-glow:
+  --canvas-glow: var(--glow-spots);
+  --glow-spots:
     radial-gradient(1100px 460px at 12% -80px, #c4f5e6 0%, transparent 70%),
     radial-gradient(1000px 420px at 88% -100px, #d3e6ff 0%, transparent 70%);
   /* 资源条底轨带一点自身颜色的比例；速率曲线下方填充的起始不透明度。 */
@@ -237,6 +241,8 @@
   --latency-critical: #fa777e;
   --accent-500: #6be4c9;
   --accent-strong: #0d7a66;
+  --cta: #0d7a66;
+  --cta-ink: #fff;
   --speed-idle: #57ab5a;
   --speed-low: #daaa3f;
   --speed-high: #e0823d;
@@ -359,6 +365,13 @@
   }
   & [data-tag="slate"] {
     --tag-fg: #475a6b;
+  }
+}
+
+/* 手机状态栏区域是平的画布色，淡光从顶边慢慢显出来，才不会在页头上方留一条分界线。 */
+@media (max-width: 720px) {
+  :root[data-appearance="light"] {
+    --canvas-glow: linear-gradient(var(--bg-0), transparent 120px), var(--glow-spots);
   }
 }
 

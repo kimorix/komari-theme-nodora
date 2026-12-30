@@ -76,10 +76,20 @@
   height: 48px;
   margin-top: 14px;
   border-radius: 14px;
-  background: var(--accent-strong);
-  color: #fff;
+  color: var(--cta-ink);
   font-size: 15px;
   font-weight: 600;
+  position: relative;
+  isolation: isolate;
+}
+/* 底色画在伪元素上：iOS Safari 会取贴底元素的背景色给工具栏上色，按钮自己不带底色就轮到面板。 */
+.sheet-done::before {
+  position: absolute;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--cta);
+  content: "";
+  inset: 0;
 }
 
 @keyframes sheet-up {

@@ -129,7 +129,6 @@
 }
 .lp-tracer {
   position: absolute;
-  inset: 10px;
   pointer-events: none;
   opacity: 0;
 }
