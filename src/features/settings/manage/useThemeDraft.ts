@@ -17,6 +17,8 @@ import {
   applyDraftToSettings,
   discardSupersededSuggestion,
   mergeThemeDraft,
+  retainDraftConflicts,
+  type DraftConflicts,
 } from "./settingsMerge";
 
 export type UpdateDraft = (updater: (draft: ThemeDraft) => ThemeDraft) => void;
@@ -25,6 +27,7 @@ interface DraftForm {
   /** 表单从哪份服务端设置改起；三方合并与“有没有改动”都以它为准。 */
   baseline: ThemeDraft;
   draft: ThemeDraft;
+  conflicts: DraftConflicts;
   seeded: boolean;
   /** 自动识别填入的三网任务，区别于站长自己选的。 */
   suggestedTaskIds: number[] | null;
@@ -32,7 +35,7 @@ interface DraftForm {
 
 function createInitialForm(): DraftForm {
   const draft = draftFromSettings(DEFAULT_THEME_SETTINGS);
-  return { baseline: draft, draft, seeded: false, suggestedTaskIds: null };
+  return { baseline: draft, draft, conflicts: new Map(), seeded: false, suggestedTaskIds: null };
 }
 
 function draftSignature(draft: ThemeDraft): string {
@@ -44,7 +47,7 @@ function draftSignature(draft: ThemeDraft): string {
 /** 服务端设置变了：没改过的项跟着更新，正在编辑的项保留。 */
 function rebaseForm(form: DraftForm, remote: ThemeDraft): DraftForm {
   if (!form.seeded) {
-    return { baseline: remote, draft: remote, seeded: true, suggestedTaskIds: null };
+    return { baseline: remote, draft: remote, conflicts: new Map(), seeded: true, suggestedTaskIds: null };
   }
   const draft = discardSupersededSuggestion(
     form.baseline,
@@ -55,7 +58,7 @@ function rebaseForm(form: DraftForm, remote: ThemeDraft): DraftForm {
   return {
     ...form,
     baseline: remote,
-    draft: mergeThemeDraft(form.baseline, draft, remote).draft,
+    ...mergeThemeDraft(form.baseline, draft, remote, form.conflicts),
   };
 }
 
@@ -82,7 +85,14 @@ export function useThemeDraft(config: PublicConfig | undefined) {
     editVersionRef.current += 1;
     setForm((prev) => {
       const next = updater(prev.draft);
-      return next === prev.draft ? prev : { ...prev, draft: next };
+      if (next === prev.draft) {
+        return prev;
+      }
+      return {
+        ...prev,
+        draft: next,
+        conflicts: retainDraftConflicts(prev.conflicts, prev.baseline, next),
+      };
     });
   }, []);
 
@@ -151,7 +161,7 @@ export function useThemeDraft(config: PublicConfig | undefined) {
     setMessage(null);
     try {
       const saved = await updateThemeSettings(config.theme, (latest) => {
-        const applied = applyDraftToSettings(latest, baseline, draft, suggestedTaskIds);
+        const applied = applyDraftToSettings(latest, baseline, draft, suggestedTaskIds, form.conflicts);
         conflictCount = applied.conflicts.length;
         return applied.settings;
       });
@@ -160,7 +170,7 @@ export function useThemeDraft(config: PublicConfig | undefined) {
       setForm((prev) => ({
         ...prev,
         baseline: savedDraft,
-        draft: mergeThemeDraft(draft, prev.draft, savedDraft).draft,
+        ...mergeThemeDraft(draft, prev.draft, savedDraft),
         suggestedTaskIds: null,
       }));
       await queryClient.invalidateQueries({ queryKey: PUBLIC_CONFIG_QUERY_KEY });
@@ -181,7 +191,12 @@ export function useThemeDraft(config: PublicConfig | undefined) {
   };
 
   const reset = () => {
-    setForm((prev) => ({ ...prev, draft: prev.baseline, suggestedTaskIds: null }));
+    setForm((prev) => ({
+      ...prev,
+      draft: prev.baseline,
+      conflicts: new Map(),
+      suggestedTaskIds: null,
+    }));
     setMessage(null);
     setError(null);
   };

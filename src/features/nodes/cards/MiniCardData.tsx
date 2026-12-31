@@ -1,4 +1,3 @@
-import "./styled-cards-entry";
 import * as React from "react";
 import type { CSSProperties } from "react";
 import { clsx } from "clsx";
@@ -11,13 +10,13 @@ import { formatBytes } from "@/utils/format";
 import { NumUnit } from "./cleanShared";
 import { ConnectionPairs, DayPairs, Pair } from "./MiniPairs";
 import { joinTagTitle } from "./nodeCardShared";
+import { useStyledCard } from "@/features/nodes/hooks/useStyledCard";
 import {
   LossText,
   Ms,
   NameLink,
   pingRowsOf,
   Tube,
-  useStyledCard,
   type StyledCardProps,
 } from "./shared";
 import {
@@ -27,6 +26,8 @@ import {
   summaryLoss,
   type ReadyCardModel,
 } from "./styledReadings";
+import "@/features/nodes/cards/styles/styled-ip-badges.css";
+import "@/features/nodes/cards/styles/styled-mini-data.css";
 
 /** 左侧状态条：离线红、CPU 或内存到严重档琥珀、其余绿。 */
 function railColor({ node, isOffline }: ReadyCardModel): string {
@@ -48,7 +49,6 @@ export const MiniCardData = React.memo(function MiniCardData({
 }: StyledCardProps) {
   const { model, offline, cardRef, showConnections } = useStyledCard(uuid, {
     includeMultiPing: false,
-    todayTraffic: false,
   });
   if (!model.node) {
     return <div className="sc-card sm-mini is-loading" style={{ minHeight: 190 }} aria-busy />;
@@ -99,10 +99,10 @@ export const MiniCardData = React.memo(function MiniCardData({
           <Rate rate={model.downRate} stale={isOffline} />
         </Pair>
         <Pair label="出站" title="出站累计">
-          <NumUnit text={formatBytes(node.trafficUp)} />
+          <NumUnit text={formatBytes(node.cumulative.up)} />
         </Pair>
         <Pair label="入站" title="入站累计">
-          <NumUnit text={formatBytes(node.trafficDown)} />
+          <NumUnit text={formatBytes(node.cumulative.down)} />
         </Pair>
         {showTodayTraffic && <DayPairs uuid={uuid} />}
         {showConnections && <ConnectionPairs model={model} />}

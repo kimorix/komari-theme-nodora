@@ -1,8 +1,5 @@
 import type { ReactNode } from "react";
-import { useNodeTodayTraffic } from "@/features/traffic/hooks/useTodayTrafficStats";
-import { useNodeYesterdayTraffic } from "@/features/traffic/hooks/useYesterdayTrafficStats";
-import { yesterdayUsage } from "@/features/traffic/model/yesterdayUsage";
-import { formatBytes } from "@/utils/format";
+import { useDailyUsage } from "@/features/nodes/hooks/useDailyUsage";
 import { NumUnit } from "./cleanShared";
 import { Count, type ReadyCardModel } from "./styledReadings";
 import "@/features/nodes/cards/styles/mini-pairs.css";
@@ -25,13 +22,13 @@ export function Pair({ label, title, children }: PairProps) {
 
 /** 今日与昨日用量；没有采样的那项不显示。 */
 export function DayPairs({ uuid }: { uuid: string }) {
-  const { stat } = useNodeTodayTraffic(uuid, true);
-  const yesterday = yesterdayUsage(useNodeYesterdayTraffic(uuid, true));
+  const daily = useDailyUsage(uuid, true);
+  const yesterday = daily?.yesterday;
   return (
     <>
-      {stat?.hasSamples && (
+      {daily?.todayLabel && (
         <Pair label="今日">
-          <NumUnit text={formatBytes(stat.trafficUp + stat.trafficDown)} />
+          <NumUnit text={daily.todayLabel} />
         </Pair>
       )}
       {yesterday && (

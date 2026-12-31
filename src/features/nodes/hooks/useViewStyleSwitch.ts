@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useViewMode, DESKTOP_VIEW_MODES, MOBILE_VIEW_MODES } from "./useViewMode";
+import { useViewMode } from "./useViewMode";
 import {
   readVisitorCardStyleMap,
   useCardStyle,
@@ -11,14 +11,11 @@ import { morphNodeView } from "@/features/nodes/home/homeMotion";
 import { captureScrollAnchor } from "@/utils/scrollAnchor";
 import {
   CARD_STYLE_LABELS,
-  CARD_STYLE_VIEW_LABELS,
-  isCardStyleView,
   joinViewLabels,
   type CardStyle,
   type CardStyleMap,
-  type CardStyleView,
 } from "@/features/nodes/model/cardStyle";
-import type { NodeViewMode } from "@/features/settings/themeSettings";
+import { DESKTOP_VIEW_MODES, MOBILE_VIEW_MODES, NODE_VIEWS, type NodeViewMode } from "@/types/nodeView";
 
 // 撤销提示的存活时间内连续操作（键盘一路按方向键）合并成一串：只提示最后一次，
 // 撤销回到这一串开始之前。与 UndoToast 的 4 秒一致。
@@ -41,20 +38,16 @@ function takeBurstSnapshot(current: Snapshot): Snapshot {
   return burst.snapshot;
 }
 
-export function cardStyleViewOf(mode: NodeViewMode): CardStyleView | null {
-  return isCardStyleView(mode) ? mode : null;
-}
-
 export interface ViewStyleSwitch {
   device: "desktop" | "mobile";
   mode: NodeViewMode;
-  /** 当前设备可选的视图（手机没有列表和分栏）。 */
+  /** 当前设备可选的视图（手机没有分栏）。 */
   views: readonly NodeViewMode[];
   cardStyle: CardStyleController;
   selectView: (next: NodeViewMode) => void;
-  selectStyle: (view: CardStyleView, style: CardStyle) => void;
+  selectStyle: (view: NodeViewMode, style: CardStyle) => void;
   applyToAll: (style: CardStyle) => void;
-  resetView: (view: CardStyleView) => void;
+  resetView: (view: NodeViewMode) => void;
   resetAll: () => void;
 }
 
@@ -66,10 +59,6 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
   const { device, mode, setMode } = useViewMode();
   const cardStyle = useCardStyle();
   const views = device === "mobile" ? MOBILE_VIEW_MODES : DESKTOP_VIEW_MODES;
-  const styleViews = React.useMemo(
-    () => views.map(cardStyleViewOf).filter((v): v is CardStyleView => v != null),
-    [views],
-  );
 
   const toast = React.useCallback(
     (message: string, snapshot: Snapshot, always = false) => {
@@ -111,23 +100,22 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
       const snapshot = beginChange();
       captureScrollAnchor();
       morphNodeView(() => setMode(next));
-      const styleView = cardStyleViewOf(next);
       const styleLabel =
-        styleView && cardStyle.allowVisitor ? ` · ${CARD_STYLE_LABELS[cardStyle.styleFor(styleView)]}` : "";
-      toast(`已切换到「${viewLabel(next)}${styleLabel}」`, snapshot);
+        cardStyle.allowVisitor ? ` · ${CARD_STYLE_LABELS[cardStyle.styleFor(next)]}` : "";
+      toast(`已切换到「${NODE_VIEWS[next].label}${styleLabel}」`, snapshot);
     },
     [beginChange, cardStyle, mode, setMode, toast],
   );
 
   const selectStyle = React.useCallback(
-    (view: CardStyleView, style: CardStyle) => {
+    (view: NodeViewMode, style: CardStyle) => {
       if (!cardStyle.isAvailable(view, style) || cardStyle.styleFor(view) === style) {
         return;
       }
       const snapshot = beginChange();
       captureScrollAnchor();
       morphNodeView(() => cardStyle.set(view, style));
-      toast(`${CARD_STYLE_VIEW_LABELS[view]}已切换到「${CARD_STYLE_LABELS[style]}」`, snapshot);
+      toast(`${NODE_VIEWS[view].label}已切换到「${CARD_STYLE_LABELS[style]}」`, snapshot);
     },
     [beginChange, cardStyle, toast],
   );
@@ -136,25 +124,25 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
     (style: CardStyle) => {
       const snapshot = beginChange();
       captureScrollAnchor();
-      const result = cardStyle.applyToAll(style, styleViews);
+      const result = cardStyle.applyToAll(style, views);
       const skipped =
         result.skipped.length > 0
           ? `；${joinViewLabels(result.skipped)}没有${CARD_STYLE_LABELS[style]}，保持原样`
           : "";
       toast(`已把「${CARD_STYLE_LABELS[style]}」应用到 ${result.applied.length} 个视图${skipped}`, snapshot, true);
     },
-    [beginChange, cardStyle, styleViews, toast],
+    [beginChange, cardStyle, views, toast],
   );
 
   const resetView = React.useCallback(
-    (view: CardStyleView) => {
+    (view: NodeViewMode) => {
       if (cardStyle.visitorMap[view] == null) {
         return;
       }
       const snapshot = beginChange();
       captureScrollAnchor();
       morphNodeView(() => cardStyle.resetView(view));
-      toast(`${CARD_STYLE_VIEW_LABELS[view]}已恢复站长默认（${CARD_STYLE_LABELS[cardStyle.siteDefaultFor(view)]}）`, snapshot);
+      toast(`${NODE_VIEWS[view].label}已恢复站长默认（${CARD_STYLE_LABELS[cardStyle.siteDefaultFor(view)]}）`, snapshot);
     },
     [beginChange, cardStyle, toast],
   );
@@ -167,16 +155,4 @@ export function useViewStyleSwitch(): ViewStyleSwitch {
   }, [beginChange, cardStyle, toast]);
 
   return { device, mode, views, cardStyle, selectView, selectStyle, applyToAll, resetView, resetAll };
-}
-
-export const NODE_VIEW_LABELS: Record<NodeViewMode, string> = {
-  large: "大卡",
-  compact: "小卡",
-  mini: "迷你",
-  list: "列表",
-  split: "分栏",
-};
-
-function viewLabel(mode: NodeViewMode) {
-  return NODE_VIEW_LABELS[mode];
 }

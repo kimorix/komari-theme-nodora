@@ -1,4 +1,5 @@
 import * as React from "react";
+import type { NodeViewMode } from "@/types/nodeView";
 import { useSearchParams } from "react-router";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import {
@@ -14,7 +15,6 @@ import {
   type ApplyToAllResult,
   type CardStyle,
   type CardStyleMap,
-  type CardStyleView,
   type ResolvedCardStyle,
 } from "@/features/nodes/model/cardStyle";
 
@@ -108,14 +108,14 @@ export interface CardStyleController {
   visitorMap: CardStyleMap;
   /** URL 参数是否在强制某些视图的风格（选择器里提示“链接指定了风格”）。 */
   urlMap: CardStyleMap | null;
-  resolve: (view: CardStyleView) => ResolvedCardStyle;
-  styleFor: (view: CardStyleView) => CardStyle;
-  siteDefaultFor: (view: CardStyleView) => CardStyle;
-  isAvailable: (view: CardStyleView, style: CardStyle) => boolean;
-  set: (view: CardStyleView, style: CardStyle) => void;
-  resetView: (view: CardStyleView) => void;
+  resolve: (view: NodeViewMode) => ResolvedCardStyle;
+  styleFor: (view: NodeViewMode) => CardStyle;
+  siteDefaultFor: (view: NodeViewMode) => CardStyle;
+  isAvailable: (view: NodeViewMode, style: CardStyle) => boolean;
+  set: (view: NodeViewMode, style: CardStyle) => void;
+  resetView: (view: NodeViewMode) => void;
   resetAll: () => void;
-  applyToAll: (style: CardStyle, views: readonly CardStyleView[]) => ApplyToAllResult;
+  applyToAll: (style: CardStyle, views: readonly NodeViewMode[]) => ApplyToAllResult;
 }
 
 /**
@@ -135,20 +135,20 @@ export function useCardStyle(): CardStyleController {
   );
 
   const resolve = React.useCallback(
-    (view: CardStyleView) => resolveCardStyle({ view, urlMap, visitorMap, settings: siteSettings }),
+    (view: NodeViewMode) => resolveCardStyle({ view, urlMap, visitorMap, settings: siteSettings }),
     [siteSettings, urlMap, visitorMap],
   );
-  const styleFor = React.useCallback((view: CardStyleView) => resolve(view).style, [resolve]);
+  const styleFor = React.useCallback((view: NodeViewMode) => resolve(view).style, [resolve]);
   const siteDefaultFor = React.useCallback(
-    (view: CardStyleView) => siteCardStyleFor(view, siteSettings),
+    (view: NodeViewMode) => siteCardStyleFor(view, siteSettings),
     [siteSettings],
   );
   const isAvailable = React.useCallback(
-    (view: CardStyleView, style: CardStyle) => CARD_STYLE_AVAILABILITY[view].includes(style),
+    (view: NodeViewMode, style: CardStyle) => CARD_STYLE_AVAILABILITY[view].includes(style),
     [],
   );
   const set = React.useCallback(
-    (view: CardStyleView, style: CardStyle) => {
+    (view: NodeViewMode, style: CardStyle) => {
       if (!CARD_STYLE_AVAILABILITY[view].includes(style)) {
         return;
       }
@@ -156,12 +156,12 @@ export function useCardStyle(): CardStyleController {
     },
     [siteDefaultFor],
   );
-  const resetView = React.useCallback((view: CardStyleView) => {
+  const resetView = React.useCallback((view: NodeViewMode) => {
     writeVisitorCardStyleMap(resetVisitorCardStyle(getSnapshot(), view));
   }, []);
   const resetAll = React.useCallback(() => writeVisitorCardStyleMap({}), []);
   const applyToAll = React.useCallback(
-    (style: CardStyle, views: readonly CardStyleView[]) => {
+    (style: CardStyle, views: readonly NodeViewMode[]) => {
       const result = applyCardStyleToAll(getSnapshot(), style, views, siteDefaultFor);
       writeVisitorCardStyleMap(result.map);
       return result;

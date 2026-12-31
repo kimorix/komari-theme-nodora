@@ -42,6 +42,11 @@
   content: "·";
 }
 
+/* 胶囊之后的续费价格不再补“·”：胶囊自带边界，分隔点只用在文字与文字之间。 */
+.mc-meta > .ip-stack-badge + .mc-meta-it::before {
+  content: none;
+}
+
 .mc-price {
   color: var(--text-primary);
   font-family: var(--font-numeric);
@@ -55,10 +60,16 @@
 
 .mc-meta .sc-tag {
   display: block;
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   line-height: 20px;
+}
+
+.mc-meta .sc-tag.sc-tag-more {
+  flex: none;
+  overflow: visible;
 }
 
 .mc-res {

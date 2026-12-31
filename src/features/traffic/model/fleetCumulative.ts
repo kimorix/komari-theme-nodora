@@ -70,28 +70,15 @@ export function resolveNodeCumulative(
   return { up: fallbackUp, down: fallbackDown };
 }
 
-/**
- * 总览“累计流量”卡的求和口径：汇总在就用 fleet.up/down
- *（全舰队真累计，不再对各卡当期值求和）；读不到汇总时回退到可见节点
- * 的 agent 计数器原始值之和（rawNodes 是 useHomeNodeSummaries 的原始值，
- * 不是 visibleNodes 里已换算成当期的值）。
- */
+/** 可见性在首页统一过滤。部分节点缺少汇总时，累计来源已逐台回退。 */
 export function resolveOverviewCumulative(
-  fleet: FleetCumulativeTotals | null | undefined,
-  visibleUuids: ReadonlySet<string>,
-  rawNodes: ReadonlyArray<{ uuid: string; trafficUp: number; trafficDown: number }>,
-): { up: number; down: number } {
-  if (fleet) {
-    return { up: fleet.up, down: fleet.down };
-  }
+  visibleNodes: ReadonlyArray<{ cumulative: { up: number; down: number } }>,
+) {
   let up = 0;
   let down = 0;
-  for (const node of rawNodes) {
-    if (!visibleUuids.has(node.uuid)) {
-      continue;
-    }
-    up += node.trafficUp;
-    down += node.trafficDown;
+  for (const { cumulative } of visibleNodes) {
+    up += cumulative.up;
+    down += cumulative.down;
   }
   return { up, down };
 }

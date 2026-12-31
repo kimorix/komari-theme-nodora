@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { RefreshCw } from "lucide-react";
 import { useNodeMeta, useNodeMetrics } from "@/hooks/useNode";
 import { useFleetCumulative } from "@/features/traffic/hooks/useFleetCumulative";
-import { resolveNodeCumulative } from "@/features/traffic/model/fleetCumulative";
+import { resolveNodeTraffic } from "@/features/traffic/model/nodeTraffic";
+import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import { useMinuteClock } from "@/hooks/useClock";
 import { useTodayTrafficStats } from "@/features/traffic/hooks/useTodayTrafficStats";
 import { useNodeYesterdayTraffic } from "@/features/traffic/hooks/useYesterdayTrafficStats";
@@ -17,12 +18,12 @@ import {
   formatUptimeDays,
 } from "@/utils/format";
 import type { TodayTrafficStat } from "@/features/traffic/model/trafficStats";
-import { resolveTrafficUsage } from "@/features/traffic/model/traffic";
 
 // 系统信息：整齐的两列信息表（硬件与系统 / 网络与流量）。
 
 export function InstanceDetails({ uuid }: { uuid: string }) {
   const now = useMinuteClock();
+  const settings = useThemeSettings();
   const meta = useNodeMeta(uuid);
   const metrics = useNodeMetrics(uuid);
   const trafficQuery = useTodayTrafficStats([uuid], now, "summary");
@@ -35,22 +36,14 @@ export function InstanceDetails({ uuid }: { uuid: string }) {
     return null;
   }
 
-  const cumulative = resolveNodeCumulative(
-    uuid,
+  const { cumulative, quota: trafficUsage } = resolveNodeTraffic(
+    meta,
+    metrics,
     fleetCumulative,
-    metrics.trafficUp,
-    metrics.trafficDown,
+    settings,
+    now,
   );
-
   const isOnline = metrics.online;
-  // 按 traffic_limit_type (max/sum/up/down/min) 归并上下行，和卡片、后端保持一致——
-  // 对非 "sum" 节点直接把上下行相加是错的。
-  const trafficUsage = resolveTrafficUsage(
-    meta.traffic_limit_type,
-    metrics.trafficUp,
-    metrics.trafficDown,
-    meta.traffic_limit,
-  );
   const lastUpdated =
     metrics.updatedAt > 0 ? CLOCK_TIME_WITH_SECONDS_FORMATTER.format(metrics.updatedAt) : "—";
   const uptime = formatUptimeDays(metrics.uptime);

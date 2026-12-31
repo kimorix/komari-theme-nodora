@@ -363,3 +363,8 @@
 .node-split-detail .server-card.is-sheet {
   box-shadow: var(--shadow-card);
 }
+
+.node-split-detail:focus-visible > .sc-card {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

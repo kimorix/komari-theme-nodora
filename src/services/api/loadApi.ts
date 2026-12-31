@@ -9,13 +9,13 @@ import {
 import { MetricApiUnavailableError, queryMetricPayload } from "@/services/rpc/metricQuery";
 import { LoadRecordSchema, type LoadRecordsResponse } from "@/types/komari";
 import { rethrowIfAborted } from "@/utils/abort";
-import { inferHistoryIntervalSeconds } from "@/features/charts/historyRange";
+import { inferHistoryIntervalSeconds } from "@/services/metrics/historyInterval";
 import {
   LOAD_LAST_AGGREGATION,
   LOAD_METRIC_KEYS,
   mergeLoadMetricSeries,
   type LoadMetricSeries,
-} from "@/features/charts/loadMetrics";
+} from "@/services/metrics/loadMetrics";
 import {
   type RequestRange,
   createRequestRange,

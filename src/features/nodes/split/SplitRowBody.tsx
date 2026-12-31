@@ -2,13 +2,13 @@
 // 外壳（listbox option、选中、灰化）由 SplitRow 统一负责，这里只画格子；
 // 数据都由 SplitRow 从 useNodeCardModel / useUptimeSummary 取好传进来，与经典行同源。
 import { clsx } from "clsx";
-import "@/features/nodes/cards/styled-cards-entry";
 import { Flag } from "@/components/ui/Flag";
 import { formatCompactBytes } from "@/utils/format";
 import { inkVar, uptimeInkTone, usageInkTone } from "@/features/nodes/model/metricTone";
 import { uptimeCell } from "@/features/nodes/model/styledViews";
 import { formatPercentValue } from "@/features/nodes/cards/nodeCardShared";
-import type { StyledCardModel } from "@/features/nodes/cards/shared";
+import type { StyledCardModel } from "@/features/nodes/hooks/useStyledCard";
+import "@/features/nodes/cards/styles/styled-cards.css";
 
 type SplitNode = NonNullable<StyledCardModel["node"]>;
 

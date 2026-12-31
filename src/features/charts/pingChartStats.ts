@@ -1,5 +1,5 @@
 import type { PingRecord, PingTask, PingTaskStats } from "@/types/komari";
-import { resolvePingSampleCounts } from "@/features/ping/pingMetrics";
+import { resolvePingSampleCounts } from "@/services/metrics/pingMetrics";
 import { appendToGroup } from "@/utils/collections";
 import { clamp } from "@/utils/numbers";
 

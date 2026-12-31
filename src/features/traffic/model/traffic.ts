@@ -47,7 +47,7 @@ export function computeTrafficUsed(
   }
 }
 
-interface TrafficUsage {
+export interface TrafficUsage {
   used: number;
   limit: number;
   unlimited: boolean;

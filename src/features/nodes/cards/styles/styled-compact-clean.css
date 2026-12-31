@@ -1,5 +1,4 @@
-/* ---------- 大卡 · 数据（LB） ---------- */
-
+/* 小卡 · 清爽 */
 .sc-compact {
   display: flex;
   flex-direction: column;
@@ -43,21 +42,6 @@
 
 .cc-chips .ip-stack-badge {
   flex: none;
-}
-
-/* V4/V6 胶囊在迷你 / 列表的清爽、数据风格里：与同一行的 .sc-tag 同高（20px）、垂直居中、不被压缩，
-   视觉与经典迷你标签行（20px 行高）一致；组件与配色仍是 .ip-stack-badge 那一套（DESIGN.md §4.8）。 */
-.mc-meta .ip-stack-badge,
-.sm-meta .ip-stack-badge,
-.lt-sub .ip-stack-badge,
-.ld-sub .ip-stack-badge {
-  flex: none;
-  height: 20px;
-}
-
-/* 胶囊之后的续费价格不再补“·”：胶囊自带边界，分隔点只用在文字与文字之间。 */
-.mc-meta > .ip-stack-badge + .mc-meta-it::before {
-  content: none;
 }
 
 .cc-chips:has(.carrier-route-badge) .cc-sub {
@@ -198,78 +182,80 @@
   gap: 3px;
 }
 
-/* ---------- 迷你 · 数据（MB） ---------- */
-.sm-mini {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  padding: 12px 12px 11px 14px;
-  overflow: hidden;
-  contain-intrinsic-size: auto 196px;
+/* ---------- 小卡 · 清爽：字阶统一 ---------- */
+.sc-compact {
+  container: sc-compact / inline-size;
 }
 
-.sm-mini::before {
-  position: absolute;
-  top: 12px;
-  bottom: 12px;
-  left: 0;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--rail, var(--status-success));
-  content: "";
+.sc-compact .cc-k,
+.sc-compact .cc-ln > span:first-child,
+.sc-compact .cc-ping {
+  color: var(--text-secondary);
+  font-size: var(--scl-label);
+  font-weight: 400;
 }
 
-.sm-hd {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-}
-
-.sm-hd .sc-name {
-  flex: 1;
-  font-size: 13.5px;
-}
-
-.sm-meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 16px;
-  margin-top: -5px;
-  overflow: hidden;
+.sc-compact .cc-k small,
+.sc-compact .cc-cap {
   color: var(--text-tertiary);
-  font-size: 11px;
-  white-space: nowrap;
+  font-size: var(--scl-sub);
+  font-weight: 400;
 }
 
-.sm-meta-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.sc-compact .cc-m .sc-num {
+  font-size: var(--scl-value);
 }
 
-.sm-sky {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+.sc-compact .cc-ln {
+  align-items: baseline;
+  font-size: var(--scl-label);
 }
 
-.sm-col {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  align-items: stretch;
+/* ↑↓ 是方向记号，跟标签同字号，不再比数字更粗更大。 */
+/* 两边都写 span.：只写 .cc-up 时特异度低于上面的 span:first-child，↑ 会掉成 400 而 ↓ 是 600。 */
+.sc-compact .cc-ln > span.cc-up,
+.sc-compact .cc-ln > span.cc-dn {
+  font-weight: 600;
 }
 
-.sm-v {
-  font-size: 12px;
-  line-height: 1;
-  text-align: center;
+.sc-compact .cc-ln > span.cc-up {
+  color: var(--ink-traffic-up);
 }
 
-.sm-k {
-  color: var(--text-tertiary);
-  font-size: 10.5px;
-  line-height: 1;
-  text-align: center;
+.sc-compact .cc-ln > span.cc-dn {
+  color: var(--ink-traffic-down);
+}
+
+/* 最窄的手机：省掉行首的“三网”，末尾的统计按钮才不会被挤出卡外。 */
+@container sc-compact (max-width: 310px) {
+  .cc-ping > .cc-k:first-child {
+    display: none;
+  }
+}
+
+/* 窄卡（手机 390、桌面窄列）：三格并排时每格只剩约 100px，“$39.99/年”“355 天”会被裁。
+   改成逐行小账本：左列格名，右侧两对“键 值”各占一半，值右对齐；不加宽、不缩字。 */
+@container sc-compact (max-width: 520px) {
+  .sc-compact .cc-tiles {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+  }
+
+  .sc-compact .cc-tile {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 12px;
+    padding: 7px 10px;
+  }
+
+  .sc-compact .cc-tile + .cc-tile {
+    border-top: 1px solid var(--hairline);
+    border-left: 0;
+  }
+
+  .sc-compact .cc-cap {
+    font-size: var(--scl-sub);
+    white-space: nowrap;
+  }
 }

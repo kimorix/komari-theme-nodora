@@ -1,5 +1,5 @@
 import type { PingRecord } from "@/types/komari";
-import { resolvePingSampleCounts } from "@/features/ping/pingMetrics";
+import { resolvePingSampleCounts } from "@/services/metrics/pingMetrics";
 import { appendToGroup } from "@/utils/collections";
 import { clamp, isFiniteNumber, isPositiveNumber } from "@/utils/numbers";
 import { HOUR_MS, MINUTE_MS, SECOND_MS, normalizeEpochMs } from "@/utils/time";

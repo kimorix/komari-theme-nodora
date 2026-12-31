@@ -1,17 +1,10 @@
 import * as React from "react";
-import { useTodayTrafficStats } from "@/features/traffic/hooks/useTodayTrafficStats";
-import { useYesterdayTopSnapshot } from "@/features/traffic/hooks/useYesterdayTopSnapshot";
-import { useYesterdayTrafficStats } from "@/features/traffic/hooks/useYesterdayTrafficStats";
+import { useDailyTrafficLookup } from "@/features/traffic/hooks/useDailyTraffic";
 import {
   pickTopTrafficNode,
   type DayTrafficEntry,
   type TopTrafficPick,
 } from "@/features/traffic/model/trafficCompare";
-import {
-  SNAPSHOT_COVERAGE_THRESHOLD,
-  yesterdayDateString,
-} from "@/features/traffic/model/yesterdayTopSnapshot";
-import { useHourlyClock } from "@/hooks/useClock";
 import { formatBytes, formatTrafficDirs } from "@/utils/format";
 
 export interface TopNodeSource {
@@ -55,45 +48,29 @@ function buildItem(
 
 /** 昨日与今日用量最多的节点；没有数据的那天为 null。与流量页、卡片共用同一份查询缓存。 */
 export function useTopTraffic(nodes: readonly TopNodeSource[]) {
-  const uuids = React.useMemo(() => nodes.map((node) => node.uuid), [nodes]);
-  const now = useHourlyClock();
-  const { data: computed } = useYesterdayTrafficStats(uuids);
-  const { data: snapshot } = useYesterdayTopSnapshot();
-  const { data: today } = useTodayTrafficStats(uuids, now, "summary");
-  const yesterdayDate = yesterdayDateString(now);
-
-  const yesterdayItem = React.useMemo(() => {
-    // 快照日期必须等于北京时间昨日；快照缺失、未生成或过期时回退现算。
-    const frozen =
-      snapshot?.date === yesterdayDate
-        ? new Map(snapshot.nodes.map((node) => [node.uuid, node]))
-        : null;
-    const entries = uuids.flatMap((uuid): DayTrafficEntry | [] => {
-      if (frozen) {
-        const node = frozen.get(uuid);
-        return node ? { ...node, incomplete: node.coverage < SNAPSHOT_COVERAGE_THRESHOLD } : [];
+  const trafficOf = useDailyTrafficLookup();
+  return React.useMemo(() => {
+    const todayEntries: DayTrafficEntry[] = [];
+    const yesterdayEntries: DayTrafficEntry[] = [];
+    let missingYesterday = false;
+    for (const { uuid } of nodes) {
+      const { today, yesterday, yesterdayFailed } = trafficOf(uuid);
+      missingYesterday ||= yesterdayFailed;
+      if (today) {
+        todayEntries.push(today);
       }
-      const result = computed?.byUuid[uuid];
-      return result ? { ...result.stat, uuid, incomplete: result.incomplete } : [];
-    });
-    return buildItem("昨日最多", nodes, pickTopTrafficNode(entries));
-  }, [computed, snapshot, yesterdayDate, uuids, nodes]);
-
-  const todayItem = React.useMemo(
-    () =>
-      buildItem(
-        "今日最多",
-        nodes,
-        pickTopTrafficNode(
-          (today?.rows ?? []).map(({ uuid, trafficUp, trafficDown, hasSamples }) => ({
-            uuid,
-            trafficUp,
-            trafficDown,
-            hasSamples,
-          })),
-        ),
-      ),
-    [today, nodes],
-  );
-  return { yesterday: yesterdayItem, today: todayItem };
+      // 批量加载器已按日期校验快照，并为缺失的节点补查。
+      if (yesterday) {
+        yesterdayEntries.push({ ...yesterday.stat, incomplete: yesterday.incomplete });
+      }
+    }
+    const yesterday = pickTopTrafficNode(yesterdayEntries);
+    if (yesterday && missingYesterday) {
+      yesterday.othersIncomplete = true;
+    }
+    return {
+      yesterday: buildItem("昨日最多", nodes, yesterday),
+      today: buildItem("今日最多", nodes, pickTopTrafficNode(todayEntries)),
+    };
+  }, [nodes, trafficOf]);
 }

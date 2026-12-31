@@ -39,8 +39,7 @@ function requestYesterdaySnapshot(): Promise<YesterdayTopSnapshot | null> {
 
 /**
  * 拉昨日的快照文件：取不到、HTTP 失败、格式不对都返回 null，调用方回落 live。
- * 导出供昨日最多轮播 hook（useYesterdayTopSnapshot）共用同一份拉取逻辑，
- * 不再各自独立 fetch；在途去重 + 60 秒成功缓存包在它外面。
+ * 批量查询与单台详情共用在途请求和 60 秒成功缓存。
  */
 export async function fetchYesterdaySnapshot(signal: AbortSignal): Promise<YesterdayTopSnapshot | null> {
   if (snapshotCache && Date.now() - snapshotCache.fetchedAt < SNAPSHOT_CACHE_TTL_MS) {

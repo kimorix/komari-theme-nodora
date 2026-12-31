@@ -1,4 +1,3 @@
-import "@/features/nodes/cards/styled-cards-entry";
 import * as React from "react";
 import type { CSSProperties } from "react";
 import { clsx } from "clsx";
@@ -15,6 +14,7 @@ import {
   QuotaLedger,
   ResourceLedger,
 } from "@/features/nodes/cards/LedgerSections";
+import { useStyledCard } from "@/features/nodes/hooks/useStyledCard";
 import {
   Bar,
   NameLink,
@@ -22,7 +22,6 @@ import {
   StaleNote,
   StatusDot,
   TagChips,
-  useStyledCard,
   type StyledCardProps,
 } from "@/features/nodes/cards/shared";
 import { Reading, type ReadyCardModel } from "@/features/nodes/cards/styledReadings";
@@ -37,6 +36,8 @@ import type { UptimeSummary } from "@/features/nodes/model/uptime";
 import { NodeTodayTrafficPopover } from "@/features/traffic/NodeTodayTrafficPopover";
 import type { TrafficTrendSample } from "@/types/komari";
 import { useQuotaDaily } from "./useQuotaDaily";
+import "@/features/nodes/cards/styles/styled-cards-large-data.css";
+import "@/features/nodes/split/styles/styled-split-data.css";
 
 const EMPTY_TREND: { up: TrafficTrendSample[]; down: TrafficTrendSample[] } = { up: [], down: [] };
 const UNKNOWN_READING = { value: "—", unit: "" };
@@ -51,9 +52,7 @@ export const SplitSummaryData = React.memo(function SplitSummaryData({
   showCosts,
   showTodayTraffic,
 }: StyledCardProps) {
-  const { model, offline, uptime, cardRef, showConnections } = useStyledCard(uuid, {
-    todayTraffic: false,
-  });
+  const { model, offline, uptime, cardRef, showConnections } = useStyledCard(uuid);
   const daily = useQuotaDaily(uuid, model, showTodayTraffic);
   if (!model.node) {
     return <div className="sc-card sds is-loading" style={{ minHeight: 440 }} aria-busy />;
@@ -168,31 +167,35 @@ function DailyRows({ model, daily }: { model: ReadyCardModel; daily: QuotaDailyV
   const usedFraction = model.traffic.fraction;
   return (
     <>
-      <LedgerRow
-        label="今日"
-        gauge={
-          upShare == null ? (
-            <Bar fraction={0} color="var(--progress-bg)" stale />
-          ) : (
-            <span className="sds-splitbar" aria-hidden>
-              <i style={{ width: `${upShare * 100}%` }} />
-              <i />
-            </span>
-          )
-        }
-        value={<Reading {...(daily.todayTotal ?? UNKNOWN_READING)} />}
-        detail={
-          daily.ready ? (
-            <>
-              ↑ <b>{daily.todayUp}</b> ↓ <b>{daily.todayDown}</b>
-            </>
-          ) : (
-            "暂无采样"
-          )
-        }
-      />
-      <PeakRow label="峰值↑" peak={daily.peakUp} color="var(--traffic-up)" />
-      <PeakRow label="峰值↓" peak={daily.peakDown} color="var(--traffic-down)" />
+      {daily.showTodayTraffic && (
+        <>
+          <LedgerRow
+            label="今日"
+            gauge={
+              upShare == null ? (
+                <Bar fraction={0} color="var(--progress-bg)" stale />
+              ) : (
+                <span className="sds-splitbar" aria-hidden>
+                  <i style={{ width: `${upShare * 100}%` }} />
+                  <i />
+                </span>
+              )
+            }
+            value={<Reading {...(daily.todayTotal ?? UNKNOWN_READING)} />}
+            detail={
+              daily.ready ? (
+                <>
+                  ↑ <b>{daily.todayUp}</b> ↓ <b>{daily.todayDown}</b>
+                </>
+              ) : (
+                "暂无采样"
+              )
+            }
+          />
+          <PeakRow label="峰值↑" peak={daily.peakUp} color="var(--traffic-up)" />
+          <PeakRow label="峰值↓" peak={daily.peakDown} color="var(--traffic-down)" />
+        </>
+      )}
       {forecast && (
         <LedgerRow
           label="预计"

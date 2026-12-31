@@ -1,5 +1,6 @@
 import type { Appearance } from "@/types/appearance";
 import type { ThemeSettings } from "@/types/komari";
+import { isNodeViewMode, normalizeViewModeForDevice, type NodeViewMode } from "@/types/nodeView";
 import { normalizeTrafficResetDays } from "@/features/traffic/model/trafficReset";
 import {
   normalizeTrafficBaselines,
@@ -56,9 +57,6 @@ export function getNextAppearance(
   const effective = current === "system" ? resolved : current;
   return effective === "dark" ? "light" : "dark";
 }
-export type NodeViewMode = "large" | "compact" | "mini" | "list" | "split";
-/** 只在桌面提供的视图：手机端不出现在选择器里，存过的值回退到小卡。想在手机恢复某个视图，从这里去掉即可。 */
-export const DESKTOP_ONLY_VIEW_MODES: readonly NodeViewMode[] = ["split"];
 
 export interface ResolvedThemeSettings {
   desktopNodeViewMode: NodeViewMode;
@@ -148,52 +146,15 @@ export const DEFAULT_THEME_SETTINGS: ResolvedThemeSettings = {
   costRateApiUrl: DEFAULT_COST_RATE_API_URL,
 };
 
-export function isAppearance(value: unknown): value is Appearance {
-  return value === "system" || value === "light" || value === "dark";
-}
-
-export function isNodeViewMode(value: unknown): value is NodeViewMode {
-  return (
-    value === "large" ||
-    value === "compact" ||
-    value === "mini" ||
-    value === "list" ||
-    value === "split"
-  );
-}
-
-// 早期的“卡片集”（叠牌，内部值 stack，更早叫 deck）被主从分栏 split 取代；
-// 旧配置 / 旧会话里存的 stack、deck 都映射到 split，站长和访客升级后落在最接近的视图上。
-const LEGACY_NODE_VIEW_MODE_ALIASES: Readonly<Record<string, NodeViewMode>> = {
-  stack: "split",
-  deck: "split",
-};
-
-export function resolveNodeViewModeAlias(value: unknown): unknown {
-  return typeof value === "string" && value in LEGACY_NODE_VIEW_MODE_ALIASES
-    ? LEGACY_NODE_VIEW_MODE_ALIASES[value]
-    : value;
-}
-
-function normalizeNodeViewMode(
-  rawValue: unknown,
-  fallback: NodeViewMode,
-): NodeViewMode {
-  const value = resolveNodeViewModeAlias(rawValue);
+/** 站点设置和访客会话共用旧视图值的迁移规则。 */
+export function normalizeNodeViewMode(value: unknown, fallback: NodeViewMode = "compact"): NodeViewMode {
+  if (value === "stack" || value === "deck") {
+    return "split";
+  }
   if (isNodeViewMode(value)) {
     return value;
   }
-  // 未知旧字符串统一落到小卡，避免升级后出现无选中项。
   return typeof value === "string" && value.length > 0 ? "compact" : fallback;
-}
-
-// 移动端即便配置里存了仅桌面可用的视图(历史值/外部写入)也归一化回默认档,避免管理页无选中项、首页又强制回落 compact 的不一致。
-function normalizeMobileNodeViewMode(
-  value: unknown,
-  fallback: NodeViewMode,
-): NodeViewMode {
-  const mode = normalizeNodeViewMode(value, fallback);
-  return DESKTOP_ONLY_VIEW_MODES.includes(mode) ? fallback : mode;
 }
 
 function enabledUnlessFalse(value: unknown) {
@@ -256,8 +217,9 @@ function normalizeThemeSettingsAppearance(
       settings?.desktopNodeViewMode,
       DEFAULT_THEME_SETTINGS.desktopNodeViewMode,
     ),
-    mobileNodeViewMode: normalizeMobileNodeViewMode(
-      settings?.mobileNodeViewMode,
+    mobileNodeViewMode: normalizeViewModeForDevice(
+      normalizeNodeViewMode(settings?.mobileNodeViewMode, DEFAULT_THEME_SETTINGS.mobileNodeViewMode),
+      "mobile",
       DEFAULT_THEME_SETTINGS.mobileNodeViewMode,
     ),
     defaultCardStyle,

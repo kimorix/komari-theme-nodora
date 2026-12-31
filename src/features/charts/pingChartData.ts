@@ -1,5 +1,5 @@
 import type { PingRecord } from "@/types/komari";
-import { resolvePingRecordLossPercent, resolvePingSampleCounts } from "@/features/ping/pingMetrics";
+import { resolvePingRecordLossPercent, resolvePingSampleCounts } from "@/services/metrics/pingMetrics";
 import type { TimedMetricPoint } from "./metricPoints";
 
 /** 输入按时间升序排列；邻近采样共享时间锚点，丢包率按原始样本数合并。 */

@@ -1,4 +1,3 @@
-import "./styled-cards-entry";
 import * as React from "react";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
@@ -7,12 +6,12 @@ import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
 import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
 import { UptimeBadge } from "@/features/nodes/badges/UptimeBadge";
 import { NodeTodayTrafficPopover } from "@/features/traffic/NodeTodayTrafficPopover";
-import { useNodeYesterdayTraffic } from "@/features/traffic/hooks/useYesterdayTrafficStats";
-import { yesterdayUsage } from "@/features/traffic/model/yesterdayUsage";
+import { useDailyUsage } from "@/features/nodes/hooks/useDailyUsage";
 import { formatBytes } from "@/utils/format";
 import { NumUnit } from "./cleanShared";
 import { QuotaBlock } from "./QuotaBlock";
 import { expireBadgeLabel } from "./nodeCardShared";
+import { useStyledCard } from "@/features/nodes/hooks/useStyledCard";
 import {
   Bar,
   carrierShort,
@@ -20,7 +19,6 @@ import {
   NameLink,
   pingRowsOf,
   TagChips,
-  useStyledCard,
   type PingRow,
   type StyledCardProps,
 } from "./shared";
@@ -35,6 +33,8 @@ import {
   summaryLoss,
   type ReadyCardModel,
 } from "./styledReadings";
+import "@/features/nodes/cards/styles/styled-cards-clean.css";
+import "@/features/nodes/cards/styles/styled-compact-clean.css";
 
 type CompactSwitches = ReturnType<typeof compactSwitches>;
 
@@ -47,9 +47,9 @@ export const CompactCardClean = React.memo(function CompactCardClean({
   showTodayTraffic,
   showCosts,
 }: StyledCardProps) {
-  const { themeSettings, model, offline, uptime, cardRef, todayLabel, showConnections } =
+  const { themeSettings, model, offline, uptime, cardRef, showConnections } =
     useStyledCard(uuid);
-  const yesterdayStat = useNodeYesterdayTraffic(uuid, showTodayTraffic);
+  const daily = useDailyUsage(uuid, showTodayTraffic);
   if (!model.node) {
     return <div className="sc-card sc-compact is-loading" style={{ minHeight: 300 }} aria-busy />;
   }
@@ -107,8 +107,7 @@ export const CompactCardClean = React.memo(function CompactCardClean({
       <Tiles model={model} switches={switches} showConnections={showConnections} />
       <QuotaBlock
         model={model}
-        todayLabel={todayLabel}
-        yesterday={showTodayTraffic ? yesterdayUsage(yesterdayStat) : null}
+        daily={daily}
         showTotal={switches.showTotal}
       />
 
@@ -152,11 +151,11 @@ function Tiles({ model, switches, showConnections }: TilesProps) {
           <span className="cc-cap">累计</span>
           <span className="cc-ln">
             <span>出</span>
-            <NumUnit text={formatBytes(node.cumulativeUp)} />
+            <NumUnit text={formatBytes(node.cumulative.up)} />
           </span>
           <span className="cc-ln">
             <span>入</span>
-            <NumUnit text={formatBytes(node.cumulativeDown)} />
+            <NumUnit text={formatBytes(node.cumulative.down)} />
           </span>
         </div>
       )}

@@ -20,7 +20,7 @@ import {
   PING_LATENCY_METRIC,
   PING_LOSS_METRIC,
   type PingMetricSeries,
-} from "@/features/ping/pingMetrics";
+} from "@/services/metrics/pingMetrics";
 import {
   createRequestRange,
   AVG_AGGREGATION,

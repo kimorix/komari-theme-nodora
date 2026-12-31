@@ -115,12 +115,8 @@
   flex: 1 1 0;
 }
 
-.lt-sub .sc-tag,
-.mc-meta .sc-tag {
-  flex: 0 1 auto;
-}
-
 .lt-sub .sc-tag {
+  flex: 0 1 auto;
   display: block;
   min-width: 0;
   overflow: hidden;
@@ -248,8 +244,7 @@
 }
 
 /* “+N”永远完整显示，前面的标签先省略。 */
-.lt-sub .sc-tag.sc-tag-more,
-.mc-meta .sc-tag.sc-tag-more {
+.lt-sub .sc-tag.sc-tag-more {
   flex: none;
   overflow: visible;
 }

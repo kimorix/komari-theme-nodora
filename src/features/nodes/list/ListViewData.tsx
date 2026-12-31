@@ -1,4 +1,3 @@
-import "@/features/nodes/cards/styled-cards-entry";
 import * as React from "react";
 import { NavLink } from "react-router";
 import { clsx } from "clsx";
@@ -6,6 +5,7 @@ import { Flag } from "@/components/ui/Flag";
 import { CarrierRouteBadge } from "@/features/nodes/badges/CarrierRouteBadge";
 import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
 import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
+import { useStyledCard } from "@/features/nodes/hooks/useStyledCard";
 import {
   Bar,
   LossText,
@@ -13,7 +13,6 @@ import {
   QuotaBar,
   StatusDot,
   TagChips,
-  useStyledCard,
   type PingRow,
 } from "@/features/nodes/cards/shared";
 import {
@@ -31,12 +30,10 @@ import { SCROLL_ANCHOR_ATTR } from "@/utils/scrollAnchor";
 import { PHONE_LIST_QUERY, PhoneList } from "./PhoneList";
 import { rowTrafficView } from "./rowTraffic";
 import { styledRowLabel } from "./styledRowLabel";
-import {
-  useListTraffic,
-  type NodeListProps,
-  type NodeListRowProps,
-  type RowTraffic,
-} from "./useListTraffic";
+import { useDailyTrafficLookup, type RowTraffic } from "@/features/traffic/hooks/useDailyTraffic";
+import type { NodeListProps, NodeListRowProps } from "./listTypes";
+import "@/features/nodes/cards/styles/styled-ip-badges.css";
+import "@/features/nodes/list/styles/styled-list-data.css";
 
 /**
  * 列表 · 数据风格（设计稿 LTB，Linear 式两行行）：主信息一行、身份信息第二行；六列
@@ -48,15 +45,15 @@ export function ListViewData(props: NodeListProps) {
   return narrow ? <PhoneList {...props} /> : <WideList {...props} />;
 }
 
-function WideList({ uuids, showCosts, hiddenUuids }: NodeListProps) {
-  const trafficOf = useListTraffic(uuids);
+function WideList({ uuids, showCosts, showTodayTraffic, hiddenUuids }: NodeListProps) {
+  const trafficOf = useDailyTrafficLookup();
   return (
     <div className="sc-card ld-list">
       <div className="ld-head" aria-hidden>
         <span>节点</span>
         <span>资源</span>
         <span>实时 · 累计</span>
-        <span>今日 · 本期额度</span>
+        <span>{showTodayTraffic ? "今日 · 本期额度" : "本期额度"}</span>
         <span>延迟 ms</span>
         <span className="is-r">可用 · 在线 · 续费</span>
       </div>
@@ -66,7 +63,7 @@ function WideList({ uuids, showCosts, hiddenUuids }: NodeListProps) {
           uuid={uuid}
           showCosts={showCosts}
           dimmed={hiddenUuids.has(uuid)}
-          {...trafficOf(uuid)}
+          daily={showTodayTraffic ? trafficOf(uuid) : null}
         />
       ))}
     </div>
@@ -77,12 +74,11 @@ const ListRowData = React.memo(function ListRowData({
   uuid,
   showCosts,
   dimmed,
-  ...daily
+  daily,
 }: NodeListRowProps) {
-  // 列表视图首页 Ping 只按单任务拉取（resolveHomepagePingRequestMode），这里也只读单任务。
+  // 本列表只展示单任务，三网巡检由首页独立订阅。
   const { model, offline, uptime, cardRef } = useStyledCard(uuid, {
     includeMultiPing: false,
-    todayTraffic: false,
   });
   if (!model.node) {
     return <div className="ld-row is-loading" aria-busy />;
@@ -138,12 +134,12 @@ const ListRowData = React.memo(function ListRowData({
           ↑
         </span>
         <b className="sc-num">{rateText(model.upRate, isOffline)}</b>
-        <span className="ld-t">{formatBytes(node.cumulativeUp)}</span>
+        <span className="ld-t">{formatBytes(node.cumulative.up)}</span>
         <span className="cc-dn" aria-hidden>
           ↓
         </span>
         <b className="sc-num">{rateText(model.downRate, isOffline)}</b>
-        <span className="ld-t">{formatBytes(node.cumulativeDown)}</span>
+        <span className="ld-t">{formatBytes(node.cumulative.down)}</span>
       </div>
 
       <QuotaCell model={model} daily={daily} />
@@ -157,21 +153,21 @@ function rateText({ value, unit }: ByteRateDisplay, stale: boolean): string {
   return stale ? "—" : `${value} ${unit}`;
 }
 
-function QuotaCell({ model, daily }: { model: ReadyCardModel; daily: RowTraffic }) {
+function QuotaCell({ model, daily }: { model: ReadyCardModel; daily: RowTraffic | null }) {
   const { traffic, trafficReset, isOffline } = model;
   const { used, limit } = quotaParts(traffic);
-  const { today, yesterday, yesterdayReady, compare } = rowTrafficView(daily);
+  const usage = daily && rowTrafficView(daily);
   return (
     <div className="ld-qt">
       <div className="ld-qh">
         <span>
-          今日 <b>{today.total}</b> {compare}
+          {usage && <>今日 <b>{usage.today.total}</b> {usage.compare}</>}
         </span>
         <span>{`${used} / ${limit}`}</span>
       </div>
       <QuotaBar fraction={traffic.fraction} stale={isOffline} />
       <div className="ld-qh is-sub">
-        <span>{yesterdayReady && `昨日 ${yesterday.total}`}</span>
+        <span>{usage?.yesterdayReady && `昨日 ${usage.yesterday.total}`}</span>
         <span>{trafficReset?.label ?? traffic.typeLabel}</span>
       </div>
     </div>

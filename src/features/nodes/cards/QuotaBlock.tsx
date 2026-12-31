@@ -1,6 +1,6 @@
 import { clsx } from "clsx";
 import { isResetSoon } from "@/features/nodes/model/styledViews";
-import type { YesterdayUsage } from "@/features/traffic/model/yesterdayUsage";
+import type { DailyUsage } from "@/features/nodes/hooks/useDailyUsage";
 import { NumUnit } from "./cleanShared";
 import { QuotaBar } from "./shared";
 import { quotaParts, type ReadyCardModel } from "./styledReadings";
@@ -8,22 +8,23 @@ import "@/features/nodes/cards/styles/quota-block.css";
 
 interface QuotaBlockProps {
   model: ReadyCardModel;
-  todayLabel: string | null;
-  /** 没有昨日采样时为 null，整项不显示。 */
-  yesterday: YesterdayUsage | null;
+  daily: DailyUsage | null;
   showTotal?: boolean;
 }
 
 /** 流量区：条上面是今日、昨日与累计，条下面是当期已用 / 上限、剩余与重置日，两端对齐。 */
-export function QuotaBlock({ model, todayLabel, yesterday, showTotal = true }: QuotaBlockProps) {
+export function QuotaBlock({ model, daily, showTotal = true }: QuotaBlockProps) {
+  const yesterday = daily?.yesterday;
   const { traffic, trafficReset, isOffline } = model;
   const { used, limit, usedStyle } = quotaParts(traffic);
   return (
     <div className="qb">
       <div className="qb-row">
-        <span>
-          今日 <NumUnit text={todayLabel ?? "—"} />
-        </span>
+        {daily && (
+          <span>
+            今日 <NumUnit text={daily.todayLabel ?? "—"} />
+          </span>
+        )}
         {yesterday && (
           <span title={yesterday.hint}>
             昨日 <NumUnit text={yesterday.text} />

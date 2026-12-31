@@ -10,7 +10,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { pingQualityOf } from "@/features/nodes/cards/pingQuality";
-import { useStyledCard, type StyledCardProps } from "@/features/nodes/cards/shared";
+import { useStyledCard } from "@/features/nodes/hooks/useStyledCard";
+import { type StyledCardProps } from "@/features/nodes/cards/shared";
 import {
   resourceDetail,
   resourceReading,
@@ -45,9 +46,7 @@ export const SplitSummaryClassic = React.memo(function SplitSummaryClassic({
   showCosts,
 }: StyledCardProps) {
   const { resolvedAppearance } = usePreferences();
-  const { themeSettings, model, offline, uptime, cardRef, showConnections } = useStyledCard(uuid, {
-    todayTraffic: false,
-  });
+  const { themeSettings, model, offline, uptime, cardRef, showConnections } = useStyledCard(uuid);
   const daily = useQuotaDaily(uuid, model, showTodayTraffic);
   // 深浅色与深色加深程度都会改写 canvas 读到的 CSS 变量，却不改变绘制回调的入参：
   // 不拼进 key 的话，磁盘这种不常变的条会一直沿用旧色。

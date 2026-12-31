@@ -1,7 +1,7 @@
 import type { PingOverviewBucket, PingOverviewItem } from "@/types/komari";
 import { clamp, isPositiveNumber } from "@/utils/numbers";
 import { HOUR_MS } from "@/utils/time";
-import { resolvePingSampleCounts } from "./pingMetrics";
+import { resolvePingSampleCounts } from "@/services/metrics/pingMetrics";
 
 /**
  * 首页延迟柱图默认格数。metric API 返回的是聚合区间而不是瞬时点，

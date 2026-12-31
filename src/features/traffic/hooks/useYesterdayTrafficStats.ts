@@ -1,8 +1,6 @@
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useMinuteClock } from "@/hooks/useClock";
-import {
-  localDayStartMs, type TodayTrafficStat
-} from "@/features/traffic/model/trafficStats";
+import { localDayStartMs, type TodayTrafficStat } from "@/features/traffic/model/trafficStats";
 import {
   yesterdaySamePeriodWindow,
   yesterdayWindow,
@@ -10,6 +8,7 @@ import {
 import type { WindowTrafficResult } from "@/features/traffic/model/yesterdayCoverage";
 import {
   fetchYesterdayBatch,
+  type YesterdayRange,
   type YesterdayTrafficBatchResponse,
   fetchWindowStat,
   fetchYesterdaySamePeriodBatch,
@@ -30,6 +29,11 @@ const YESTERDAY_BATCH_QUERY_OPTIONS = {
 // 流量查询键首段：今日/昨日查询共用 "traffic-stats" 命名空间。
 const TRAFFIC_STATS_KEY_SEGMENT = "traffic-stats" as const;
 
+function useYesterdayRange(): YesterdayRange {
+  const nowMs = useMinuteClock();
+  return { ...yesterdayWindow(localDayStartMs(nowMs)), nowMs };
+}
+
 export interface YesterdayTrafficView {
   stat: TodayTrafficStat | null;
   source: "metrics" | "records" | "snapshot" | undefined;
@@ -46,13 +50,12 @@ export interface YesterdayTrafficView {
  * 按“昨日 0 点 + 节点集合”缓存；单节点 useNodeYesterdayTraffic 会先从这里取已有结果。
  */
 export function useYesterdayTrafficStats(uuids: readonly string[], enabled = true) {
-  const now = useMinuteClock();
-  const { startMs, endMs } = yesterdayWindow(localDayStartMs(now));
+  const range = useYesterdayRange();
   const stableUuids = [...new Set(uuids)].sort();
   const signature = stableUuids.join(",");
   return useQuery({
-    queryKey: [TRAFFIC_STATS_KEY_SEGMENT, YESTERDAY_BATCH_KEY, startMs, signature],
-    queryFn: ({ signal }) => fetchYesterdayBatch(stableUuids, startMs, endMs, signal),
+    queryKey: [TRAFFIC_STATS_KEY_SEGMENT, YESTERDAY_BATCH_KEY, range.startMs, signature],
+    queryFn: ({ signal }) => fetchYesterdayBatch(stableUuids, range, signal),
     enabled: enabled && stableUuids.length > 0,
     ...YESTERDAY_BATCH_QUERY_OPTIONS,
   });
@@ -79,13 +82,12 @@ function findCachedYesterdayTraffic(
 
 /** 弹层打开时才查昨天；窗口按本地 0 点算，与今日同一算法。 */
 export function useNodeYesterdayTraffic(uuid: string, enabled: boolean): YesterdayTrafficView {
-  const now = useMinuteClock();
+  const range = useYesterdayRange();
+  const { startMs } = range;
   const queryClient = useQueryClient();
-  const todayStart = localDayStartMs(now);
-  const { startMs, endMs } = yesterdayWindow(todayStart);
   const query = useQuery({
     queryKey: [TRAFFIC_STATS_KEY_SEGMENT, "yesterday", startMs, uuid],
-    queryFn: async ({ signal }) => fetchWindowStat(uuid, startMs, endMs, signal),
+    queryFn: ({ signal }) => fetchWindowStat(uuid, range, signal),
     // 流量页/列表已批量查过昨日时直接复用，弹层与详情页不再单独发请求（仍按 staleTime 复查）。
     initialData: () => findCachedYesterdayTraffic(queryClient, uuid, startMs)?.result,
     initialDataUpdatedAt: () => findCachedYesterdayTraffic(queryClient, uuid, startMs)?.updatedAt,

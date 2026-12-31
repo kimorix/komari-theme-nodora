@@ -319,6 +319,7 @@ export function resolveHomepagePingSelections(
   const singleTaskByClient = invertHomepagePingTaskBindings(bindings);
   const singleTaskIdsByClient = new Map<string, number[]>();
   const multiTaskIdsByClient = new Map<string, number[]>();
+  const requestedTaskIdsByClient = new Map<string, number[]>();
 
   for (const uuid of clientUuids) {
     if (!uuid) {
@@ -329,20 +330,21 @@ export function resolveHomepagePingSelections(
       multiTaskIds,
       nodeMultiTaskIds,
     );
+    // 三网巡检和单线展示独立绑定。同一任务在两处使用时只请求一次。
+    const tasks = new Set<number>();
     if (selectedTaskIds.length === HOMEPAGE_MULTI_PING_TASK_COUNT) {
       multiTaskIdsByClient.set(uuid, selectedTaskIds);
-      continue;
+      selectedTaskIds.forEach((id) => tasks.add(id));
     }
     const singleTaskId = singleTaskByClient.get(uuid);
     if (singleTaskId != null) {
       singleTaskIdsByClient.set(uuid, [singleTaskId]);
+      tasks.add(singleTaskId);
+    }
+    if (tasks.size > 0) {
+      requestedTaskIdsByClient.set(uuid, [...tasks]);
     }
   }
-
-  const requestedTaskIdsByClient = new Map([
-    ...singleTaskIdsByClient,
-    ...multiTaskIdsByClient,
-  ]);
 
   return {
     singleTaskIdsByClient,

@@ -1,7 +1,7 @@
 import * as React from "react";
-import { cardStyleViewOf, NODE_VIEW_LABELS, type ViewStyleSwitch } from "@/features/nodes/hooks/useViewStyleSwitch";
+import type { ViewStyleSwitch } from "@/features/nodes/hooks/useViewStyleSwitch";
 import { CARD_STYLE_LABELS, CARD_STYLES, type CardStyle } from "@/features/nodes/model/cardStyle";
-import type { NodeViewMode } from "@/features/settings/themeSettings";
+import { NODE_VIEWS, type NodeViewMode } from "@/types/nodeView";
 import { haptic } from "@/utils/haptics";
 import { SlidingSegments } from "./SlidingSegments";
 import { VIEW_ICONS } from "./viewIcons";
@@ -30,7 +30,7 @@ export function MobileViewTabs({ picker, expandable }: { picker: Picker; expanda
   return (
     <SlidingSegments
       label="视图"
-      items={ctl.views.map((view) => ({ value: view, label: NODE_VIEW_LABELS[view] }))}
+      items={ctl.views.map((view) => ({ value: view, label: NODE_VIEWS[view].label }))}
       value={ctl.mode}
       onPick={pick}
       disclosure={canExpand ? { open, controls: panelId } : undefined}
@@ -42,7 +42,7 @@ export function MobileViewTabs({ picker, expandable }: { picker: Picker; expanda
 export function MobileViewButton({ picker }: { picker: Picker }) {
   const { ctl, open, panelId, toggle } = picker;
   const Icon = VIEW_ICONS[ctl.mode];
-  const label = `视图与风格，当前${NODE_VIEW_LABELS[ctl.mode]}`;
+  const label = `视图与风格，当前${NODE_VIEWS[ctl.mode].label}`;
   return (
     <button
       type="button"
@@ -73,29 +73,22 @@ export function MobileViewPanel({ picker, withViews }: { picker: Picker; withVie
 
 function StyleRow({ ctl }: { ctl: ViewStyleSwitch }) {
   const { cardStyle, mode, views } = ctl;
-  const view = cardStyleViewOf(mode);
-  if (!view) {
-    return null;
-  }
-  const current = cardStyle.styleFor(view);
-  const uniform = views.every((item) => {
-    const other = cardStyleViewOf(item);
-    return !other || cardStyle.styleFor(other) === current;
-  });
+  const current = cardStyle.styleFor(mode);
+  const uniform = views.every((item) => cardStyle.styleFor(item) === current);
   const pick = (style: CardStyle) => {
     if (style !== current) {
       haptic("light");
-      ctl.selectStyle(view, style);
+      ctl.selectStyle(mode, style);
     }
   };
   return (
     <div className="tb-style-row">
       <SlidingSegments
-        label={`${NODE_VIEW_LABELS[mode]}的卡片风格`}
+        label={`${NODE_VIEWS[mode].label}的卡片风格`}
         items={CARD_STYLES.map((style) => ({
           value: style,
           label: CARD_STYLE_LABELS[style],
-          disabled: !cardStyle.isAvailable(view, style),
+          disabled: !cardStyle.isAvailable(mode, style),
         }))}
         value={current}
         onPick={pick}

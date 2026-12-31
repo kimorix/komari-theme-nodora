@@ -18,10 +18,14 @@ import {
 
 type DraftKey = keyof ThemeDraft;
 
+// 普通字段按项记冲突。映射另记有分歧的节点或视图，避免改了别的条目也一直提示。
+type FieldConflict = true | ReadonlySet<string>;
+export type DraftConflicts = ReadonlyMap<DraftKey, FieldConflict>;
+
 interface MergeResult<T> {
   value: T;
   /** 两边改了同一处且改得不一样；以本页为准，但要告诉用户。 */
-  conflict: boolean;
+  conflict?: FieldConflict;
 }
 
 /** 以 uuid / 视图为键的映射：逐条合并，两端各改一台互不影响。 */
@@ -57,15 +61,16 @@ function mergeRecord(
   base: Record<string, unknown>,
   draft: Record<string, unknown>,
   remote: Record<string, unknown>,
+  pending?: ReadonlySet<string>,
 ): MergeResult<Record<string, unknown>> {
   const merged = { ...remote };
-  let conflict = false;
+  const conflicts = new Set<string>();
   for (const key of new Set([...Object.keys(base), ...Object.keys(draft)])) {
     if (isSame(base[key], draft[key])) {
       continue;
     }
-    if (!isSame(base[key], remote[key]) && !isSame(draft[key], remote[key])) {
-      conflict = true;
+    if ((pending?.has(key) || !isSame(base[key], remote[key])) && !isSame(draft[key], remote[key])) {
+      conflicts.add(key);
     }
     if (key in draft) {
       merged[key] = draft[key];
@@ -73,7 +78,7 @@ function mergeRecord(
       delete merged[key];
     }
   }
-  return { value: merged, conflict };
+  return { value: merged, conflict: conflicts.size ? conflicts : undefined };
 }
 
 /** 每台服务器最多绑一个任务，按服务器合并才不会合出一台绑两个任务。 */
@@ -81,11 +86,13 @@ function mergeBindings(
   base: HomepagePingTaskBindings,
   draft: HomepagePingTaskBindings,
   remote: HomepagePingTaskBindings,
+  pending?: ReadonlySet<string>,
 ): MergeResult<HomepagePingTaskBindings> {
   const merged = mergeRecord(
     Object.fromEntries(invertBindings(base)),
     Object.fromEntries(invertBindings(draft)),
     Object.fromEntries(invertBindings(remote)),
+    pending,
   );
   const bindings: HomepagePingTaskBindings = {};
   for (const [clientUuid, taskId] of Object.entries(merged.value)) {
@@ -102,10 +109,10 @@ function mergeListText(base: string, draft: string, remote: string): MergeResult
   const removed = [...draftItems].filter((item) => baseItems.has(item) && !remoteItems.has(item));
   const added = [...remoteItems].filter((item) => !baseItems.has(item) && !draftItems.has(item));
   if (removed.length === 0 && added.length === 0) {
-    return { value: draft, conflict: false };
+    return { value: draft };
   }
   const kept = [...draftItems].filter((item) => !removed.includes(item));
-  return { value: [...kept, ...added].join("\n"), conflict: false };
+  return { value: [...kept, ...added].join("\n") };
 }
 
 function mergeField(
@@ -113,21 +120,24 @@ function mergeField(
   base: ThemeDraft,
   draft: ThemeDraft,
   remote: ThemeDraft,
+  pending?: FieldConflict,
 ): MergeResult<unknown> {
   if (isSame(base[key], draft[key]) || isSame(draft[key], remote[key])) {
-    return { value: remote[key], conflict: false };
+    return { value: remote[key] };
   }
-  if (isSame(base[key], remote[key])) {
-    return { value: draft[key], conflict: false };
+  if (!pending && isSame(base[key], remote[key])) {
+    return { value: draft[key] };
   }
+  const pendingEntries = pending === true ? undefined : pending;
   if (key === "homepagePingBindings") {
-    return mergeBindings(base[key], draft[key], remote[key]);
+    return mergeBindings(base[key], draft[key], remote[key], pendingEntries);
   }
   if (RECORD_KEYS.has(key)) {
     return mergeRecord(
       base[key] as Record<string, unknown>,
       draft[key] as Record<string, unknown>,
       remote[key] as Record<string, unknown>,
+      pendingEntries,
     );
   }
   if (LIST_TEXT_KEYS.has(key)) {
@@ -136,18 +146,38 @@ function mergeField(
   return { value: draft[key], conflict: true };
 }
 
+/** 用户改回服务端值时立即消除对应冲突，后续再次编辑从当前基线开始。 */
+export function retainDraftConflicts(
+  pending: DraftConflicts,
+  baseline: ThemeDraft,
+  draft: ThemeDraft,
+): DraftConflicts {
+  if (!pending.size) {
+    return pending;
+  }
+  const remaining = new Map<DraftKey, FieldConflict>();
+  for (const [key, previous] of pending) {
+    const { conflict } = mergeField(key, baseline, draft, baseline, previous);
+    if (conflict) {
+      remaining.set(key, conflict);
+    }
+  }
+  return remaining;
+}
+
 export function mergeThemeDraft(
   base: ThemeDraft,
   draft: ThemeDraft,
   remote: ThemeDraft,
-): { draft: ThemeDraft; conflicts: DraftKey[] } {
+  pending?: DraftConflicts,
+): { draft: ThemeDraft; conflicts: DraftConflicts } {
   const merged = { ...remote };
-  const conflicts: DraftKey[] = [];
+  const conflicts = new Map<DraftKey, FieldConflict>();
   for (const key of Object.keys(remote) as DraftKey[]) {
-    const { value, conflict } = mergeField(key, base, draft, remote);
+    const { value, conflict } = mergeField(key, base, draft, remote, pending?.get(key));
     Object.assign(merged, { [key]: value });
     if (conflict) {
-      conflicts.push(key);
+      conflicts.set(key, conflict);
     }
   }
   return { draft: merged, conflicts };
@@ -180,12 +210,14 @@ export function applyDraftToSettings(
   base: ThemeDraft,
   draft: ThemeDraft,
   suggestedTaskIds: readonly number[] | null = null,
+  pending?: DraftConflicts,
 ): { settings: StoredThemeSettings; conflicts: DraftKey[] } {
   const remoteDraft = draftFromSettings(normalizeThemeSettings(latest));
   const merged = mergeThemeDraft(
     base,
     discardSupersededSuggestion(base, draft, remoteDraft, suggestedTaskIds),
     remoteDraft,
+    pending,
   );
   const before = draftToSettings(remoteDraft) as StoredThemeSettings;
   const after = draftToSettings(merged.draft) as StoredThemeSettings;
@@ -201,5 +233,5 @@ export function applyDraftToSettings(
   }
   // 早期单任务字段，已被 homepagePingBindings 取代。
   delete settings.homepagePingTask;
-  return { settings, conflicts: merged.conflicts };
+  return { settings, conflicts: [...merged.conflicts.keys()] };
 }

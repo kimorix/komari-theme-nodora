@@ -1,0 +1,270 @@
+/* ---------- 大卡 · 清爽（LA） ---------- */
+.lc-large {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px 14px;
+  contain-intrinsic-size: auto 520px;
+}
+
+.lc-hd {
+  display: grid;
+  grid-template-areas:
+    "title uptime"
+    "meta meta"
+    "chips chips";
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: 6px;
+  column-gap: 10px;
+}
+
+.lc-title {
+  display: flex;
+  grid-area: title;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lc-uptime {
+  display: flex;
+  grid-area: uptime;
+  justify-content: flex-end;
+}
+
+.lc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: meta;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+  color: var(--text-tertiary);
+  font-size: var(--scl-label);
+}
+
+.lc-meta-text {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lc-meta-text + .lc-meta-text::before {
+  margin-right: 6px;
+  color: var(--text-tertiary);
+  content: "·";
+}
+
+.lc-chips {
+  display: flex;
+  grid-area: chips;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.lc-chips .carrier-route-badge {
+  flex-shrink: 0.04;
+}
+
+.lc-chips .sc-tags {
+  flex: 1 1 0;
+}
+
+.lc-chips .sc-tag {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 20px;
+}
+
+.lc-chips .sc-tag-more {
+  flex: none;
+}
+
+.lc-k {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--text-secondary);
+  font-size: var(--scl-label);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.lc-res {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 20px;
+  row-gap: 10px;
+}
+
+.lc-m {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 6px;
+  min-width: 0;
+}
+
+.lc-det {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-family: var(--font-numeric);
+  font-size: var(--scl-sub);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lc-v {
+  text-align: right;
+}
+
+.lc-m .sc-bar {
+  grid-column: 1 / -1;
+  margin-top: 5px;
+}
+
+.lc-net,
+.lc-quota,
+.lc-ping,
+.lc-ft {
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+
+.lc-net {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 20px;
+  row-gap: 3px;
+}
+
+.lc-net-c {
+  display: grid;
+  grid-template-columns: auto minmax(24px, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 3px;
+  min-width: 0;
+}
+
+.lc-large .sc-num.lc-rate {
+  font-size: var(--scl-big);
+  text-align: right;
+}
+
+.lc-tot {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-tertiary);
+  font-size: var(--scl-sub);
+}
+
+.lc-net > .lc-tot {
+  grid-column: auto;
+}
+
+.lc-large .lc-tot .sc-num {
+  color: var(--text-secondary);
+  font-size: var(--scl-label);
+  font-weight: 500;
+}
+
+.lc-ping {
+  display: grid;
+  grid-template-columns: fit-content(76px) minmax(0, 1fr) 54px 44px;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 6px;
+}
+
+.lc-ph {
+  color: var(--text-tertiary);
+  font-size: var(--scl-sub);
+  white-space: nowrap;
+}
+
+.lc-ph.is-r,
+.lc-pv {
+  text-align: right;
+}
+
+.lc-pn {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lc-ft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 30px;
+  color: var(--text-secondary);
+  font-size: var(--scl-label);
+  white-space: nowrap;
+}
+
+.lc-sp {
+  flex: 1;
+}
+
+.lc-ft .node-traffic-trigger {
+  margin: -4px -6px -4px 0;
+}
+
+@media (max-width: 720px) {
+  .lc-large {
+    padding: 14px 14px 12px;
+  }
+
+  /* 24h 按钮下沉到身份信息下面，标题行留给节点名 + 离线标记。 */
+  .lc-hd {
+    grid-template-areas:
+      "title"
+      "meta"
+      "chips"
+      "uptime";
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lc-uptime {
+    justify-content: flex-start;
+  }
+
+  .lc-res,
+  .lc-net {
+    column-gap: 16px;
+  }
+
+  /* 手机两列各约 150px：去掉折线，只留“上行  读数”与累计；数字不缩字。 */
+  .lc-net-c .sc-spark {
+    display: none;
+  }
+
+  .lc-net-c {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .lc-ping {
+    grid-template-columns: fit-content(64px) minmax(0, 1fr) 54px 40px;
+    column-gap: 8px;
+  }
+
+  .lc-ft {
+    gap: 4px 10px;
+  }
+}

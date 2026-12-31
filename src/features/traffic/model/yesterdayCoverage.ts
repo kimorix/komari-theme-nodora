@@ -4,14 +4,15 @@ import { HOUR_MS, SECOND_MS } from "@/utils/time";
 import {
   TRAFFIC_DOWN_METRIC,
   TRAFFIC_UP_METRIC,
-  recordTimeMs,
-  type TodayTrafficStat,
   type TrafficMetricSeries,
-} from "./trafficStats";
-import { snapshotMatchesYesterday, type YesterdayTopSnapshot } from "./yesterdayTopSnapshot";
+} from "@/services/metrics/trafficMetrics";
+import { recordTimeMs, type TodayTrafficStat } from "./trafficStats";
+import {
+  SNAPSHOT_COVERAGE_THRESHOLD as COVERAGE_THRESHOLD,
+  snapshotMatchesYesterday,
+  type YesterdayTopSnapshot,
+} from "./yesterdayTopSnapshot";
 
-// 实际采样桶数 / 应有桶数低于 95% 即视为不完整。Ping 图等其他地方的 98% 口径与此无关。
-const COVERAGE_THRESHOLD = 0.95;
 // 采样间隔缺省值（秒）：快照无逐点间隔、metrics 无 intervalSeconds 时都按 5 分钟一桶估算。
 const DEFAULT_INTERVAL_SECONDS = 300;
 
@@ -58,22 +59,20 @@ export function snapshotWindowResult(
 export function resolveYesterdayFromSnapshot(
   snapshot: YesterdayTopSnapshot | null,
   uuids: readonly string[],
-  endMs: number,
+  nowMs: number,
 ): { byUuid: Record<string, WindowTrafficResult>; missing: string[] } | null {
-  if (!snapshot || !snapshotMatchesYesterday(snapshot, endMs)) {
+  if (!snapshot || !snapshotMatchesYesterday(snapshot, nowMs)) {
     return null;
   }
   const byUuid: Record<string, WindowTrafficResult> = {};
-  const missing: string[] = [];
-  for (const uuid of uuids) {
-    const node = snapshot.nodes.find((item) => item.uuid === uuid);
-    if (node) {
-      byUuid[uuid] = snapshotWindowResult(uuid, node);
-    } else {
-      missing.push(uuid);
+  // 扫一遍快照，只取请求范围内的首条记录，剩余节点交给批量查询补齐。
+  const missing = new Set(uuids);
+  for (const node of snapshot.nodes) {
+    if (missing.delete(node.uuid)) {
+      byUuid[node.uuid] = snapshotWindowResult(node.uuid, node);
     }
   }
-  return { byUuid, missing };
+  return { byUuid, missing: [...missing] };
 }
 
 function countCoveredBuckets(

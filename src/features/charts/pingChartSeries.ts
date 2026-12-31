@@ -1,12 +1,26 @@
 import type uPlot from "uplot";
 import type { PingRecord, PingRecordsResponse, PingTask } from "@/types/komari";
-import { resolvePingChartInterval } from "@/features/ping/pingMetrics";
+import { DEFAULT_PING_INTERVAL_SECONDS } from "@/services/metrics/pingMetrics";
 import { clamp, isFiniteNumber, isPositiveNumber } from "@/utils/numbers";
 import { downsampleAligned, downsampleWeightedAligned } from "./downsample";
 import { insertMetricGapSentinels } from "./gapSentinels";
 import { detectTypicalIntervalSeconds, type TimedMetricPoint } from "./metricPoints";
 import { alignPingChartRecords } from "./pingChartData";
 import { cutPeakValues, smoothByCount } from "./seriesSmoothing";
+
+/** 长区间图表必须优先使用后端聚合间隔，而不是原始 Ping 任务周期。 */
+export function resolvePingChartInterval(
+  metricIntervalSeconds: number | null | undefined,
+  taskIntervalSeconds: number | null | undefined,
+  fallbackSeconds = DEFAULT_PING_INTERVAL_SECONDS,
+) {
+  for (const value of [metricIntervalSeconds, taskIntervalSeconds, fallbackSeconds]) {
+    if (isPositiveNumber(value)) {
+      return value;
+    }
+  }
+  return DEFAULT_PING_INTERVAL_SECONDS;
+}
 
 export type PingChartMetric = "latency" | "loss";
 

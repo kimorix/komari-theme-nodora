@@ -5,13 +5,14 @@ import { Flag } from "@/components/ui/Flag";
 import { resolveOsInfo } from "@/utils/osInfo";
 import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
 import { UptimeBadge } from "@/features/nodes/badges/UptimeBadge";
-import { pingRowsOf, useStyledCard, type PingRow } from "@/features/nodes/cards/shared";
+import { useStyledCard } from "@/features/nodes/hooks/useStyledCard";
+import { pingRowsOf, type PingRow } from "@/features/nodes/cards/shared";
 import { HealthBucketTooltip } from "@/features/ping/HealthBucketTooltip";
 import { LatencyBars } from "@/features/ping/LatencyBars";
 import { formatHealthBucketTooltip } from "@/features/ping/pingBucketText";
 import { useDarkDepthVersion } from "@/features/nodes/hooks/darkDepth";
 import { useAppearance } from "@/hooks/useAppearance";
-import { useHomepagePingOverview } from "@/features/ping/usePingOverview";
+import { useHomepagePingOverview } from "@/features/nodes/hooks/useHomepagePingOverview";
 import { useHomeNodeSummaries } from "@/hooks/useNode";
 import { useRateHistory, useResources } from "@/features/nodes/hooks/useDashboard";
 import { useNodeHealth } from "@/features/nodes/hooks/useNodeHealth";
@@ -144,8 +145,8 @@ function FocusLatency({ row }: { row: PingRow }) {
 }
 
 function FocusBoard({ uuid }: { uuid: string }) {
-  useHomepagePingOverview("compact", uuid);
-  const { model, offline, uptime, cardRef } = useStyledCard(uuid, { todayTraffic: false });
+  useHomepagePingOverview(uuid);
+  const { model, offline, uptime, cardRef } = useStyledCard(uuid);
   const ids = React.useMemo(() => [uuid], [uuid]);
   const history = useRateHistory(ids, !!model.node);
   const verdict = useNodeHealth(ids, history).get(uuid);

@@ -1,5 +1,5 @@
 // 巡检判定用的“持续一段时间”的读数：CPU 近 5 分钟平均、各线路近 10 分钟丢包。
-import { resolvePingSampleCounts } from "@/features/ping/pingMetrics";
+import { resolvePingSampleCounts } from "@/services/metrics/pingMetrics";
 import type { HomepagePingLine } from "@/types/komari";
 import { MINUTE_MS } from "@/utils/time";
 

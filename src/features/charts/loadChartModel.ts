@@ -2,7 +2,7 @@ import type uPlot from "uplot";
 import type { LoadRecord, NodeMetrics } from "@/types/komari";
 import { formatBytes, formatTrafficRateLabel } from "@/utils/format";
 import { downsampleAligned } from "./downsample";
-import { resolveLoadRecordTotals, type LoadRecordTotalFallbacks } from "./loadMetrics";
+import { resolveLoadRecordTotals, type LoadRecordTotalFallbacks } from "@/services/metrics/loadMetrics";
 import { fillMissingMetricPoints } from "./metricPoints";
 import { interpolateMetricGaps } from "./seriesSmoothing";
 

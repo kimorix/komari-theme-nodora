@@ -17,7 +17,7 @@ import {
   hasMetricBoundaryGap,
   type MetricBoundaryAggregation,
   type MetricBoundarySeries,
-} from "@/features/charts/metricBoundaryRepair";
+} from "@/services/metrics/metricBoundaryRepair";
 
 // 指标查询的公共部分：时间范围、原始点归一化与边界补点。
 

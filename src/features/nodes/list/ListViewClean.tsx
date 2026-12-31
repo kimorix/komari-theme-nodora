@@ -1,10 +1,10 @@
-import "@/features/nodes/cards/styled-cards-entry";
 import * as React from "react";
 import { NavLink } from "react-router";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
 import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
 import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
+import { useStyledCard } from "@/features/nodes/hooks/useStyledCard";
 import {
   Bar,
   LossText,
@@ -13,7 +13,6 @@ import {
   QuotaBar,
   StatusDot,
   TagChips,
-  useStyledCard,
   type PingRow,
 } from "@/features/nodes/cards/shared";
 import {
@@ -32,18 +31,17 @@ import { SCROLL_ANCHOR_ATTR } from "@/utils/scrollAnchor";
 import { PHONE_LIST_QUERY, PhoneList } from "./PhoneList";
 import { rowTrafficView } from "./rowTraffic";
 import { styledRowLabel } from "./styledRowLabel";
-import {
-  useListTraffic,
-  type NodeListProps,
-  type NodeListRowProps,
-  type RowTraffic,
-} from "./useListTraffic";
+import { useDailyTrafficLookup, type RowTraffic } from "@/features/traffic/hooks/useDailyTraffic";
+import type { NodeListProps, NodeListRowProps } from "./listTypes";
+import "@/features/nodes/cards/styles/styled-cards-clean.css";
+import "@/features/nodes/cards/styles/styled-ip-badges.css";
+import "@/features/nodes/list/styles/styled-list-clean.css";
 
 /**
  * 列表 · 清爽风格（设计稿 LTA“稳健改良”）：保留经典列表的表格与列顺序
  * 节点 | 系统 | CPU | 内存 | 磁盘 | 负载 | 实时 | 流量 | 延迟 | 在线 / 到期，
  * 去掉系统图标与指标图标，固定列宽、数字右对齐、表头与数字同侧对齐。
- * 整行是去详情页的链接（与经典列表一致），行内不放按钮；今日 / 昨日流量按整张列表批量查一次。
+ * 整行是去详情页的链接（与经典列表一致），行内不放按钮；今日 / 昨日流量复用首页批量结果。
  * 窄桌面按 系统 → 负载 的顺序让位，≤960px 改用 PhoneList。
  */
 export function ListViewClean(props: NodeListProps) {
@@ -51,8 +49,8 @@ export function ListViewClean(props: NodeListProps) {
   return narrow ? <PhoneList {...props} /> : <WideList {...props} />;
 }
 
-function WideList({ uuids, showCosts, hiddenUuids }: NodeListProps) {
-  const trafficOf = useListTraffic(uuids);
+function WideList({ uuids, showCosts, showTodayTraffic, hiddenUuids }: NodeListProps) {
+  const trafficOf = useDailyTrafficLookup();
   return (
     <div className="sc-card lt-wrap">
       <div className="lt-list">
@@ -74,7 +72,7 @@ function WideList({ uuids, showCosts, hiddenUuids }: NodeListProps) {
             uuid={uuid}
             showCosts={showCosts}
             dimmed={hiddenUuids.has(uuid)}
-            {...trafficOf(uuid)}
+            daily={showTodayTraffic ? trafficOf(uuid) : null}
           />
         ))}
       </div>
@@ -86,12 +84,11 @@ const ListRowClean = React.memo(function ListRowClean({
   uuid,
   showCosts,
   dimmed,
-  ...daily
+  daily,
 }: NodeListRowProps) {
-  // 列表视图首页 Ping 只按单任务拉取（resolveHomepagePingRequestMode），这里也只读单任务。
+  // 本列表只展示单任务，三网巡检由首页独立订阅。
   const { model, offline, uptime, cardRef } = useStyledCard(uuid, {
     includeMultiPing: false,
-    todayTraffic: false,
   });
   if (!model.node) {
     return <div className="lt-row is-loading" aria-busy />;
@@ -164,9 +161,9 @@ const ListRowClean = React.memo(function ListRowClean({
   );
 });
 
-function TrafficCell({ model, daily }: { model: ReadyCardModel; daily: RowTraffic }) {
+function TrafficCell({ model, daily }: { model: ReadyCardModel; daily: RowTraffic | null }) {
   const { node, traffic, trafficReset, isOffline } = model;
-  const { today, yesterday, yesterdayReady, compare } = rowTrafficView(daily);
+  const usage = daily && rowTrafficView(daily);
   const title = [
     `本期额度 ${traffic.detail}`,
     `剩余 ${traffic.remainingLabel}`,
@@ -179,20 +176,24 @@ function TrafficCell({ model, daily }: { model: ReadyCardModel; daily: RowTraffi
       <div className="lt-two">
         <span>累计</span>
         <b className="sc-num is-l">
-          ↑{formatBytes(node.cumulativeUp)} ↓{formatBytes(node.cumulativeDown)}
+          ↑{formatBytes(node.cumulative.up)} ↓{formatBytes(node.cumulative.down)}
         </b>
         <span>当期</span>
         <b className="sc-num is-l">
-          ↑{formatBytes(node.trafficUp)} ↓{formatBytes(node.trafficDown)}
+          ↑{formatBytes(node.period.up)} ↓{formatBytes(node.period.down)}
         </b>
-        <span>今日</span>
-        <b className="sc-num">
-          {today.total} {compare}
-        </b>
-        {yesterdayReady && (
+        {usage && (
+          <>
+            <span>今日</span>
+            <b className="sc-num">
+              {usage.today.total} {usage.compare}
+            </b>
+          </>
+        )}
+        {usage?.yesterdayReady && (
           <>
             <span>昨日</span>
-            <b className="sc-num is-l">{yesterday.total}</b>
+            <b className="sc-num is-l">{usage.yesterday.total}</b>
           </>
         )}
       </div>

@@ -9,19 +9,13 @@ import {
   CARD_STYLE_DESCRIPTIONS,
   CARD_STYLE_LABELS,
   CARD_STYLE_SHORT_LABELS,
-  CARD_STYLE_VIEW_LABELS,
   CARD_STYLES,
   countVisitorOverrides,
   type CardStyle,
-  type CardStyleView,
 } from "@/features/nodes/model/cardStyle";
-import {
-  cardStyleViewOf,
-  NODE_VIEW_LABELS,
-  type ViewStyleSwitch,
-} from "@/features/nodes/hooks/useViewStyleSwitch";
+import type { ViewStyleSwitch } from "@/features/nodes/hooks/useViewStyleSwitch";
 import { haptic } from "@/utils/haptics";
-import type { NodeViewMode } from "@/features/settings/themeSettings";
+import { NODE_VIEWS, type NodeViewMode } from "@/types/nodeView";
 import { VIEW_ICONS } from "./viewIcons";
 
 /**
@@ -142,15 +136,14 @@ function ViewChoices({ ctl, variant }: ViewStylePanelProps) {
   const onViewKeys = useRadioKeys(views, mode, pickView);
 
   const badgeFor = (view: NodeViewMode) => {
-    const sv = cardStyleViewOf(view);
-    if (!showStyles || !sv) {
+    if (!showStyles) {
       return null;
     }
-    const r = cardStyle.resolve(sv);
+    const r = cardStyle.resolve(view);
     return (
       <span
         className={clsx("vsp-badge", r.visitorOverride && "is-custom")}
-        title={`${CARD_STYLE_VIEW_LABELS[sv]}：${CARD_STYLE_LABELS[r.style]}${r.visitorOverride ? "（你改过）" : "（站长默认）"}`}
+        title={`${NODE_VIEWS[view].label}：${CARD_STYLE_LABELS[r.style]}${r.visitorOverride ? "（你改过）" : "（站长默认）"}`}
       >
         {CARD_STYLE_SHORT_LABELS[r.style]}
       </span>
@@ -180,22 +173,21 @@ function ViewChoices({ ctl, variant }: ViewStylePanelProps) {
         {views.map((view) => {
           const Icon = VIEW_ICONS[view];
           const active = view === mode;
-          const sv = cardStyleViewOf(view);
-          const styleName = showStyles && sv ? `，风格${CARD_STYLE_LABELS[cardStyle.styleFor(sv)]}` : "";
+          const styleName = showStyles ? `，风格${CARD_STYLE_LABELS[cardStyle.styleFor(view)]}` : "";
           return (
             <button
               key={view}
               type="button"
               role="radio"
               aria-checked={active}
-              aria-label={`${NODE_VIEW_LABELS[view]}${styleName}`}
+              aria-label={`${NODE_VIEWS[view].label}${styleName}`}
               tabIndex={active ? 0 : -1}
               data-value={view}
               className={clsx("vsp-view", active && "is-active")}
               onClick={() => pickView(view)}
             >
               <Icon size={variant === "sheet" ? 18 : 16} aria-hidden />
-              <span className="vsp-view-label">{NODE_VIEW_LABELS[view]}</span>
+              <span className="vsp-view-label">{NODE_VIEWS[view].label}</span>
               {badgeFor(view)}
             </button>
           );
@@ -208,28 +200,23 @@ function ViewChoices({ ctl, variant }: ViewStylePanelProps) {
 export function ViewStylePanel({ ctl, variant }: ViewStylePanelProps) {
   const { views, mode, cardStyle } = ctl;
   const styleGroupId = React.useId();
-  const styleView = cardStyleViewOf(mode);
   const showStyles = cardStyle.allowVisitor;
-  const resolved = styleView ? cardStyle.resolve(styleView) : null;
-  const currentStyle = resolved?.style ?? null;
-  const styleViews = views.map(cardStyleViewOf).filter((v): v is CardStyleView => v != null);
-  const overrides = countVisitorOverrides(cardStyle.visitorMap, styleViews);
-  const viewLabel = NODE_VIEW_LABELS[mode];
+  const resolved = cardStyle.resolve(mode);
+  const currentStyle = resolved.style;
+  const overrides = countVisitorOverrides(cardStyle.visitorMap, views);
+  const viewLabel = NODE_VIEWS[mode].label;
 
   const pickStyle = (style: CardStyle) => {
-    if (!styleView) {
-      return;
-    }
     if (variant === "sheet") {
       haptic("light");
     }
-    ctl.selectStyle(styleView, style);
+    ctl.selectStyle(mode, style);
   };
   const onStyleKeys = useRadioKeys(
     CARD_STYLES,
     currentStyle,
     pickStyle,
-    (style) => !styleView || !cardStyle.isAvailable(styleView, style),
+    (style) => !cardStyle.isAvailable(mode, style),
   );
 
   return (
@@ -241,59 +228,53 @@ export function ViewStylePanel({ ctl, variant }: ViewStylePanelProps) {
             <span className="vsp-cap" id={styleGroupId}>
               「{viewLabel}」的卡片风格
             </span>
-            {styleView && currentStyle && (
-              <button type="button" className="vsp-link" onClick={() => ctl.applyToAll(currentStyle)}>
-                把「{CARD_STYLE_LABELS[currentStyle]}」应用到全部视图
-              </button>
-            )}
+            <button type="button" className="vsp-link" onClick={() => ctl.applyToAll(currentStyle)}>
+              把「{CARD_STYLE_LABELS[currentStyle]}」应用到全部视图
+            </button>
           </div>
-          {styleView ? (
-            <div
-              className="vsp-styles"
-              role="radiogroup"
-              aria-labelledby={styleGroupId}
-              onKeyDown={onStyleKeys}
-            >
-              {CARD_STYLES.map((style) => {
-                const available = cardStyle.isAvailable(styleView, style);
-                const active = style === currentStyle;
-                const isSiteDefault = resolved?.siteDefault === style;
-                return (
-                  <button
-                    key={style}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    aria-disabled={!available || undefined}
-                    tabIndex={active ? 0 : -1}
-                    data-value={style}
-                    className={clsx("vsp-style", active && "is-active", !available && "is-unavailable")}
-                    onClick={() => available && pickStyle(style)}
-                    aria-label={`${CARD_STYLE_LABELS[style]}${isSiteDefault ? "，站长默认" : ""}${available ? `，${CARD_STYLE_DESCRIPTIONS[style]}` : "，暂未提供"}`}
-                  >
-                    <StyleThumb style={style} />
-                    <span className="vsp-style-text">
-                      <span className="vsp-style-name">
-                        {CARD_STYLE_LABELS[style]}
-                        {isSiteDefault && <span className="vsp-tag">站长默认</span>}
-                      </span>
-                      <span className="vsp-style-desc">
-                        {available ? CARD_STYLE_DESCRIPTIONS[style] : `${viewLabel}暂未提供`}
-                      </span>
+          <div
+            className="vsp-styles"
+            role="radiogroup"
+            aria-labelledby={styleGroupId}
+            onKeyDown={onStyleKeys}
+          >
+            {CARD_STYLES.map((style) => {
+              const available = cardStyle.isAvailable(mode, style);
+              const active = style === currentStyle;
+              const isSiteDefault = resolved.siteDefault === style;
+              return (
+                <button
+                  key={style}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  aria-disabled={!available || undefined}
+                  tabIndex={active ? 0 : -1}
+                  data-value={style}
+                  className={clsx("vsp-style", active && "is-active", !available && "is-unavailable")}
+                  onClick={() => available && pickStyle(style)}
+                  aria-label={`${CARD_STYLE_LABELS[style]}${isSiteDefault ? "，站长默认" : ""}${available ? `，${CARD_STYLE_DESCRIPTIONS[style]}` : "，暂未提供"}`}
+                >
+                  <StyleThumb style={style} />
+                  <span className="vsp-style-text">
+                    <span className="vsp-style-name">
+                      {CARD_STYLE_LABELS[style]}
+                      {isSiteDefault && <span className="vsp-tag">站长默认</span>}
                     </span>
-                    {active && (
-                      <span className="vsp-style-check" aria-hidden>
-                        <Check size={14} strokeWidth={3} />
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="vsp-note">「{viewLabel}」没有可选的卡片风格。</p>
-          )}
-          {resolved?.skipped && (
+                    <span className="vsp-style-desc">
+                      {available ? CARD_STYLE_DESCRIPTIONS[style] : `${viewLabel}暂未提供`}
+                    </span>
+                  </span>
+                  {active && (
+                    <span className="vsp-style-check" aria-hidden>
+                      <Check size={14} strokeWidth={3} />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          {resolved.skipped && (
             <p className="vsp-note">
               「{viewLabel}」暂未提供{CARD_STYLE_LABELS[resolved.skipped]}，按{CARD_STYLE_LABELS[resolved.style]}显示。
             </p>
@@ -302,19 +283,17 @@ export function ViewStylePanel({ ctl, variant }: ViewStylePanelProps) {
             <p className="vsp-note">链接里带了 card-style 参数，页面按链接显示；你的选择在去掉参数后生效。</p>
           )}
           <div className="vsp-foot">
-            {styleView && (
-              <button
-                type="button"
-                className="vsp-reset"
-                disabled={cardStyle.visitorMap[styleView] == null}
-                onClick={() => ctl.resetView(styleView)}
-              >
-                <RotateCcw size={13} aria-hidden />
-                {cardStyle.visitorMap[styleView] == null
-                  ? `${viewLabel}已是站长默认`
-                  : `恢复${viewLabel}默认（${CARD_STYLE_LABELS[cardStyle.siteDefaultFor(styleView)]}）`}
-              </button>
-            )}
+            <button
+              type="button"
+              className="vsp-reset"
+              disabled={cardStyle.visitorMap[mode] == null}
+              onClick={() => ctl.resetView(mode)}
+            >
+              <RotateCcw size={13} aria-hidden />
+              {cardStyle.visitorMap[mode] == null
+                ? `${viewLabel}已是站长默认`
+                : `恢复${viewLabel}默认（${CARD_STYLE_LABELS[cardStyle.siteDefaultFor(mode)]}）`}
+            </button>
             <button type="button" className="vsp-link" disabled={overrides === 0} onClick={ctl.resetAll}>
               {overrides === 0 ? "没有改过的视图" : `全部恢复（${overrides} 个视图）`}
             </button>

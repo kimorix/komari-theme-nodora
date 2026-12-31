@@ -9,6 +9,10 @@
   content-visibility: visible;
 }
 
+.sc-name.sds-name {
+  font-size: 18px;
+}
+
 .sds-hd {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -61,7 +65,7 @@
 }
 
 /* 标签列至少 40px，遇到长任务名（自定义 Ping 任务）按内容撑开，不压到图形上。 */
-.sds-rows {
+.sds .sds-rows {
   grid-template-columns: minmax(40px, max-content) minmax(0, 1fr) 78px minmax(0, 132px);
 }
 
@@ -135,7 +139,7 @@
   flex: 1;
 }
 
-.sds-rem-m {
+.sds .sds-rem-m {
   display: none;
 }
 
@@ -159,7 +163,7 @@
     padding: 14px 14px 12px;
   }
 
-  .sds-rows {
+  .sds .sds-rows {
     grid-template-columns: minmax(36px, max-content) minmax(0, 1fr) 66px minmax(0, 124px);
     column-gap: 8px;
   }
@@ -172,7 +176,7 @@
     display: none;
   }
 
-  .sds-rem-m {
+  .sds .sds-rem-m {
     display: flex;
   }
 
@@ -195,7 +199,7 @@
   }
 }
 
-/* 手机 <640：与数据大卡同一套两行布局（styled-cards.css 里 .sd-rows / .sd-row 的手机规则）：
+/* 手机 <640：与数据大卡同一套两行布局（styled-cards-large-data.css 里 .sd-rows / .sd-row 的手机规则）：
    上行“名称 · 数值 · 次要信息”，下行条 / 折线 / 刻度条 / 三网柱占满整宽。标签列定宽让数值列跨行对齐。 */
 @media (max-width: 639.98px) {
   .sds {
@@ -210,7 +214,7 @@
     display: inline;
   }
 
-  .sds-rem-m {
+  .sds .sds-rem-m {
     display: none;
   }
 
@@ -219,9 +223,4 @@
   .sds .sd-row .sds-proj {
     align-self: center;
   }
-}
-
-.node-split-detail:focus-visible > .sc-card {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
 }

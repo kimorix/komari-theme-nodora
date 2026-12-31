@@ -3,8 +3,9 @@ import type { ComponentType, ReactNode, RefObject } from "react";
 import { clsx } from "clsx";
 import { ClassicNodeCard } from "@/features/nodes/cards/ClassicNodeCard";
 import { HomeCardsSkeleton } from "@/features/nodes/cards/HomeCardsSkeleton";
+import type { NodeListProps } from "@/features/nodes/list/listTypes";
 import type { CardStyle } from "@/features/nodes/model/cardStyle";
-import type { NodeViewMode } from "@/features/settings/themeSettings";
+import type { NodeViewMode } from "@/types/nodeView";
 import { prefersReducedMotion } from "@/utils/mediaQuery";
 import { restoreScrollAnchor, SCROLL_ANCHOR_ATTR } from "@/utils/scrollAnchor";
 import { homeGridLayout, isGridView, type GridViewMode } from "./homeGridLayout";
@@ -26,12 +27,6 @@ interface NodeCardProps {
   uuid: string;
   showTodayTraffic: boolean;
   showCosts: boolean;
-}
-
-interface NodeListProps {
-  uuids: string[];
-  showCosts: boolean;
-  hiddenUuids: ReadonlySet<string>;
 }
 
 function ClassicLargeCard(props: NodeCardProps) {
@@ -65,13 +60,9 @@ const LIST_COMPONENTS: Record<CardStyle, ComponentType<NodeListProps>> = {
   data: ListViewData,
 };
 
-interface HomeNodeViewProps {
-  uuids: string[];
+interface HomeNodeViewProps extends NodeListProps {
   mode: NodeViewMode;
   cardStyle: CardStyle;
-  showCosts: boolean;
-  showTodayTraffic: boolean;
-  hiddenUuids: ReadonlySet<string>;
   /** 没有节点命中筛选时的提示。 */
   empty: ReactNode;
 }
@@ -132,13 +123,19 @@ function NodeView({
     );
   }
   const List = LIST_COMPONENTS[cardStyle];
-  return <List uuids={uuids} showCosts={showCosts} hiddenUuids={hiddenUuids} />;
+  return (
+    <List
+      uuids={uuids}
+      showCosts={showCosts}
+      showTodayTraffic={showTodayTraffic}
+      hiddenUuids={hiddenUuids}
+    />
+  );
 }
 
 interface NodeCardGridProps extends NodeListProps {
   mode: GridViewMode;
   cardStyle: CardStyle;
-  showTodayTraffic: boolean;
 }
 
 /** 只随节点集合与顺序变化；卡片内部各自订阅实时数据。 */

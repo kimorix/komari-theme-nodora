@@ -2,12 +2,8 @@ import * as React from "react";
 import type { FocusEvent, PropsWithChildren } from "react";
 import { createPortal } from "react-dom";
 import { BarChart3 } from "lucide-react";
-import {
-  useNodeTodayTraffic
-} from "@/features/traffic/hooks/useTodayTrafficStats";
-import {
-  useNodeYesterdayTraffic
-} from "@/features/traffic/hooks/useYesterdayTrafficStats";
+import { useNodeTodayTraffic } from "@/features/traffic/hooks/useTodayTrafficStats";
+import { useNodeYesterdayTraffic } from "@/features/traffic/hooks/useYesterdayTrafficStats";
 import { useFineHover } from "@/hooks/useMediaQuery";
 import { TrafficPopoverBody } from "./TrafficPopoverBody";
 import { usePopoverDismiss, usePopoverPosition } from "./hooks/useAnchoredPopover";
@@ -30,9 +26,8 @@ interface NodeTodayTrafficPopoverProps {
 
 /**
  * 卡片上的「流量统计」入口：桌面悬浮、触屏点按，都通过 portal 渲染到
- * document.body，避免被卡片的 overflow:hidden 裁剪。今日只在弹层实际打开时查询
- * （useNodeTodayTraffic 的 enabled 传 open，与昨日钩子同一用法），
- * 卡片本身的今日行另有自己的查询、同一查询键共享缓存。
+ * document.body，避免被卡片的 overflow:hidden 裁剪。
+ * 首页读数使用整批数据，只有打开弹层才订阅单节点查询。
  * 默认是一个柱状图标；传 children 时用现成的读数当按钮。
  */
 export function NodeTodayTrafficPopover({
@@ -54,8 +49,6 @@ export function NodeTodayTrafficPopover({
     INITIAL_NODE_TODAY_TRAFFIC_POPOVER_STATE,
   );
   const open = isNodeTodayTrafficPopoverOpen(state);
-  const traffic = useNodeTodayTraffic(uuid, open);
-  const yesterday = useNodeYesterdayTraffic(uuid, open);
 
   const cancelClose = React.useCallback(() => {
     if (closeTimerRef.current != null) {
@@ -160,11 +153,6 @@ export function NodeTodayTrafficPopover({
     });
   }, []);
 
-  // 两路数据的状态变化都会改变弹层高度，需要重新定位。
-  const contentKey = [traffic, yesterday]
-    .map((view) => [view.dataUpdatedAt, view.isError, view.isPending, view.stat != null].join())
-    .join("|");
-  const position = usePopoverPosition({ open, triggerRef, popoverRef, contentKey });
   usePopoverDismiss({
     open,
     triggerRef,
@@ -192,26 +180,59 @@ export function NodeTodayTrafficPopover({
       </button>
       {open &&
         createPortal(
-          <div
-            ref={popoverRef}
-            className="node-traffic-popover"
-            role="dialog"
-            aria-label="流量统计"
-            tabIndex={-1}
-            style={
-              position
-                ? { top: position.top, left: position.left }
-                : { top: 0, left: 0, visibility: "hidden" }
-            }
+          <TrafficPopoverPanel
+            uuid={uuid}
+            triggerRef={triggerRef}
+            popoverRef={popoverRef}
             onFocusCapture={handlePopoverFocus}
             onBlurCapture={scheduleFocusCheck}
             onPointerEnter={fineHover ? openOnHover : undefined}
             onPointerLeave={fineHover ? scheduleClose : undefined}
-          >
-            <TrafficPopoverBody traffic={traffic} yesterday={yesterday} />
-          </div>,
+          />,
           document.body,
         )}
     </>
+  );
+}
+
+interface TrafficPopoverPanelProps extends Pick<
+  React.HTMLAttributes<HTMLDivElement>,
+  "onFocusCapture" | "onBlurCapture" | "onPointerEnter" | "onPointerLeave"
+> {
+  uuid: string;
+  triggerRef: React.RefObject<HTMLButtonElement | null>;
+  popoverRef: React.RefObject<HTMLDivElement | null>;
+}
+
+function TrafficPopoverPanel({
+  uuid,
+  triggerRef,
+  popoverRef,
+  ...handlers
+}: TrafficPopoverPanelProps) {
+  const traffic = useNodeTodayTraffic(uuid);
+  const yesterday = useNodeYesterdayTraffic(uuid, true);
+  // 两路数据的状态变化都会改变弹层高度，需要重新定位。
+  const contentKey = [traffic, yesterday]
+    .map((view) => [view.dataUpdatedAt, view.isError, view.isPending, view.stat != null].join())
+    .join("|");
+  const position = usePopoverPosition({ open: true, triggerRef, popoverRef, contentKey });
+
+  return (
+    <div
+      ref={popoverRef}
+      className="node-traffic-popover"
+      role="dialog"
+      aria-label="流量统计"
+      tabIndex={-1}
+      style={
+        position
+          ? { top: position.top, left: position.left }
+          : { top: 0, left: 0, visibility: "hidden" }
+      }
+      {...handlers}
+    >
+      <TrafficPopoverBody traffic={traffic} yesterday={yesterday} />
+    </div>
   );
 }

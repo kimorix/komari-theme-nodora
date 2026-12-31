@@ -6,61 +6,23 @@ import { HOMEPAGE_MULTI_PING_TASK_COUNT } from "@/features/ping/pingTasks";
 import * as React from "react";
 import type { CSSProperties, ReactNode } from "react";
 import "@/features/nodes/cards/styles/styled-cards.css";
-import "@/features/nodes/cards/styles/styled-cards-data.css";
-import "@/features/nodes/cards/styles/styled-list-data.css";
 import { NavLink } from "react-router";
 import { clsx } from "clsx";
-import { useNodeCardModel } from "@/features/nodes/hooks/useNodeCardModel";
-import { useOfflineDisplay } from "@/features/nodes/hooks/useOfflineDisplay";
-import { useUptimeSummary } from "@/features/nodes/hooks/useUptimeSummary";
-import { useInViewOnce } from "@/hooks/useInViewOnce";
-import { useThemeSettings } from "@/features/settings/useThemeSettings";
-import { useNodeTodayTraffic } from "@/features/traffic/hooks/useTodayTrafficStats";
-import { resolveLastSeenAt } from "@/features/nodes/model/offlineStatus";
+import type { StyledCardModel } from "@/features/nodes/hooks/useStyledCard";
 import {
   inkVar,
   latencyHeatColor,
   lossInkTone,
   usageInkTone,
 } from "@/features/nodes/model/metricTone";
-import { formatBytes } from "@/utils/format";
 import type { PingOverviewBucket, TrafficTrendSample } from "@/types/komari";
 import { formatPercentValue, joinTagTitle } from "./nodeCardShared";
-
-export type StyledCardModel = ReturnType<typeof useNodeCardModel>;
 
 /** 网格里所有卡片共用的入参。 */
 export interface StyledCardProps {
   uuid: string;
   showTodayTraffic: boolean;
   showCosts: boolean;
-}
-
-/** 新风格卡片的公共数据：模型、离线文案、24h 可用率（进视口才请求）、今日流量。 */
-export function useStyledCard(uuid: string, { includeMultiPing = true, todayTraffic = true } = {}) {
-  const themeSettings = useThemeSettings();
-  const model = useNodeCardModel(uuid, { includeMultiPing });
-  const showUptimeBadge = themeSettings.isReady && themeSettings.showUptimeBadge;
-  const [cardRef, inView] = useInViewOnce<HTMLElement>(showUptimeBadge);
-  const nodeOffline = model.node?.online === false;
-  const offline = useOfflineDisplay(nodeOffline, model.node?.updatedAt);
-  const uptime = useUptimeSummary(
-    uuid,
-    showUptimeBadge && inView,
-    nodeOffline ? resolveLastSeenAt(model.node?.updatedAt) : null,
-  );
-  const today = useNodeTodayTraffic(uuid, todayTraffic);
-  const todayStat = today.stat?.hasSamples ? today.stat : null;
-  const todayLabel = todayStat ? formatBytes(todayStat.trafficUp + todayStat.trafficDown) : null;
-  return {
-    themeSettings,
-    model,
-    offline,
-    uptime: showUptimeBadge ? uptime : null,
-    cardRef,
-    todayLabel,
-    showConnections: themeSettings.isReady && themeSettings.showConnections,
-  };
 }
 
 export function NameLink({ uuid, name, className }: { uuid: string; name: string; className?: string }) {

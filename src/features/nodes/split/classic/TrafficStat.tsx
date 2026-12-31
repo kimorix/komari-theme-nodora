@@ -87,7 +87,7 @@ export function TrafficStat({ model, direction, redrawKey }: TrafficStatProps) {
           </span>
           <span>{total}</span>
         </div>
-        <span className="tabular">{formatBytes(isUp ? node.trafficUp : node.trafficDown)}</span>
+        <span className="tabular">{formatBytes(isUp ? node.cumulative.up : node.cumulative.down)}</span>
       </div>
     </div>
   );

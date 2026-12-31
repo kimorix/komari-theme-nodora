@@ -1,4 +1,3 @@
-import "./styled-cards-entry";
 import * as React from "react";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
@@ -8,11 +7,11 @@ import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
 import { UptimeBadge } from "@/features/nodes/badges/UptimeBadge";
 import { latencyCell } from "@/features/nodes/model/styledViews";
 import { NodeTodayTrafficPopover } from "@/features/traffic/NodeTodayTrafficPopover";
-import { useNodeYesterdayTraffic } from "@/features/traffic/hooks/useYesterdayTrafficStats";
-import { yesterdayUsage } from "@/features/traffic/model/yesterdayUsage";
+import { useDailyUsage } from "@/features/nodes/hooks/useDailyUsage";
 import { formatBytes } from "@/utils/format";
 import { expireBadgeLabel } from "./nodeCardShared";
 import { QuotaBlock } from "./QuotaBlock";
+import { useStyledCard } from "@/features/nodes/hooks/useStyledCard";
 import {
   Bar,
   carrierShort,
@@ -21,7 +20,6 @@ import {
   pingRowsOf,
   StatusDot,
   TagChips,
-  useStyledCard,
   type PingRow,
   type StyledCardProps,
 } from "./shared";
@@ -36,6 +34,7 @@ import {
   type ReadyCardModel,
   type ResourceMetric,
 } from "./styledReadings";
+import "@/features/nodes/cards/styles/styled-compact-data.css";
 
 type CompactSwitches = ReturnType<typeof compactSwitches>;
 
@@ -49,9 +48,9 @@ export const CompactCardData = React.memo(function CompactCardData({
   showTodayTraffic,
   showCosts,
 }: StyledCardProps) {
-  const { themeSettings, model, offline, uptime, cardRef, todayLabel, showConnections } =
+  const { themeSettings, model, offline, uptime, cardRef, showConnections } =
     useStyledCard(uuid);
-  const yesterdayStat = useNodeYesterdayTraffic(uuid, showTodayTraffic);
+  const daily = useDailyUsage(uuid, showTodayTraffic);
   if (!model.node) {
     return <div className="sc-card cd-compact is-loading" style={{ minHeight: 300 }} aria-busy />;
   }
@@ -89,8 +88,7 @@ export const CompactCardData = React.memo(function CompactCardData({
       <PingCells rows={pingRowsOf(model)} stale={isOffline} />
       <QuotaBlock
         model={model}
-        todayLabel={todayLabel}
-        yesterday={showTodayTraffic ? yesterdayUsage(yesterdayStat) : null}
+        daily={daily}
         showTotal={switches.showTotal}
       />
       <Footer
@@ -135,14 +133,14 @@ function Flow({ model, showTotal, showConnections }: FlowProps) {
           ↑
         </span>
         <Rate rate={model.upRate} stale={isOffline} />
-        {showTotal && <small>出 {formatBytes(node.trafficUp)}</small>}
+        {showTotal && <small>出 {formatBytes(node.cumulative.up)}</small>}
       </span>
       <span className="cd-rate">
         <span className="cc-dn" aria-label="下行">
           ↓
         </span>
         <Rate rate={model.downRate} stale={isOffline} />
-        {showTotal && <small>入 {formatBytes(node.trafficDown)}</small>}
+        {showTotal && <small>入 {formatBytes(node.cumulative.down)}</small>}
       </span>
       {showConnections && (
         <span className="cd-rate is-conn">

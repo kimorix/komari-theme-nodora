@@ -76,8 +76,8 @@ export function getTrafficPeriodStart(resetDay: number, now: number): string | n
 }
 
 interface PeriodTraffic {
-  up: number;
-  down: number;
+  period: { up: number; down: number };
+  monthly: boolean;
 }
 
 /** 标注月流量和计算当期用量必须使用相同的基线判定。 */
@@ -103,12 +103,14 @@ export function resolvePeriodTraffic(
   baseline: TrafficBaseline | null | undefined,
   now: number,
 ): PeriodTraffic {
-  const fallback = { up: trafficUp, down: trafficDown };
   if (!hasPeriodBaseline(resetDay, baseline, now)) {
-    return fallback;
+    return { period: { up: trafficUp, down: trafficDown }, monthly: false };
   }
   return {
-    up: Math.max(0, trafficUp - baseline.baselineUp),
-    down: Math.max(0, trafficDown - baseline.baselineDown),
+    period: {
+      up: Math.max(0, trafficUp - baseline.baselineUp),
+      down: Math.max(0, trafficDown - baseline.baselineDown),
+    },
+    monthly: true,
   };
 }
