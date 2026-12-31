@@ -82,8 +82,11 @@ api() {
   HTTP=$(curl "${args[@]}" "$BASE$path" 2> "$WORK/curl-err") || HTTP=000
 }
 
+# 抹掉完整 uuid：面板的报错和节点输出里都可能带。
+mask_uuid() { sed -E 's/[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}/<uuid>/g'; }
+
 # 面板返回的 message（包裹格式 {status,message,data}）；不是 JSON 时给空串。
-api_message() { jq -r '.message // .error // empty' "$WORK/body" 2> /dev/null || true; }
+api_message() { jq -r '.message // .error // empty' "$WORK/body" 2> /dev/null | mask_uuid || true; }
 
 # 解释鉴权失败：exec 是“敏感操作”，旧版或特殊配置下可能要求 2FA；当前 Komari 对 API Key 免 2FA。
 explain_auth_failure() {
@@ -99,10 +102,11 @@ explain_auth_failure() {
   esac
 }
 
-# 节点显示名：GitHub Actions 日志在公开仓库里人人可看，一律只写 uuid 前 8 位；本地运行只对隐藏节点这样处理。
+# 节点显示名：GitHub Actions 日志在公开仓库里人人可看，只写面板节点列表里的序号，不写名称和 uuid；
+# 本地运行写名称，隐藏节点写 uuid 前 8 位。
 node_label() {
-  jq -r --arg u "$1" --arg ci "${GITHUB_ACTIONS:-}" 'map(select(.uuid == $u)) | first
-    | if $ci != "" then "节点 " + $u[0:8]
+  jq -r --arg u "$1" --arg ci "${GITHUB_ACTIONS:-}" '(map(.uuid) | index($u)) as $i | map(select(.uuid == $u)) | first
+    | if $ci != "" then (if $i == null then "未知节点" else "第 \($i + 1) 个节点" end)
       elif . == null then $u[0:8]
       elif (.hidden // false) then "隐藏节点 " + (.uuid[0:8])
       else ((.name // "") | if . == "" then $u[0:8] else . end) end' "$WORK/clients"
@@ -136,9 +140,9 @@ extract_json() {
   printf '%s\n' "$1" | tr -d '\r' | grep -E '^[[:space:]]*\{"v":1[,}]' | tail -n 1 | sed 's/^[[:space:]]*//'
 }
 
-# 失败时给一小段输出方便排查：只取末尾 3 行、最多 300 字，并抹掉像 IP 的字符串（公开日志）。
+# 失败时给一小段输出方便排查：只取末尾 3 行、最多 300 字，并抹掉像 uuid、IP 的字符串（公开日志）。
 snippet() {
-  printf '%s\n' "$1" | tail -n 3 | tr '\n' ' ' | cut -c1-300 |
+  printf '%s\n' "$1" | tail -n 3 | tr '\n' ' ' | mask_uuid | cut -c1-300 |
     sed -E 's/[0-9]{1,3}(\.[0-9]{1,3}){3}/x.x.x.x/g; s/([0-9a-fA-F]{1,4}:){3,}[0-9a-fA-F:]*/x:x::x/g'
 }
 
