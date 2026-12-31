@@ -3,16 +3,18 @@
 // 这类组合状态各写一套。规则见 DESIGN.md §4.1。
 
 import { isRecord } from "@/utils/guards";
+import {
+  CARD_STYLES,
+  DESKTOP_VIEW_MODES,
+  isNodeViewMode,
+  NODE_VIEWS,
+  type CardStyle,
+  type CardStyleMap,
+  type NodeViewMode,
+} from "@/types/nodeView";
 
-export type CardStyle = "classic" | "clean" | "data";
-export const CARD_STYLES: readonly CardStyle[] = ["classic", "clean", "data"];
+export { CARD_STYLES, type CardStyle, type CardStyleMap };
 export const DEFAULT_CARD_STYLE: CardStyle = "classic";
-
-/** 有风格可选的视图；列表只在桌面出现，手机端选择器里不展示它。 */
-export type CardStyleView = "large" | "compact" | "mini" | "list" | "split";
-export const CARD_STYLE_VIEWS: readonly CardStyleView[] = ["large", "compact", "mini", "list", "split"];
-
-export type CardStyleMap = Partial<Record<CardStyleView, CardStyle>>;
 
 export const CARD_STYLE_LABELS: Record<CardStyle, string> = {
   classic: "经典",
@@ -33,38 +35,19 @@ export const CARD_STYLE_DESCRIPTIONS: Record<CardStyle, string> = {
   data: "数字优先，一眼看全",
 };
 
-export const CARD_STYLE_VIEW_LABELS: Record<CardStyleView, string> = {
-  large: "大卡",
-  compact: "小卡",
-  mini: "迷你",
-  list: "列表",
-  split: "分栏",
-};
-
-/**
- * 每个视图已经实现的风格。分期上线：没做的风格在选择器里置灰写“暂未提供”，
- * 解析时跳过（显式，而不是悄悄换成别的）。新增实现只改这一张表。
- */
-export const CARD_STYLE_AVAILABILITY: Record<CardStyleView, readonly CardStyle[]> = {
-  large: ["classic", "clean", "data"],
-  compact: ["classic", "clean", "data"],
-  mini: ["classic", "clean", "data"],
-  list: ["classic", "clean", "data"],
-  split: ["classic", "clean", "data"],
-};
+/** 所有视图默认支持全部风格。 */
+export const CARD_STYLE_AVAILABILITY = Object.fromEntries<readonly CardStyle[]>(
+  DESKTOP_VIEW_MODES.map((view) => [view, CARD_STYLES]),
+) as Record<NodeViewMode, readonly CardStyle[]>;
 
 export function isCardStyle(value: unknown): value is CardStyle {
-  return value === "classic" || value === "clean" || value === "data";
-}
-
-export function isCardStyleView(value: unknown): value is CardStyleView {
-  return typeof value === "string" && (CARD_STYLE_VIEWS as readonly string[]).includes(value);
+  return CARD_STYLES.some((style) => style === value);
 }
 
 export function isCardStyleAvailable(
-  view: CardStyleView,
+  view: NodeViewMode,
   style: CardStyle,
-  availability: Record<CardStyleView, readonly CardStyle[]> = CARD_STYLE_AVAILABILITY,
+  availability: Record<NodeViewMode, readonly CardStyle[]> = CARD_STYLE_AVAILABILITY,
 ): boolean {
   return availability[view].includes(style);
 }
@@ -82,7 +65,7 @@ export function normalizeCardStyleByView(raw: unknown, defaultStyle: CardStyle):
     return {};
   }
   const out: CardStyleMap = {};
-  for (const view of CARD_STYLE_VIEWS) {
+  for (const view of DESKTOP_VIEW_MODES) {
     const value = raw[view];
     if (isCardStyle(value) && value !== defaultStyle) {
       out[view] = value;
@@ -98,7 +81,7 @@ export interface CardStyleSiteSettings {
 }
 
 /** 站长给某视图定的默认风格（不考虑是否已实现）。 */
-export function siteCardStyleFor(view: CardStyleView, settings: Pick<CardStyleSiteSettings, "defaultCardStyle" | "cardStyleByView">): CardStyle {
+export function siteCardStyleFor(view: NodeViewMode, settings: Pick<CardStyleSiteSettings, "defaultCardStyle" | "cardStyleByView">): CardStyle {
   return settings.cardStyleByView[view] ?? settings.defaultCardStyle ?? DEFAULT_CARD_STYLE;
 }
 
@@ -112,7 +95,7 @@ export function parseVisitorCardStyleMap(raw: string | null | undefined): CardSt
     return {};
   }
   if (isCardStyle(raw)) {
-    return Object.fromEntries(CARD_STYLE_VIEWS.map((view) => [view, raw]));
+    return Object.fromEntries(DESKTOP_VIEW_MODES.map((view) => [view, raw]));
   }
   let parsed: unknown;
   try {
@@ -121,13 +104,13 @@ export function parseVisitorCardStyleMap(raw: string | null | undefined): CardSt
     return {};
   }
   if (isCardStyle(parsed)) {
-    return Object.fromEntries(CARD_STYLE_VIEWS.map((view) => [view, parsed]));
+    return Object.fromEntries(DESKTOP_VIEW_MODES.map((view) => [view, parsed]));
   }
   if (!isRecord(parsed)) {
     return {};
   }
   const out: CardStyleMap = {};
-  for (const view of CARD_STYLE_VIEWS) {
+  for (const view of DESKTOP_VIEW_MODES) {
     const value = parsed[view];
     if (isCardStyle(value)) {
       out[view] = value;
@@ -137,7 +120,7 @@ export function parseVisitorCardStyleMap(raw: string | null | undefined): CardSt
 }
 
 export function serializeVisitorCardStyleMap(map: CardStyleMap): string | null {
-  const entries = CARD_STYLE_VIEWS.filter((view) => map[view] != null).map((view) => [view, map[view]]);
+  const entries = DESKTOP_VIEW_MODES.filter((view) => map[view] != null).map((view) => [view, map[view]]);
   return entries.length === 0 ? null : JSON.stringify(Object.fromEntries(entries));
 }
 
@@ -151,12 +134,12 @@ export function parseCardStyleParam(param: string | null | undefined): CardStyle
     return null;
   }
   if (isCardStyle(value)) {
-    return Object.fromEntries(CARD_STYLE_VIEWS.map((view) => [view, value]));
+    return Object.fromEntries(DESKTOP_VIEW_MODES.map((view) => [view, value]));
   }
   const out: CardStyleMap = {};
   for (const part of value.split(",")) {
     const [view, style] = part.split(":").map((s) => s.trim());
-    if (isCardStyleView(view) && isCardStyle(style)) {
+    if (isNodeViewMode(view) && isCardStyle(style)) {
       out[view] = style;
     }
   }
@@ -178,11 +161,11 @@ export interface ResolvedCardStyle {
 }
 
 interface ResolveCardStyleInput {
-  view: CardStyleView;
+  view: NodeViewMode;
   urlMap: CardStyleMap | null;
   visitorMap: CardStyleMap;
   settings: CardStyleSiteSettings;
-  availability?: Record<CardStyleView, readonly CardStyle[]>;
+  availability?: Record<NodeViewMode, readonly CardStyle[]>;
 }
 
 /**
@@ -226,7 +209,7 @@ export function resolveCardStyle({
 /** 访客选择某视图的风格：等于站长默认就删键（重新跟随站长），否则写入。返回新 map。 */
 export function setVisitorCardStyle(
   map: CardStyleMap,
-  view: CardStyleView,
+  view: NodeViewMode,
   style: CardStyle,
   siteDefault: CardStyle,
 ): CardStyleMap {
@@ -239,7 +222,7 @@ export function setVisitorCardStyle(
   return next;
 }
 
-export function resetVisitorCardStyle(map: CardStyleMap, view: CardStyleView): CardStyleMap {
+export function resetVisitorCardStyle(map: CardStyleMap, view: NodeViewMode): CardStyleMap {
   const next: CardStyleMap = { ...map };
   delete next[view];
   return next;
@@ -247,8 +230,8 @@ export function resetVisitorCardStyle(map: CardStyleMap, view: CardStyleView): C
 
 export interface ApplyToAllResult {
   map: CardStyleMap;
-  applied: CardStyleView[];
-  skipped: CardStyleView[];
+  applied: NodeViewMode[];
+  skipped: NodeViewMode[];
 }
 
 /**
@@ -258,13 +241,13 @@ export interface ApplyToAllResult {
 export function applyCardStyleToAll(
   map: CardStyleMap,
   style: CardStyle,
-  views: readonly CardStyleView[],
-  siteDefaultOf: (view: CardStyleView) => CardStyle,
-  availability: Record<CardStyleView, readonly CardStyle[]> = CARD_STYLE_AVAILABILITY,
+  views: readonly NodeViewMode[],
+  siteDefaultOf: (view: NodeViewMode) => CardStyle,
+  availability: Record<NodeViewMode, readonly CardStyle[]> = CARD_STYLE_AVAILABILITY,
 ): ApplyToAllResult {
   let next = map;
-  const applied: CardStyleView[] = [];
-  const skipped: CardStyleView[] = [];
+  const applied: NodeViewMode[] = [];
+  const skipped: NodeViewMode[] = [];
   for (const view of views) {
     if (!isCardStyleAvailable(view, style, availability)) {
       skipped.push(view);
@@ -277,11 +260,11 @@ export function applyCardStyleToAll(
 }
 
 /** 访客改过的视图个数（“全部恢复（n 个视图）”）。只数当前设备能看到的视图。 */
-export function countVisitorOverrides(map: CardStyleMap, views: readonly CardStyleView[]): number {
+export function countVisitorOverrides(map: CardStyleMap, views: readonly NodeViewMode[]): number {
   return views.filter((view) => map[view] != null).length;
 }
 
 /** “迷你、列表” 这种顿号串，给提示文案用。 */
-export function joinViewLabels(views: readonly CardStyleView[]): string {
-  return views.map((view) => CARD_STYLE_VIEW_LABELS[view]).join("、");
+export function joinViewLabels(views: readonly NodeViewMode[]): string {
+  return views.map((view) => NODE_VIEWS[view].label).join("、");
 }

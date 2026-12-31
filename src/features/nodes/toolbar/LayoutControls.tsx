@@ -2,7 +2,8 @@ import * as React from "react";
 import { LayoutGrid, List, SlidersHorizontal } from "lucide-react";
 import { useDisclosure } from "@/features/nodes/hooks/useDisclosure";
 import { useToolbarPlacement } from "@/features/nodes/hooks/useToolbarPlacement";
-import { NODE_VIEW_LABELS, type ViewStyleSwitch } from "@/features/nodes/hooks/useViewStyleSwitch";
+import { NODE_VIEWS } from "@/types/nodeView";
+import type { ViewStyleSwitch } from "@/features/nodes/hooks/useViewStyleSwitch";
 import { isGridView } from "@/features/nodes/home/homeGridLayout";
 import { runWhenIdle } from "@/utils/idle";
 import { ViewStylePanel } from "./controlPanels";
@@ -48,7 +49,7 @@ function LayoutPopover({ ctl }: { ctl: ViewStyleSwitch }) {
   const [expanded, setExpanded] = React.useState(false);
   useToolbarPlacement(menu, expanded);
   React.useEffect(() => runWhenIdle(ViewStylePanel.preload), []);
-  const label = `布局，当前${NODE_VIEW_LABELS[ctl.mode]}`;
+  const label = `布局，当前${NODE_VIEWS[ctl.mode].label}`;
   return (
     <details
       className="tb-pop"

@@ -2,14 +2,14 @@ import * as React from "react";
 import type { ReactNode } from "react";
 import { clsx } from "clsx";
 import { CarrierRouteBadge } from "@/features/nodes/badges/CarrierRouteBadge";
-import { useNodeYesterdayTraffic } from "@/features/traffic/hooks/useYesterdayTrafficStats";
-import { yesterdayUsage } from "@/features/traffic/model/yesterdayUsage";
+import { useDailyUsage } from "@/features/nodes/hooks/useDailyUsage";
 import { CardFoot } from "./classic/CardFoot";
 import { CardIdentity } from "./classic/CardIdentity";
 import { CardPings } from "./classic/CardPings";
 import { CardQuota, DailyUsage, ResetNote } from "./classic/CardQuota";
 import { CardMeters, CardRates } from "./classic/CardReadings";
-import { TagChips, useStyledCard, type StyledCardProps } from "./shared";
+import { useStyledCard } from "@/features/nodes/hooks/useStyledCard";
+import { TagChips, type StyledCardProps } from "./shared";
 import type { ReadyCardModel } from "./styledReadings";
 import "@/features/nodes/cards/styles/classic-card.css";
 
@@ -27,8 +27,8 @@ export const ClassicNodeCard = React.memo(function ClassicNodeCard({
   showTodayTraffic,
   showCosts,
 }: ClassicNodeCardProps) {
-  const { themeSettings, model, offline, uptime, cardRef, todayLabel } = useStyledCard(uuid);
-  const yesterday = useNodeYesterdayTraffic(uuid, showTodayTraffic);
+  const { themeSettings, model, offline, uptime, cardRef } = useStyledCard(uuid);
+  const daily = useDailyUsage(uuid, showTodayTraffic);
   if (!model.node) {
     return <div className="nc is-loading home-skeleton-card" aria-busy />;
   }
@@ -45,8 +45,8 @@ export const ClassicNodeCard = React.memo(function ClassicNodeCard({
       <CardRates model={model} offline={offline} />
       <CardQuota model={model} withPopover={showTodayTraffic} showReset={!large}>
         <DailyUsage
-          today={showTodayTraffic ? todayLabel : null}
-          yesterday={showTodayTraffic ? yesterdayUsage(yesterday) : null}
+          today={daily?.todayLabel ?? null}
+          yesterday={daily?.yesterday ?? null}
           total={showTotal ? model.cumulativeLabel : null}
         />
         {large && <ResetNote model={model} />}

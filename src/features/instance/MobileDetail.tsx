@@ -10,18 +10,19 @@ import { CardPings } from "@/features/nodes/cards/classic/CardPings";
 import { CardQuota } from "@/features/nodes/cards/classic/CardQuota";
 import { RateCursorScope } from "@/features/charts/linkedRates";
 import { CardMeters, CardRates } from "@/features/nodes/cards/classic/CardReadings";
-import { useStyledCard } from "@/features/nodes/cards/shared";
+import { useStyledCard } from "@/features/nodes/hooks/useStyledCard";
 import type { ReadyCardModel } from "@/features/nodes/cards/styledReadings";
 import { RateHistory, rateSamples, useRateHistory } from "@/features/nodes/hooks/useDashboard";
 import { NodeHealthContext, useNodeHealth } from "@/features/nodes/hooks/useNodeHealth";
 import { formatCompactCapacity } from "@/features/nodes/model/capacity";
-import { useHomepagePingOverview } from "@/features/ping/usePingOverview";
+import { useHomepagePingOverview } from "@/features/nodes/hooks/useHomepagePingOverview";
 import { canViewCosts } from "@/features/settings/themeSettings";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
+import { useNodeTodayTraffic } from "@/features/traffic/hooks/useTodayTrafficStats";
 import { useNodeYesterdayTraffic } from "@/features/traffic/hooks/useYesterdayTrafficStats";
 import { yesterdayUsage } from "@/features/traffic/model/yesterdayUsage";
 import { useAuth } from "@/hooks/useAuth";
-import { formatUptimeDays } from "@/utils/format";
+import { formatBytes, formatUptimeDays } from "@/utils/format";
 import type { SwitchableNode } from "./useSwitchableNodes";
 import "@/features/nodes/cards/styles/classic-card.css";
 import "@/features/instance/styles/mobile-detail.css";
@@ -69,8 +70,8 @@ export function MobileDetail({ uuid, ready, navigation }: MobileDetailProps) {
 }
 
 function MobileSummary({ uuid, children }: { uuid: string; children: ReactNode }) {
-  useHomepagePingOverview("compact", uuid);
-  const { model, offline, uptime, cardRef, todayLabel } = useStyledCard(uuid);
+  useHomepagePingOverview(uuid);
+  const { model, offline, uptime, cardRef } = useStyledCard(uuid);
   const ids = React.useMemo(() => [uuid], [uuid]);
   const history = useRateHistory(ids, !!model.node);
   const verdicts = useNodeHealth(ids, history);
@@ -134,7 +135,7 @@ function MobileSummary({ uuid, children }: { uuid: string; children: ReactNode }
         }
       />
       <CardQuota model={model} withPopover />
-      <BillRows model={model} today={todayLabel} />
+      <BillRows model={model} />
       {children}
     </article>
   );
@@ -159,7 +160,9 @@ function Fact({ label, value, unit }: { label: string; value: string; unit: stri
 }
 
 /** 今日、昨日、续费与备注；没有内容的行不出现。 */
-function BillRows({ model, today }: { model: ReadyCardModel; today: string | null }) {
+function BillRows({ model }: { model: ReadyCardModel }) {
+  const { stat } = useNodeTodayTraffic(model.node.uuid);
+  const today = stat?.hasSamples ? formatBytes(stat.trafficUp + stat.trafficDown) : null;
   const { data: me } = useAuth();
   const themeSettings = useThemeSettings();
   const usage = yesterdayUsage(useNodeYesterdayTraffic(model.node.uuid, true));

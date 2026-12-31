@@ -8,12 +8,10 @@ import type {
   PingTaskStats,
 } from "@/types/komari";
 import {
-  HOMEPAGE_MULTI_PING_TASK_COUNT,
   resolveHomepagePingSelections,
   type HomepageMultiPingNodeTaskIds,
   type HomepagePingTaskBindings,
 } from "./pingTasks";
-import type { NodeViewMode } from "@/features/settings/themeSettings";
 import { MINUTE_MS, SECOND_MS } from "@/utils/time";
 
 /** 单次刷新的请求超时。 */
@@ -35,22 +33,6 @@ export const EMPTY_PING_LINES: HomepagePingLine[] = [];
 export const EMPTY_PING_BUCKETS: PingOverviewBucket[] = [];
 export const EMPTY_TASK_IDS: number[] = [];
 export const EMPTY_NODE_MULTI_TASK_IDS: HomepageMultiPingNodeTaskIds = {};
-
-type HomepagePingRequestMode = "single" | "multi";
-
-export function resolveHomepagePingRequestMode(
-  viewMode: NodeViewMode,
-  multiPingEnabled: boolean,
-  multiTaskIds: number[],
-  nodeMultiTaskIds: HomepageMultiPingNodeTaskIds = {},
-): HomepagePingRequestMode {
-  return (viewMode === "large" || viewMode === "compact" || viewMode === "split") &&
-    multiPingEnabled &&
-    (multiTaskIds.length === HOMEPAGE_MULTI_PING_TASK_COUNT ||
-      Object.keys(nodeMultiTaskIds).length > 0)
-    ? "multi"
-    : "single";
-}
 
 export interface PingOverviewMapResult {
   assignmentKey: string;
@@ -169,10 +151,7 @@ export function resolvePingAssignmentKey(
     multiTaskIds,
     nodeMultiTaskIds,
   );
-  const selectedTaskIds = new Set(
-    Array.from(requestedTaskIdsByClient.values()).flat(),
-  );
-  if (selectedTaskIds.size === 0) {
+  if (requestedTaskIdsByClient.size === 0) {
     return "";
   }
   return [

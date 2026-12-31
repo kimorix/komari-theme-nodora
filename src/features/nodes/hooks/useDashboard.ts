@@ -3,17 +3,16 @@ import { useQuery } from "@tanstack/react-query";
 import { getNodeMetricsSnapshot, subscribeToNodeMetrics } from "@/services/websocket/wsStore";
 import { loadRecordFallback } from "@/features/traffic/hooks/useTodayTrafficStats";
 import { MetricApiUnavailableError, queryMetricPayload } from "@/services/rpc/metricQuery";
+import { RATE_DOWN_METRIC, RATE_UP_METRIC } from "@/services/metrics/trafficMetrics";
 import {
   buildTodayTrafficMetricSamples,
-  RATE_DOWN_METRIC,
-  RATE_UP_METRIC,
   recordTimeMs,
   type TodayTrafficSample,
 } from "@/features/traffic/model/trafficStats";
 import { HOUR_MS, MINUTE_MS } from "@/utils/time";
 import { hourlyRates, summarizeResources } from "@/features/nodes/model/dashboard";
 import { averageRecentCpu, CPU_WINDOW_MS } from "@/features/nodes/model/healthSignals";
-import { isUsableMetricPoint, pointTimeMs } from "@/features/charts/metricBoundaryRepair";
+import { isUsableMetricPoint, pointTimeMs } from "@/services/metrics/metricBoundaryRepair";
 import type { NodeInfo } from "@/types/komari";
 
 // 让资源卡单独订阅，不因 CPU 抖动而重排整个首页。

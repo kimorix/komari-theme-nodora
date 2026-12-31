@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { CardStyle, CardStyleMap, StoredNodeViewMode } from "./nodeView";
 
 /** Schema 接受服务端发来的宽松/不完整数据,并填充合理默认值。 */
 
@@ -114,13 +115,12 @@ export interface NodeMetrics {
 }
 
 export interface ThemeSettings {
-  // stack 是已移除的“卡片集”旧值，读取时映射到 split（见 utils/themeSettings.ts）。
-  desktopNodeViewMode?: "large" | "compact" | "mini" | "list" | "split" | "stack";
-  mobileNodeViewMode?: "large" | "compact" | "mini" | "list" | "split" | "stack";
-  /** 卡片风格总默认（经典 / 清爽 / 数据），默认经典，老站升级看起来不变。 */
-  defaultCardStyle?: "classic" | "clean" | "data";
+  desktopNodeViewMode?: StoredNodeViewMode;
+  mobileNodeViewMode?: StoredNodeViewMode;
+  /** 卡片风格总默认，未设置时沿用经典。 */
+  defaultCardStyle?: CardStyle;
   /** 按视图覆盖总默认，只存与总默认不同的视图。 */
-  cardStyleByView?: Partial<Record<"large" | "compact" | "mini" | "list" | "split", "classic" | "clean" | "data">>;
+  cardStyleByView?: CardStyleMap;
   /** 是否允许访客在首页按视图自选风格，默认 true。 */
   allowVisitorCardStyle?: boolean;
   enableAdminButton?: boolean;

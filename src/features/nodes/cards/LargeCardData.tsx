@@ -1,4 +1,3 @@
-import "./styled-cards-entry";
 import * as React from "react";
 import type { ReactNode } from "react";
 import { clsx } from "clsx";
@@ -9,11 +8,11 @@ import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
 import { UptimeBadge } from "@/features/nodes/badges/UptimeBadge";
 import { isResetSoon } from "@/features/nodes/model/styledViews";
 import { NodeTodayTrafficPopover } from "@/features/traffic/NodeTodayTrafficPopover";
-import { useNodeYesterdayTraffic } from "@/features/traffic/hooks/useYesterdayTrafficStats";
-import { yesterdayUsage, type YesterdayUsage } from "@/features/traffic/model/yesterdayUsage";
+import { useDailyUsage, type DailyUsage } from "@/features/nodes/hooks/useDailyUsage";
 import { formatBytes } from "@/utils/format";
 import { RateTrend } from "./classic/CardReadings";
 import { NumUnit } from "./cleanShared";
+import { useStyledCard } from "@/features/nodes/hooks/useStyledCard";
 import {
   Bar,
   LossText,
@@ -25,7 +24,6 @@ import {
   StaleNote,
   StatusDot,
   TagChips,
-  useStyledCard,
   type PingRow,
   type StyledCardProps,
 } from "./shared";
@@ -37,6 +35,7 @@ import {
   ResourceValue,
   type ReadyCardModel,
 } from "./styledReadings";
+import "@/features/nodes/cards/styles/styled-cards-large-data.css";
 import "@/features/nodes/cards/styles/large-data.css";
 
 /**
@@ -48,8 +47,8 @@ export const LargeCardData = React.memo(function LargeCardData({
   showTodayTraffic,
   showCosts,
 }: StyledCardProps) {
-  const { model, offline, uptime, cardRef, todayLabel, showConnections } = useStyledCard(uuid);
-  const yesterdayStat = useNodeYesterdayTraffic(uuid, showTodayTraffic);
+  const { model, offline, uptime, cardRef, showConnections } = useStyledCard(uuid);
+  const daily = useDailyUsage(uuid, showTodayTraffic);
   if (!model.node) {
     return <div className="sc-card sd-large is-loading" style={{ minHeight: 470 }} aria-busy />;
   }
@@ -92,8 +91,7 @@ export const LargeCardData = React.memo(function LargeCardData({
       <NetworkCells model={model} showConnections={showConnections} />
       <PeriodQuota
         model={model}
-        todayLabel={todayLabel}
-        yesterday={showTodayTraffic ? yesterdayUsage(yesterdayStat) : null}
+        daily={daily}
       />
       <PingCells rows={rows} stale={isOffline} />
 
@@ -161,13 +159,13 @@ function NetworkCells({ model, showConnections }: { model: ReadyCardModel; showC
       <div className="dl-grid">
         <Cell
           label={<span className="cc-up">↑ 上行</span>}
-          note={`累计 ${formatBytes(node.cumulativeUp)}`}
+          note={`累计 ${formatBytes(node.cumulative.up)}`}
         >
           <Rate rate={upRate} stale={isOffline} />
         </Cell>
         <Cell
           label={<span className="cc-dn">↓ 下行</span>}
-          note={`累计 ${formatBytes(node.cumulativeDown)}`}
+          note={`累计 ${formatBytes(node.cumulative.down)}`}
         >
           <Rate rate={downRate} stale={isOffline} />
         </Cell>
@@ -187,17 +185,16 @@ function NetworkCells({ model, showConnections }: { model: ReadyCardModel; showC
 
 interface PeriodQuotaProps {
   model: ReadyCardModel;
-  todayLabel: string | null;
-  /** 没有昨日采样时为 null，少一格。 */
-  yesterday: YesterdayUsage | null;
+  daily: DailyUsage | null;
 }
 
-function PeriodQuota({ model, todayLabel, yesterday }: PeriodQuotaProps) {
+function PeriodQuota({ model, daily }: PeriodQuotaProps) {
+  const yesterday = daily?.yesterday;
   const { traffic, trafficReset, isOffline } = model;
   const { used, limit, usedStyle } = quotaParts(traffic);
   const days = [
-    { label: "今日", text: todayLabel ?? "—" },
-    yesterday && { label: "昨日", text: yesterday.text, title: yesterday.hint },
+    daily && { label: "今日", text: daily.todayLabel ?? "—" },
+    yesterday ? { label: "昨日", text: yesterday.text, title: yesterday.hint } : null,
     { label: "剩余", text: traffic.remainingLabel },
     { label: "累计", text: model.cumulativeLabel },
   ].filter((item) => item !== null);

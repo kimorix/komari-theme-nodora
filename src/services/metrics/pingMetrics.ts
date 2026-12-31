@@ -5,7 +5,7 @@ export const PING_LATENCY_METRIC = "ping.latency_ms";
 export const PING_LOSS_METRIC = "ping.loss";
 
 /** Ping 任务默认周期 60 秒：图表间隔回退与旧统计行去重共用。 */
-const DEFAULT_PING_INTERVAL_SECONDS = 60;
+export const DEFAULT_PING_INTERVAL_SECONDS = 60;
 
 export interface PingMetricSeries {
   metricKey: string;
@@ -47,20 +47,6 @@ export function resolvePingRecordLossPercent(record: PingRecord) {
 function pointTimeKey(time: string) {
   const timestamp = Date.parse(time);
   return Number.isFinite(timestamp) ? String(timestamp) : time;
-}
-
-/** 长区间图表必须优先使用后端聚合间隔，而不是原始 Ping 任务周期。 */
-export function resolvePingChartInterval(
-  metricIntervalSeconds: number | null | undefined,
-  taskIntervalSeconds: number | null | undefined,
-  fallbackSeconds = DEFAULT_PING_INTERVAL_SECONDS,
-) {
-  for (const value of [metricIntervalSeconds, taskIntervalSeconds, fallbackSeconds]) {
-    if (isPositiveNumber(value)) {
-      return value;
-    }
-  }
-  return DEFAULT_PING_INTERVAL_SECONDS;
 }
 
 type MetricPoint = PingMetricSeries["points"][number];

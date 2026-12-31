@@ -1,4 +1,7 @@
-export function findCycles(root: string, files: string[]): string[][];
+export function inspectDependencies(root: string, files: string[]): {
+  cycles: string[][];
+  violations: [string, string][];
+};
 export function findOversizedFiles(
   root: string,
   files: string[],

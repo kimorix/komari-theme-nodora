@@ -36,9 +36,7 @@ export interface YesterdayTopSnapshot {
  */
 const SNAPSHOT_SERVER_TIMEZONE = "Asia/Shanghai";
 
-/** 昨日流量不完整阈值（用户定）：coverage 小于 95% 即不完整，大于等于 95% 算完整。
- * 与 useYesterdayTrafficStats 的现算口径（COVERAGE_THRESHOLD = 0.95）同一口径，
- * 详情页/列表/弹窗/昨日最多轮播都用它判定，同一份快照不再出现两种结论。 */
+/** 昨日用量覆盖率下限。快照和现算使用同一判定。 */
 export const SNAPSHOT_COVERAGE_THRESHOLD = 0.95;
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -59,32 +57,6 @@ function validDateString(value: string): boolean {
 }
 function validCoverage(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1;
-}
-
-function formatDateKey(year: number, month: number, day: number): string {
-  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-}
-
-// 服务端快照脚本跑在北京时间（SG 时区，UTC+8），快照 date 字段是北京时间的日期：
-// 昨日日期必须按 Asia/Shanghai 算，不能读访客本地时区，否则非 UTC+8 访客在午夜
-// 前后窗口内会对不上快照日期、白白回退现算。
-const SNAPSHOT_TIME_ZONE = "Asia/Shanghai";
-
-/** 服务端时区（北京时间）的昨日日期：只由 nowMs 确定，与运行时本地时区无关。 */
-export function yesterdayDateString(nowMs: number): string {
-  const fmt = new Intl.DateTimeFormat("en-CA", {
-    timeZone: SNAPSHOT_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  });
-  const parts = fmt.formatToParts(new Date(nowMs));
-  const part = (type: string) => Number(parts.find((item) => item.type === type)?.value);
-  // 在 UTC 正午锚定后减一天：避开夏令时切换日的 23/25 小时问题
-  // （Asia/Shanghai 本身无夏令时，正午锚定只是让减一天的语义与时区无关）。
-  const anchor = new Date(Date.UTC(part("year"), part("month") - 1, part("day"), 12));
-  anchor.setUTCDate(anchor.getUTCDate() - 1);
-  return formatDateKey(anchor.getUTCFullYear(), anchor.getUTCMonth() + 1, anchor.getUTCDate());
 }
 
 const TIMEZONE_DATE_FORMATTER_CACHE = new Map<string, Intl.DateTimeFormat>();
@@ -125,12 +97,12 @@ export function yesterdayDateStringInTimezone(nowMs: number, timeZone: string): 
  * Asia/Shanghai 算，见 SNAPSHOT_SERVER_TIMEZONE）；时区名非法时也回落服务端时区，
  * 不让一张坏字段的快照永久失效。
  */
-export function snapshotMatchesYesterday(snapshot: YesterdayTopSnapshot, endMs: number): boolean {
+export function snapshotMatchesYesterday(snapshot: YesterdayTopSnapshot, nowMs: number): boolean {
   const timeZone = snapshot.timezone?.trim() || SNAPSHOT_SERVER_TIMEZONE;
   try {
-    return snapshot.date === yesterdayDateStringInTimezone(endMs, timeZone);
+    return snapshot.date === yesterdayDateStringInTimezone(nowMs, timeZone);
   } catch {
-    return snapshot.date === yesterdayDateStringInTimezone(endMs, SNAPSHOT_SERVER_TIMEZONE);
+    return snapshot.date === yesterdayDateStringInTimezone(nowMs, SNAPSHOT_SERVER_TIMEZONE);
   }
 }
 

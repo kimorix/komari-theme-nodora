@@ -1,0 +1,9 @@
+/* V4/V6 胶囊在迷你 / 列表的清爽、数据风格里：与同一行的 .sc-tag 同高（20px）、垂直居中、不被压缩，
+   视觉与经典迷你标签行（20px 行高）一致；组件与配色仍是 .ip-stack-badge 那一套（DESIGN.md §4.8）。 */
+.mc-meta .ip-stack-badge,
+.sm-meta .ip-stack-badge,
+.lt-sub .ip-stack-badge,
+.ld-sub .ip-stack-badge {
+  flex: none;
+  height: 20px;
+}

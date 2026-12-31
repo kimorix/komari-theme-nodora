@@ -3,6 +3,7 @@ import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
 import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
 import { NumUnit } from "@/features/nodes/cards/cleanShared";
+import { useStyledCard } from "@/features/nodes/hooks/useStyledCard";
 import {
   Bar,
   LossText,
@@ -11,7 +12,6 @@ import {
   pingRowsOf,
   QuotaBar,
   StatusDot,
-  useStyledCard,
 } from "@/features/nodes/cards/shared";
 import {
   LatencyDot,
@@ -23,20 +23,16 @@ import {
 } from "@/features/nodes/cards/styledReadings";
 import { SCROLL_ANCHOR_ATTR } from "@/utils/scrollAnchor";
 import { rowTrafficView } from "./rowTraffic";
-import {
-  useListTraffic,
-  type NodeListProps,
-  type NodeListRowProps,
-  type RowTraffic,
-} from "./useListTraffic";
+import { useDailyTrafficLookup, type RowTraffic } from "@/features/traffic/hooks/useDailyTraffic";
+import type { NodeListProps, NodeListRowProps } from "./listTypes";
 import "@/features/nodes/list/styles/phone-list.css";
 
 /** 窄屏放不下清爽 / 数据的多列表格：到这个宽度改用 PhoneList。 */
 export const PHONE_LIST_QUERY = "(max-width: 960px)";
 
 /** 清爽 / 数据列表的窄屏版：一台四行，名称与速率、资源、用量与线路、额度与到期。 */
-export function PhoneList({ uuids, showCosts, hiddenUuids }: NodeListProps) {
-  const trafficOf = useListTraffic(uuids);
+export function PhoneList({ uuids, showCosts, showTodayTraffic, hiddenUuids }: NodeListProps) {
+  const trafficOf = useDailyTrafficLookup();
   return (
     <div className="sc-card pl">
       {uuids.map((uuid) => (
@@ -45,7 +41,7 @@ export function PhoneList({ uuids, showCosts, hiddenUuids }: NodeListProps) {
           uuid={uuid}
           showCosts={showCosts}
           dimmed={hiddenUuids.has(uuid)}
-          {...trafficOf(uuid)}
+          daily={showTodayTraffic ? trafficOf(uuid) : null}
         />
       ))}
     </div>
@@ -56,11 +52,10 @@ const PhoneRow = React.memo(function PhoneRow({
   uuid,
   showCosts,
   dimmed,
-  ...daily
+  daily,
 }: NodeListRowProps) {
   const { model, offline, cardRef } = useStyledCard(uuid, {
     includeMultiPing: false,
-    todayTraffic: false,
   });
   if (!model.node) {
     return <div className="pl-row is-loading" aria-busy />;
@@ -108,22 +103,24 @@ const PhoneRow = React.memo(function PhoneRow({
   );
 });
 
-function DailyLine({ model, daily }: { model: ReadyCardModel; daily: RowTraffic }) {
-  const { today, yesterday, yesterdayReady, incomplete } = rowTrafficView(daily);
+function DailyLine({ model, daily }: { model: ReadyCardModel; daily: RowTraffic | null }) {
+  const usage = daily && rowTrafficView(daily);
   const ping = pingRowsOf(model)[0];
   const stale = model.isOffline;
   return (
     <div className="pl-line">
-      <span className="pl-pairs">
-        <span>
-          今日 <NumUnit text={today.total} />
-        </span>
-        {yesterdayReady && (
+      {usage && (
+        <span className="pl-pairs">
           <span>
-            昨日 <NumUnit text={incomplete ? `≥ ${yesterday.total}` : yesterday.total} />
+            今日 <NumUnit text={usage.today.total} />
           </span>
-        )}
-      </span>
+          {usage.yesterdayReady && (
+            <span>
+              昨日 <NumUnit text={usage.incomplete ? `≥ ${usage.yesterday.total}` : usage.yesterday.total} />
+            </span>
+          )}
+        </span>
+      )}
       {ping && (
         <span className="pl-pairs" title={ping.label}>
           <span>

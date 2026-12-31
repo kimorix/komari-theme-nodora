@@ -14,7 +14,7 @@ import {
   TRAFFIC_DOWN_METRIC,
   TRAFFIC_UP_METRIC,
   type TrafficMetricSeries,
-} from "@/features/traffic/model/trafficStats";
+} from "@/services/metrics/trafficMetrics";
 import { repairMetricBoundary, rawMetricPoints, getMetricPayloadRange } from "./metricSeries";
 
 // 今日流量的指标查询。

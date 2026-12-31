@@ -2,7 +2,7 @@ import type { PingOverviewItem, PingRecord, PingTaskStats } from "@/types/komari
 import { appendToGroup } from "@/utils/collections";
 import { isPositiveNumber } from "@/utils/numbers";
 import { SECOND_MS, normalizeEpochMs } from "@/utils/time";
-import { resolvePingSampleCounts } from "./pingMetrics";
+import { resolvePingSampleCounts } from "@/services/metrics/pingMetrics";
 
 function toTimestamp(value: string | number) {
   if (typeof value === "number") {

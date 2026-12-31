@@ -201,12 +201,12 @@ function MiniFlow({ model }: { model: ReadyCardModel }) {
       <div className="mini-node-flow-group" aria-label="累计流量">
         <MiniFlowRow
           icon={<ArrowUp size={12} strokeWidth={2.2} />}
-          value={formatBytes(node.trafficUp)}
+          value={formatBytes(node.cumulative.up)}
           title="累计上行"
         />
         <MiniFlowRow
           icon={<ArrowDown size={12} strokeWidth={2.2} />}
-          value={formatBytes(node.trafficDown)}
+          value={formatBytes(node.cumulative.down)}
           title="累计下行"
         />
       </div>

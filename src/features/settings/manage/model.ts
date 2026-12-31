@@ -1,10 +1,3 @@
-import {
-  Grid3x3,
-  PanelLeft,
-  LayoutGrid,
-  List,
-  Rows3,
-} from "lucide-react";
 import type {
   AdminClient,
   PingTask,
@@ -28,21 +21,10 @@ import {
   type HomepagePingTaskBindings,
 } from "@/features/ping/pingTasks";
 import {
-  DESKTOP_ONLY_VIEW_MODES,
   normalizeThemeSettings,
   type ResolvedThemeSettings,
 } from "@/features/settings/themeSettings";
 
-export const NODE_VIEW_MODE_OPTIONS = [
-  { value: "large", label: "大卡片", icon: LayoutGrid },
-  { value: "compact", label: "小卡片", icon: Rows3 },
-  { value: "mini", label: "迷你卡片", icon: Grid3x3 },
-  { value: "list", label: "列表", icon: List },
-  { value: "split", label: "分栏", icon: PanelLeft },
-] as const;
-export const MOBILE_VIEW_MODE_OPTIONS = NODE_VIEW_MODE_OPTIONS.filter(
-  (option) => !DESKTOP_ONLY_VIEW_MODES.includes(option.value),
-);
 export function localDateInputMax() {
   // 与 utils/time 的 formatLocalDateKey 同口径：本地时区当日 YYYY-MM-DD。
   return formatLocalDateKey();

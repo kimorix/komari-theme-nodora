@@ -1,18 +1,16 @@
 // 外观分类里的“默认卡片风格”：左边总默认三选一，右边按视图覆盖表，下面是访客自选开关
 // 与生效顺序说明。覆盖表只存与总默认不同的视图（保持稀疏，与 normalizeCardStyleByView 同一语义）。
 import { clsx } from "clsx";
+import { DESKTOP_VIEW_MODES, NODE_VIEWS, type NodeViewMode } from "@/types/nodeView";
 import {
   CARD_STYLE_AVAILABILITY,
   CARD_STYLE_DESCRIPTIONS,
   CARD_STYLE_LABELS,
-  CARD_STYLE_VIEW_LABELS,
-  CARD_STYLE_VIEWS,
   CARD_STYLES,
   isCardStyle,
   isCardStyleAvailable,
   normalizeCardStyleByView,
   type CardStyle,
-  type CardStyleView,
 } from "@/features/nodes/model/cardStyle";
 import type { PatchDraft, ThemeDraft } from "./model";
 import { ToggleRow } from "./ToggleRow";
@@ -28,7 +26,7 @@ export function CardStyleFields({ draft, patch }: { draft: ThemeDraft; patch: Pa
     // 总默认变了，与它相同的覆盖就是多余的，顺手去掉。
     patch("cardStyleByView", normalizeCardStyleByView(byView, style));
   };
-  const setOverride = (view: CardStyleView, value: string) => {
+  const setOverride = (view: NodeViewMode, value: string) => {
     const next = { ...byView };
     if (value === FOLLOW || !isCardStyle(value)) {
       delete next[view];
@@ -70,18 +68,18 @@ export function CardStyleFields({ draft, patch }: { draft: ThemeDraft; patch: Pa
         </div>
         <div className="flex min-w-0 flex-col gap-1.5">
           <div className="text-caption font-semibold text-secondary">按视图覆盖</div>
-          {CARD_STYLE_VIEWS.map((view) => {
+          {DESKTOP_VIEW_MODES.map((view) => {
             const value = byView[view] ?? FOLLOW;
             const effective = byView[view] ?? defaultStyle;
             const missing = !isCardStyleAvailable(view, effective);
             return (
               <label key={view} className="theme-card-style-row">
-                <span className="theme-card-style-row-label">{CARD_STYLE_VIEW_LABELS[view]}</span>
+                <span className="theme-card-style-row-label">{NODE_VIEWS[view].label}</span>
                 <select
                   value={value}
                   onChange={(event) => setOverride(view, event.target.value)}
                   className="theme-card-style-select"
-                  aria-label={`${CARD_STYLE_VIEW_LABELS[view]}的默认风格`}
+                  aria-label={`${NODE_VIEWS[view].label}的默认风格`}
                 >
                   <option value={FOLLOW}>跟随总默认（{CARD_STYLE_LABELS[defaultStyle]}）</option>
                   {CARD_STYLES.map((style) => (
@@ -93,7 +91,7 @@ export function CardStyleFields({ draft, patch }: { draft: ThemeDraft; patch: Pa
                 </select>
                 {missing && (
                   <span className="theme-card-style-row-note">
-                    {CARD_STYLE_VIEW_LABELS[view]}暂未提供{CARD_STYLE_LABELS[effective]}，按经典显示
+                    {NODE_VIEWS[view].label}暂未提供{CARD_STYLE_LABELS[effective]}，按经典显示
                   </span>
                 )}
               </label>

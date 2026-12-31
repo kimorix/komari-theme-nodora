@@ -1,4 +1,3 @@
-import "./styled-cards-entry";
 import * as React from "react";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
@@ -8,6 +7,7 @@ import { NodeTodayTrafficPopover } from "@/features/traffic/NodeTodayTrafficPopo
 import { formatBytes } from "@/utils/format";
 import { NumUnit } from "./cleanShared";
 import { ConnectionPairs, DayPairs } from "./MiniPairs";
+import { useStyledCard } from "@/features/nodes/hooks/useStyledCard";
 import {
   Bar,
   LossText,
@@ -16,11 +16,13 @@ import {
   pingRowsOf,
   StatusDot,
   TagChips,
-  useStyledCard,
   type PingRow,
   type StyledCardProps,
 } from "./shared";
 import { LatencyDot, Rate, resourcesOf, ResourceValue } from "./styledReadings";
+import "@/features/nodes/cards/styles/styled-cards-clean.css";
+import "@/features/nodes/cards/styles/styled-ip-badges.css";
+import "@/features/nodes/cards/styles/styled-mini-clean.css";
 
 /**
  * 迷你 · 清爽风格（设计稿 MA“稳健改良”）：保留经典迷你的结构，指标图标换成文字标签，
@@ -35,7 +37,6 @@ export const MiniCardClean = React.memo(function MiniCardClean({
 }: StyledCardProps) {
   const { model, offline, cardRef, showConnections } = useStyledCard(uuid, {
     includeMultiPing: false,
-    todayTraffic: false,
   });
   if (!model.node) {
     return <div className="sc-card mc-mini is-loading" style={{ minHeight: 200 }} aria-busy />;
@@ -74,14 +75,14 @@ export const MiniCardClean = React.memo(function MiniCardClean({
         </span>
         <Rate rate={model.upRate} stale={isOffline} />
         <span className="mc-t" title="出站累计">
-          <NumUnit text={formatBytes(node.trafficUp)} />
+          <NumUnit text={formatBytes(node.cumulative.up)} />
         </span>
         <span className="cc-dn" aria-label="下行">
           ↓
         </span>
         <Rate rate={model.downRate} stale={isOffline} />
         <span className="mc-t" title="入站累计">
-          <NumUnit text={formatBytes(node.trafficDown)} />
+          <NumUnit text={formatBytes(node.cumulative.down)} />
         </span>
       </div>
 

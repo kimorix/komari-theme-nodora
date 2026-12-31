@@ -1,30 +1,12 @@
 import * as React from "react";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import { MOBILE_VIEWPORT_QUERY, subscribeMediaQuery } from "@/utils/mediaQuery";
-import {
-  DESKTOP_ONLY_VIEW_MODES,
-  isNodeViewMode,
-  resolveNodeViewModeAlias,
-  type NodeViewMode,
-} from "@/features/settings/themeSettings";
+import { normalizeNodeViewMode } from "@/features/settings/themeSettings";
+import { normalizeViewModeForDevice, type NodeViewMode, type ViewModeDevice } from "@/types/nodeView";
 
-// Legacy keys retained so session view-mode overrides survive the rename.
+// 保留原存储键，旧会话切换版本后仍能读取视图偏好。
 const DESKTOP_OVERRIDE_KEY = "komaritheme:node-view-mode-session:desktop";
 const MOBILE_OVERRIDE_KEY = "komaritheme:node-view-mode-session:mobile";
-// 视图选择器里的顺序（桌面弹层、手机菜单、主题设置页共用）：大卡 · 小卡 · 迷你 · 列表 · 分栏。
-export const DESKTOP_VIEW_MODES: readonly NodeViewMode[] = ["large", "compact", "mini", "list", "split"];
-export const MOBILE_VIEW_MODES: readonly NodeViewMode[] = DESKTOP_VIEW_MODES.filter(
-  (mode) => !DESKTOP_ONLY_VIEW_MODES.includes(mode),
-);
-
-type ViewModeDevice = "desktop" | "mobile";
-
-export function normalizeViewModeForDevice(
-  mode: NodeViewMode,
-  device: ViewModeDevice,
-): NodeViewMode {
-  return device === "mobile" && DESKTOP_ONLY_VIEW_MODES.includes(mode) ? "compact" : mode;
-}
 
 interface ViewModeState {
   device: ViewModeDevice;
@@ -45,9 +27,7 @@ function readOverride(key: string): NodeViewMode | null {
     if (raw == null) {
       return null;
     }
-    const value = resolveNodeViewModeAlias(raw);
-    // 未知旧值回退到小卡，并在下次切换时被正常覆盖。
-    return isNodeViewMode(value) ? value : "compact";
+    return normalizeNodeViewMode(raw);
   } catch {
     return null;
   }

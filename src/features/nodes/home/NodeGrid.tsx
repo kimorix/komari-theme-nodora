@@ -9,17 +9,14 @@ import { RateHistory, rateSamples, useRateHistory } from "@/features/nodes/hooks
 import { useHomeNodeOrder } from "@/features/nodes/hooks/useHomeNodeOrder";
 import { NodeHealthContext, useNodeHealth } from "@/features/nodes/hooks/useNodeHealth";
 import { useViewMode } from "@/features/nodes/hooks/useViewMode";
-import { cardStyleViewOf } from "@/features/nodes/hooks/useViewStyleSwitch";
 import { countHealth } from "@/features/nodes/model/nodeHealth";
 import { HomeHeader } from "@/features/nodes/toolbar/HomeHeader";
-import { useHomepagePingOverview } from "@/features/ping/usePingOverview";
+import { useHomepagePingOverview } from "@/features/nodes/hooks/useHomepagePingOverview";
 import { HomeAlerts } from "@/features/reminders/HomeAlerts";
 import type { RenewalReminderSource } from "@/features/reminders/renewalModel";
 import { useThemeSettings } from "@/features/settings/useThemeSettings";
-import {
-  preloadTodayTrafficStats,
-  useTodayTrafficStats,
-} from "@/features/traffic/hooks/useTodayTrafficStats";
+import { DailyTrafficContext, useDailyTraffic } from "@/features/traffic/hooks/useDailyTraffic";
+import { preloadTodayTrafficStats } from "@/features/traffic/hooks/useTodayTrafficStats";
 import { useHourlyClock } from "@/hooks/useClock";
 import { useLatched } from "@/hooks/useLatched";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -41,25 +38,13 @@ import "@/features/nodes/home/styles/dashboard.css";
 
 // 标准 UUID 不含逗号，可安全拼成稳定签名。
 const UUID_KEY_SEPARATOR = ",";
+const EMPTY_UUIDS: string[] = [];
 const EMPTY_RENEWAL_NODES: RenewalReminderSource[] = [];
 
 /** 成员与顺序都没变时沿用同一个数组，实时数据每 2 秒跳动不会重渲染整片卡片。 */
 function useStableUuids(nodes: { uuid: string }[]): string[] {
   const key = nodes.map((node) => node.uuid).join(UUID_KEY_SEPARATOR);
   return React.useMemo(() => (key ? key.split(UUID_KEY_SEPARATOR) : []), [key]);
-}
-
-/** 当日上行 + 下行；与详情页、用量排行共用同一份“summary”查询，不新增请求。 */
-function useTodayTrafficByUuid(uuids: string[], now: number) {
-  const { data } = useTodayTrafficStats(uuids, now, "summary");
-  const rows = data?.rows;
-  return React.useMemo(
-    () =>
-      new Map(
-        rows?.map((row) => [row.uuid, row.hasSamples ? row.trafficUp + row.trafficDown : null]),
-      ),
-    [rows],
-  );
 }
 
 /** 汇率还没到或读取失败时先写“—”，入口照常可点。 */
@@ -82,19 +67,18 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
   const hydrated = useLatched(storeReady);
   const { mode } = useViewMode();
   const { styleFor } = useCardStyle();
-  const styleView = cardStyleViewOf(mode);
-  const cardStyle = styleView ? styleFor(styleView) : "classic";
+  const cardStyle = styleFor(mode);
   const isMobile = useMediaQuery(MOBILE_VIEWPORT_QUERY, true);
   const compactToolbar = useMediaQuery(COMPACT_TOOLBAR_QUERY, true);
   const ready = settings.isReady && hydrated;
-  // 经典列表和卡片一样显示三网，按卡片的口径取数；清爽、数据列表仍只看单条线路。
-  useHomepagePingOverview(mode === "list" && cardStyle === "classic" ? "compact" : mode);
+  useHomepagePingOverview();
   React.useEffect(() => (hydrated ? runWhenIdle(preloadAllHomeViews) : undefined), [hydrated]);
 
   const nodes = useHomeNodes(now);
   const { visibleMeta, visibleNodes, trafficUuids, renewalNodes, hiddenUuids } = nodes;
   const hasNodes = visibleMeta.length > 0;
 
+  const { trafficOf, todayTotals } = useDailyTraffic(ready ? trafficUuids : EMPTY_UUIDS);
   const sort = useHomeSort();
   const costs = useHomeCosts({
     nodes: visibleMeta,
@@ -119,7 +103,7 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
     direction: hidePriceSort ? HOME_SORT_NATURAL_DIRECTION.default : sort.direction,
     nameByUuid: nodes.nameByUuid,
     priceByUuid: costs.priceByUuid,
-    todayTrafficByUuid: useTodayTrafficByUuid(trafficUuids, now),
+    todayTrafficByUuid: todayTotals,
   });
   const orderedUuids = useStableUuids(orderedNodes);
   // 当前实际露出来的已隐藏节点数；分组/地区筛选后为 0 时不提示。
@@ -142,74 +126,76 @@ export function NodeGrid({ preloadAssets }: NodeGridProps) {
     hasNodes && <TopNodes nodes={nodes.topNodeSources} placement={placement} />;
 
   return (
-    <RateCursorScope>
-      <HomeHeader
-        assets={costs.showAssets ? assetsLabel(costs.remainingCny) : null}
-        warm={warmTrafficPage}
-        alerts={
-          <HomeAlerts
-            nodes={nodes.alertNodes}
-            renewalNodes={costs.costsVisible ? renewalNodes : EMPTY_RENEWAL_NODES}
-          />
-        }
-        highlights={!compactToolbar && topNodes("header")}
-      />
-      {showOverview && hasNodes && (
-        <NodeHealthContext.Provider value={verdicts}>
-          <HomeOverviewCards
-            overview={nodes.overview}
-            health={healthCounts}
-            nodeHealth={health}
-            history={history}
-            regionCount={filtering.availableRegions.length}
-            status={filtering.status}
-            onSelectStatus={filtering.selectStatus}
-            compact={compactToolbar}
-          />
-        </NodeHealthContext.Provider>
-      )}
-      {visibleNodes.length === 0 ? (
-        <NoNodes failed={nodeInfoError} />
-      ) : (
-        <>
-          <HomeFilterBar
-            filtering={filtering}
-            sort={sort}
-            resultCount={orderedNodes.length}
-            showPriceSort={costs.costsVisible}
-            offlineCount={healthCounts.offline}
-            overviewVisible={showOverview}
-            compact={compactToolbar}
-            isMobile={isMobile}
-            highlights={compactToolbar && topNodes("toolbar")}
-          />
-          {shownHiddenCount > 0 && (
-            <div className="home-hidden-notice" role="status">
-              正在显示 {shownHiddenCount} 台已隐藏节点（已淡化标示），可在右上角“更多操作”里重新隐藏
-            </div>
-          )}
+    <DailyTrafficContext.Provider value={trafficOf}>
+      <RateCursorScope>
+        <HomeHeader
+          assets={costs.showAssets ? assetsLabel(costs.remainingCny) : null}
+          warm={warmTrafficPage}
+          alerts={
+            <HomeAlerts
+              nodes={nodes.alertNodes}
+              renewalNodes={costs.costsVisible ? renewalNodes : EMPTY_RENEWAL_NODES}
+            />
+          }
+          highlights={!compactToolbar && topNodes("header")}
+        />
+        {showOverview && hasNodes && (
           <NodeHealthContext.Provider value={verdicts}>
-            <RateHistory.Provider value={rateSamples(history)}>
-              <HomeNodeView
-                uuids={orderedUuids}
-                mode={mode}
-                cardStyle={cardStyle}
-                showCosts={costs.costsVisible}
-                showTodayTraffic={settings.showTodayTrafficPopover}
-                hiddenUuids={hiddenUuids}
-                empty={
-                  <HomeFilterEmpty
-                    searchText={filtering.searchText}
-                    onClearSearch={filtering.clearSearch}
-                    onClearAll={filtering.clearAll}
-                  />
-                }
-              />
-            </RateHistory.Provider>
+            <HomeOverviewCards
+              overview={nodes.overview}
+              health={healthCounts}
+              nodeHealth={health}
+              history={history}
+              regionCount={filtering.availableRegions.length}
+              status={filtering.status}
+              onSelectStatus={filtering.selectStatus}
+              compact={compactToolbar}
+            />
           </NodeHealthContext.Provider>
-        </>
-      )}
-    </RateCursorScope>
+        )}
+        {visibleNodes.length === 0 ? (
+          <NoNodes failed={nodeInfoError} />
+        ) : (
+          <>
+            <HomeFilterBar
+              filtering={filtering}
+              sort={sort}
+              resultCount={orderedNodes.length}
+              showPriceSort={costs.costsVisible}
+              offlineCount={healthCounts.offline}
+              overviewVisible={showOverview}
+              compact={compactToolbar}
+              isMobile={isMobile}
+              highlights={compactToolbar && topNodes("toolbar")}
+            />
+            {shownHiddenCount > 0 && (
+              <div className="home-hidden-notice" role="status">
+                正在显示 {shownHiddenCount} 台已隐藏节点（已淡化标示），可在右上角“更多操作”里重新隐藏
+              </div>
+            )}
+            <NodeHealthContext.Provider value={verdicts}>
+              <RateHistory.Provider value={rateSamples(history)}>
+                <HomeNodeView
+                  uuids={orderedUuids}
+                  mode={mode}
+                  cardStyle={cardStyle}
+                  showCosts={costs.costsVisible}
+                  showTodayTraffic={settings.showTodayTrafficPopover}
+                  hiddenUuids={hiddenUuids}
+                  empty={
+                    <HomeFilterEmpty
+                      searchText={filtering.searchText}
+                      onClearSearch={filtering.clearSearch}
+                      onClearAll={filtering.clearAll}
+                    />
+                  }
+                />
+              </RateHistory.Provider>
+            </NodeHealthContext.Provider>
+          </>
+        )}
+      </RateCursorScope>
+    </DailyTrafficContext.Provider>
   );
 }
 

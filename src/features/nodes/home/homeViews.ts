@@ -6,7 +6,7 @@ import {
   SplitSummaryClean,
   SplitSummaryData,
 } from "@/features/nodes/split/splitViews";
-import type { NodeViewMode } from "@/features/settings/themeSettings";
+import type { NodeViewMode } from "@/types/nodeView";
 
 // 首页只需要当前视图 × 风格的那一份组件与样式，其余拆成分包。
 // 经典大卡与经典小卡（桌面和手机默认）留在主包：首次访问要是再等一轮分包，就慢在这一步。

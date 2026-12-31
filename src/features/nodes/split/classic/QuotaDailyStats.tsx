@@ -12,16 +12,20 @@ export function QuotaDailyStats({ daily }: { daily: QuotaDailyView }) {
   const { forecast } = daily;
   return (
     <div className="quota-daily">
-      <div className="quota-daily-row">
-        <span className="quota-daily-label">今日</span>
-        <TodayValue direction="up" text={daily.todayUp} />
-        <TodayValue direction="down" text={daily.todayDown} />
-      </div>
-      <div className="quota-daily-row">
-        <span className="quota-daily-label">今日峰值</span>
-        <PeakValue direction="up" peak={daily.peakUp} />
-        <PeakValue direction="down" peak={daily.peakDown} />
-      </div>
+      {daily.showTodayTraffic && (
+        <>
+          <div className="quota-daily-row">
+            <span className="quota-daily-label">今日</span>
+            <TodayValue direction="up" text={daily.todayUp} />
+            <TodayValue direction="down" text={daily.todayDown} />
+          </div>
+          <div className="quota-daily-row">
+            <span className="quota-daily-label">今日峰值</span>
+            <PeakValue direction="up" peak={daily.peakUp} />
+            <PeakValue direction="down" peak={daily.peakDown} />
+          </div>
+        </>
+      )}
       {forecast && (
         <div className="quota-daily-row">
           <span className="quota-daily-label">预计剩余</span>

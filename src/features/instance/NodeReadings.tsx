@@ -3,7 +3,7 @@ import { percentage, resourceLabel } from "@/features/nodes/model/dashboard";
 import { usageInkTone } from "@/features/nodes/model/metricTone";
 import type { YesterdayUsage } from "@/features/traffic/model/yesterdayUsage";
 import { Resource } from "./TrafficChart";
-import type { StyledCardModel } from "@/features/nodes/cards/shared";
+import type { StyledCardModel } from "@/features/nodes/hooks/useStyledCard";
 import { describeAlert, type HealthVerdict } from "@/features/nodes/model/nodeHealth";
 
 interface Readings {

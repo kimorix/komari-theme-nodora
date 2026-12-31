@@ -6,9 +6,10 @@ import { RateHistory, rateSamples, useRateHistory } from "@/features/nodes/hooks
 import { NodeHealthContext, useNodeHealth } from "@/features/nodes/hooks/useNodeHealth";
 import { useVisibleNodes } from "@/features/nodes/hooks/useVisibleNodes";
 import { siteCardStyleFor } from "@/features/nodes/model/cardStyle";
-import { useHomepagePingOverview } from "@/features/ping/usePingOverview";
+import { useHomepagePingOverview } from "@/features/nodes/hooks/useHomepagePingOverview";
 import { normalizeThemeSettings } from "@/features/settings/themeSettings";
 import { ThemeSettingsPreview } from "@/features/settings/useThemeSettings";
+import { DailyTrafficContext, useDailyTraffic } from "@/features/traffic/hooks/useDailyTraffic";
 import type { ThemeSettings } from "@/types/komari";
 import { draftToSettings, type ThemeDraft } from "./model";
 
@@ -42,23 +43,26 @@ function PreviewCard({ uuid, draft }: { uuid: string; draft: ThemeDraft }) {
   // 列表和分栏放不进预览区，改看小卡。
   const mode = isGridView(view) ? view : "compact";
   const ids = React.useMemo(() => [uuid], [uuid]);
+  const { trafficOf } = useDailyTraffic(draft.showTodayTrafficPopover ? ids : []);
   const history = useRateHistory(ids, true);
   const verdicts = useNodeHealth(ids, history);
-  useHomepagePingOverview("compact", uuid);
+  useHomepagePingOverview(uuid);
   return (
     // inert：预览里的链接与按钮不可点，免得点进详情丢掉没保存的修改。
     <div className="tm-preview" inert>
       <RateHistory.Provider value={rateSamples(history)}>
         <NodeHealthContext.Provider value={verdicts}>
-          <React.Suspense fallback={null}>
-            <NodeCardPreview
-              uuid={uuid}
-              mode={mode}
-              cardStyle={siteCardStyleFor(mode, draft)}
-              showTodayTraffic={draft.showTodayTrafficPopover}
-              showCosts
-            />
-          </React.Suspense>
+          <DailyTrafficContext.Provider value={trafficOf}>
+            <React.Suspense fallback={null}>
+              <NodeCardPreview
+                uuid={uuid}
+                mode={mode}
+                cardStyle={siteCardStyleFor(mode, draft)}
+                showTodayTraffic={draft.showTodayTrafficPopover}
+                showCosts
+              />
+            </React.Suspense>
+          </DailyTrafficContext.Provider>
         </NodeHealthContext.Provider>
       </RateHistory.Provider>
     </div>

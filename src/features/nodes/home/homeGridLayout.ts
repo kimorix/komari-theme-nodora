@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { CardStyle } from "@/features/nodes/model/cardStyle";
-import type { NodeViewMode } from "@/features/settings/themeSettings";
+import type { NodeViewMode } from "@/types/nodeView";
 
 /** 用网格排列的视图；列表与分栏由各自组件布局。 */
 export type GridViewMode = Exclude<NodeViewMode, "list" | "split">;

@@ -5,12 +5,8 @@ import { summarizeOverviewNodes } from "@/features/nodes/model/homeOverview";
 import type { HomeAlertNode } from "@/features/reminders/homeAlertsModel";
 import type { RenewalReminderSource } from "@/features/reminders/renewalModel";
 import { useFleetCumulative } from "@/features/traffic/hooks/useFleetCumulative";
-import {
-  resolveNodeCumulative,
-  resolveOverviewCumulative,
-} from "@/features/traffic/model/fleetCumulative";
-import { resolvePeriodTraffic } from "@/features/traffic/model/trafficBaseline";
-import { getTrafficResetDisplay } from "@/features/traffic/model/trafficReset";
+import { resolveOverviewCumulative } from "@/features/traffic/model/fleetCumulative";
+import { resolveNodeTraffic } from "@/features/traffic/model/nodeTraffic";
 import { useHomeNodeSummaries, useNodeOnlineSummaries } from "@/hooks/useNode";
 import type { HomeOverview } from "./HomeOverviewCards";
 import type { TopNodeSource } from "./useTopTraffic";
@@ -35,35 +31,18 @@ export function useHomeNodes(now: number) {
   );
   const trafficUuids = React.useMemo(() => visibleMeta.map((node) => node.uuid), [visibleMeta]);
 
-  /**
-   * 流量换算成当期用量（vnstat 累计 − 基线），提醒与卡片配额条同一口径。
-   * 总览的“累计流量”不吃这里；卡片只收 uuid、自己算，不会重复减。
-   */
-  const visibleNodes = React.useMemo(
-    () =>
-      summaries
-        .filter((node) => metaByUuid.has(node.uuid))
-        .map((node) => {
-          const { uuid } = node;
-          const expiredAt = metaByUuid.get(uuid)?.expired_at;
-          const reset = getTrafficResetDisplay(expiredAt, now, trafficResetDays[uuid]);
-          const cumulative = resolveNodeCumulative(
-            uuid,
-            fleetCumulative,
-            node.trafficUp,
-            node.trafficDown,
-          );
-          const period = resolvePeriodTraffic(
-            cumulative.up,
-            cumulative.down,
-            reset?.day ?? null,
-            trafficBaselines[uuid],
-            now,
-          );
-          return { ...node, trafficUp: period.up, trafficDown: period.down };
-        }),
-    [fleetCumulative, metaByUuid, now, summaries, trafficBaselines, trafficResetDays],
-  );
+  // 总览、排序与提醒共用可见范围。搜索和分组只在这之后过滤列表。
+  const visibleNodes = React.useMemo(() => {
+    const settings = { trafficBaselines, trafficResetDays };
+    return summaries.flatMap((node) => {
+      const meta = metaByUuid.get(node.uuid);
+      if (!meta) {
+        return [];
+      }
+      const { cumulative, quota } = resolveNodeTraffic(meta, node, fleetCumulative, settings, now);
+      return [{ ...node, cumulative, quota }];
+    });
+  }, [fleetCumulative, metaByUuid, now, summaries, trafficBaselines, trafficResetDays]);
 
   const renewalNodes = React.useMemo<RenewalReminderSource[]>(() => {
     const onlineByUuid = new Map(onlineSummaries.map((node) => [node.uuid, node.online]));
@@ -87,37 +66,25 @@ export function useHomeNodes(now: number) {
     [visibleMeta],
   );
 
-  // 提醒汇总（铃铛）：离线与流量取实时摘要，配额与名称取可见 meta。
   const alertNodes = React.useMemo<HomeAlertNode[]>(
     () =>
-      visibleNodes.map((node) => {
-        const meta = metaByUuid.get(node.uuid);
-        return {
-          uuid: node.uuid,
-          name: nameByUuid.get(node.uuid) ?? node.uuid,
-          online: node.online,
-          trafficUp: node.trafficUp,
-          trafficDown: node.trafficDown,
-          trafficLimit: meta?.traffic_limit ?? 0,
-          trafficLimitType: meta?.traffic_limit_type,
-        };
-      }),
-    [metaByUuid, nameByUuid, visibleNodes],
+      visibleNodes.map(({ uuid, online, quota }) => ({
+        uuid,
+        name: nameByUuid.get(uuid) ?? uuid,
+        online,
+        quota,
+      })),
+    [nameByUuid, visibleNodes],
   );
 
   const overview = React.useMemo<HomeOverview>(() => {
-    // 全站真累计优先；回退时对原始计数器求和（summaries 是原始值，不是当期值）。
-    const cumulative = resolveOverviewCumulative(
-      fleetCumulative?.fleet ?? null,
-      new Set(visibleNodes.map((node) => node.uuid)),
-      summaries,
-    );
+    const cumulative = resolveOverviewCumulative(visibleNodes);
     return {
       ...summarizeOverviewNodes(visibleNodes),
       trafficUp: cumulative.up,
       trafficDown: cumulative.down,
     };
-  }, [fleetCumulative, summaries, visibleNodes]);
+  }, [visibleNodes]);
 
   return {
     visibleMeta,

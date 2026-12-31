@@ -1,0 +1,75 @@
+/* ---------- 迷你 · 数据（MB） ---------- */
+.sm-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px 12px 11px 14px;
+  overflow: hidden;
+  contain-intrinsic-size: auto 196px;
+}
+
+.sm-mini::before {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--rail, var(--status-success));
+  content: "";
+}
+
+.sm-hd {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.sm-hd .sc-name {
+  flex: 1;
+  font-size: 13.5px;
+}
+
+.sm-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 16px;
+  margin-top: -5px;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.sm-meta-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sm-sky {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.sm-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: stretch;
+}
+
+.sm-v {
+  font-size: 12px;
+  line-height: 1;
+  text-align: center;
+}
+
+.sm-k {
+  color: var(--text-tertiary);
+  font-size: 10.5px;
+  line-height: 1;
+  text-align: center;
+}

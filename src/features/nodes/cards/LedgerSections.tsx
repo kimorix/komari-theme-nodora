@@ -127,7 +127,7 @@ export function NetworkLedger({ model, rowsClassName, trend, showConnections }: 
           value={<Rate rate={upRate} stale={isOffline} />}
           detail={
             <>
-              出站 <b>{formatBytes(node.trafficUp)}</b>
+              出站 <b>{formatBytes(node.cumulative.up)}</b>
             </>
           }
         />
@@ -137,7 +137,7 @@ export function NetworkLedger({ model, rowsClassName, trend, showConnections }: 
           value={<Rate rate={downRate} stale={isOffline} />}
           detail={
             <>
-              入站 <b>{formatBytes(node.trafficDown)}</b>
+              入站 <b>{formatBytes(node.cumulative.down)}</b>
             </>
           }
         />

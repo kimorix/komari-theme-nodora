@@ -15,7 +15,6 @@ import { useSiteMetadata } from "./useSiteMetadata";
 import { useDarkDepthSync } from "@/features/nodes/hooks/darkDepth";
 import { useNodeStoreStatus } from "@/hooks/useNode";
 import { useViewMode } from "@/features/nodes/hooks/useViewMode";
-import { cardStyleViewOf } from "@/features/nodes/hooks/useViewStyleSwitch";
 import { COMPACT_TOOLBAR_QUERY } from "@/utils/mediaQuery";
 import { HomeKeepAlive } from "./HomeKeepAlive";
 import { PwaPullToRefresh } from "./PwaPullToRefresh";
@@ -69,8 +68,7 @@ function useHomeViewPreload(isHome: boolean) {
   const { mode } = useViewMode();
   const cardStyle = useCardStyle();
   const isCompact = useMediaQuery(COMPACT_TOOLBAR_QUERY);
-  const styleView = cardStyleViewOf(mode);
-  const activeStyle = styleView ? cardStyle.styleFor(styleView) : "classic";
+  const activeStyle = cardStyle.styleFor(mode);
   React.useEffect(() => {
     if (!isHome) {
       return;

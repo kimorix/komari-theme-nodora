@@ -54,6 +54,7 @@ export interface PeakView {
 }
 
 export interface QuotaDailyView {
+  showTodayTraffic: boolean;
   ready: boolean;
   todayUp: string | null;
   todayDown: string | null;
@@ -90,21 +91,24 @@ function peakOf(rate: number | null, at: number | null): PeakView {
  * forecast 由调用方用 trafficForecast 算好传进来（null = 算不出，不编数、不占位）。
  */
 export function resolveQuotaDaily({
+  showTodayTraffic,
   stat,
   forecast,
   used,
   limit,
   daysLeft,
 }: {
+  showTodayTraffic: boolean;
   stat: TodayTrafficStat | null | undefined;
   forecast: { estimateBytes: number; dailyAvgBytes: number; sampleDays: number } | null;
   used: number;
   limit: number;
   daysLeft: number;
 }): QuotaDailyView {
-  const ready = stat != null && stat.hasSamples;
+  const ready = showTodayTraffic && stat != null && stat.hasSamples;
   const total = ready ? stat.trafficUp + stat.trafficDown : 0;
   return {
+    showTodayTraffic,
     ready,
     todayUp: ready ? formatBytes(stat.trafficUp) : null,
     todayDown: ready ? formatBytes(stat.trafficDown) : null,

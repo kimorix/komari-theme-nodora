@@ -1,8 +1,8 @@
-// 今日流量查询：没有 Provider、没有激活注册表。
+// 单节点详情和首页批量查询使用同一套查询选项。
 // 「今日」只是展示值，挂载即查、卸载即停是 TanStack Query 本身的语义，
 // 不需要再手写一套“谁在用”的开关：同一个节点的多个调用方共用同一查询键，
 // React Query 自动去重；最后一个订阅方卸载后查询停止轮询、缓存按 gcTime 保留。
-// 需要“只在某时查”（如弹层只在打开时查），调用方把 enabled 传进来即可。
+// 需要延迟加载时，调用方也可以用 enabled 控制。
 import { queryOptions, useQuery, type QueryClient } from "@tanstack/react-query";
 import { useMinuteClock } from "@/hooks/useClock";
 import type { LoadRecord } from "@/types/komari";
@@ -58,7 +58,7 @@ export interface NodeTodayTrafficView {
 /**
  * 取单个节点的今日流量统计。挂载即订阅查询、卸载即停止轮询，
  * 与昨日钩子 `useNodeYesterdayTraffic(uuid, enabled)` 同一用法。
- * enabled 为 false 时不发请求（卡片用主题开关、弹层用打开状态传进来）。
+ * enabled 为 false 时不发请求。
  */
 export function useNodeTodayTraffic(
   uuid: string,

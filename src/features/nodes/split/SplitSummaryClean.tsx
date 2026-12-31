@@ -1,4 +1,3 @@
-import "@/features/nodes/cards/styled-cards-entry";
 import * as React from "react";
 import type { ReactNode } from "react";
 import { clsx } from "clsx";
@@ -8,6 +7,7 @@ import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
 import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
 import { UptimeBadge } from "@/features/nodes/badges/UptimeBadge";
 import { LAST_KNOWN } from "@/features/nodes/cards/LedgerSections";
+import { useStyledCard } from "@/features/nodes/hooks/useStyledCard";
 import {
   Bar,
   LossText,
@@ -19,7 +19,6 @@ import {
   Spark,
   StaleNote,
   TagChips,
-  useStyledCard,
   type PingRow,
   type StyledCardProps,
 } from "@/features/nodes/cards/shared";
@@ -41,6 +40,7 @@ import {
 import { NodeTodayTrafficPopover } from "@/features/traffic/NodeTodayTrafficPopover";
 import { formatBytes } from "@/utils/format";
 import { useQuotaDaily } from "./useQuotaDaily";
+import "@/features/nodes/split/styles/styled-cards-split.css";
 
 /**
  * 分栏摘要 · 清爽风格（设计稿 SA）：对齐网格、去装饰图标。四个分区排成 2×2
@@ -52,9 +52,7 @@ export const SplitSummaryClean = React.memo(function SplitSummaryClean({
   showCosts,
   showTodayTraffic,
 }: StyledCardProps) {
-  const { model, offline, uptime, cardRef, showConnections } = useStyledCard(uuid, {
-    todayTraffic: false,
-  });
+  const { model, offline, uptime, cardRef, showConnections } = useStyledCard(uuid);
   const daily = useQuotaDaily(uuid, model, showTodayTraffic);
   if (!model.node) {
     return <div className="sc-card ss-clean is-loading" style={{ minHeight: 480 }} aria-busy />;
@@ -183,7 +181,7 @@ function NetColumn({ model, direction }: { model: ReadyCardModel; direction: Dir
       <Rate rate={isUp ? model.upRate : model.downRate} stale={isOffline} className="ss-big" />
       <span className="ss-tot">
         <span>{total}</span>
-        <b className="sc-num">{formatBytes(isUp ? node.trafficUp : node.trafficDown)}</b>
+        <b className="sc-num">{formatBytes(isUp ? node.cumulative.up : node.cumulative.down)}</b>
       </span>
     </div>
   );
@@ -238,12 +236,16 @@ function QuotaSection({ model, daily }: { model: ReadyCardModel; daily: QuotaDai
       </div>
       <QuotaBar fraction={traffic.fraction} stale={isOffline} />
       <div className="ss-qd">
-        <span className="ss-k">今日</span>
-        <TodayValue direction="up" text={daily.todayUp} />
-        <TodayValue direction="down" text={daily.todayDown} />
-        <span className="ss-k">今日峰值</span>
-        <PeakValue direction="up" peak={daily.peakUp} />
-        <PeakValue direction="down" peak={daily.peakDown} />
+        {daily.showTodayTraffic && (
+          <>
+            <span className="ss-k">今日</span>
+            <TodayValue direction="up" text={daily.todayUp} />
+            <TodayValue direction="down" text={daily.todayDown} />
+            <span className="ss-k">今日峰值</span>
+            <PeakValue direction="up" peak={daily.peakUp} />
+            <PeakValue direction="down" peak={daily.peakDown} />
+          </>
+        )}
         {daily.forecast && (
           <>
             <span className="ss-k">预计剩余</span>

@@ -6,8 +6,7 @@ import {
   type RenewalReminderPreferences,
   type RenewalReminderSource,
 } from "./renewalModel";
-import { resolveTrafficUsage } from "@/features/traffic/model/traffic";
-import type { NodeTrafficTotals } from "@/types/komari";
+import type { TrafficUsage } from "@/features/traffic/model/traffic";
 
 /** 流量用到这个比例就提醒（到 100% 记为“已超额”）。 */
 const TRAFFIC_ALERT_FRACTION = 0.9;
@@ -27,11 +26,11 @@ export interface HomeAlertItem {
   cycleKey?: string;
 }
 
-export interface HomeAlertNode extends NodeTrafficTotals {
+export interface HomeAlertNode {
+  uuid: string;
   name: string;
   online: boolean | null;
-  trafficLimit: number;
-  trafficLimitType: string | null | undefined;
+  quota: TrafficUsage;
 }
 
 interface HomeAlertInput {
@@ -61,13 +60,8 @@ function offlineAlert(node: HomeAlertNode): HomeAlertItem | null {
 }
 
 function trafficAlert(node: HomeAlertNode): HomeAlertItem | null {
-  const usage = resolveTrafficUsage(
-    node.trafficLimitType,
-    node.trafficUp,
-    node.trafficDown,
-    node.trafficLimit,
-  );
-  if (usage.unlimited || usage.used / usage.limit < TRAFFIC_ALERT_FRACTION) {
+  const usage = node.quota;
+  if (usage.unlimited || usage.fraction < TRAFFIC_ALERT_FRACTION) {
     return null;
   }
   const over = usage.used >= usage.limit;

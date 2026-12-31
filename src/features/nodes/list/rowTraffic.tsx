@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { TrafficCompareBadge } from "@/features/traffic/TrafficCompareBadge";
 import type { TodayTrafficStat } from "@/features/traffic/model/trafficStats";
 import { formatBytes } from "@/utils/format";
-import type { RowTraffic } from "./useListTraffic";
+import type { RowTraffic } from "@/features/traffic/hooks/useDailyTraffic";
 
 const NO_DATA = "—";
 

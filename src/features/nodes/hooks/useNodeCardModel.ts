@@ -14,8 +14,7 @@ import { useThemeSettings } from "@/features/settings/useThemeSettings";
 import type { HomepagePingDisplayLine, HomepagePingLine } from "@/types/komari";
 import { formatRenewalPrice } from "@/features/billing/billing";
 import { getExpireTextColor } from "@/features/billing/expireStatus";
-import { getTrafficResetDisplay } from "@/features/traffic/model/trafficReset";
-import { hasPeriodBaseline, resolvePeriodTraffic } from "@/features/traffic/model/trafficBaseline";
+import { resolveNodeTraffic } from "@/features/traffic/model/nodeTraffic";
 import {
   formatBytes,
   formatByteRate,
@@ -31,9 +30,7 @@ import {
   trafficUsageColor,
 } from "@/features/nodes/model/metricTone";
 import { compactUsageLabel } from "@/features/traffic/model/quotaSummary";
-import { resolveNodeCumulative } from "@/features/traffic/model/fleetCumulative";
 import {
-  resolveTrafficUsage,
   trafficTypeLabel,
   type TrafficDisplay,
 } from "@/features/traffic/model/traffic";
@@ -204,12 +201,11 @@ export function useNodeCardModel(
       subtitle: joinDisplayParts(subtitleParts),
       expire: formatExpireDays(meta.expired_at, now),
       expireColor: getExpireTextColor(meta.expired_at, now),
-      trafficReset: getTrafficResetDisplay(meta.expired_at, now, trafficResetDays[uuid]),
       renewalPrice: formatRenewalPrice(meta),
       osName: resolveOsInfo(meta.os).name,
       loadBaseline: meta.cpu_cores > 0 ? meta.cpu_cores : 4,
     };
-  }, [meta, multiPingNodeRoutes, now, showCarrierRoutes, trafficResetDays, uuid]);
+  }, [meta, multiPingNodeRoutes, now, showCarrierRoutes, uuid]);
 
   // ping 派生的颜色只在 ping item 变化时才变。
   const pingModel = React.useMemo(
@@ -246,37 +242,14 @@ export function useNodeCardModel(
 
     const { loadBaseline, ...publicMetaModel } = metaModel;
 
-    // 流量配额：累计值本身从不按重置日归零，先用基线换算成当期用量再算
-    // “已用”。基线缺失或过期时回退到累计值（老行为）。换算后的值同时
-    // 写回 node.trafficUp/trafficDown，让预测（Hy）与配额条用同一口径。
-    // 当期与累计是两份口径：trafficUp/trafficDown 继续是当期，
-    // cumulativeUp/cumulativeDown 存 vnstat 真累计；读不到汇总时回退到
-    // agent 计数器（metrics.trafficUp/trafficDown），标“累计”的地方读后者。
-    const cumulative = resolveNodeCumulative(
-      uuid,
+    const { cumulative, period, quota: trafficUsage, monthly, trafficReset } = resolveNodeTraffic(
+      meta,
+      metrics,
       fleetCumulative,
-      metrics.trafficUp,
-      metrics.trafficDown,
-    );
-    // 当期 = vnstat 累计 − vnstat 基线：基线与累计必须同一口径，
-    // 否则 vnstat 晚装的机器会把 agent 计数器当成当期；
-    // 没装 vnstat 的机器累计来源仍是 agent 计数器，当期继续用 agent
-    // 计数器减 agent 基线，口径天然对齐，不受影响。
-    const periodTraffic = resolvePeriodTraffic(
-      cumulative.up,
-      cumulative.down,
-      metaModel.trafficReset?.day ?? null,
-      trafficBaselines[uuid],
+      { trafficBaselines, trafficResetDays },
       now,
     );
-    // 配额行用：完整格式（"91.1 GB"），调用方按需压成 "91.1G" 或用 NumUnit 拆开。
     const cumulativeLabel = formatBytes(cumulative.up + cumulative.down);
-    const trafficUsage = resolveTrafficUsage(
-      meta.traffic_limit_type,
-      periodTraffic.up,
-      periodTraffic.down,
-      meta.traffic_limit,
-    );
     const trafficUsedLabel = formatBytes(trafficUsage.used);
     // 不限量时渲染成 ∞，让剩余值和"已用/上限"那行与限量情况保持一致
     //（"剩余 ∞" + "2.73 GB / ∞"）。
@@ -297,12 +270,8 @@ export function useNodeCardModel(
       node: {
         ...meta,
         ...metrics,
-        trafficUp: periodTraffic.up,
-        trafficDown: periodTraffic.down,
-        // vnstat 真累计（读不到汇总时回退 agent 计数器）；配额/预测/剩余
-        // 仍按 trafficUp/trafficDown（当期）算，累计只作展示。
-        cumulativeUp: cumulative.up,
-        cumulativeDown: cumulative.down,
+        cumulative,
+        period,
       },
       trafficTrend,
       ping,
@@ -310,7 +279,9 @@ export function useNodeCardModel(
       homepagePingLines,
       traffic,
       cumulativeLabel,
-      monthly: hasPeriodBaseline(metaModel.trafficReset?.day, trafficBaselines[uuid], now),
+      quota: trafficUsage,
+      monthly,
+      trafficReset,
       ...publicMetaModel,
       ...pingModel,
       uptime: formatUptimeDays(onlineSeconds(meta.created_at, metrics.uptime, now)),
@@ -331,7 +302,7 @@ export function useNodeCardModel(
     ping,
     pingBuckets,
     trafficBaselines,
+    trafficResetDays,
     trafficTrend,
-    uuid,
   ]);
 }

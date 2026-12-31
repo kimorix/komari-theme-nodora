@@ -1,17 +1,13 @@
 import { InstancePanel } from "@/components/layout/InstancePanel";
-import type { NodeViewMode } from "@/features/settings/themeSettings";
-import {
-  NODE_VIEW_MODE_OPTIONS,
-  MOBILE_VIEW_MODE_OPTIONS,
-  type PatchDraft,
-  type ThemeDraft,
-} from "./model";
+import { VIEW_ICONS } from "@/features/nodes/toolbar/viewIcons";
+import { DESKTOP_VIEW_MODES, MOBILE_VIEW_MODES, NODE_VIEWS, type NodeViewMode } from "@/types/nodeView";
+import type { PatchDraft, ThemeDraft } from "./model";
 import { CardStyleFields } from "./CardStyleFields";
 
 interface ViewModeFieldProps {
   label: string;
   hint: string;
-  options: ReadonlyArray<(typeof NODE_VIEW_MODE_OPTIONS)[number]>;
+  options: readonly NodeViewMode[];
   value: NodeViewMode;
   onChange: (mode: NodeViewMode) => void;
 }
@@ -24,19 +20,22 @@ function ViewModeField({ label, hint, options, value, onChange }: ViewModeFieldP
         <div className="mt-1 text-caption text-tertiary">{hint}</div>
       </div>
       <div className="instance-segmented is-scrollable">
-        {options.map(({ value: mode, label: modeLabel, icon: Icon }) => (
-          <button
-            key={mode}
-            type="button"
-            data-active={value === mode ? "true" : "false"}
-            aria-pressed={value === mode}
-            onClick={() => onChange(mode)}
-            className="inline-flex items-center justify-center gap-2"
-          >
-            <Icon size={14} />
-            <span>{modeLabel}</span>
-          </button>
-        ))}
+        {options.map((mode) => {
+          const Icon = VIEW_ICONS[mode];
+          return (
+            <button
+              key={mode}
+              type="button"
+              data-active={value === mode ? "true" : "false"}
+              aria-pressed={value === mode}
+              onClick={() => onChange(mode)}
+              className="inline-flex items-center justify-center gap-2"
+            >
+              <Icon size={14} />
+              <span>{NODE_VIEWS[mode].settingsLabel}</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
@@ -53,14 +52,14 @@ export function DefaultViewPanel({ draft, patch }: { draft: ThemeDraft; patch: P
         <ViewModeField
           label="桌面端默认"
           hint="适用于宽度大于 720px 的浏览器窗口。"
-          options={NODE_VIEW_MODE_OPTIONS}
+          options={DESKTOP_VIEW_MODES}
           value={draft.desktopNodeViewMode}
           onChange={(mode) => patch("desktopNodeViewMode", mode)}
         />
         <ViewModeField
           label="移动端默认"
           hint="适用于宽度小于等于 720px 的手机或窄屏窗口。"
-          options={MOBILE_VIEW_MODE_OPTIONS}
+          options={MOBILE_VIEW_MODES}
           value={draft.mobileNodeViewMode}
           onChange={(mode) => patch("mobileNodeViewMode", mode)}
         />

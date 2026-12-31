@@ -1,5 +1,4 @@
 import * as React from "react";
-import type { HomeNodeSummary } from "@/services/websocket/wsStore";
 import {
   HOME_SPEED_ENTER_BPS,
   HOME_SPEED_EXIT_BPS,
@@ -9,10 +8,11 @@ import {
   sortHomeNodes,
   type HomeSortDirection,
   type HomeSortField,
+  type HomeSortNode,
 } from "@/features/nodes/filters/homeSort";
 
 interface Params {
-  nodes: HomeNodeSummary[];
+  nodes: HomeSortNode[];
   field: HomeSortField;
   direction: HomeSortDirection;
   nameByUuid: Map<string, string>;
@@ -37,7 +37,7 @@ export function useHomeNodeOrder({
   nameByUuid,
   priceByUuid,
   todayTrafficByUuid,
-}: Params): HomeNodeSummary[] {
+}: Params): HomeSortNode[] {
   const ringRef = React.useRef<Map<string, number[]>>(new Map());
   const nodesRef = React.useRef(nodes);
   React.useEffect(() => {

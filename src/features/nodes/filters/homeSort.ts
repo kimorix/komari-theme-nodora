@@ -1,5 +1,9 @@
 import type { HomeNodeSummary } from "@/services/websocket/wsStore";
 
+export interface HomeSortNode extends HomeNodeSummary {
+  cumulative: { up: number; down: number };
+}
+
 // 首页临时排序；默认使用后端 weight，离线节点始终沉底。
 
 export type HomeSortField = "default" | "name" | "price" | "speed" | "traffic" | "todayTraffic";
@@ -64,7 +68,7 @@ export interface HomeSortContext {
 }
 
 // 0=参与排序，1=无有效排序值，2=离线；后两段按 weight 排列。
-function segmentOf(node: HomeNodeSummary, field: HomeSortField, ctx: HomeSortContext): 0 | 1 | 2 {
+function segmentOf(node: HomeSortNode, field: HomeSortField, ctx: HomeSortContext): 0 | 1 | 2 {
   if (node.online === false) {
     return 2;
   }
@@ -81,7 +85,7 @@ function segmentOf(node: HomeNodeSummary, field: HomeSortField, ctx: HomeSortCon
 }
 
 function primaryValue(
-  node: HomeNodeSummary,
+  node: HomeSortNode,
   field: HomeSortField,
   ctx: HomeSortContext,
 ): number | string {
@@ -91,7 +95,7 @@ function primaryValue(
     case "speed":
       return ctx.speedAvgByUuid.get(node.uuid) ?? 0;
     case "traffic":
-      return (node.trafficUp || 0) + (node.trafficDown || 0);
+      return node.cumulative.up + node.cumulative.down;
     case "todayTraffic":
       return ctx.todayTrafficByUuid.get(node.uuid) ?? 0;
     case "price":
@@ -104,11 +108,11 @@ function primaryValue(
 
 /** 三段式稳定排序，实时速率状态由调用方注入。 */
 export function sortHomeNodes(
-  nodes: HomeNodeSummary[],
+  nodes: HomeSortNode[],
   field: HomeSortField,
   direction: HomeSortDirection,
   ctx: HomeSortContext,
-): HomeNodeSummary[] {
+): HomeSortNode[] {
   const factor = direction === "asc" ? 1 : -1;
   // 预计算比较键，避免 comparator 重复查 Map。
   return nodes
@@ -145,14 +149,14 @@ export function sortHomeNodes(
 
 /** 恢复冻结顺序，同时让新离线节点立即沉底。 */
 export function reconcileSpeedOrder(
-  nodes: HomeNodeSummary[],
+  nodes: HomeSortNode[],
   frozenUuids: string[],
-): HomeNodeSummary[] {
+): HomeSortNode[] {
   const byUuid = new Map(nodes.map((node) => [node.uuid, node] as const));
-  const online: HomeNodeSummary[] = [];
-  const offline: HomeNodeSummary[] = [];
+  const online: HomeSortNode[] = [];
+  const offline: HomeSortNode[] = [];
   const used = new Set<string>();
-  const place = (node: HomeNodeSummary) => {
+  const place = (node: HomeSortNode) => {
     (node.online === false ? offline : online).push(node);
     used.add(node.uuid);
   };

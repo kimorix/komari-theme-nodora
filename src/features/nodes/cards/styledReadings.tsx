@@ -6,7 +6,8 @@ import { rateCell } from "@/features/nodes/model/styledViews";
 import type { TrafficDisplay } from "@/features/traffic/model/traffic";
 import { formatBytes, type ByteRateDisplay } from "@/utils/format";
 import { formatPercentValue } from "./nodeCardShared";
-import { Pct, worstLoss, type PingRow, type StyledCardModel } from "./shared";
+import type { StyledCardModel } from "@/features/nodes/hooks/useStyledCard";
+import { Pct, worstLoss, type PingRow } from "./shared";
 
 /** 节点数据已就绪的卡片模型。 */
 export type ReadyCardModel = Exclude<StyledCardModel, { node: undefined }>;

@@ -1,4 +1,3 @@
-import "./styled-cards-entry";
 import * as React from "react";
 import { clsx } from "clsx";
 import { Flag } from "@/components/ui/Flag";
@@ -7,12 +6,12 @@ import { IpStackBadges } from "@/features/nodes/badges/IpStackBadges";
 import { OfflineBadge } from "@/features/nodes/badges/OfflineBadge";
 import { UptimeBadge } from "@/features/nodes/badges/UptimeBadge";
 import { NodeTodayTrafficPopover } from "@/features/traffic/NodeTodayTrafficPopover";
-import { useNodeYesterdayTraffic } from "@/features/traffic/hooks/useYesterdayTrafficStats";
-import { yesterdayUsage } from "@/features/traffic/model/yesterdayUsage";
+import { useDailyUsage } from "@/features/nodes/hooks/useDailyUsage";
 import { formatBytes, type ByteRateDisplay } from "@/utils/format";
 import type { TrafficTrendSample } from "@/types/komari";
 import { NumUnit } from "./cleanShared";
 import { QuotaBlock } from "./QuotaBlock";
+import { useStyledCard } from "@/features/nodes/hooks/useStyledCard";
 import {
   Bar,
   LossText,
@@ -23,7 +22,6 @@ import {
   Spark,
   StaleNote,
   TagChips,
-  useStyledCard,
   type PingRow,
   type StyledCardProps,
 } from "./shared";
@@ -35,19 +33,21 @@ import {
   resourcesOf,
   ResourceValue,
 } from "./styledReadings";
+import "@/features/nodes/cards/styles/styled-cards-clean.css";
+import "@/features/nodes/cards/styles/styled-large-clean.css";
 
 /**
  * 大卡 · 清爽风格（设计稿 LA“稳健改良”）：保留经典大卡的分区顺序（身份 → 资源 → 网络 → 流量额度 →
  * 三网 → 续费/在线），去掉装饰图标、对齐网格，三网做成“名称 | 走势 | 延迟 | 丢包”的小表。
- * 手机端（≤720px）24h 按钮从标题右侧下沉到独立一行，资源 / 网络仍是两列但收紧明细，见 styled-cards-clean.css。
+ * 手机端（≤720px）24h 按钮从标题右侧下沉到独立一行，资源 / 网络仍是两列但收紧明细，见 styled-large-clean.css。
  */
 export const LargeCardClean = React.memo(function LargeCardClean({
   uuid,
   showTodayTraffic,
   showCosts,
 }: StyledCardProps) {
-  const { model, offline, uptime, cardRef, todayLabel, showConnections } = useStyledCard(uuid);
-  const yesterdayStat = useNodeYesterdayTraffic(uuid, showTodayTraffic);
+  const { model, offline, uptime, cardRef, showConnections } = useStyledCard(uuid);
+  const daily = useDailyUsage(uuid, showTodayTraffic);
   if (!model.node) {
     return <div className="sc-card lc-large is-loading" style={{ minHeight: 470 }} aria-busy />;
   }
@@ -108,14 +108,14 @@ export const LargeCardClean = React.memo(function LargeCardClean({
           direction="up"
           rate={model.upRate}
           samples={model.trafficTrend.up}
-          total={node.cumulativeUp}
+          total={node.cumulative.up}
           stale={isOffline}
         />
         <NetColumn
           direction="down"
           rate={model.downRate}
           samples={model.trafficTrend.down}
-          total={node.cumulativeDown}
+          total={node.cumulative.down}
           stale={isOffline}
         />
         {showConnections && (
@@ -135,8 +135,7 @@ export const LargeCardClean = React.memo(function LargeCardClean({
       <div className="lc-quota">
         <QuotaBlock
           model={model}
-          todayLabel={todayLabel}
-          yesterday={showTodayTraffic ? yesterdayUsage(yesterdayStat) : null}
+          daily={daily}
         />
       </div>
       <PingTable rows={pingRowsOf(model)} stale={isOffline} />

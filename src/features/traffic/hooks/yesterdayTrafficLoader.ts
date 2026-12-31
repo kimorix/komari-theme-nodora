@@ -37,6 +37,13 @@ export function liveFallbackRangeHours(startMs: number, now: number = Date.now()
   return Math.min(Math.ceil((now - startMs) / HOUR_MS) + 1, LIVE_FALLBACK_RETENTION_HOURS);
 }
 
+/** 实时查询按访客的本地日历取窗口。快照日期要用当前时刻在服务端时区判断。 */
+export interface YesterdayRange {
+  startMs: number;
+  endMs: number;
+  nowMs: number;
+}
+
 export interface YesterdayTrafficBatchResponse {
   /** 每节点一条；records 回退时单节点失败则缺席（UI 按“查询失败”处理，见 errors）。 */
   byUuid: Record<string, WindowTrafficResult>;
@@ -94,14 +101,13 @@ function summarizeRecordsWindow(
  */
 export async function fetchWindowStat(
   uuid: string,
-  startMs: number,
-  endMs: number,
+  { startMs, endMs, nowMs }: YesterdayRange,
   signal: AbortSignal,
 ): Promise<WindowTrafficResult> {
   const resolved = resolveYesterdayFromSnapshot(
     await fetchYesterdaySnapshot(signal),
     [uuid],
-    endMs,
+    nowMs,
   );
   const snapshotResult = resolved?.byUuid[uuid];
   if (snapshotResult) {
@@ -158,14 +164,13 @@ async function fetchWindowStatLive(
  */
 export async function fetchYesterdayBatch(
   uuids: string[],
-  startMs: number,
-  endMs: number,
+  { startMs, endMs, nowMs }: YesterdayRange,
   signal: AbortSignal,
 ): Promise<YesterdayTrafficBatchResponse> {
   const resolved = resolveYesterdayFromSnapshot(
     await fetchYesterdaySnapshot(signal),
     uuids,
-    endMs,
+    nowMs,
   );
   if (!resolved) {
     return fetchYesterdayBatchLive(uuids, startMs, endMs, signal);
